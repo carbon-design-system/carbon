@@ -738,6 +738,66 @@ describe('MultiSelect', () => {
       expect(within(container).getByText('marky')).toBeInTheDocument();
     });
 
+    it('should include the formatted selected names in the combobox label', async () => {
+      const items = [{ name: 'Dallas' }, { name: 'London', text: 'LHR' }];
+      render(
+        <MultiSelect
+          id="cities"
+          titleText="Cities"
+          label="Choose cities"
+          items={items}
+          initialSelectedItems={items}
+          itemToString={(item) => item.name}
+        />
+      );
+      await waitForPosition();
+
+      const combobox = screen.getByRole('combobox');
+      expect(combobox).toHaveAccessibleName(/2 Dallas, London/);
+
+      await userEvent.click(combobox);
+      await userEvent.click(screen.getByRole('option', { name: 'Dallas' }));
+      await userEvent.keyboard('{Escape}');
+
+      expect(combobox).toHaveAttribute('aria-expanded', 'false');
+      expect(combobox).toHaveAccessibleName(/1 London/);
+      expect(combobox).not.toHaveAccessibleName(/Dallas|LHR/);
+    });
+
+    it('should retain selected item text when no formatter is provided', async () => {
+      const items = [{ text: 'Dallas' }];
+      render(
+        <MultiSelect
+          id="cities"
+          titleText="Cities"
+          label="Choose cities"
+          items={items}
+          initialSelectedItems={items}
+          itemToElement={(item) => item.text}
+        />
+      );
+      await waitForPosition();
+
+      expect(screen.getByRole('combobox')).toHaveAccessibleName(/1 Dallas/);
+    });
+
+    it('should include numeric item text, including zero, in the closed label', async () => {
+      const items = [{ text: 42 }, { text: 0 }];
+      render(
+        <MultiSelect
+          id="numbers"
+          titleText="Numbers"
+          label="Choose numbers"
+          items={items}
+          initialSelectedItems={items}
+          itemToElement={(item) => item.text}
+        />
+      );
+      await waitForPosition();
+
+      expect(screen.getByRole('combobox')).toHaveAccessibleName(/2 42, 0,/);
+    });
+
     it('should support a custom itemToElement', async () => {
       const items = [{ text: 'test-item' }];
       const label = 'test-label';

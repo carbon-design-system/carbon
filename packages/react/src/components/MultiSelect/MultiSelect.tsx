@@ -90,7 +90,7 @@ const {
 };
 
 interface selectedItemType {
-  text: string;
+  text: string | number;
 }
 
 interface OnChangeData<ItemType> {
@@ -719,9 +719,19 @@ export const MultiSelect = React.forwardRef(
       ? cloneElement(candidate, { size: 'mini' })
       : candidate;
 
-    const itemsSelectedText =
-      selectedItems.length > 0 &&
-      selectedItems.map((item) => (item as selectedItemType)?.text);
+    const itemsSelectedText = selectedItems
+      .map((item) => {
+        if (itemToString === defaultItemToString) {
+          const text = (item as selectedItemType)?.text;
+          if (typeof text === 'string' || typeof text === 'number') {
+            return String(text);
+          }
+        }
+
+        return itemToString(item);
+      })
+      .filter(Boolean)
+      .join(', ');
 
     const selectedItemsLength = selectAll
       ? selectedItems.filter((item) => !isSelectAllItem(item)).length
@@ -790,7 +800,7 @@ export const MultiSelect = React.forwardRef(
           {selectedItems.length > 0 && (
             <span className={`${prefix}--visually-hidden`}>
               {clearSelectionDescription} {selectedItems.length}{' '}
-              {itemsSelectedText},{clearSelectionText}
+              {itemsSelectedText}, {clearSelectionText}
             </span>
           )}
         </label>

@@ -22,6 +22,31 @@ test.describe('@avt MultiSelect', () => {
     await expect(page).toHaveNoACViolations('MultiSelect');
   });
 
+  test('@avt selected item names when the menu is closed', async ({ page }) => {
+    await visitStory(page, {
+      component: 'MultiSelect',
+      id: 'components-multiselect--with-initial-selected-items',
+      globals: {
+        theme: 'white',
+      },
+    });
+    const toggleButton = page.getByRole('combobox', { expanded: false });
+
+    await expect(toggleButton).toHaveAccessibleName(
+      /Label Total items selected: 2 Option 1, Option 2/
+    );
+
+    await toggleButton.press('Enter');
+    await page
+      .getByRole('option', { name: 'Option 1', selected: true })
+      .click();
+    await page.keyboard.press('Escape');
+
+    await expect(toggleButton).toHaveAccessibleName(
+      /Label Total items selected: 1 Option 2,\s*To clear selection/
+    );
+  });
+
   test('@avt-advanced-states filterable multiselect', async ({ page }) => {
     await visitStory(page, {
       component: 'FilterableMultiSelect',
