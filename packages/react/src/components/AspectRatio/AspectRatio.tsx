@@ -99,11 +99,13 @@ const AspectRatio = ({
   ...rest
 }: PropsWithChildren<AspectRatioProps>) => {
   const prefix = usePrefix();
-  const baseRatio = ratioSm ?? ratio;
   const className = cx(
     containerClassName,
     `${prefix}--aspect-ratio`,
-    `${prefix}--aspect-ratio--${baseRatio}`,
+    `${prefix}--aspect-ratio--${ratio}`,
+    {
+      [`${prefix}--aspect-ratio--sm--${ratioSm}`]: ratioSm,
+    },
     {
       [`${prefix}--aspect-ratio--md--${ratioMd}`]: ratioMd,
       [`${prefix}--aspect-ratio--lg--${ratioLg}`]: ratioLg,

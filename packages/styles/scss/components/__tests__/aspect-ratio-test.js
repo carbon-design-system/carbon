@@ -33,6 +33,7 @@ describe('scss/components/aspect-ratio', () => {
 
     postcss.parse(result.css.toString()).walkRules((rule) => {
       if (
+        rule.selector === '.cds--aspect-ratio--sm--16x9::before' ||
         rule.selector === '.cds--aspect-ratio--md--4x3::before' ||
         rule.selector === '.cds--aspect-ratio--lg--16x9::before' ||
         rule.selector === '.cds--aspect-ratio--xlg--3x2::before' ||
@@ -51,6 +52,11 @@ describe('scss/components/aspect-ratio', () => {
     });
 
     expect(selectors).toEqual([
+      {
+        selector: '.cds--aspect-ratio--sm--16x9::before',
+        value: '56.25%',
+        media: '(min-width: 20rem)',
+      },
       {
         selector: '.cds--aspect-ratio--md--4x3::before',
         value: '75%',
@@ -86,17 +92,26 @@ describe('scss/components/aspect-ratio', () => {
       }
     });
 
-    expect(selectors.indexOf('.cds--aspect-ratio--1x1::before')).toBeLessThan(
-      selectors.indexOf('.cds--aspect-ratio--md--16x9::before')
-    );
-    expect(
-      selectors.indexOf('.cds--aspect-ratio--md--1x1::before')
-    ).toBeLessThan(selectors.indexOf('.cds--aspect-ratio--lg--16x9::before'));
-    expect(
-      selectors.indexOf('.cds--aspect-ratio--lg--1x1::before')
-    ).toBeLessThan(selectors.indexOf('.cds--aspect-ratio--xlg--16x9::before'));
-    expect(
-      selectors.indexOf('.cds--aspect-ratio--xlg--1x1::before')
-    ).toBeLessThan(selectors.indexOf('.cds--aspect-ratio--max--16x9::before'));
+    const ratios = [
+      '16x9',
+      '9x16',
+      '2x1',
+      '1x2',
+      '4x3',
+      '3x4',
+      '3x2',
+      '2x3',
+      '1x1',
+    ];
+    const expectedSelectors = [
+      ...ratios.map((ratio) => `.cds--aspect-ratio--${ratio}::before`),
+      ...['sm', 'md', 'lg', 'xlg', 'max'].flatMap((breakpoint) =>
+        ratios.map(
+          (ratio) => `.cds--aspect-ratio--${breakpoint}--${ratio}::before`
+        )
+      ),
+    ];
+
+    expect(selectors).toEqual(expectedSelectors);
   });
 });
