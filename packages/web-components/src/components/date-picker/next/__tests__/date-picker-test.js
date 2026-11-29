@@ -231,6 +231,35 @@ describe('cds-preview-date-picker', () => {
       expect(calendarButton?.disabled).to.be.false;
     });
 
+    it('opens the calendar from the button when allowInput is false', async () => {
+      const el = await fixture(html`
+        <cds-preview-date-picker allow-input="false">
+          <cds-preview-date-picker-input
+            kind="single"
+            label-text="Date"
+            placeholder="mm/dd/yyyy">
+          </cds-preview-date-picker-input>
+        </cds-preview-date-picker>
+      `);
+      await el.updateComplete;
+
+      const inputEl = el.querySelector('cds-preview-date-picker-input');
+      const calendarButton = inputEl?.shadowRoot?.querySelector(
+        'button.cds--date-picker__icon'
+      );
+      expect(calendarButton).to.exist;
+      expect(calendarButton?.disabled).to.be.false;
+
+      calendarButton.click();
+      await el.updateComplete;
+
+      expect(el.open).to.be.true;
+      const calendar = el.shadowRoot?.querySelector(
+        'cds-preview-date-picker-calendar'
+      );
+      expect(calendar).to.exist;
+    });
+
     it('commits a typed valid date and fires the change event', async () => {
       const el = await fixture(html`
         <cds-preview-date-picker>

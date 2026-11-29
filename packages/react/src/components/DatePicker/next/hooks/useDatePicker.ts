@@ -201,7 +201,7 @@ export function useDatePicker(
     minDate = null,
     maxDate = null,
     dateFormat = 'm/d/Y',
-    allowInput = true,
+    allowInput,
     closeOnSelect = true,
     disabled = false,
     readOnly = false,
