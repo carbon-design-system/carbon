@@ -73,7 +73,7 @@
     "telemetry:config": "npx -y @ibm/telemetry-js-config-generator generate --wc --id 8cf8b3b8-a121-47d3-9eec-e4bea0ff23f5 --endpoint https://www-api.ibm.com/ibm-telemetry/v1/metrics --files ./src/components"
   },
   "dependencies": {
-    "@carbon/icon-helpers": "10.47.0",
+    "@carbon/icon-helpers": "^11.0.0-alpha.5",
     "@carbon/icons": "^12.0.0-alpha.7",
     "@carbon/styles": "^2.0.0-alpha.17",
     "@carbon/utilities": "^1.0.0-alpha.6",

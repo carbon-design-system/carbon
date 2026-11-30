@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2025
+ * Copyright IBM Corp. 2025, 2026
  *
  * This source code is licensed under the Apache-2.0 license
  * found in the LICENSE file in the root directory of this source tree.
@@ -90,6 +90,31 @@ describe('cds-progress-indicator', () => {
 });
 
 describe('cds-progress-step', () => {
+  it('should keep an unlabeled icon decorative', async () => {
+    const el = await fixture(html`
+      <cds-progress-step label="Account setup"></cds-progress-step>
+    `);
+    const icon = el.shadowRoot.querySelector('svg');
+
+    expect(icon.getAttribute('aria-hidden')).to.equal('true');
+    expect(icon.getAttribute('aria-label') ?? '').to.equal('');
+  });
+
+  it('should preserve the accessible name and title supplied by icon-label', async () => {
+    const el = await fixture(html`
+      <cds-progress-step
+        label="Account setup"
+        icon-label="Step completed"
+        complete></cds-progress-step>
+    `);
+    const icon = el.shadowRoot.querySelector('svg');
+
+    expect(icon.getAttribute('role')).to.equal('img');
+    expect(icon.getAttribute('aria-label')).to.equal('Step completed');
+    expect(icon.getAttribute('aria-hidden')).not.to.equal('true');
+    expect(icon.getAttribute('title')).to.equal('Step completed');
+  });
+
   describe('renders as expected - Component API', () => {
     it('should spread extra attributes onto the outermost element', async () => {
       const el = await fixture(html`

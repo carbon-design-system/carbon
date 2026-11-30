@@ -80,6 +80,7 @@ class CDSRadioTile extends SelectableTile {
     return iconLoader(icon, {
       class: `${prefix}--tile__checkmark`,
       title: checkmarkLabel,
+      'aria-label': checkmarkLabel || '',
     });
   }
 
