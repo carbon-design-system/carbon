@@ -34,15 +34,61 @@ const COMPONENTS = path.resolve(__dirname, '..', 'src', 'components');
 const DECLARES = /@customElement\(\s*`\$\{prefix\}-([a-z0-9-]+)`/g;
 const IMPORTS = /from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]/g;
 
-const componentFiles = (dir) =>
-  fs
-    .readdirSync(dir)
-    .filter((n) => n.endsWith('.ts') && !n.includes('.stories.'));
+const isStory = (name) => name.includes('.stories.');
+
+const tsFiles = (dir) => fs.readdirSync(dir).filter((n) => n.endsWith('.ts'));
 
 const read = (file) => fs.readFileSync(file, 'utf8');
 
+// `matchAll`, not `test`: a `/g` regex keeps `lastIndex` across `test` calls.
+const declaresElement = (file) => [...read(file).matchAll(DECLARES)].length > 0;
+
 const declaredIn = (text) =>
   [...text.matchAll(DECLARES)].map((m) => `cds-${m[1]}`);
+
+// Files that only `*.stories.ts` imports hold story demos, not the component's
+// own templates, so what they render says nothing about the component's barrel.
+// Every `.ts` file is scanned as a possible importer, stories included: a story
+// is exactly the importer that makes its helper story-only.
+//
+// The barrel is never story-only: it is the public entry point other
+// components import, and this audit exists to check what it registers. Nor is
+// a file that declares a custom element: it is a component in its own right,
+// exported from the root barrel, that stories merely happen to be the only
+// in-folder importer of.
+const storyOnlyFiles = (dir) => {
+  const names = tsFiles(dir);
+  const importersOf = new Map(
+    names
+      .filter(
+        (n) =>
+          !isStory(n) && n !== 'index.ts' && !declaresElement(path.join(dir, n))
+      )
+      .map((n) => [n, []])
+  );
+  for (const name of names) {
+    const file = path.join(dir, name);
+    for (const m of read(file).matchAll(IMPORTS)) {
+      const next = resolveImport(file, m[1] ?? m[2]);
+      if (next && path.dirname(next) === dir) {
+        const target = path.basename(next);
+        if (importersOf.has(target)) importersOf.get(target).push(name);
+      }
+    }
+  }
+  return new Set(
+    [...importersOf]
+      .filter(
+        ([, importers]) => importers.length > 0 && importers.every(isStory)
+      )
+      .map(([name]) => name)
+  );
+};
+
+const isComponentFile = (dir) => {
+  const stories = storyOnlyFiles(dir);
+  return (name) => !isStory(name) && !stories.has(name);
+};
 
 /** Resolve a relative specifier the way the bundler will. */
 function resolveImport(fromFile, specifier) {
@@ -106,9 +152,19 @@ const folders = fs
 
 // tag, then the module that declares it for the suggested fix
 const declaringModule = new Map();
-for (const folder of folders) {
+// Which files are the component's own code, decided once per folder so both
+// passes below audit exactly the same set.
+const componentCode = new Map(
+  folders.map((folder) => [
+    folder,
+    tsFiles(path.join(COMPONENTS, folder)).filter(
+      isComponentFile(path.join(COMPONENTS, folder))
+    ),
+  ])
+);
+for (const [folder, files] of componentCode) {
   const dir = path.join(COMPONENTS, folder);
-  for (const name of componentFiles(dir)) {
+  for (const name of files) {
     for (const tag of declaredIn(read(path.join(dir, name)))) {
       declaringModule.set(tag, `../${folder}/${name.replace(/\.ts$/, '')}`);
     }
@@ -116,12 +172,12 @@ for (const folder of folders) {
 }
 
 const failures = [];
-for (const folder of folders) {
+for (const [folder, files] of componentCode) {
   const dir = path.join(COMPONENTS, folder);
   const barrel = path.join(dir, 'index.ts');
 
   const rendered = new Set();
-  for (const name of componentFiles(dir)) {
+  for (const name of files) {
     for (const tag of renderedIn(path.join(dir, name))) rendered.add(tag);
   }
 
