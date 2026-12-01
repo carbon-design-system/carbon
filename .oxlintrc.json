@@ -166,6 +166,7 @@
     "react/no-unescaped-entities": "error",
     "react/no-unknown-property": "error",
     "react/react-in-jsx-scope": "error",
+    "react/require-render-return": "error",
 
     // eslint-plugin-react-hooks recommended
     "react/rules-of-hooks": "error",
@@ -362,6 +363,14 @@
       "files": ["**/*.js"],
       "rules": {
         "typescript/no-require-imports": "off"
+      }
+    },
+    {
+      // TypeScript checks undefined identifiers in TS files, so ESLint only
+      // applied `no-undef` to JavaScript.
+      "files": ["**/*.js", "**/*.jsx", "**/*.mjs", "**/*.cjs"],
+      "rules": {
+        "no-undef": "error"
       }
     },
     {
