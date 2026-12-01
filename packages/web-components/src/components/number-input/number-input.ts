@@ -968,9 +968,7 @@ class CDSNumberInput extends CDSTextInput {
           : ''}"
         step="${this.type === NUMBER_INPUT_TYPE.NUMBER
           ? ifNonEmpty(this.step)
-          : ''}"
-        role="alert"
-        aria-atomic="true" />
+          : ''}" />
     `;
 
     if (normalizedProps.invalid) {
