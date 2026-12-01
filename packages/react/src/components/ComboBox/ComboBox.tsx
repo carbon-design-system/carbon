@@ -1055,7 +1055,7 @@ const ComboBox = forwardRef(
       ? {
           onKeyDown: (evt: KeyboardEvent<HTMLInputElement>) => {
             // This prevents the select from opening for the above keys
-            if (evt.key !== 'Tab') {
+            if (evt.key !== 'Tab' && !match(evt, keys.Escape)) {
               evt.preventDefault();
             }
           },
@@ -1212,11 +1212,23 @@ const ComboBox = forwardRef(
                     event?.persist?.();
                   }
 
-                  if (match(event, keys.Escape) && inputValue) {
-                    if (event.target === textInput.current && isOpen) {
+                  if (match(event, keys.Escape)) {
+                    if (
+                      isOpen &&
+                      inputValue &&
+                      event.target === textInput.current
+                    ) {
                       toggleMenu();
                       event.preventDownshiftDefault = true;
                       event?.persist?.();
+                    } else if (
+                      !isOpen &&
+                      (event.currentTarget.closest('[aria-modal="true"]') ||
+                        (globalThis.CSS?.supports?.('selector(:modal)') &&
+                          event.currentTarget.closest('dialog:modal')))
+                    ) {
+                      // Let the enclosing modal handle Escape without clearing the input.
+                      event.preventDownshiftDefault = true;
                     }
                   }
 
