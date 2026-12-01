@@ -39,7 +39,7 @@
     "flatpickr@4.6.13": "patch:flatpickr@npm%3A4.6.13#./.yarn/patches/flatpickr-npm-4.6.13-06399933fc.patch",
     "@octokit/rest": "^22.0.0",
     "immutable": "^5.1.8",
-    "tar@7.5.20": "7.5.23",
+    "tar@7.5.20": "7.5.24",
     "vite@5.0.10": "6.4.6"
   },
   "devDependencies": {
@@ -75,7 +75,7 @@
     "jest-junit": "^17.0.0",
     "lerna": "^10.0.0",
     "lint-staged": "^17.0.0",
-    "oxlint": "^1.95.0",
+    "oxlint": "^1.96.0",
     "prettier": "^3.3.3",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
