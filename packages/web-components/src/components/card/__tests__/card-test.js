@@ -638,7 +638,7 @@ describe('cds-card-media', function () {
     expect(div.classList.contains('cds--card__media--horizontal')).to.be.true;
   });
 
-  it('should forward the default media width to the host in a horizontal card', async () => {
+  it('should not set an inline media width on the host when media-width is unset', async () => {
     const el = await fixture(html`
       <cds-card horizontal>
         <cds-card-media id="media"></cds-card-media>
@@ -648,8 +648,19 @@ describe('cds-card-media', function () {
     await media.updateComplete;
     expect(media.getAttribute('slot')).to.equal('media');
     expect(media.style.getPropertyValue('--cds--card--media-width')).to.equal(
-      '33.33%'
+      ''
     );
+  });
+
+  it('should allow a parent to customize the media width via custom property', async () => {
+    const el = await fixture(html`
+      <cds-card horizontal style="width: 600px; --cds--card--media-width: 40%;">
+        <cds-card-media id="media"></cds-card-media>
+      </cds-card>
+    `);
+    const media = el.querySelector('#media');
+    await media.updateComplete;
+    expect(getComputedStyle(media).flexBasis).to.equal('40%');
   });
 
   it('should forward a custom media-width to the host in a horizontal card', async () => {

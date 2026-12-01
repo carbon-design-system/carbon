@@ -53,18 +53,26 @@ class CDSCardMedia extends LitElement {
   /**
    * Width of the media column in horizontal layout.
    * Accepts any valid CSS width value (e.g. `'200px'`, `'40%'`).
-   * Has no effect in vertical (default) layout.
-   * @default '33.33%'
+   * Has no effect in vertical (default) layout. When not set, the width falls
+   * back to `33.33%` via CSS and can be customized with the
+   * `--cds--card--media-width` custom property.
    */
   @property({ attribute: 'media-width', reflect: true })
-  mediaWidth = '33.33%';
+  mediaWidth?: string;
 
   updated() {
     if (this._cardContext.horizontal) {
       this.setAttribute('slot', 'media');
-      // Forward the CSS custom property to the host so the :host-context rule
-      // in card.scss can read it via flex-basis: var(--cds--card--media-width).
-      this.style.setProperty(`--${prefix}--card--media-width`, this.mediaWidth);
+      // Only forward the CSS custom property to the host when `media-width` is
+      // set, so the flex-basis fallback in card.scss stays overridable.
+      if (this.mediaWidth) {
+        this.style.setProperty(
+          `--${prefix}--card--media-width`,
+          this.mediaWidth
+        );
+      } else {
+        this.style.removeProperty(`--${prefix}--card--media-width`);
+      }
     } else {
       this.removeAttribute('slot');
       this.style.removeProperty(`--${prefix}--card--media-width`);
