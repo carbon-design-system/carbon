@@ -79,7 +79,7 @@
     block-size: $spacing-08;
   }
   ::slotted(#{$prefix}-table-cell) {
-    padding-block: rem(7px) rem(6px);
+    padding-block: rem(11px);
     padding-inline-start: $spacing-05;
   }
 
@@ -99,6 +99,13 @@
 :host(#{$prefix}-table-head) ::slotted(#{$prefix}-table-header-row[size='lg']),
 :host(#{$prefix}-table-body) ::slotted(#{$prefix}-table-row[size='lg']) {
   block-size: $spacing-09;
+}
+
+:host(#{$prefix}-table-header-row[size='lg']),
+:host(#{$prefix}-table-row[size='lg']) {
+  ::slotted(#{$prefix}-table-cell) {
+    padding-block: rem(15px);
+  }
 }
 
 //
