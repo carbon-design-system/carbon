@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2025
+ * Copyright IBM Corp. 2025, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
@@ -89,6 +89,7 @@ describe('cds-code-snippet', function () {
 
     const copyButton = el.shadowRoot?.querySelector('cds-copy-button');
     expect(copyButton).to.exist;
+    expect(copyButton).to.have.attribute('size', 'md');
     const buttonClassName = copyButton.getAttribute('button-class-name');
     if (buttonClassName) {
       expect(buttonClassName).to.include('cds--snippet--single');
@@ -112,6 +113,7 @@ describe('cds-code-snippet', function () {
 
     const copyButton = el.shadowRoot?.querySelector('cds-copy-button');
     expect(copyButton).to.exist;
+    expect(copyButton).to.have.attribute('size', 'sm');
 
     const buttonClassName = copyButton.getAttribute('button-class-name');
     if (buttonClassName) {
@@ -189,6 +191,79 @@ describe('cds-code-snippet', function () {
     if (copyButton) {
       expect(copyButton.hasAttribute('disabled')).to.be.true;
     }
+  });
+
+  it('should use fallback container attributes when `type` is not recognized', async () => {
+    const el = await fixture(html`
+      <cds-code-snippet type="other">${single}</cds-code-snippet>
+    `);
+
+    await el.updateComplete;
+
+    const snippetContainer = el.shadowRoot?.querySelector(
+      '.cds--snippet-container'
+    );
+
+    expect(snippetContainer).to.exist;
+    expect(snippetContainer.hasAttribute('role')).to.be.false;
+    expect(snippetContainer.getAttribute('aria-label')).to.equal(
+      'code-snippet'
+    );
+    expect(snippetContainer.hasAttribute('aria-readonly')).to.be.false;
+  });
+
+  it('should position tabindex, role, and ARIA attributes on container for single snippet', async () => {
+    const el = await fixture(html`
+      <cds-code-snippet type="single">${single}</cds-code-snippet>
+    `);
+
+    await el.updateComplete;
+
+    const snippetContainer = el.shadowRoot?.querySelector(
+      '.cds--snippet-container'
+    );
+    const preElement = el.shadowRoot?.querySelector('pre');
+
+    expect(snippetContainer).to.exist;
+    expect(snippetContainer.getAttribute('role')).to.equal('textbox');
+    expect(snippetContainer.getAttribute('tabindex')).to.equal('0');
+    expect(snippetContainer.getAttribute('aria-label')).to.equal(
+      'code-snippet'
+    );
+    expect(snippetContainer.getAttribute('aria-readonly')).to.equal('true');
+
+    expect(preElement).to.exist;
+    expect(preElement.hasAttribute('role')).to.be.false;
+    expect(preElement.hasAttribute('tabindex')).to.be.false;
+    expect(preElement.hasAttribute('aria-label')).to.be.false;
+    expect(preElement.hasAttribute('aria-readonly')).to.be.false;
+    expect(preElement.hasAttribute('aria-multiline')).to.be.false;
+  });
+
+  it('should position tabindex, role, and ARIA attributes on pre for multi snippet', async () => {
+    const el = await fixture(html`
+      <cds-code-snippet type="multi">${multiLong}</cds-code-snippet>
+    `);
+
+    await el.updateComplete;
+
+    const snippetContainer = el.shadowRoot?.querySelector(
+      '.cds--snippet-container'
+    );
+    const preElement = el.shadowRoot?.querySelector('pre');
+
+    expect(snippetContainer).to.exist;
+    expect(snippetContainer.hasAttribute('role')).to.be.false;
+    expect(snippetContainer.hasAttribute('tabindex')).to.be.false;
+    expect(snippetContainer.hasAttribute('aria-label')).to.be.false;
+    expect(snippetContainer.hasAttribute('aria-readonly')).to.be.false;
+
+    expect(preElement).to.exist;
+    expect(preElement.getAttribute('role')).to.equal('textbox');
+    expect(preElement.getAttribute('tabindex')).to.equal('0');
+    expect(preElement.getAttribute('aria-label')).to.equal('code-snippet');
+    expect(preElement.getAttribute('aria-readonly')).to.equal('true');
+    expect(preElement.getAttribute('aria-multiline')).to.equal('true');
   });
 
   describe('CodeSnippet events', () => {
@@ -287,5 +362,152 @@ describe('cds-code-snippet', function () {
         expect(showMoreButton.textContent.trim()).to.include('Show more');
       }
     });
+  });
+});
+
+describe('maxCollapsedNumberOfRows / minCollapsedNumberOfRows / maxExpandedNumberOfRows / minExpandedNumberOfRows', () => {
+  const rowHeight = 16;
+
+  it('should reflect default values for the four row attributes', async () => {
+    const el = await fixture(html`
+      <cds-code-snippet type="multi">${multiLong}</cds-code-snippet>
+    `);
+
+    await el.updateComplete;
+
+    expect(el.maxCollapsedNumberOfRows).to.equal(15);
+    expect(el.minCollapsedNumberOfRows).to.equal(3);
+    expect(el.maxExpandedNumberOfRows).to.equal(0);
+    expect(el.minExpandedNumberOfRows).to.equal(16);
+  });
+
+  it('should set maxCollapsedNumberOfRows from attribute', async () => {
+    const el = await fixture(html`
+      <cds-code-snippet type="multi" maxCollapsedNumberOfRows="5">
+        ${multiLong}
+      </cds-code-snippet>
+    `);
+
+    await el.updateComplete;
+    expect(el.maxCollapsedNumberOfRows).to.equal(5);
+  });
+
+  it('should apply maxCollapsedNumberOfRows as max-height on the snippet container when collapsed', async () => {
+    const rows = 5;
+    const el = await fixture(html`
+      <cds-code-snippet type="multi" maxCollapsedNumberOfRows="${rows}">
+        ${multiLong}
+      </cds-code-snippet>
+    `);
+
+    await el.updateComplete;
+
+    const container = el.shadowRoot.querySelector('.cds--snippet-container');
+    expect(container.style.maxHeight).to.equal(`${rows * rowHeight}px`);
+  });
+
+  it('should apply minCollapsedNumberOfRows as min-height on the snippet container when collapsed', async () => {
+    const rows = 3;
+    const el = await fixture(html`
+      <cds-code-snippet type="multi" minCollapsedNumberOfRows="${rows}">
+        ${multiLong}
+      </cds-code-snippet>
+    `);
+
+    await el.updateComplete;
+
+    const container = el.shadowRoot.querySelector('.cds--snippet-container');
+    expect(container.style.minHeight).to.equal(`${rows * rowHeight}px`);
+  });
+
+  it('should apply maxExpandedNumberOfRows as max-height on the snippet container when expanded', async () => {
+    const rows = 20;
+    const el = await fixture(html`
+      <cds-code-snippet
+        type="multi"
+        maxCollapsedNumberOfRows="5"
+        maxExpandedNumberOfRows="${rows}">
+        ${multiLong}
+      </cds-code-snippet>
+    `);
+
+    await el.updateComplete;
+
+    // ResizeObserver never fires with real dimensions in a headless environment,
+    // so _shouldShowMoreLessBtn stays false and the show-more button is not
+    // rendered. Drive the expanded state directly to test the style application.
+    el._shouldShowMoreLessBtn = true;
+    el._expandedCode = true;
+    el.requestUpdate();
+    await el.updateComplete;
+
+    const container = el.shadowRoot.querySelector('.cds--snippet-container');
+    expect(container.style.maxHeight).to.equal(`${rows * rowHeight}px`);
+  });
+
+  it('should apply minExpandedNumberOfRows as min-height on the snippet container when expanded', async () => {
+    const rows = 10;
+    const el = await fixture(html`
+      <cds-code-snippet
+        type="multi"
+        maxCollapsedNumberOfRows="5"
+        minExpandedNumberOfRows="${rows}">
+        ${multiLong}
+      </cds-code-snippet>
+    `);
+
+    await el.updateComplete;
+
+    // ResizeObserver never fires with real dimensions in a headless environment,
+    // so _shouldShowMoreLessBtn stays false and the show-more button is not
+    // rendered. Drive the expanded state directly to test the style application.
+    el._shouldShowMoreLessBtn = true;
+    el._expandedCode = true;
+    el.requestUpdate();
+    await el.updateComplete;
+
+    const container = el.shadowRoot.querySelector('.cds--snippet-container');
+    expect(container.style.minHeight).to.equal(`${rows * rowHeight}px`);
+  });
+
+  it('should not apply max-height when maxExpandedNumberOfRows is 0 (expanded)', async () => {
+    const el = await fixture(html`
+      <cds-code-snippet
+        type="multi"
+        maxCollapsedNumberOfRows="5"
+        maxExpandedNumberOfRows="0">
+        ${multiLong}
+      </cds-code-snippet>
+    `);
+
+    await el.updateComplete;
+
+    // ResizeObserver never fires with real dimensions in a headless environment,
+    // so _shouldShowMoreLessBtn stays false and the show-more button is not
+    // rendered. Drive the expanded state directly to test the style application.
+    el._shouldShowMoreLessBtn = true;
+    el._expandedCode = true;
+    el.requestUpdate();
+    await el.updateComplete;
+
+    const container = el.shadowRoot.querySelector('.cds--snippet-container');
+    expect(container.style.maxHeight).to.equal('');
+  });
+
+  it('should not apply max-height or min-height for non-multi snippet types', async () => {
+    const el = await fixture(html`
+      <cds-code-snippet
+        type="single"
+        maxCollapsedNumberOfRows="5"
+        minCollapsedNumberOfRows="2">
+        ${single}
+      </cds-code-snippet>
+    `);
+
+    await el.updateComplete;
+
+    const container = el.shadowRoot.querySelector('.cds--snippet-container');
+    expect(container.style.maxHeight).to.equal('');
+    expect(container.style.minHeight).to.equal('');
   });
 });

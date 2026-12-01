@@ -6,6 +6,7 @@
  */
 
 import { html } from 'lit';
+import { ref } from 'lit/directives/ref.js';
 // Below path will be there when an application installs `@carbon/web-components` package.
 // In our dev env, we auto-generate the file and re-map below path to to point to the generated file.
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- https://github.com/carbon-design-system/carbon/issues/20452
@@ -16,6 +17,9 @@ import { iconLoader } from '../../globals/internal/icon-loader';
 import styles from './tooltip-story.scss?lit';
 import OverflowMenuVertical16 from '@carbon/icons/es/overflow-menu--vertical/16.js';
 import '../button';
+
+const autoAlignStoryContainerStyle =
+  'display: grid; place-items: center; width: 200vw; min-width: 1200px; height: 200vh; min-height: 1200px;';
 
 const defaultArgs = {
   align: POPOVER_ALIGNMENT.TOP,
@@ -49,7 +53,7 @@ const controls = {
   closeOnActivation: {
     control: 'boolean',
     description:
-      'Determines wether the tooltip should close when inner content is activated (click, Enter or Space)',
+      'Controls whether the tooltip closes on a click or when Enter, Space, or Escape is pressed.',
   },
   defaultOpen: {
     control: 'boolean',
@@ -74,6 +78,14 @@ const controls = {
     description:
       'Specify the duration in milliseconds to delay before hiding the tooltip',
   },
+};
+
+const scrollIntoCenter = (el?: Element) => {
+  if (el) {
+    requestAnimationFrame(() =>
+      el.scrollIntoView({ block: 'center', inline: 'center' })
+    );
+  }
 };
 
 export const Default = {
@@ -189,30 +201,21 @@ export const ExperimentalAutoAlign = {
     enterDelayMs,
     leaveDelayMs,
   }) => {
-    requestAnimationFrame(() => {
-      document.querySelector('cds-tooltip')?.scrollIntoView({
-        block: 'center',
-        inline: 'center',
-      });
-    });
     return html`
-      <div style="width: 5000px; height: 5000px;">
-        <div
-          style="position: absolute; top: 2500px;
-          left: 2500px; padding-right: 2500px;">
-          <cds-tooltip
-            ?defaultOpen=${defaultOpen}
-            .dropShadow=${dropShadow}
-            autoalign
-            enter-delay-ms=${enterDelayMs}
-            leave-delay-ms=${leaveDelayMs}
-            ?closeOnActivation=${closeOnActivation}>
-            <cds-button role="button" aria-labelledby="content">
-              This button has a tooltip
-            </cds-button>
-            <cds-tooltip-content id="content">${label}</cds-tooltip-content>
-          </cds-tooltip>
-        </div>
+      <div style="${autoAlignStoryContainerStyle}">
+        <cds-tooltip
+          ${ref(scrollIntoCenter)}
+          ?defaultOpen=${defaultOpen}
+          .dropShadow=${dropShadow}
+          autoalign
+          enter-delay-ms=${enterDelayMs}
+          leave-delay-ms=${leaveDelayMs}
+          ?closeOnActivation=${closeOnActivation}>
+          <cds-button role="button" aria-labelledby="content">
+            This button has a tooltip
+          </cds-button>
+          <cds-tooltip-content id="content">${label}</cds-tooltip-content>
+        </cds-tooltip>
       </div>
     `;
   },

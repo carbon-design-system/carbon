@@ -6,8 +6,11 @@
  */
 
 import { reporter } from '@carbon/cli-reporter';
-import { exec } from 'child-process-promise';
+import { exec as execCallback } from 'node:child_process';
+import { promisify } from 'node:util';
 import { workspace } from '../workspace.js';
+
+const exec = promisify(execCallback);
 
 async function check(args, env) {
   reporter.info('Running checks in CI...');
@@ -19,6 +22,7 @@ async function check(args, env) {
   const tasks = [
     `yarn carbon-cli check --ignore '**/@(node_modules|examples|components|react|fixtures|compat)/**' 'packages/**/*.scss'`,
     `cross-env BABEL_ENV=test yarn test --ci --maxWorkers 2 --reporters=default --reporters=jest-junit`,
+    `yarn test:scss-generator --ci --reporters=default --reporters=jest-junit`,
     `cross-env BABEL_ENV=test yarn test:e2e --ci --maxWorkers 2 --reporters=default --reporters=jest-junit`,
   ];
 

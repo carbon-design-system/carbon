@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2018, 2023
+ * Copyright IBM Corp. 2018, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
@@ -10,6 +10,7 @@
 'use strict';
 
 const { SassRenderer } = require('@carbon/test-utils/scss');
+const postcss = require('postcss');
 
 const { render } = SassRenderer.create(__dirname);
 
@@ -43,5 +44,56 @@ describe('scss/components/accordion', () => {
       $_: get('direction', accordion.$flex-direction);
     `);
     expect(unwrap('direction')).toBe('row');
+  });
+
+  test('hover styles are only applied on devices that support hover', async () => {
+    const { result } = await render(`
+      @use '../accordion';
+    `);
+    const stylesheet = postcss.parse(result.css.toString());
+
+    function getAccordionHoverSelectors(rules, media = []) {
+      return rules.flatMap((rule) => {
+        if (rule.type === 'atrule' && rule.name === 'media') {
+          return getAccordionHoverSelectors(rule.nodes, [
+            ...media,
+            rule.params,
+          ]);
+        }
+
+        if (rule.type !== 'rule') {
+          return [];
+        }
+
+        return rule.selectors
+          .filter((selector) => {
+            return (
+              selector.includes('.cds--accordion') &&
+              selector.includes(':hover')
+            );
+          })
+          .map((selector) => {
+            return { media, selector };
+          });
+      });
+    }
+
+    const hoverSelectors = getAccordionHoverSelectors(stylesheet.nodes);
+
+    expect(hoverSelectors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          media: expect.arrayContaining([
+            expect.stringContaining('(any-hover: hover)'),
+          ]),
+          selector: expect.stringContaining('.cds--accordion__heading:hover'),
+        }),
+      ])
+    );
+    expect(
+      hoverSelectors.every(({ media }) => {
+        return media.some((query) => query.includes('(any-hover: hover)'));
+      })
+    ).toBe(true);
   });
 });

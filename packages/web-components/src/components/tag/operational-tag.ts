@@ -6,13 +6,13 @@
  */
 
 import { html, LitElement } from 'lit';
-import { property, state } from 'lit/decorators.js';
+import { property, query, state } from 'lit/decorators.js';
 import { prefix } from '../../globals/settings';
 import FocusMixin from '../../globals/mixins/focus';
 import HostListener from '../../globals/decorators/host-listener';
 import HostListenerMixin from '../../globals/mixins/host-listener';
 import { TAG_SIZE, TAG_TYPE } from './defs';
-import './tag';
+import CDSTag from './tag';
 import '../tooltip/index';
 import styles from './tag.scss?lit';
 import { carbonElement as customElement } from '../../globals/decorators/carbon-element';
@@ -29,6 +29,9 @@ export { TAG_SIZE, TAG_TYPE };
  */
 @customElement(`${prefix}-operational-tag`)
 class CDSOperationalTag extends HostListenerMixin(FocusMixin(LitElement)) {
+  @query(`${prefix}-tag`)
+  private _tag!: CDSTag;
+
   /**
    * Custom events to be triggered
    *
@@ -122,12 +125,24 @@ class CDSOperationalTag extends HostListenerMixin(FocusMixin(LitElement)) {
   @state()
   _hasEllipsisApplied = false;
 
+  /**
+   * `true` if there is a custom icon.
+   */
+  @state()
+  protected _hasCustomIcon = false;
+
+  /**
+   * Handles `slotchange` event.
+   */
+  protected _handleIconSlotChange({ target }: Event) {
+    this._hasCustomIcon =
+      (target as HTMLSlotElement).assignedNodes().length > 0;
+  }
+
   async updated() {
     await this.updateComplete;
 
-    const textContainer = this.shadowRoot
-      ?.querySelector(`${prefix}-tag`)
-      ?.shadowRoot?.querySelector(`.${prefix}--tag__label`);
+    const textContainer = this._tag?._textContainer;
     if (!textContainer) return;
 
     const hasEllipsis = textContainer.scrollWidth > textContainer.clientWidth;
@@ -142,10 +157,22 @@ class CDSOperationalTag extends HostListenerMixin(FocusMixin(LitElement)) {
       size,
       text,
       type,
+      _handleIconSlotChange: handleIconSlotChange,
+      _hasCustomIcon: hasCustomIcon,
       _hasEllipsisApplied: hasEllipsisApplied,
     } = this;
 
-    return html` ${hasEllipsisApplied
+    const icon = html`<slot
+      name="icon"
+      slot="icon"
+      @slotchange="${handleIconSlotChange}"></slot>`;
+    const iconDetector = html`<slot
+      hidden
+      name="icon"
+      @slotchange="${handleIconSlotChange}"></slot>`;
+
+    return html`${hasCustomIcon ? null : iconDetector}
+    ${hasEllipsisApplied
       ? html` <cds-tooltip
           align="bottom"
           keyboard-only
@@ -157,8 +184,7 @@ class CDSOperationalTag extends HostListenerMixin(FocusMixin(LitElement)) {
             size="${size}"
             ?disabled="${disabled}"
             type="${type}">
-            <slot name="icon" slot="icon"></slot>
-            ${text}
+            ${hasCustomIcon ? icon : null} ${text}
             <slot name="decorator" slot="decorator"></slot>
             <slot name="ai-label" slot="ai-label"></slot>
             <slot name="slug" slot="slug"></slot>
@@ -172,8 +198,7 @@ class CDSOperationalTag extends HostListenerMixin(FocusMixin(LitElement)) {
             size="${size}"
             ?disabled="${disabled}"
             type="${type}">
-            <slot name="icon" slot="icon"></slot>
-            ${text}
+            ${hasCustomIcon ? icon : null} ${text}
             <slot name="decorator" slot="decorator"></slot>
             <slot name="ai-label" slot="ai-label"></slot>
             <slot name="slug" slot="slug"></slot>

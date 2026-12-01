@@ -1,3 +1,9 @@
+<!--
+  Purpose: This is the contributor-facing entry point for finding work and
+  understanding how to participate. Keep issue search links aligned with the
+  repository's current issue fields and labels.
+-->
+
 # Contributing
 
 ## Our contribution model
@@ -82,7 +88,7 @@ Issues help us track work and streamline the contribution process.
 Looking for a good starting point? Try these:
 
 - [Good first issues 👋](https://github.com/carbon-design-system/carbon/issues?q=label%3A%22good%20first%20issue%20%F0%9F%91%8B%22)
-- [Low severity bugs 🐛](https://github.com/carbon-design-system/carbon/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22severity%3A%203%22%20OR%20label%3A%22severity%3A%204%22)
+- [Medium and low severity bugs 🐛](https://github.com/carbon-design-system/carbon/issues?q=is%3Aissue%20state%3Aopen%20type%3ABug%20field.severity%3AMedium%2CLow)
 
 For something more advanced, the
 [enhancements that need a community contribution](https://github.com/carbon-design-system/carbon/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22needs%3A%20community%20contribution%22%20label%3A%22type%3A%20enhancement%20%F0%9F%92%A1%22)
@@ -95,7 +101,7 @@ organized and separate from the main codebase. This makes it easier to manage
 your changes and submit them as a pull request (PR) later.
 
 ```sh
-git pull origin main
+git pull upstream main
 git checkout -b <your_branch_name>
 ```
 
@@ -130,11 +136,16 @@ yarn storybook
 > to find the correct command.
 
 Once the development server is running, you can edit the source code or create
-new components. The system automatically bundles your changes. Visit
-http://localhost:3000 to see your changes live.
+new components. The system automatically bundles your changes. For the React
+example above, visit http://localhost:3011 to see your changes live.
 
 Refer to the [developer handbook](../docs/developer-handbook.md#coding-style)
 for guidance on coding style (e.g., naming conventions, file structure).
+
+#### Document v12 migration impact
+
+For contributions that affect v12 behavior, follow the
+[required v12 migration documentation](../docs/working-with-v12.md#required-v12-migration-documentation).
 
 #### Test
 
@@ -148,31 +159,21 @@ yarn test
 For detailed testing information, see the
 [style guide](../docs/style.md#testing).
 
-#### Add yourself to the contributor list
-
-To ensure you are recognized for your contributions, add yourself to the
-Contributors table in the [README](../README.md#contributors) by running the
-following commands:
-
-```sh
-yarn all-contributors add <your_github_username> <contribution>
-yarn all-contributors generate
-```
-
-Visit https://allcontributors.org/docs/en/cli/usage#all-contributors-add for
-more details.
-
 #### Create a pull request
 
 When you're ready to submit your changes for review, commit and push your
 branch. Use a descriptive commit message that follows the conventions in our
 [developer handbook](../docs/developer-handbook.md#commit-conventions).
 
+Before opening a PR, follow the
+[pull request review guide](../docs/guides/reviewing-pull-requests.md) and fill
+out the [pull request template](./PULL_REQUEST_TEMPLATE.md).
+
 Then, create a PR to the main Carbon repo by following GitHub's
 [guide to creating a pull request from a fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request-from-a-fork).
 
 See
-[How to write the perfect pull request](https://github.com/blog/1943-how-to-write-the-perfect-pull-request)
+[How to write the perfect pull request](https://github.blog/developer-skills/github/how-to-write-the-perfect-pull-request/)
 for tips on writing a good PR description.
 
 Before a PR is merged, make sure the required reviews are complete:
@@ -230,13 +231,15 @@ on GitHub. Sign up on https://github.com.
   practices.
 - **Design:** Contribute visual assets, UX interactions, motion design, Figma
   kit fixes, and more.
-- **Content:** Whether updating docs or adding new
-  [patterns](https://carbondesignsystem.com/patterns/overview/), anyone can
-  contribute to our contributions to our
-  [website content](https://github.com/carbon-design-system/carbon-website).
-  - **Research:** If you have findings to improve the Carbon user experience,
-    share them — ideally with supporting design and development details in a
-    GitHub issue and subsequent PR.
+- **Content:** If you want to contribute content for the
+  [Carbon website](https://www.carbondesignsystem.com), such as
+  [patterns](https://www.carbondesignsystem.com/building-blocks/core/patterns/overview),
+  please see our
+  [contact page](https://www.carbondesignsystem.com/support/contact-us) for more
+  information.
+- **Research:** If you have findings to improve the Carbon user experience,
+  share them — ideally with supporting design and development details in a
+  GitHub issue and subsequent PR.
 
 ### How else can I contribute?
 
@@ -244,9 +247,9 @@ Great question! You can contribute without directly creating or maintaining
 assets:
 
 - **Join our community:**
-  - _For IBMers_: Join our internal Slack channels like `#carbon-react`,
-    `#carbon-web-components`, `#carbon-design-system`, `#carbon-ng`,
-    `#carbon-vue`, and `#carbon-announcements`.
+  - _For IBMers_: Join our internal Slack channel `#carbon-design-system` for
+    questions about Carbon components and design. Other community channels
+    include `#carbon-ng`, `#carbon-vue`, and `#carbon-announcements`.
   - _For everyone else_: Join our
     [Discord server](https://discord.gg/J7JEUEkTRX) to engage with maintainers,
     ask questions, and stay in the loop.

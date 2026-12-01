@@ -15,6 +15,7 @@ import WarningAltFilled16 from '@carbon/icons/es/warning--alt--filled/16.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import FormMixin from '../../globals/mixins/form';
 import { filter } from '../../globals/internal/collection-helpers';
+import { uniqueId } from '../../globals/internal/unique-id';
 import { INPUT_SIZE } from '../text-input/text-input';
 import { iconLoader } from '../../globals/internal/icon-loader';
 import styles from './select.scss?lit';
@@ -51,6 +52,16 @@ class CDSSelect extends FormMixin(LitElement) {
     .slice(2)}`;
 
   /**
+   * The ID of the helper text, referenced by `aria-describedby`.
+   */
+  private _helperTextId = uniqueId('select-helper-text');
+
+  /**
+   * The ID of the invalid or warning message, referenced by `aria-describedby`.
+   */
+  private _errorTextId = uniqueId('select-error-text');
+
+  /**
    * The select box.
    */
   @query('select')
@@ -61,6 +72,18 @@ class CDSSelect extends FormMixin(LitElement) {
    */
   @queryAll(`.${prefix}--select-option[selected]`)
   private _selectedOptionNodes!: HTMLOptionElement[];
+
+  /**
+   * The `<slot>` element for the AI label in the shadow DOM.
+   */
+  @query("slot[name='ai-label']")
+  private _slotAILabelNode!: HTMLSlotElement;
+
+  /**
+   * The `<slot>` element for the slug in the shadow DOM.
+   */
+  @query("slot[name='slug']")
+  private _slotSlugNode!: HTMLSlotElement;
 
   /**
    * Specify whether the textarea is fluid or not
@@ -378,7 +401,7 @@ class CDSSelect extends FormMixin(LitElement) {
       }
     }
 
-    const label = this.shadowRoot?.querySelector("slot[name='ai-label']");
+    const label = this._slotAILabelNode;
 
     if (label) {
       if ((label as HTMLSlotElement).assignedNodes()?.length) {
@@ -392,12 +415,10 @@ class CDSSelect extends FormMixin(LitElement) {
         this.querySelector(`${prefix}-ai-label`)?.hasAttribute('revert-active')
       );
     } else {
-      this.shadowRoot
-        ?.querySelector("slot[name='slug']")
-        ?.classList.toggle(
-          `${prefix}--slug--revert`,
-          this.querySelector(`${prefix}-slug`)?.hasAttribute('revert-active')
-        );
+      this._slotSlugNode?.classList.toggle(
+        `${prefix}--slug--revert`,
+        this.querySelector(`${prefix}-slug`)?.hasAttribute('revert-active')
+      );
     }
   }
 
@@ -428,7 +449,7 @@ class CDSSelect extends FormMixin(LitElement) {
       invalid: boolean;
       warn: boolean;
     } = {
-      disabled: !readonly && disabled,
+      disabled: disabled,
       invalid: !readonly && !disabled && invalid,
       warn: !readonly && !invalid && !disabled && warn,
     };
@@ -451,7 +472,7 @@ class CDSSelect extends FormMixin(LitElement) {
 
     const supplementalText = helperText
       ? html`
-          <div id="helper-text" class="${helperTextClasses}">
+          <div id="${this._helperTextId}" class="${helperTextClasses}">
             <slot name="helper-text"> ${helperText} </slot>
           </div>
         `
@@ -459,16 +480,18 @@ class CDSSelect extends FormMixin(LitElement) {
 
     const errorText =
       normalizedProps.invalid || normalizedProps.warn
-        ? html` <div id="error-text" class="${prefix}--form-requirement">
+        ? html` <div
+            id="${this._errorTextId}"
+            class="${prefix}--form-requirement">
             ${normalizedProps.invalid ? invalidText : warnText}
           </div>`
         : null;
 
     let describedBy: string | undefined;
     if (normalizedProps.invalid || normalizedProps.warn) {
-      describedBy = 'error-text';
+      describedBy = this._errorTextId;
     } else if (helperText) {
-      describedBy = 'helper-text';
+      describedBy = this._helperTextId;
     }
 
     const input = html`
@@ -477,7 +500,7 @@ class CDSSelect extends FormMixin(LitElement) {
         class="${inputClasses}"
         ?disabled="${disabled}"
         title="${value}"
-        aria-readonly="${String(readonly)}"
+        aria-readonly="${ifDefined(readonly && !disabled ? 'true' : undefined)}"
         aria-invalid="${String(normalizedProps.invalid)}"
         aria-describedby="${ifDefined(describedBy)}"
         @input="${handleInput}">

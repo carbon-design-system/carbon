@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2019, 2024
+ * Copyright IBM Corp. 2019, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
@@ -8,6 +8,7 @@
 import { html } from 'lit';
 import { TABLE_SIZE } from '../table';
 import '../index';
+import '../../link/index';
 import storyDocs from './data-table.mdx';
 
 const sizes = {
@@ -147,8 +148,27 @@ export const Default = {
 };
 
 export const WithRadioSelection = {
-  render: () => html`
-    <cds-table is-selectable with-header radio>
+  args: { radio: true },
+  argTypes: {
+    radio: { table: { readonly: true } },
+  },
+  render: ({
+    isSortable,
+    locale,
+    radio,
+    size,
+    useStaticWidth,
+    useZebraStyles,
+  }) => html`
+    <cds-table
+      is-selectable
+      with-header
+      ?is-sortable=${isSortable}
+      locale="${locale}"
+      ?radio=${radio}
+      size="${size}"
+      ?use-static-width=${useStaticWidth}
+      ?use-zebra-styles=${useZebraStyles}>
       <cds-table-header-title slot="title">DataTable</cds-table-header-title>
       <cds-table-header-description slot="description"
         >With selection</cds-table-header-description
@@ -223,8 +243,25 @@ export const WithRadioSelection = {
 };
 
 export const WithSelectionAndSorting = {
-  render: () => html`
-    <cds-table is-sortable>
+  args: { isSortable: true },
+  argTypes: {
+    isSortable: { table: { readonly: true } },
+  },
+  render: ({
+    isSortable,
+    locale,
+    radio,
+    size,
+    useStaticWidth,
+    useZebraStyles,
+  }) => html`
+    <cds-table
+      ?is-sortable=${isSortable}
+      locale="${locale}"
+      ?radio=${radio}
+      size="${size}"
+      ?use-static-width=${useStaticWidth}
+      ?use-zebra-styles=${useZebraStyles}>
       <cds-table-header-title slot="title">DataTable</cds-table-header-title>
       <cds-table-header-description slot="description"
         >With selection</cds-table-header-description
@@ -300,6 +337,8 @@ export const WithSelectionAndSorting = {
 
 const meta = {
   title: 'Components/DataTable/Selection',
+  args: defaultArgs,
+  argTypes: controls,
   parameters: {
     docs: {
       page: storyDocs,

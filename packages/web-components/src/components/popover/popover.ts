@@ -13,11 +13,13 @@ import { prefix } from '../../globals/settings';
 import styles from './popover.scss?lit';
 import CDSPopoverContent from './popover-content';
 import HostListener from '../../globals/decorators/host-listener';
+import AutoAlignMixin from '../../globals/mixins/auto-align';
 import HostListenerMixin from '../../globals/mixins/host-listener';
 import FloatingUIController from '../../globals/controllers/floating-controller';
 import { POPOVER_BACKGROUND_TOKEN } from './defs';
 import type { Boundary, Rect } from '@floating-ui/dom';
 import { deepShadowContains } from '../../globals/internal/deep-shadow-contains';
+import { isFeatureFlagEnabled } from '../feature-flags';
 
 /**
  * Popover.
@@ -27,7 +29,7 @@ import { deepShadowContains } from '../../globals/internal/deep-shadow-contains'
  * @fires cds-popover-closed when the popover closes via focusout/outsideclick
  */
 @customElement(`${prefix}-popover`)
-class CDSPopover extends HostListenerMixin(LitElement) {
+class CDSPopover extends AutoAlignMixin(HostListenerMixin(LitElement)) {
   /**
    * Create popover controller instance
    */
@@ -63,16 +65,31 @@ class CDSPopover extends HostListenerMixin(LitElement) {
   alignmentAxisOffset?: number;
 
   /**
-   * Specify whether a auto align functionality should be applied
+   * Specify whether auto-align is enabled. Defaults to `true` when
+   * `enable-v12-autoalign` is enabled, and to `false` otherwise.
    */
   @property({ type: Boolean, reflect: true })
-  autoalign = false;
+  autoalign?: boolean;
 
   /**
+   * @deprecated This prop has been deprecated and will be
+   * removed in the next major release of Carbon.
+   *
    * Specify whether a caret should be rendered
    */
   @property({ type: Boolean, reflect: true })
   caret = true;
+
+  /**
+   * v12 removes the caret from the popover and everything built on top of it,
+   * so the `caret` property no longer has an effect once the
+   * `enable-v12-release` feature flag is enabled.
+   */
+  protected get _caret() {
+    return isFeatureFlagEnabled('enable-v12-release', this)
+      ? false
+      : this.caret;
+  }
 
   /**
    * Specify whether a dropShadow should be rendered
@@ -149,6 +166,62 @@ class CDSPopover extends HostListenerMixin(LitElement) {
       this._tabKeyPressed = true;
     } else {
       this._tabKeyPressed = false;
+    }
+
+    if (event.key === 'Escape') {
+      if (event.defaultPrevented) {
+        return;
+      }
+
+      // Esc should only close the popover if focus is inside the popover content
+      const selectorPopoverContent = (this.constructor as typeof CDSPopover)
+        .selectorPopoverContent;
+
+      const parentPopoverContent = event
+        .composedPath()
+        .find(
+          (node) =>
+            node instanceof Element && node.matches(selectorPopoverContent)
+        );
+
+      if (parentPopoverContent !== this.querySelector(selectorPopoverContent)) {
+        return;
+      }
+
+      if (
+        this.dispatchEvent(
+          new CustomEvent(
+            (this.constructor as typeof CDSPopover).eventBeforeClose,
+            {
+              bubbles: true,
+              cancelable: true,
+              composed: true,
+              detail: {
+                triggeredBy: event.target,
+              },
+            }
+          )
+        )
+      ) {
+        this.open = false;
+        this.dispatchEvent(
+          new CustomEvent(
+            (this.constructor as typeof CDSPopover).eventOnClose,
+            {
+              bubbles: true,
+              composed: true,
+            }
+          )
+        );
+
+        // return focus to the trigger
+        const trigger = this._triggerSlotNode.assignedElements({
+          flatten: true,
+        })[0];
+        if (trigger instanceof HTMLElement) {
+          trigger.focus();
+        }
+      }
     }
   }
 
@@ -259,6 +332,7 @@ class CDSPopover extends HostListenerMixin(LitElement) {
 
   disconnectedCallback() {
     document.removeEventListener('click', this._handleOutsideClick);
+    super.disconnectedCallback();
   }
 
   /**
@@ -331,7 +405,7 @@ class CDSPopover extends HostListenerMixin(LitElement) {
       };
     }
 
-    // Fallback for browsers not suporting Visual Viewport API
+    // Fallback for browsers not supporting Visual Viewport API
     return {
       x: 0,
       y: 0,
@@ -354,7 +428,8 @@ class CDSPopover extends HostListenerMixin(LitElement) {
       'backgroundToken',
     ].forEach((name) => {
       if (changedProperties.has(name)) {
-        const { [name as keyof CDSPopover]: value } = this;
+        const value =
+          name === 'caret' ? this._caret : this[name as keyof CDSPopover];
         if (this.querySelector(selectorPopoverContent) as CDSPopoverContent) {
           (this.querySelector(selectorPopoverContent) as CDSPopoverContent)[
             name
@@ -365,7 +440,12 @@ class CDSPopover extends HostListenerMixin(LitElement) {
 
     if (this.autoalign && this.open) {
       // auto align functionality with @floating-ui/dom library
-      const button = this._triggerSlotNode.assignedElements()[0];
+      // `flatten` resolves a forwarded `<slot>` (e.g. `cds-coachmark` re-slots
+      // its trigger) to the real element.
+      const button = this._triggerSlotNode.assignedElements({
+        flatten: true,
+      })[0];
+
       const content = this._contentSlotNode.assignedElements()[0];
 
       const tooltip = content?.shadowRoot?.querySelector(
@@ -380,14 +460,18 @@ class CDSPopover extends HostListenerMixin(LitElement) {
           trigger: button as HTMLElement,
           target: tooltip as HTMLElement,
           arrowElement:
-            this.caret && arrowElement
+            this._caret && arrowElement
               ? (arrowElement as HTMLElement)
               : undefined,
-          caret: this.caret,
+          caret: this._caret,
           flipArguments: { fallbackAxisSideDirection: 'start' },
           alignment: this.align,
           open: this.open,
           alignmentAxisOffset: this.alignmentAxisOffset,
+          mainAxisOffset:
+            this.tabTip && isFeatureFlagEnabled('enable-v12-release', this)
+              ? 4
+              : undefined,
           autoAlignBoundary: this._resolveAutoAlignBoundary(),
           isTabTip: this.tabTip,
         });
@@ -427,7 +511,7 @@ class CDSPopover extends HostListenerMixin(LitElement) {
 
     const classes = classMap({
       [`${prefix}--popover-container`]: true,
-      [`${prefix}--popover--caret`]: this.caret,
+      [`${prefix}--popover--caret`]: this._caret,
       [`${prefix}--popover--drop-shadow`]: dropShadow,
       [`${prefix}--popover--border`]: border,
       [`${prefix}--popover--high-contrast`]: highContrast,

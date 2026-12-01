@@ -12,8 +12,6 @@ import Downshift, {
   useMultipleSelection,
   type UseComboboxProps,
   type UseMultipleSelectionProps,
-  UseComboboxInterface,
-  UseComboboxStateChangeTypes,
   UseMultipleSelectionInterface,
 } from 'downshift';
 import isEqual from 'react-fast-compare';
@@ -27,6 +25,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  type FocusEvent,
   type ForwardedRef,
   type KeyboardEvent,
   type MouseEvent,
@@ -66,10 +65,17 @@ import {
 } from '@floating-ui/react';
 import type { TranslateWithId } from '../../types/common';
 import { AILabel } from '../AILabel';
-import { defaultItemToString, isComponentElement } from '../../internal';
+import {
+  defaultItemToString,
+  isComponentElement,
+  isItemDisabled,
+} from '../../internal';
 import { hasHelperText } from '../../internal/hasHelperText';
 import { useNormalizedInputProps } from '../../internal/useNormalizedInputProps';
 import useIsomorphicEffect from '../../internal/useIsomorphicEffect';
+import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
+import { useFeatureFlag } from '../FeatureFlags';
+import { useAutoAlign } from '../../internal/useAutoAlign';
 
 const {
   InputBlur,
@@ -85,9 +91,8 @@ const {
   InputChange,
   InputKeyDownEscape,
   FunctionSetHighlightedIndex,
-} = useCombobox.stateChangeTypes as UseComboboxInterface['stateChangeTypes'] & {
-  ToggleButtonClick: UseComboboxStateChangeTypes.ToggleButtonClick;
-};
+  FunctionSetInputValue,
+} = useCombobox.stateChangeTypes;
 
 const {
   SelectedItemKeyDownBackspace,
@@ -241,8 +246,7 @@ export interface FilterableMultiSelectProps<ItemType>
   onChange?(changes: { selectedItems: ItemType[] }): void;
 
   /**
-   * A utility for this controlled component
-   * to communicate to the currently typed input.
+   * Called whenever the input value changes.
    */
   onInputValueChange?: UseComboboxProps<ItemType>['onInputValueChange'];
 
@@ -329,7 +333,7 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
   ItemType,
 >(
   {
-    autoAlign = false,
+    autoAlign: autoAlignProp,
     className: containerClassName,
     clearSelectionDescription = 'Total items selected: ',
     clearSelectionText = 'To clear selection, press Delete or Backspace',
@@ -371,8 +375,10 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
   }: FilterableMultiSelectProps<ItemType>,
   ref: ForwardedRef<HTMLDivElement>
 ) {
+  const autoAlign = useAutoAlign(autoAlignProp);
   const { isFluid } = useContext(FormContext);
   const isFirstRender = useRef(true);
+  const labelRef = useRef<HTMLLabelElement>(null);
   const [isOpen, setIsOpen] = useState<boolean>(!!open);
   const [inputValue, setInputValue] = useState<string>('');
   const [topItems, setTopItems] = useState<ItemType[]>(
@@ -391,6 +397,8 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
   );
   const selectAll = filteredItems.some(isSelectAllItem);
 
+  const enableV12Release = useFeatureFlag('enable-v12-release');
+
   const {
     selectedItems: controlledSelectedItems,
     onItemChange,
@@ -407,8 +415,7 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
 
   const selectAllStatus = useMemo(() => {
     const selectable = nonSelectAllItems.filter(
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- https://github.com/carbon-design-system/carbon/issues/20452
-      (item) => !(item as any).disabled
+      (item) => !isItemDisabled(item)
     );
 
     const nonSelectedCount = selectable.filter(
@@ -423,8 +430,9 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
   }, [controlledSelectedItems, nonSelectAllItems]);
 
   const handleSelectAllClick = useCallback(() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- https://github.com/carbon-design-system/carbon/issues/20452
-    const selectable = nonSelectAllItems.filter((i) => !(i as any).disabled);
+    const selectable = nonSelectAllItems.filter(
+      (item) => !isItemDisabled(item)
+    );
     const { checked, indeterminate } = selectAllStatus;
 
     // clear all options if select-all state is checked or indeterminate
@@ -459,9 +467,10 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
           middleware: [
             flip({ crossAxis: false }),
             floatingSize({
-              apply({ rects, elements }) {
+              apply({ availableHeight, rects, elements }) {
                 Object.assign(elements.floating.style, {
                   width: `${rects.reference.width}px`,
+                  maxHeight: `${availableHeight}px`,
                 });
               },
             }),
@@ -484,9 +493,11 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
         }
       });
     }
-  }, [autoAlign, floatingStyles, refs.floating, middlewareData, open]);
+  }, [autoAlign, floatingStyles, refs.floating, middlewareData]);
 
   const textInput = useRef<HTMLInputElement>(null);
+  const clearInputButton = useRef<HTMLButtonElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const filterableMultiSelectInstanceId = useId();
 
   const prefix = usePrefix();
@@ -500,8 +511,7 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
     const selectAllItem = items.find(isSelectAllItem);
 
     const selectableRealItems = nonSelectAllItems.filter(
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- https://github.com/carbon-design-system/carbon/issues/20452
-      (item) => !(item as any).disabled
+      (item) => !isItemDisabled(item)
     );
 
     // Sort only non-select-all items, select-all item must stay at the top
@@ -571,10 +581,12 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
   const helperId = !hasHelper
     ? undefined
     : `filterablemultiselect-helper-text-${filterableMultiSelectInstanceId}`;
-  const labelId = `${id}-label`;
+  const instanceId = `${id}-${filterableMultiSelectInstanceId}`;
+  const labelId = `${instanceId}-label`;
   const titleClasses = cx({
     [`${prefix}--label`]: true,
     [`${prefix}--label--disabled`]: disabled,
+    [`${prefix}--label--readonly`]: readOnly && !disabled,
     [`${prefix}--visually-hidden`]: hideLabel,
   });
   const helperClasses = cx({
@@ -591,8 +603,13 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
       {helperText}
     </div>
   );
-  const menuId = `${id}__menu`;
-  const inputId = `${id}-input`;
+  const menuId = `${instanceId}__menu`;
+  const inputId = `${instanceId}-input`;
+  const legacyMenuId = `${id}__menu`;
+  const inputAriaControls =
+    inputProps?.['aria-controls'] === legacyMenuId
+      ? menuId
+      : inputProps?.['aria-controls'];
 
   useEffect(() => {
     if (!isOpen) {
@@ -632,9 +649,7 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
 
       if (!(target instanceof Node)) return;
 
-      const wrapper = document
-        .getElementById(id)
-        ?.closest(`.${prefix}--multi-select__wrapper`);
+      const wrapper = wrapperRef.current;
 
       // If click is outside our component and menu is open or input is focused
       if (wrapper && !wrapper.contains(target)) {
@@ -653,7 +668,6 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-    // eslint-disable-next-line  react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
   }, [isOpen, inputFocused]);
 
   const {
@@ -671,16 +685,14 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
     items: sortedItems,
     // defaultHighlightedIndex: 0, // after selection, highlight the first item.
     itemToString,
-    id,
+    id: instanceId,
     labelId,
     menuId,
     inputId,
     inputValue,
+    onInputValueChange,
     stateReducer,
-    isItemDisabled(item) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- https://github.com/carbon-design-system/carbon/issues/20452
-      return (item as any)?.disabled;
-    },
+    isItemDisabled,
   });
   function stateReducer(state, actionAndChanges) {
     const { type, props, changes } = actionAndChanges;
@@ -694,7 +706,7 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
         if (sortedItems.length === 0) {
           return changes;
         }
-        if (changes.selectedItem && changes.selectedItem.disabled !== true) {
+        if (changes.selectedItem && !isItemDisabled(changes.selectedItem)) {
           if (isSelectAllItem(changes.selectedItem)) {
             handleSelectAllClick();
           } else {
@@ -728,9 +740,6 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
           highlightedIndex: controlledSelectedItems.length > 0 ? 0 : -1,
         };
       case InputChange:
-        if (onInputValueChange) {
-          onInputValueChange(changes);
-        }
         setInputValue(changes.inputValue ?? '');
         setIsOpen(true);
         return { ...changes, highlightedIndex: 0 };
@@ -817,11 +826,14 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
     event?: KeyboardEvent<Element> | MouseEvent<HTMLButtonElement>
   ) {
     const value = textInput.current?.value;
-    if (
-      value?.length === 1 ||
-      (event && 'key' in event && match(event, keys.Escape))
-    ) {
+    const isEscape = event && 'key' in event && match(event, keys.Escape);
+    const isClick = value && !(event && 'key' in event);
+    if (value?.length === 1 || isEscape || isClick) {
       setInputValue('');
+      onInputValueChange?.({
+        inputValue: '',
+        type: FunctionSetInputValue,
+      });
     } else {
       setInputValue(value ?? '');
     }
@@ -856,12 +868,16 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
       [`${prefix}--multi-select--selected`]:
         controlledSelectedItems?.length > 0,
       [`${prefix}--multi-select--filterable--input-focused`]: inputFocused,
-      [`${prefix}--multi-select--readonly`]: readOnly,
+      [`${prefix}--multi-select--readonly`]: readOnly && !disabled,
       [`${prefix}--multi-select--selectall`]: selectAll,
     }
   );
 
   const labelProps = getLabelProps();
+  useNoInteractiveChildrenForLabel(
+    labelRef,
+    'The FilterableMultiSelect component `titleText` prop must have no interactive content'
+  );
 
   const buttonProps = getToggleButtonProps({
     disabled,
@@ -887,7 +903,6 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
 
   const inputProp = getInputProps(
     getDropdownProps({
-      'aria-controls': isOpen ? menuId : undefined,
       'aria-describedby': hasHelper && showHelperText ? helperId : undefined,
       'aria-haspopup': 'listbox',
       // Remove excess aria `aria-labelledby`. HTML <label for>
@@ -897,6 +912,7 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
       placeholder,
       preventKeyAction: isOpen,
       ...inputProps,
+      'aria-controls': inputAriaControls ?? (isOpen ? menuId : undefined),
 
       onClick: () => handleMenuChange(true),
       onKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -938,7 +954,21 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
         }
       },
       onFocus: () => setInputFocused(true),
-      onBlur: () => {
+      onBlur: (
+        event: FocusEvent<HTMLInputElement> & {
+          preventDownshiftDefault: boolean;
+        }
+      ) => {
+        if (
+          clearInputButton.current !== null &&
+          event.relatedTarget === clearInputButton.current
+        ) {
+          // Focus moved to the clear input button, which is part of the
+          // field. Keep the focus styling, the filter value and the menu as
+          // they are so that the button survives long enough to be clicked.
+          event.preventDownshiftDefault = true;
+          return;
+        }
         setInputFocused(false);
         setInputValue('');
       },
@@ -986,9 +1016,9 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
       : `${clearSelectionDescription} 0.`;
 
   return (
-    <div className={wrapperClasses}>
+    <div className={wrapperClasses} ref={wrapperRef}>
       {titleText ? (
-        <label className={titleClasses} {...labelProps}>
+        <label className={titleClasses} {...labelProps} ref={labelRef}>
           {titleText}
           <span className={`${prefix}--visually-hidden`}>
             {clearSelectionContent}
@@ -1029,7 +1059,7 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
             {...inputProp}
             ref={mergedRef}
             {...readOnlyEventHandlers}
-            readOnly={readOnly}
+            {...(readOnly && !disabled ? { readOnly: true } : {})}
           />
           {normalizedProps.invalid && (
             <WarningFilled className={`${prefix}--list-box__invalid-icon`} />
@@ -1045,6 +1075,14 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
               disabled={disabled}
               translateWithId={translateWithId}
               readOnly={readOnly}
+              onMouseDown={(event) => {
+                // Browsers disagree on whether a <button> takes focus on
+                // mousedown, so focus is moved explicitly to render the focus
+                // state on every platform.
+                event.preventDefault();
+                clearInputButton.current = event.currentTarget;
+                event.currentTarget.focus();
+              }}
               onMouseUp={(event: MouseEvent) => {
                 // If we do not stop this event from propagating,
                 // it seems like Downshift takes our event and
@@ -1080,7 +1118,10 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
             ? sortedItems.map((item, index) => {
                 let isChecked: boolean;
                 let isIndeterminate = false;
-                if (isSelectAllItem(item)) {
+
+                const isSelectAll = isSelectAllItem(item);
+
+                if (isSelectAll) {
                   isChecked = selectAllStatus.checked;
                   isIndeterminate = selectAllStatus.indeterminate;
                 } else {
@@ -1105,12 +1146,12 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
                   ...modifiedItemProps
                 } = itemProps;
 
-                return (
+                const menuItem = (
                   <ListBox.MenuItem
                     key={itemProps.id}
                     aria-label={itemText}
                     aria-checked={isIndeterminate ? 'mixed' : isChecked}
-                    isActive={isChecked && !isSelectAllItem(item)}
+                    isActive={isChecked && !isSelectAll}
                     isHighlighted={highlightedIndex === index}
                     title={itemText}
                     disabled={disabled}
@@ -1134,6 +1175,17 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
                     </div>
                   </ListBox.MenuItem>
                 );
+
+                return isSelectAll && enableV12Release
+                  ? [
+                      menuItem,
+                      <li
+                        key={`${itemProps.id}__divider`}
+                        className={`${prefix}--list-box__menu-divider`}
+                        aria-hidden="true"
+                      />,
+                    ]
+                  : menuItem;
               })
             : null}
         </ListBox.Menu>
@@ -1290,8 +1342,7 @@ FilterableMultiSelect.propTypes = {
   onChange: PropTypes.func,
 
   /**
-   * `onInputValueChange` is a utility for this controlled component to communicate to
-   * the currently typed input.
+   * Called whenever the input value changes.
    */
   onInputValueChange: PropTypes.func,
 

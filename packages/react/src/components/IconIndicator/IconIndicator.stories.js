@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2016, 2023
+ * Copyright IBM Corp. 2016, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
@@ -7,7 +7,6 @@
 
 import React from 'react';
 import IconIndicator from '.';
-import { IconIndicatorKinds } from './index';
 import mdx from './IconIndicator.mdx';
 
 export default {
@@ -21,6 +20,40 @@ export default {
 };
 
 const sharedArgTypes = {
+  align: {
+    control: {
+      type: 'select',
+    },
+    options: [
+      'top',
+      'top-start',
+      'top-end',
+      'bottom',
+      'bottom-start',
+      'bottom-end',
+      'left',
+      'left-start',
+      'left-end',
+      'right',
+      'right-start',
+      'right-end',
+    ],
+  },
+  autoAlign: {
+    control: {
+      type: 'boolean',
+    },
+  },
+  compact: {
+    control: {
+      type: 'boolean',
+    },
+  },
+  iconDescription: {
+    control: {
+      type: 'text',
+    },
+  },
   label: {
     control: {
       type: 'text',
@@ -37,60 +70,66 @@ const sharedArgTypes = {
   },
 };
 
-export const Default = (props) => {
+export const Default = (args) => {
   return (
     <div
       style={{
-        display: 'flex',
+        display: 'inline-flex',
         flexFlow: 'column',
         rowGap: '.5rem',
       }}>
-      <IconIndicator kind="failed" label="Failed" {...props} />
-      <IconIndicator kind="caution-major" label="Caution major" {...props} />
-      <IconIndicator kind="caution-minor" label="Caution minor" {...props} />
-      <IconIndicator kind="undefined" label="Undefined" {...props} />
-      <IconIndicator kind="succeeded" label="Succeeded" {...props} />
-      <IconIndicator kind="normal" label="Normal" {...props} />
-      <IconIndicator kind="in-progress" label="In progress" {...props} />
-      <IconIndicator kind="incomplete" label="Incomplete" {...props} />
-      <IconIndicator kind="not-started" label="Not started" {...props} />
-      <IconIndicator kind="pending" label="Pending" {...props} />
-      <IconIndicator kind="unknown" label="Unknown" {...props} />
-      <IconIndicator kind="informative" label="Informative" {...props} />
+      <IconIndicator kind="failed" label="Failed" {...args} />
+      <IconIndicator kind="caution-major" label="Caution major" {...args} />
+      <IconIndicator kind="caution-minor" label="Caution minor" {...args} />
+      <IconIndicator kind="undefined" label="Undefined" {...args} />
+      <IconIndicator kind="succeeded" label="Succeeded" {...args} />
+      <IconIndicator kind="normal" label="Normal" {...args} />
+      <IconIndicator kind="in-progress" label="In progress" {...args} />
+      <IconIndicator kind="incomplete" label="Incomplete" {...args} />
+      <IconIndicator kind="not-started" label="Not started" {...args} />
+      <IconIndicator kind="pending" label="Pending" {...args} />
+      <IconIndicator kind="unknown" label="Unknown" {...args} />
+      <IconIndicator kind="informative" label="Informative" {...args} />
     </div>
   );
 };
 
 Default.args = {
+  align: 'right',
+  iconDescription: 'Icon',
+  compact: false,
   size: 16,
 };
 Default.argTypes = sharedArgTypes;
 
-export const DefaultWithSize20 = (props) => {
+export const DefaultWithSize20 = (args) => {
   return (
     <div
       style={{
-        display: 'flex',
+        display: 'inline-flex',
         flexFlow: 'column',
         rowGap: '.5rem',
       }}>
-      <IconIndicator kind="failed" label="Failed" {...props} />
-      <IconIndicator kind="caution-major" label="Caution major" {...props} />
-      <IconIndicator kind="caution-minor" label="Caution minor" {...props} />
-      <IconIndicator kind="undefined" label="Undefined" {...props} />
-      <IconIndicator kind="succeeded" label="Succeeded" {...props} />
-      <IconIndicator kind="normal" label="Normal" {...props} />
-      <IconIndicator kind="in-progress" label="In progress" {...props} />
-      <IconIndicator kind="incomplete" label="Incomplete" {...props} />
-      <IconIndicator kind="not-started" label="Not started" {...props} />
-      <IconIndicator kind="pending" label="Pending" {...props} />
-      <IconIndicator kind="unknown" label="Unknown" {...props} />
-      <IconIndicator kind="informative" label="Informative" {...props} />
+      <IconIndicator kind="failed" label="Failed" {...args} />
+      <IconIndicator kind="caution-major" label="Caution major" {...args} />
+      <IconIndicator kind="caution-minor" label="Caution minor" {...args} />
+      <IconIndicator kind="undefined" label="Undefined" {...args} />
+      <IconIndicator kind="succeeded" label="Succeeded" {...args} />
+      <IconIndicator kind="normal" label="Normal" {...args} />
+      <IconIndicator kind="in-progress" label="In progress" {...args} />
+      <IconIndicator kind="incomplete" label="Incomplete" {...args} />
+      <IconIndicator kind="not-started" label="Not started" {...args} />
+      <IconIndicator kind="pending" label="Pending" {...args} />
+      <IconIndicator kind="unknown" label="Unknown" {...args} />
+      <IconIndicator kind="informative" label="Informative" {...args} />
     </div>
   );
 };
 
 DefaultWithSize20.args = {
+  align: 'top',
+  autoAlign: true,
+  compact: false,
   size: 20,
 };
 

@@ -1,5 +1,5 @@
 //
-// Copyright IBM Corp. 2025
+// Copyright IBM Corp. 2025, 2026
 //
 // This source code is licensed under the Apache-2.0 license found in the
 // LICENSE file in the root directory of this source tree.
@@ -7,15 +7,18 @@
 
 $css--plex: true !default;
 
+@use '@carbon/styles/scss/border-radius' as *;
 @use '@carbon/styles/scss/config' as *;
 @use '@carbon/styles/scss/colors' as *;
+@use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/theme' as *;
 @use '@carbon/styles/scss/spacing' as *;
+@use '@carbon/styles/scss/utilities/convert';
 @use '@carbon/styles/scss/components/notification/index' as *;
 @use '@carbon/styles/scss/components/button';
 @use '@carbon/styles/scss/components/button/mixins' as button-mixins;
 @use '@carbon/styles/scss/components/button/vars' as button-vars;
-@use '@carbon/styles/scss/layout' as *;
+@use '@carbon/styles/scss/utilities/layout' as *;
 
 @include actionable-notification;
 
@@ -51,8 +54,10 @@ $css--plex: true !default;
     color: $notification-action-tertiary-inverse-text;
   }
 
-  &:hover {
-    color: $notification-action-tertiary-inverse-text;
+  @media (any-hover: hover) {
+    &:hover {
+      color: $notification-action-tertiary-inverse-text;
+    }
   }
 
   &:active {
@@ -64,9 +69,14 @@ $css--plex: true !default;
 
 :host(#{$prefix}-actionable-notification-button[low-contrast][kind='ghost'])
   button {
-  &:hover,
   &:active {
     background-color: $notification-action-hover;
+  }
+
+  @media (any-hover: hover) {
+    &:hover {
+      background-color: $notification-action-hover;
+    }
   }
 
   &:focus {
@@ -184,6 +194,10 @@ $css--plex: true !default;
   @include actionable-notification-base;
   @include emit-layout-tokens();
 
+  @if flags.enabled('enable-v12-release') {
+    border-radius: $border-radius-04;
+  }
+
   display: flex;
   outline: none;
 }
@@ -193,7 +207,7 @@ $css--plex: true !default;
   display: none;
 }
 
-:host(#{$prefix}-callout-notification[inline][low-contrast])::before {
+:host(#{$prefix}-callout-notification[low-contrast])::before {
   @include actionable-notification-low-contrast-inline-before;
 }
 

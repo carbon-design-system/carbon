@@ -6,7 +6,12 @@
  */
 
 import cx from 'classnames';
-import { useCombobox, UseComboboxProps, UseComboboxActions } from 'downshift';
+import {
+  useCombobox,
+  UseComboboxProps,
+  UseComboboxActions,
+  type UseComboboxStateChangeOptions,
+} from 'downshift';
 import PropTypes from 'prop-types';
 import React, {
   cloneElement,
@@ -53,13 +58,20 @@ import { autoUpdate, flip, hide, useFloating } from '@floating-ui/react';
 import type { TranslateWithId } from '../../types/common';
 import { useFeatureFlag } from '../FeatureFlags';
 import { AILabel } from '../AILabel';
-import { defaultItemToString, isComponentElement } from '../../internal';
+import {
+  defaultItemToString,
+  isComponentElement,
+  isItemDisabled,
+} from '../../internal';
+import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
+import { useAutoAlign } from '../../internal/useAutoAlign';
 
 const {
   InputBlur,
   InputKeyDownEnter,
   FunctionToggleMenu,
   ToggleButtonClick,
+  InputClick,
   ItemMouseMove,
   InputKeyDownArrowUp,
   InputKeyDownArrowDown,
@@ -69,12 +81,6 @@ const {
 } = useCombobox.stateChangeTypes;
 
 const defaultShouldFilterItem = () => true;
-
-const isDisabledItem = (item: unknown) =>
-  item !== null &&
-  typeof item === 'object' &&
-  'disabled' in item &&
-  Boolean(item.disabled);
 
 const autocompleteCustomFilter = ({
   item,
@@ -139,7 +145,7 @@ const findHighlightedIndex = <ItemType,>(
 
   for (let i = 0; i < items.length; i++) {
     const item = itemToString(items[i]).toLowerCase();
-    if (!isDisabledItem(items[i]) && item.indexOf(searchValue) !== -1) {
+    if (!isItemDisabled(items[i]) && item.indexOf(searchValue) !== -1) {
       return i;
     }
   }
@@ -385,7 +391,7 @@ const ComboBox = forwardRef(
     const {
       ['aria-label']: ariaLabel = 'Choose an item',
       ariaLabel: deprecatedAriaLabel,
-      autoAlign = false,
+      autoAlign: autoAlignProp,
       className: containerClassName,
       decorator,
       direction = 'bottom',
@@ -419,6 +425,7 @@ const ComboBox = forwardRef(
       inputProps,
       ...rest
     } = props;
+    const autoAlign = useAutoAlign(autoAlignProp);
 
     const enableFloatingStyles =
       useFeatureFlag('enable-v12-dynamic-floating-styles') || autoAlign;
@@ -476,7 +483,7 @@ const ComboBox = forwardRef(
           if (inputValue) {
             const filteredItems = items.filter(
               (item) =>
-                !isDisabledItem(item) &&
+                !isItemDisabled(item) &&
                 autocompleteCustomFilter({
                   item: itemToString(item),
                   inputValue: inputValue,
@@ -504,6 +511,7 @@ const ComboBox = forwardRef(
     const prefix = usePrefix();
     const { isFluid } = useContext(FormContext);
     const textInput = useRef<HTMLInputElement>(null);
+    const labelRef = useRef<HTMLLabelElement>(null);
     const comboBoxInstanceId = useId();
     const [isFocused, setIsFocused] = useState(false);
     const prevInputValue = useRef(inputValue);
@@ -604,6 +612,40 @@ const ComboBox = forwardRef(
         const { type, changes } = actionAndChanges;
         const { highlightedIndex } = changes;
 
+        // When the menu opens, highlight the selected item if it is in the
+        // list. Downshift only matches the selected item by reference and does
+        // not know about a controlled `selectedItem`.
+        const highlightSelectedItemOnOpen = (
+          nextChanges: UseComboboxStateChangeOptions<ItemType>['changes']
+        ) => {
+          if (state.isOpen || !nextChanges.isOpen) {
+            return nextChanges;
+          }
+
+          const currentSelectedItem =
+            typeof selectedItemProp !== 'undefined'
+              ? selectedItemProp
+              : state.selectedItem;
+
+          if (
+            currentSelectedItem === null ||
+            typeof currentSelectedItem === 'undefined' ||
+            isItemDisabled(currentSelectedItem)
+          ) {
+            return nextChanges;
+          }
+
+          const selectedIndex = filterItems(
+            items,
+            itemToString,
+            inputValue
+          ).findIndex((item) => isEqual(item, currentSelectedItem));
+
+          return selectedIndex === -1
+            ? nextChanges
+            : { ...nextChanges, highlightedIndex: selectedIndex };
+        };
+
         switch (type) {
           case InputBlur: {
             // If custom values are allowed, treat whatever the user typed as
@@ -692,7 +734,7 @@ const ComboBox = forwardRef(
                 );
                 const highlightedItem = filteredList[state.highlightedIndex];
 
-                if (highlightedItem && !isDisabledItem(highlightedItem)) {
+                if (highlightedItem && !isItemDisabled(highlightedItem)) {
                   return {
                     ...changes,
                     selectedItem: highlightedItem,
@@ -704,7 +746,7 @@ const ComboBox = forwardRef(
                 if (autoIndex !== -1) {
                   const matchingItem = items[autoIndex];
 
-                  if (matchingItem && !isDisabledItem(matchingItem)) {
+                  if (matchingItem && !isItemDisabled(matchingItem)) {
                     return {
                       ...changes,
                       selectedItem: matchingItem,
@@ -728,6 +770,9 @@ const ComboBox = forwardRef(
             // For `allowCustomValue` or if no matching item is found, keep the
             // menu open.
             return { ...changes, isOpen: true };
+          case InputClick:
+            return highlightSelectedItemOnOpen(changes);
+
           case FunctionToggleMenu:
           case ToggleButtonClick:
             // When closing the menu, apply the same normalization as blur.
@@ -749,20 +794,23 @@ const ComboBox = forwardRef(
               }
             }
 
-            return changes;
+            return highlightSelectedItemOnOpen(changes);
 
           case MenuMouseLeave:
             return { ...changes, highlightedIndex: state.highlightedIndex };
 
           case InputKeyDownArrowUp:
-          case InputKeyDownArrowDown:
-            if (highlightedIndex === -1) {
+          case InputKeyDownArrowDown: {
+            const nextChanges = highlightSelectedItemOnOpen(changes);
+
+            if (nextChanges.highlightedIndex === -1) {
               return {
-                ...changes,
+                ...nextChanges,
                 highlightedIndex: 0,
               };
             }
-            return changes;
+            return nextChanges;
+          }
 
           case ItemMouseMove:
             return { ...changes, highlightedIndex: state.highlightedIndex };
@@ -772,7 +820,14 @@ const ComboBox = forwardRef(
         }
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [allowCustomValue, inputValue, itemToString, items, onChange]
+      [
+        allowCustomValue,
+        inputValue,
+        itemToString,
+        items,
+        onChange,
+        selectedItemProp,
+      ]
     );
 
     const handleToggleClick =
@@ -811,12 +866,13 @@ const ComboBox = forwardRef(
       [`${prefix}--combo-box--invalid--focused`]: invalid && isFocused,
       [`${prefix}--list-box--up`]: direction === 'top',
       [`${prefix}--combo-box--warning`]: normalizedProps.warn,
-      [`${prefix}--combo-box--readonly`]: readOnly,
+      [`${prefix}--combo-box--readonly`]: readOnly && !disabled,
       [`${prefix}--autoalign`]: enableFloatingStyles,
     });
 
     const titleClasses = cx(`${prefix}--label`, {
       [`${prefix}--label--disabled`]: disabled,
+      [`${prefix}--label--readonly`]: readOnly && !disabled,
     });
     const helperTextId = `combobox-helper-text-${comboBoxInstanceId}`;
     const warnTextId = `combobox-warn-text-${comboBoxInstanceId}`;
@@ -894,7 +950,7 @@ const ComboBox = forwardRef(
       initialSelectedItem: initialSelectedItem,
       inputId: id,
       stateReducer,
-      isItemDisabled: isDisabledItem,
+      isItemDisabled,
       ...downshiftProps,
       onStateChange: ({ type, selectedItem: newSelectedItem }) => {
         if (
@@ -1048,10 +1104,18 @@ const ComboBox = forwardRef(
         }
       }
     }, [inputValue, typeaheadText]);
+    useNoInteractiveChildrenForLabel(
+      labelRef,
+      'The ComboBox component `titleText` prop must have no interactive content'
+    );
     return (
       <div className={wrapperClasses}>
         {titleText && (
-          <Text as="label" className={titleClasses} {...getLabelProps()}>
+          <Text
+            as="label"
+            className={titleClasses}
+            {...getLabelProps()}
+            ref={labelRef}>
             {titleText}
           </Text>
         )}
@@ -1195,7 +1259,7 @@ const ComboBox = forwardRef(
                     //  event.preventDefault();
                     const matchingItem = items.find(
                       (item) =>
-                        !isDisabledItem(item) &&
+                        !isItemDisabled(item) &&
                         itemToString(item)
                           .toLowerCase()
                           .startsWith(inputValue.toLowerCase())
@@ -1210,7 +1274,7 @@ const ComboBox = forwardRef(
               })}
               {...rest}
               {...readOnlyEventHandlers}
-              readOnly={readOnly}
+              {...(readOnly && !disabled ? { readOnly: true } : {})}
               aria-describedby={ariaDescribedBy}
             />
 

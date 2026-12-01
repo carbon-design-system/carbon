@@ -9,6 +9,7 @@ import { LitElement, html } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { carbonElement as customElement } from '../../globals/decorators/carbon-element';
 import { classMap } from 'lit/directives/class-map.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { prefix } from '../../globals/settings';
 import { iconLoader } from '../../globals/internal/icon-loader';
 import ifNonEmpty from '../../globals/directives/if-non-empty';
@@ -17,6 +18,7 @@ import WarningAltFilled16 from '@carbon/icons/es/warning--alt--filled/16.js';
 import View16 from '@carbon/icons/es/view/16.js';
 import ViewOff16 from '@carbon/icons/es/view--off/16.js';
 import FormMixin from '../../globals/mixins/form';
+import { uniqueId } from '../../globals/internal/unique-id';
 import ValidityMixin from '../../globals/mixins/validity';
 import {
   INPUT_COLOR_SCHEME,
@@ -82,6 +84,28 @@ class CDSTextInput extends ValidityMixin(FormMixin(LitElement)) {
   protected _slotHelperTextNode!: HTMLSlotElement;
 
   /**
+   * The `<slot>` element for the AI label in the shadow DOM.
+   */
+  @query("slot[name='ai-label']")
+  private _slotAILabelNode!: HTMLSlotElement;
+
+  /**
+   * The `<slot>` element for the slug in the shadow DOM.
+   */
+  @query("slot[name='slug']")
+  private _slotSlugNode!: HTMLSlotElement;
+
+  /**
+   * The ID of the helper text, referenced by `aria-describedby`.
+   */
+  protected _helperTextId = uniqueId('text-input-helper-text');
+
+  /**
+   * The ID of the invalid or warning message, referenced by `aria-describedby`.
+   */
+  protected _errorTextId = uniqueId('text-input-error-text');
+
+  /**
    * The internal value.
    */
   protected _value = '';
@@ -94,6 +118,18 @@ class CDSTextInput extends ValidityMixin(FormMixin(LitElement)) {
    */
   protected _handleInput({ target }: Event) {
     this.value = (target as HTMLInputElement).value;
+  }
+
+  /**
+   * Handles `onchange` event on the `input`.
+   *
+   * The native `change` event is not composed, so it stops at the shadow root
+   * and never reaches listeners on the host. This re-emits it as a composed event so
+   * consumers can listen for `change` on `<cds-text-input>` exactly as they
+   * would on a native `<input>`.
+   */
+  protected _handleChange() {
+    this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
   }
 
   _handleFormdata(event: FormDataEvent) {
@@ -305,7 +341,7 @@ class CDSTextInput extends ValidityMixin(FormMixin(LitElement)) {
     // make sure that lit-element updates the right properties
     this.requestUpdate('value', oldValue);
     // we set the value directly on the input (when available)
-    // so that programatic manipulation updates the UI correctly
+    // so that programmatic manipulation updates the UI correctly
     if (this._input) {
       this._input.value = value;
     }
@@ -341,6 +377,7 @@ class CDSTextInput extends ValidityMixin(FormMixin(LitElement)) {
       warnText,
       value,
       _handleInput: handleInput,
+      _handleChange: handleChange,
       _hasAILabel: hasAILabel,
       _handleSlotChange: handleSlotChange,
     } = this;
@@ -353,6 +390,8 @@ class CDSTextInput extends ValidityMixin(FormMixin(LitElement)) {
       class: `${prefix}--text-input__invalid-icon ${prefix}--text-input__invalid-icon--warning`,
     });
 
+    const isInteractive = !readonly && !disabled;
+
     const normalizedProps: {
       disabled: boolean;
       invalid: boolean;
@@ -361,9 +400,9 @@ class CDSTextInput extends ValidityMixin(FormMixin(LitElement)) {
       'slot-text': string;
       icon: ReturnType<typeof iconLoader>;
     } = {
-      disabled: !readonly && disabled,
-      invalid: !readonly && !disabled && invalid,
-      warn: !readonly && !disabled && !invalid && warn,
+      disabled: disabled,
+      invalid: isInteractive && invalid,
+      warn: isInteractive && !invalid && warn,
       'slot-name': '',
       'slot-text': '',
       icon: null,
@@ -389,7 +428,7 @@ class CDSTextInput extends ValidityMixin(FormMixin(LitElement)) {
       [`${prefix}--form-item`]: true,
       [`${prefix}--text-input-wrapper`]: true,
       [`${prefix}--text-input-wrapper--inline`]: inline,
-      [`${prefix}--text-input-wrapper--readonly`]: readonly,
+      [`${prefix}--text-input-wrapper--readonly`]: readonly && !disabled,
       [`${prefix}--text-input-wrapper--inline--invalid`]:
         inline && normalizedProps.invalid,
     });
@@ -475,7 +514,7 @@ class CDSTextInput extends ValidityMixin(FormMixin(LitElement)) {
         : null;
 
     const labelWrapper = html`<div class="${prefix}--text-input__label-wrapper">
-      <label class="${labelClasses}">
+      <label class="${labelClasses}" for="input">
         <slot name="label-text">${label}</slot>
       </label>
       ${counter}
@@ -486,7 +525,7 @@ class CDSTextInput extends ValidityMixin(FormMixin(LitElement)) {
 
     const helper = html`<div
       class="${helperTextClasses}"
-      id="helper-text"
+      id="${this._helperTextId}"
       ?hidden="${normalizedProps.invalid ||
       normalizedProps.warn ||
       !hasHelperText}">
@@ -501,12 +540,22 @@ class CDSTextInput extends ValidityMixin(FormMixin(LitElement)) {
       normalizedProps.invalid || normalizedProps.warn
         ? html`<div
             class="${prefix}--form-requirement"
+            id="${this._errorTextId}"
             ?hidden="${!normalizedProps.invalid && !normalizedProps.warn}">
             <slot name="${normalizedProps['slot-name']}">
               ${normalizedProps['slot-text']}
             </slot>
           </div>`
         : null;
+
+    // Mirrors `cds-select`: the validation message takes precedence over the
+    // helper text, which is hidden while the input is invalid or in warning.
+    let describedBy: string | undefined;
+    if (normalizedProps.invalid || normalizedProps.warn) {
+      describedBy = this._errorTextId;
+    } else if (hasHelperText && !isFluid) {
+      describedBy = this._helperTextId;
+    }
 
     return html`
       <div class="${inputWrapperClasses}">
@@ -524,18 +573,19 @@ class CDSTextInput extends ValidityMixin(FormMixin(LitElement)) {
               ?autofocus="${this.autofocus}"
               class="${inputClasses}"
               ?data-invalid="${normalizedProps.invalid}"
-              ?disabled="${normalizedProps.disabled}"
-              ?aria-describedby="${hasHelperText ? 'helper-text' : undefined}"
+              ?disabled="${disabled}"
+              aria-describedby="${ifDefined(describedBy)}"
               id="input"
               name="${ifNonEmpty(this.name)}"
               pattern="${ifNonEmpty(this.pattern)}"
               placeholder="${ifNonEmpty(this.placeholder)}"
-              ?readonly="${readonly}"
+              ?readonly="${readonly && !disabled}"
               ?required="${required}"
               type="${ifNonEmpty(type)}"
               .value="${this._value}"
               maxlength="${ifNonEmpty(maxCount)}"
-              @input="${handleInput}" />
+              @input="${handleInput}"
+              @change="${handleChange}" />
             ${normalizedProps.icon}
             <slot name="ai-label" @slotchange="${handleSlotChange}"></slot>
             <slot name="slug" @slotchange="${handleSlotChange}"></slot>
@@ -563,7 +613,7 @@ class CDSTextInput extends ValidityMixin(FormMixin(LitElement)) {
 
   updated() {
     this.toggleAttribute('ai-label', this._hasAILabel);
-    const label = this.shadowRoot?.querySelector("slot[name='ai-label']");
+    const label = this._slotAILabelNode;
 
     if (label) {
       label?.classList.toggle(
@@ -571,12 +621,10 @@ class CDSTextInput extends ValidityMixin(FormMixin(LitElement)) {
         this.querySelector(`${prefix}-ai-label`)?.hasAttribute('revert-active')
       );
     } else {
-      this.shadowRoot
-        ?.querySelector("slot[name='slug']")
-        ?.classList.toggle(
-          `${prefix}--slug--revert`,
-          this.querySelector(`${prefix}-slug`)?.hasAttribute('revert-active')
-        );
+      this._slotSlugNode?.classList.toggle(
+        `${prefix}--slug--revert`,
+        this.querySelector(`${prefix}-slug`)?.hasAttribute('revert-active')
+      );
     }
   }
 

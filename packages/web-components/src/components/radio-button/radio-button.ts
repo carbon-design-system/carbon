@@ -481,13 +481,12 @@ class CDSRadioButton extends HostListenerMixin(FocusMixin(LitElement)) {
     });
     return html`
       <input
-        id="radio"
+        id="input"
         type="radio"
         class="${prefix}--radio-button"
         .checked=${checked}
         ?disabled="${disabledItem || disabled}"
         ?required=${this.required}
-        aria-readonly="${String(readOnly)}"
         name=${ifDefined(name)}
         value=${ifDefined(value)} />
       <label

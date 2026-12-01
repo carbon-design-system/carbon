@@ -1,0 +1,248 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+$css--plex: true !default;
+
+@use '@carbon/styles/scss/border-radius' as *;
+@use '@carbon/styles/scss/config' as *;
+@use '@carbon/styles/scss/feature-flags' as flags;
+@use '@carbon/styles/scss/spacing' as *;
+@use '@carbon/styles/scss/theme' as *;
+@use '@carbon/styles/scss/type' as *;
+// `@use` runs the module's `_index.scss` once, which already includes the
+// `card.card` mixin — do not `@include` it again here or every rule from
+// the shared @carbon/styles card mixin gets emitted twice.
+@use '@carbon/styles/scss/components/card' as card;
+
+:host(#{$prefix}-card-title) .#{$prefix}--card__title-text-row {
+  // Base / fallback — productive is the default density.
+  @include type-style('heading-compact-02');
+}
+
+:host-context(#{$prefix}-card[density='productive'])
+  .#{$prefix}--card__title-text-row {
+  @include type-style('heading-compact-02');
+}
+
+:host-context(#{$prefix}-card[density='expressive'])
+  .#{$prefix}--card__title-text-row {
+  @include type-style('heading-03');
+}
+
+:host-context(#{$prefix}-card[disabled]) .#{$prefix}--card__label {
+  color: $text-disabled;
+}
+
+:host-context(#{$prefix}-card[disabled]) .#{$prefix}--card__description {
+  color: $text-disabled;
+}
+
+:host-context(#{$prefix}-card[horizontal]) .#{$prefix}--card__body {
+  flex: 1 0 auto;
+}
+
+// The host elements are the actual flex children of .cds--card__content.
+// flex: 1 0 auto on the inner shadow div has no effect — it must be on the host.
+:host(#{$prefix}-card-body):host-context(#{$prefix}-card[horizontal]) {
+  flex: 1 0 auto;
+}
+
+:host-context(#{$prefix}-card[horizontal]) .#{$prefix}--card__footer {
+  margin-block-start: auto;
+}
+
+// Same issue for footer: margin-block-start: auto must be on the host element.
+:host(#{$prefix}-card-footer):host-context(#{$prefix}-card[horizontal]) {
+  margin-block-start: auto;
+}
+
+// Without actions the title must not run under the absolutely-positioned
+// decorator: reserve its width ($spacing-07) plus end inset ($spacing-03).
+.#{$prefix}--card__header[data-has-ai-label]:not([data-has-actions])
+  ::slotted(#{$prefix}-card-title) {
+  max-inline-size: calc(100% - #{$spacing-07} - #{$spacing-03});
+}
+
+// With actions the slot itself clears the decorator, so the title needs no
+// extra room. The slot's end edge is already $spacing-03 from the card edge;
+// the decorator ($spacing-06 wide, inset $spacing-03) ends $spacing-06 further
+// in, and the actions keep a further $spacing-03 gap from it.
+.#{$prefix}--card__header[data-has-ai-label] .#{$prefix}--card__actions-slot {
+  min-inline-size: calc(
+    #{$spacing-07} + #{$spacing-03} + #{$spacing-06} + #{$spacing-03} + #{$spacing-03}
+  );
+  padding-inline-end: calc(#{$spacing-06} + #{$spacing-03});
+}
+
+:host(#{$prefix}-card-footer[has-actions]) .#{$prefix}--card__footer {
+  overflow: hidden;
+  justify-content: flex-end;
+  padding: 0;
+  border-block-start: 1px solid $border-subtle;
+  gap: 1px;
+}
+
+// Footer actions split the available width evenly. Header actions are given a
+// `data-action-id` by `cds-card-actions`; they must keep their natural width so
+// the overflow handler can measure them and collapse the ones that don't fit.
+:host(#{$prefix}-card-action:not([icon-only]):not([data-action-id])) {
+  flex: 1 0 0;
+  min-inline-size: 0;
+
+  .#{$prefix}--card__action {
+    display: flex;
+    inline-size: 100%;
+  }
+
+  .#{$prefix}--card__action > ::slotted(*) {
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+}
+
+:host(#{$prefix}-card-action[icon-only]),
+:host(#{$prefix}-card-action[data-action-id]) {
+  flex: 0 0 auto;
+}
+
+// ─── Host-level display ───────────────────────────────────────────────────────
+
+:host(#{$prefix}-card) {
+  display: block;
+}
+
+:host(#{$prefix}-card) a[part='link'] {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover,
+  &:focus,
+  &:active {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+:host(#{$prefix}-card-header) {
+  display: block;
+}
+
+:host(#{$prefix}-card-body) {
+  display: block;
+}
+
+:host(#{$prefix}-card-footer) {
+  display: block;
+}
+
+:host(#{$prefix}-card-media) {
+  display: block;
+}
+
+// In horizontal mode, cds-card-media is assigned into <slot name="media"> inside
+// cds-card's shadow DOM and therefore becomes a direct flex child of
+// .cds--card--horizontal. The sizing CSS must target the host itself; rules on
+// the inner shadow <div> (.cds--card__media--horizontal) cannot be reached by
+// the card's flex container. The CSS custom property --cds--card--media-width is
+// forwarded to the host via card-media.ts so `var()` resolves here.
+// `cds-card-media` sets `slot="media"` only while the card is horizontal, so
+// the slot attribute is used instead of `:host-context()`, which Firefox and
+// Safari do not support.
+:host(#{$prefix}-card-media[slot='media']) {
+  overflow: hidden;
+  flex-basis: var(--#{$prefix}--card--media-width, 33.33%);
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
+@if flags.enabled('enable-v12-release') {
+  // The inner shadow <div> is the only child of cds-card-media's shadow root,
+  // so the shared `:first-child` / `:last-child` radius rules always match it
+  // regardless of `media-position`. Reset them and round the host instead,
+  // where the card's shadow DOM knows which side the media slot is on.
+  :host(#{$prefix}-card-media[slot='media'])
+    .#{$prefix}--card__media--horizontal {
+    &:first-child,
+    &:last-child {
+      border-radius: 0;
+    }
+  }
+
+  // Media-start: the slot is the first child of the card, so clip the card's
+  // start-start and end-start outer corners.
+  .#{$prefix}--card--horizontal
+    > slot[name='media']:first-child::slotted(#{$prefix}-card-media) {
+    border-end-start-radius: $border-radius-08;
+    border-start-start-radius: $border-radius-08;
+  }
+
+  // Media-end: the slot follows the content div, so clip the card's
+  // start-end and end-end outer corners.
+  .#{$prefix}--card--horizontal
+    > .#{$prefix}--card__content
+    + slot[name='media']::slotted(#{$prefix}-card-media) {
+    border-end-end-radius: $border-radius-08;
+    border-start-end-radius: $border-radius-08;
+  }
+
+  // Clickable card has a 1px border — inset the media radius so it sits flush
+  // inside that border without creating a visible gap.
+  .#{$prefix}--card--horizontal.#{$prefix}--card--clickable
+    > slot[name='media']:first-child::slotted(#{$prefix}-card-media) {
+    border-end-start-radius: calc(#{$border-radius-08} - 1px);
+    border-start-start-radius: calc(#{$border-radius-08} - 1px);
+  }
+
+  .#{$prefix}--card--horizontal.#{$prefix}--card--clickable
+    > .#{$prefix}--card__content
+    + slot[name='media']::slotted(#{$prefix}-card-media) {
+    border-end-end-radius: calc(#{$border-radius-08} - 1px);
+    border-start-end-radius: calc(#{$border-radius-08} - 1px);
+  }
+}
+
+// The title is a flex item of the header: it is as wide as its content and
+// shrinks to whatever the actions slot leaves free.
+:host(#{$prefix}-card-title) {
+  display: block;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+
+// With `header-media` the title drops to a full-width second row.
+.#{$prefix}--card__header-top-row + slot::slotted(#{$prefix}-card-title) {
+  inline-size: 100%;
+}
+
+// Plays the role of the React `__actions` element: the width needed to show
+// every action is published by `cds-card-actions` as a custom property, so the
+// slot in the header sizes itself without any container query.
+:host(#{$prefix}-card-actions) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  block-size: $spacing-07;
+  gap: 0;
+  inline-size: var(--#{$prefix}--card--actions-inline-size, 100%);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+:host(#{$prefix}-card-actions) .#{$prefix}--card__actions-overflow-menu {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+
+:host(#{$prefix}-card-action) {
+  display: block;
+}
+
+:host(#{$prefix}-card-action[data-hidden]) {
+  display: none;
+}

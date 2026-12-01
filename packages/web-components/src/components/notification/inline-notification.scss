@@ -1,5 +1,5 @@
 //
-// Copyright IBM Corp. 2019, 2024
+// Copyright IBM Corp. 2019, 2026
 //
 // This source code is licensed under the Apache-2.0 license found in the
 // LICENSE file in the root directory of this source tree.
@@ -13,7 +13,7 @@ $css--plex: true !default;
 @use '@carbon/styles/scss/utilities/focus-outline' as *;
 @use '@carbon/styles/scss/components/notification/index' as *;
 @use '@carbon/styles/scss/components/button';
-@use '@carbon/styles/scss/layout' as *;
+@use '@carbon/styles/scss/utilities/layout' as *;
 
 // https://github.com/carbon-design-system/carbon/issues/11408
 @include inline-notification;
@@ -24,10 +24,6 @@ $css--plex: true !default;
 
   display: none;
   outline: none;
-
-  .#{$prefix}--inline-notification__close-button:focus {
-    @include focus-outline('outline');
-  }
 
   .#{$prefix}--inline-notification__title {
     margin-block: 0;

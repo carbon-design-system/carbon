@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2025, 2025
+ * Copyright IBM Corp. 2025, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
@@ -20,6 +20,35 @@ export default {
 };
 
 const sharedArgTypes = {
+  align: {
+    control: {
+      type: 'select',
+    },
+    options: [
+      'top',
+      'top-start',
+      'top-end',
+      'bottom',
+      'bottom-start',
+      'bottom-end',
+      'left',
+      'left-start',
+      'left-end',
+      'right',
+      'right-start',
+      'right-end',
+    ],
+  },
+  autoAlign: {
+    control: {
+      type: 'boolean',
+    },
+  },
+  compact: {
+    control: {
+      type: 'boolean',
+    },
+  },
   label: {
     control: {
       type: 'text',
@@ -27,6 +56,11 @@ const sharedArgTypes = {
   },
   kind: {
     control: false,
+  },
+  shapeDescription: {
+    control: {
+      type: 'text',
+    },
   },
   textSize: {
     control: {
@@ -36,36 +70,39 @@ const sharedArgTypes = {
   },
 };
 
-export const Default = (props) => {
+export const Default = (args) => {
   return (
     <div
       style={{
-        display: 'flex',
+        display: 'inline-flex',
         flexFlow: 'column',
         rowGap: '.5rem',
       }}>
-      <ShapeIndicator kind="failed" label="Failed" {...props} />
-      <ShapeIndicator kind="critical" label="Critical" {...props} />
-      <ShapeIndicator kind="high" label="High" {...props} />
-      <ShapeIndicator kind="medium" label="Medium" {...props} />
-      <ShapeIndicator kind="low" label="Low" {...props} />
-      <ShapeIndicator kind="cautious" label="Cautious" {...props} />
-      <ShapeIndicator kind="undefined" label="Undefined" {...props} />
-      <ShapeIndicator kind="stable" label="Stable" {...props} />
-      <ShapeIndicator kind="informative" label="Informative" {...props} />
-      <ShapeIndicator kind="incomplete" label="Incomplete" {...props} />
-      <ShapeIndicator kind="draft" label="Draft" {...props} />
+      <ShapeIndicator kind="failed" label="Failed" {...args} />
+      <ShapeIndicator kind="critical" label="Critical" {...args} />
+      <ShapeIndicator kind="high" label="High" {...args} />
+      <ShapeIndicator kind="medium" label="Medium" {...args} />
+      <ShapeIndicator kind="low" label="Low" {...args} />
+      <ShapeIndicator kind="cautious" label="Cautious" {...args} />
+      <ShapeIndicator kind="undefined" label="Undefined" {...args} />
+      <ShapeIndicator kind="stable" label="Stable" {...args} />
+      <ShapeIndicator kind="informative" label="Informative" {...args} />
+      <ShapeIndicator kind="incomplete" label="Incomplete" {...args} />
+      <ShapeIndicator kind="draft" label="Draft" {...args} />
     </div>
   );
 };
 
 Default.args = {
+  align: 'right',
+  compact: false,
+  shapeDescription: 'Shape',
   textSize: 12,
 };
 
 Default.argTypes = sharedArgTypes;
 
-export const DefaultWithTextSize14 = (props) => {
+export const DefaultWithTextSize14 = (args) => {
   return (
     <div
       style={{
@@ -73,22 +110,25 @@ export const DefaultWithTextSize14 = (props) => {
         flexFlow: 'column',
         rowGap: '.5rem',
       }}>
-      <ShapeIndicator kind="failed" label="Failed" {...props} />
-      <ShapeIndicator kind="critical" label="Critical" {...props} />
-      <ShapeIndicator kind="high" label="High" {...props} />
-      <ShapeIndicator kind="medium" label="Medium" {...props} />
-      <ShapeIndicator kind="low" label="Low" {...props} />
-      <ShapeIndicator kind="cautious" label="Cautious" {...props} />
-      <ShapeIndicator kind="undefined" label="Undefined" {...props} />
-      <ShapeIndicator kind="stable" label="Stable" {...props} />
-      <ShapeIndicator kind="informative" label="Informative" {...props} />
-      <ShapeIndicator kind="incomplete" label="Incomplete" {...props} />
-      <ShapeIndicator kind="draft" label="Draft" {...props} />
+      <ShapeIndicator kind="failed" label="Failed" {...args} />
+      <ShapeIndicator kind="critical" label="Critical" {...args} />
+      <ShapeIndicator kind="high" label="High" {...args} />
+      <ShapeIndicator kind="medium" label="Medium" {...args} />
+      <ShapeIndicator kind="low" label="Low" {...args} />
+      <ShapeIndicator kind="cautious" label="Cautious" {...args} />
+      <ShapeIndicator kind="undefined" label="Undefined" {...args} />
+      <ShapeIndicator kind="stable" label="Stable" {...args} />
+      <ShapeIndicator kind="informative" label="Informative" {...args} />
+      <ShapeIndicator kind="incomplete" label="Incomplete" {...args} />
+      <ShapeIndicator kind="draft" label="Draft" {...args} />
     </div>
   );
 };
 
 DefaultWithTextSize14.args = {
+  align: 'right',
+  compact: false,
+  shapeDescription: 'Shape',
   textSize: 14,
 };
 

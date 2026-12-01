@@ -1,11 +1,13 @@
 /**
- * Copyright IBM Corp. 2025
+ * Copyright IBM Corp. 2025, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
  */
 
 import '@carbon/web-components/es/components/select/index.js';
+import '@carbon/web-components/es/components/ai-label/index.js';
+import '@carbon/web-components/es/components/slug/index.js';
 import { html, fixture, expect } from '@open-wc/testing';
 
 describe('cds-select', () => {
@@ -39,6 +41,30 @@ describe('cds-select', () => {
     const label = select.shadowRoot.querySelector('label');
     expect(helper.textContent).to.include('Helper text');
     expect(label.textContent).to.include('Select label');
+  });
+
+  it('should give each instance its own helper text id', async () => {
+    const el = await fixture(html`
+      <div>
+        <cds-select label-text="First" helper-text="Help">
+          <cds-select-item value="option-1">Option 1</cds-select-item>
+        </cds-select>
+        <cds-select label-text="Second" helper-text="Help">
+          <cds-select-item value="option-1">Option 1</cds-select-item>
+        </cds-select>
+      </div>
+    `);
+    const [first, second] = Array.from(el.querySelectorAll('cds-select'));
+    const describedBy = (select) =>
+      select.shadowRoot
+        .querySelector('select')
+        .getAttribute('aria-describedby');
+
+    expect(describedBy(first)).to.equal(
+      first.shadowRoot.querySelector('.cds--form__helper-text').id
+    );
+    expect(describedBy(first)).to.not.equal('helper-text');
+    expect(describedBy(first)).to.not.equal(describedBy(second));
   });
 
   it('should support the disabled attribute', async () => {
@@ -293,5 +319,126 @@ describe('cds-select', () => {
     `);
     const internalSelect = el.shadowRoot.querySelector('select');
     expect(internalSelect.getAttribute('aria-invalid')).to.equal('false');
+  });
+
+  describe('AI label and slug slot (@query decorator)', () => {
+    it('should resolve ai-label slot node via @query decorator', async () => {
+      const el = await fixture(html`
+        <cds-select label-text="With AI">
+          <cds-ai-label slot="ai-label"></cds-ai-label>
+          <cds-select-item value="1">One</cds-select-item>
+        </cds-select>
+      `);
+      await el.updateComplete;
+
+      const slotNode = el.shadowRoot.querySelector("slot[name='ai-label']");
+      expect(slotNode).to.exist;
+    });
+
+    it('should resolve slug slot node via @query decorator', async () => {
+      const el = await fixture(html`
+        <cds-select label-text="With Slug">
+          <cds-slug slot="slug"></cds-slug>
+          <cds-select-item value="1">One</cds-select-item>
+        </cds-select>
+      `);
+      await el.updateComplete;
+
+      const slotNode = el.shadowRoot.querySelector("slot[name='slug']");
+      expect(slotNode).to.exist;
+    });
+
+    it('should toggle cds--slug--revert class on ai-label slot when revert-active is set', async () => {
+      const el = await fixture(html`
+        <cds-select label-text="With AI">
+          <cds-ai-label slot="ai-label" revert-active></cds-ai-label>
+          <cds-select-item value="1">One</cds-select-item>
+        </cds-select>
+      `);
+      await el.updateComplete;
+
+      const aiLabelSlot = el.shadowRoot.querySelector("slot[name='ai-label']");
+      expect(aiLabelSlot.classList.contains('cds--slug--revert')).to.be.true;
+    });
+
+    it('should not add cds--slug--revert to slug slot when only cds-slug is present (ai-label slot takes precedence in shadow DOM)', async () => {
+      // The ai-label slot element always exists in shadow DOM, so the else-branch
+      // for the slug slot is never reached when only cds-slug is slotted.
+      const el = await fixture(html`
+        <cds-select label-text="With Slug">
+          <cds-slug slot="slug" revert-active></cds-slug>
+          <cds-select-item value="1">One</cds-select-item>
+        </cds-select>
+      `);
+      await el.updateComplete;
+
+      const slugSlot = el.shadowRoot.querySelector("slot[name='slug']");
+      expect(slugSlot.classList.contains('cds--slug--revert')).to.be.false;
+    });
+
+    it('should not set cds--slug--revert on ai-label slot when revert-active is absent', async () => {
+      const el = await fixture(html`
+        <cds-select label-text="With AI">
+          <cds-ai-label slot="ai-label"></cds-ai-label>
+          <cds-select-item value="1">One</cds-select-item>
+        </cds-select>
+      `);
+      await el.updateComplete;
+
+      const aiLabelSlot = el.shadowRoot.querySelector("slot[name='ai-label']");
+      expect(aiLabelSlot.classList.contains('cds--slug--revert')).to.be.false;
+    });
+
+    it('should add cds--select-input-has--ai-label class to internal select when ai-label is assigned', async () => {
+      const el = await fixture(html`
+        <cds-select label-text="With AI">
+          <cds-ai-label slot="ai-label"></cds-ai-label>
+          <cds-select-item value="1">One</cds-select-item>
+        </cds-select>
+      `);
+      await el.updateComplete;
+
+      const internalSelect = el.shadowRoot.querySelector('select');
+      expect(
+        internalSelect.classList.contains('cds--select-input-has--ai-label')
+      ).to.be.true;
+    });
+
+    it('should toggle cds--slug--revert on slug slot when ai-label slot node is absent', async () => {
+      const el = await fixture(html`
+        <cds-select label-text="With Slug">
+          <cds-slug slot="slug" revert-active></cds-slug>
+          <cds-select-item value="1">One</cds-select-item>
+        </cds-select>
+      `);
+      await el.updateComplete;
+
+      // Remove the ai-label slot from shadow DOM so _slotAILabelNode returns null,
+      // forcing the else-branch in updated() to run for the slug slot.
+      const aiLabelSlot = el.shadowRoot.querySelector("slot[name='ai-label']");
+      aiLabelSlot.remove();
+
+      el.requestUpdate();
+      await el.updateComplete;
+
+      const slugSlot = el.shadowRoot.querySelector("slot[name='slug']");
+      expect(slugSlot.classList.contains('cds--slug--revert')).to.be.true;
+    });
+  });
+
+  it('should prioritize disabled over readOnly when both are true', async () => {
+    const el = await fixture(html`
+      <cds-select disabled readonly label-text="Select">
+        <option value="option-1">Option 1</option>
+      </cds-select>
+    `);
+    await el.updateComplete;
+
+    const select = el.shadowRoot.querySelector('select');
+
+    expect(select.hasAttribute('disabled')).to.be.true;
+    expect(select.hasAttribute('readonly')).to.be.false;
+    expect(select.disabled).to.be.true;
+    expect(select.getAttribute('aria-readonly')).to.be.null;
   });
 });

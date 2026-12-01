@@ -7,11 +7,12 @@
 
 import { classMap } from 'lit/directives/class-map.js';
 import { adoptStyles, html, LitElement } from 'lit';
-import { property } from 'lit/decorators.js';
+import { property, query } from 'lit/decorators.js';
 import { carbonElement as customElement } from '../../globals/decorators/carbon-element';
 import { prefix } from '../../globals/settings';
 import Information16 from '@carbon/icons/es/information/16.js';
 import HostListener from '../../globals/decorators/host-listener';
+import AutoAlignMixin from '../../globals/mixins/auto-align';
 import HostListenerMixin from '../../globals/mixins/host-listener';
 import FocusMixin from '../../globals/mixins/focus';
 import { POPOVER_ALIGNMENT } from '../popover/defs';
@@ -20,6 +21,7 @@ import styles from './toggletip.scss?lit';
 import popoverStyles from '../popover/popover.scss?lit';
 import { iconLoader } from '../../globals/internal/icon-loader';
 import { deepShadowContains } from '../../globals/internal/deep-shadow-contains';
+import { isFeatureFlagEnabled } from '../feature-flags';
 
 /**
  * Definition tooltip.
@@ -27,11 +29,31 @@ import { deepShadowContains } from '../../globals/internal/deep-shadow-contains'
  * @element cds-toggletip
  */
 @customElement(`${prefix}-toggletip`)
-class CDSToggletip extends HostListenerMixin(FocusMixin(LitElement)) {
+class CDSToggletip extends AutoAlignMixin(
+  HostListenerMixin(FocusMixin(LitElement))
+) {
   /**
    * Create popover controller instance
    */
   private popoverController = new FloatingUIController(this);
+
+  /**
+   * The toggletip button element
+   */
+  @query(`.${prefix}--toggletip-button`)
+  private _toggletipButton?: HTMLElement;
+
+  /**
+   * The toggletip content element
+   */
+  @query(`.${prefix}--popover-content`)
+  private _toggletipContent?: HTMLElement;
+
+  /**
+   * The toggletip caret element
+   */
+  @query(`.${prefix}--popover-caret`)
+  private _toggletipCaret?: HTMLElement;
 
   /**
    * How the tooltip is aligned to the trigger button.
@@ -46,10 +68,11 @@ class CDSToggletip extends HostListenerMixin(FocusMixin(LitElement)) {
   alignmentAxisOffset = 0;
 
   /**
-   * Specify whether a auto align functionality should be applied
+   * Specify whether auto-align is enabled. Defaults to `true` when
+   * `enable-v12-autoalign` is enabled, and to `false` otherwise.
    */
   @property({ type: Boolean, reflect: true })
-  autoalign = false;
+  autoalign?: boolean;
 
   /**
    * The label for the toggle button
@@ -68,6 +91,15 @@ class CDSToggletip extends HostListenerMixin(FocusMixin(LitElement)) {
    */
   @property({ type: Boolean, attribute: 'default-open' })
   defaultOpen = false;
+
+  /**
+   * v12 removes the caret from the popover and everything built on top of it,
+   * so the toggletip no longer renders one once the `enable-v12-release`
+   * feature flag is enabled.
+   */
+  private get _caret() {
+    return !isFeatureFlagEnabled('enable-v12-release', this);
+  }
 
   connectedCallback() {
     super.connectedCallback();
@@ -159,7 +191,9 @@ class CDSToggletip extends HostListenerMixin(FocusMixin(LitElement)) {
                   @slotchange="${this._handleActionsSlotChange}"></slot>
               </div>
             </div>
-            <span class="${prefix}--popover-caret"></span>
+            ${this._caret
+              ? html`<span class="${prefix}--popover-caret"></span>`
+              : null}
           </span>
         `
       : html`
@@ -174,7 +208,9 @@ class CDSToggletip extends HostListenerMixin(FocusMixin(LitElement)) {
                 </div>
               </div>
             </span>
-            <span class="${prefix}--popover-caret"></span>
+            ${this._caret
+              ? html`<span class="${prefix}--popover-caret"></span>`
+              : null}
           </span>
         `;
   };
@@ -188,26 +224,18 @@ class CDSToggletip extends HostListenerMixin(FocusMixin(LitElement)) {
   updated() {
     if (this.autoalign) {
       // auto align functionality with @floating-ui/dom library
-      const button = this.shadowRoot?.querySelector(
-        CDSToggletip.selectorToggletipButton
-      );
-
-      const tooltip = this.shadowRoot?.querySelector(
-        CDSToggletip.selectorToggletipContent
-      );
-      const arrowElement = this.shadowRoot?.querySelector(
-        CDSToggletip.selectorToggletipCaret
-      );
-
-      if (button && tooltip) {
+      if (this._toggletipButton && this._toggletipContent) {
         // Ensure toggletip is visible when rendered in a large scrollable container (storybook parity)
-        button.scrollIntoView({ block: 'center', inline: 'center' });
+        this._toggletipButton.scrollIntoView({
+          block: 'center',
+          inline: 'center',
+        });
 
         this.popoverController?.setPlacement({
-          trigger: button as HTMLElement,
-          target: tooltip as HTMLElement,
-          arrowElement: arrowElement as HTMLElement,
-          caret: true,
+          trigger: this._toggletipButton,
+          target: this._toggletipContent,
+          arrowElement: this._caret ? this._toggletipCaret : undefined,
+          caret: this._caret,
           flipArguments: { fallbackAxisSideDirection: 'start' },
           alignment: this.alignment,
           open: this.open,
@@ -221,7 +249,7 @@ class CDSToggletip extends HostListenerMixin(FocusMixin(LitElement)) {
     const { alignment, open } = this;
     const classes = classMap({
       [`${prefix}--popover-container`]: true,
-      [`${prefix}--popover--caret`]: true,
+      [`${prefix}--popover--caret`]: this._caret,
       [`${prefix}--popover--high-contrast`]: true,
       [`${prefix}--popover--open`]: open,
       [`${prefix}--popover--${alignment}`]: alignment,

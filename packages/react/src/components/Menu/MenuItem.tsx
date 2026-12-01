@@ -41,6 +41,7 @@ import { useId } from '../../internal/useId';
 import { Menu } from './Menu';
 import { MenuContext } from './MenuContext';
 import { useLayoutDirection } from '../LayoutDirection';
+import { useFeatureFlag } from '../FeatureFlags';
 import { Text } from '../Text';
 import { defaultItemToString } from '../../internal';
 
@@ -112,6 +113,16 @@ export const MenuItem = forwardRef<HTMLLIElement, MenuItemProps>(
     const [submenuOpen, setSubmenuOpen] = useState(false);
     const [rtl, setRtl] = useState(false);
 
+    const enableV12Release = useFeatureFlag('enable-v12-release');
+
+    // The submenu is positioned against the menu item, which in v12 is inset
+    // from the menu's edge by the menu's inline padding ($spacing-02 = 4px).
+    // Adjust the offset accordingly (by 4px).
+    const submenuMainAxisOffset = enableV12Release ? -2 : -6;
+    const submenuLeftMainAxisOffset = enableV12Release ? 14 : 10;
+
+    const hasChildren = React.Children.toArray(children).length > 0;
+
     const {
       refs,
       floatingStyles,
@@ -122,6 +133,12 @@ export const MenuItem = forwardRef<HTMLLIElement, MenuItemProps>(
         if (open) {
           setSubmenuOpen(true);
         } else {
+          // Ignore close notifications when the submenu is already closed to
+          // avoid stealing focus during arrow key navigation.
+          if (!submenuOpen) {
+            return;
+          }
+
           const relatedTarget =
             event && 'relatedTarget' in event ? event.relatedTarget : null;
 
@@ -153,7 +170,9 @@ export const MenuItem = forwardRef<HTMLLIElement, MenuItemProps>(
       middleware: [
         flip(),
         offset(({ placement }) => ({
-          mainAxis: placement.startsWith('left') ? 10 : -6,
+          mainAxis: placement.startsWith('left')
+            ? submenuLeftMainAxisOffset
+            : submenuMainAxisOffset,
           crossAxis: -6,
         })),
       ],
@@ -162,7 +181,7 @@ export const MenuItem = forwardRef<HTMLLIElement, MenuItemProps>(
     const { getReferenceProps, getFloatingProps } = useInteractions([
       useHover(floatingContext, {
         delay: 100,
-        enabled: true,
+        enabled: hasChildren,
         handleClose: safePolygon({
           requireIntent: false,
         }),
@@ -174,8 +193,6 @@ export const MenuItem = forwardRef<HTMLLIElement, MenuItemProps>(
 
     const menuItem = useRef<HTMLLIElement>(null);
     const ref = useMergedRefs([forwardRef, menuItem, refs.setReference]);
-
-    const hasChildren = React.Children.toArray(children).length > 0;
 
     const isDisabled = disabled && !hasChildren;
     const isDanger = kind === 'danger' && !hasChildren;

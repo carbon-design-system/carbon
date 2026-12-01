@@ -30,6 +30,9 @@ class CDSTag extends HostListenerMixin(FocusMixin(LitElement)) {
   @query('button')
   protected _buttonNode!: HTMLButtonElement;
 
+  @query(`.${prefix}--tag__label`)
+  _textContainer!: HTMLElement;
+
   /**
    * Handles `slotchange` event.
    */
@@ -74,8 +77,10 @@ class CDSTag extends HostListenerMixin(FocusMixin(LitElement)) {
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- https://github.com/carbon-design-system/carbon/issues/20452
   // @ts-ignore: The decorator refers to this method but TS thinks this method is not referred to
   protected _handleClick = (event: MouseEvent) => {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- https://github.com/carbon-design-system/carbon/issues/20452
-    if (event.composedPath().indexOf(this._buttonNode!) >= 0) {
+    if (
+      this._buttonNode &&
+      event.composedPath().indexOf(this._buttonNode) >= 0
+    ) {
       if (this.disabled) {
         event.stopPropagation();
       } else if (this.open) {
@@ -160,13 +165,10 @@ class CDSTag extends HostListenerMixin(FocusMixin(LitElement)) {
   _hasEllipsisApplied = false;
 
   updated() {
-    const textContainer = this.shadowRoot?.querySelector(
-      `.${prefix}--tag__label`
-    );
-    if (!textContainer || this._hasEllipsisApplied === true) return;
+    if (!this._textContainer || this._hasEllipsisApplied === true) return;
 
     this._hasEllipsisApplied =
-      textContainer.scrollWidth > textContainer.clientWidth;
+      this._textContainer.scrollWidth > this._textContainer.clientWidth;
 
     const root = this.getRootNode();
     // Check if the root is a shadow root and get its host

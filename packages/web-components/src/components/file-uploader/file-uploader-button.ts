@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2020, 2024
+ * Copyright IBM Corp. 2020, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
@@ -7,7 +7,7 @@
 
 import { classMap } from 'lit/directives/class-map.js';
 import { LitElement, html } from 'lit';
-import { property } from 'lit/decorators.js';
+import { property, query } from 'lit/decorators.js';
 import { carbonElement as customElement } from '../../globals/decorators/carbon-element';
 import { prefix } from '../../globals/settings';
 import HostListenerMixin from '../../globals/mixins/host-listener';
@@ -17,6 +17,8 @@ import { BUTTON_KIND, BUTTON_SIZE } from '../button/defs';
 
 export { FORM_ELEMENT_COLOR_SCHEME as TILE_COLOR_SCHEME } from '../../globals/shared-enums';
 
+const selectorInput = `.${prefix}--file-input`;
+
 /**
  * File uploader button .
  *
@@ -25,24 +27,25 @@ export { FORM_ELEMENT_COLOR_SCHEME as TILE_COLOR_SCHEME } from '../../globals/sh
  */
 @customElement(`${prefix}-file-uploader-button`)
 class CDSFileUploaderButton extends HostListenerMixin(LitElement) {
+  @query(selectorInput)
+  private _fileInput!: HTMLInputElement;
+
   /**
    * Handles `click` event on the button.
    */
   private _handleClick(event) {
     event.target.value = null;
-    const { selectorInput } = this.constructor as typeof CDSFileUploaderButton;
-    this?.shadowRoot?.querySelector(selectorInput)?.setAttribute('value', '');
-    (this?.shadowRoot?.querySelector(selectorInput) as HTMLElement).click();
+    this._fileInput.setAttribute('value', '');
+    this._fileInput.click();
   }
 
   /**
    * Handles `keydown` event on the button.
    */
   private _handleKeyDown(event) {
-    const { selectorInput } = this.constructor as typeof CDSFileUploaderButton;
     if (event.key === 'Enter' || event.key === 'Space') {
-      this?.shadowRoot?.querySelector(selectorInput)?.setAttribute('value', '');
-      (this?.shadowRoot?.querySelector(selectorInput) as HTMLElement).click();
+      this._fileInput.setAttribute('value', '');
+      this._fileInput.click();
     }
   }
 
@@ -53,8 +56,7 @@ class CDSFileUploaderButton extends HostListenerMixin(LitElement) {
    */
   private _handleChange(event: Event | DragEvent) {
     const addedFiles = this._getFiles(event);
-    const { eventChange, selectorInput } = this
-      .constructor as typeof CDSFileUploaderButton;
+    const { eventChange } = this.constructor as typeof CDSFileUploaderButton;
     this.dispatchEvent(
       new CustomEvent(eventChange, {
         bubbles: true,
@@ -65,10 +67,7 @@ class CDSFileUploaderButton extends HostListenerMixin(LitElement) {
       })
     );
 
-    const fileInput = this?.shadowRoot?.querySelector(selectorInput);
-    if (fileInput) {
-      (fileInput as HTMLInputElement).value = '';
-    }
+    this._fileInput.value = '';
   }
 
   /**
@@ -112,7 +111,7 @@ class CDSFileUploaderButton extends HostListenerMixin(LitElement) {
    * Button size.
    */
   @property({ reflect: true })
-  size = BUTTON_SIZE.MEDIUM;
+  size?: BUTTON_SIZE;
 
   /**
    * The file types the file input should accept, separated by space.
@@ -168,10 +167,11 @@ class CDSFileUploaderButton extends HostListenerMixin(LitElement) {
     });
     const buttonClasses = classMap({
       [`${prefix}--btn`]: true,
+      [`${prefix}--file-uploader-button`]: true,
       [`${prefix}--btn--${buttonKind}`]: buttonKind,
-      [`${prefix}--layout--size-${size}`]: size,
+      [`${prefix}--layout--size-${size}`]: size !== undefined,
       [`${prefix}--btn--disabled`]: disabled,
-      [`${prefix}--btn--${size}`]: size,
+      [`${prefix}--btn--${size}`]: size !== undefined,
     });
     return html`
       <button
@@ -206,7 +206,7 @@ class CDSFileUploaderButton extends HostListenerMixin(LitElement) {
    * A selector that will return the file `input`.
    */
   static get selectorInput() {
-    return `.${prefix}--file-input`;
+    return selectorInput;
   }
 
   static styles = styles;

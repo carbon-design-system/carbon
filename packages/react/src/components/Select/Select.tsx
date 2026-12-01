@@ -10,6 +10,7 @@ import React, {
   cloneElement,
   forwardRef,
   useContext,
+  useRef,
   useState,
   type ChangeEventHandler,
   type ComponentPropsWithRef,
@@ -31,6 +32,7 @@ import { AILabel } from '../AILabel';
 import { isComponentElement } from '../../internal';
 import { useNormalizedInputProps } from '../../internal/useNormalizedInputProps';
 import { hasHelperText } from '../../internal/hasHelperText';
+import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
 
 type ExcludedAttributes = 'size';
 
@@ -172,6 +174,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
   ) => {
     const prefix = usePrefix();
     const { isFluid } = useContext(FormContext);
+    const labelRef = useRef<HTMLLabelElement>(null);
     const [isFocused, setIsFocused] = useState(false);
 
     interface SelectItemProps {
@@ -215,7 +218,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
       [`${prefix}--select--light`]: light,
       [`${prefix}--select--invalid`]: normalizedProps.invalid,
       [`${prefix}--select--disabled`]: normalizedProps.disabled,
-      [`${prefix}--select--readonly`]: readOnly,
+      [`${prefix}--select--readonly`]: readOnly && !normalizedProps.disabled,
       [`${prefix}--select--warning`]: normalizedProps.warn,
       [`${prefix}--select--fluid--invalid`]: isFluid && normalizedProps.invalid,
       [`${prefix}--select--fluid--focus`]: isFluid && isFocused,
@@ -228,6 +231,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
     const labelClasses = classNames(`${prefix}--label`, {
       [`${prefix}--visually-hidden`]: hideLabel,
       [`${prefix}--label--disabled`]: normalizedProps.disabled,
+      [`${prefix}--label--readonly`]: readOnly && !normalizedProps.disabled,
     });
     const inputClasses = classNames({
       [`${prefix}--select-input`]: true,
@@ -266,7 +270,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
     const readOnlyEventHandlers = {
       onMouseDown: (evt) => {
         // NOTE: does not prevent click
-        if (readOnly) {
+        if (readOnly && !normalizedProps.disabled) {
           evt.preventDefault();
           // focus on the element as per readonly input behavior
           evt.target.focus();
@@ -275,7 +279,11 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
       onKeyDown: (evt) => {
         const selectAccessKeys = ['ArrowDown', 'ArrowUp', ' '];
         // This prevents the select from opening for the above keys
-        if (readOnly && selectAccessKeys.includes(evt.key)) {
+        if (
+          readOnly &&
+          !normalizedProps.disabled &&
+          selectAccessKeys.includes(evt.key)
+        ) {
           evt.preventDefault();
         }
       },
@@ -287,6 +295,10 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
     const normalizedDecorator = candidateIsAILabel
       ? cloneElement(candidate, { size: 'mini' })
       : candidate;
+    useNoInteractiveChildrenForLabel(
+      labelRef,
+      'The Select component `labelText` prop must have no interactive content'
+    );
 
     const input = (() => {
       return (
@@ -298,7 +310,9 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
             className={inputClasses}
             disabled={normalizedProps.disabled || undefined}
             aria-invalid={normalizedProps.invalid || undefined}
-            aria-readonly={readOnly || undefined}
+            aria-readonly={
+              readOnly && !normalizedProps.disabled ? true : undefined
+            }
             title={title}
             onChange={composeEventHandlers([onChange, handleChange])}
             {...readOnlyEventHandlers}
@@ -321,7 +335,11 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
       <div className={classNames(`${prefix}--form-item`, className)}>
         <div className={selectClasses}>
           {!noLabel && (
-            <Text as="label" htmlFor={id} className={labelClasses}>
+            <Text
+              as="label"
+              htmlFor={id}
+              className={labelClasses}
+              ref={labelRef}>
               {labelText}
             </Text>
           )}

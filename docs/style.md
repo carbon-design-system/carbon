@@ -695,9 +695,7 @@ commands one after another. Refer to the documentation of your shell.
 
 #### Recipes
 
-Below are some common recipes for component testing. Many of the pattern/syntax
-details contained within these recipes are enforced via eslint rules declared in
-`eslint-config-carbon`.
+Below are some common recipes for component testing.
 
 ##### `ComponentName-test.js`
 
@@ -784,7 +782,8 @@ describe('ComponentName', () => {
 
 ##### `ComponentName-test.a11y.js`
 
-- Use `accessibility-checker` and `axe`
+- Use `axe`. `accessibility-checker` runs in the Playwright AVT tests under
+  `e2e/`, not in unit tests
 - Optionally configure common props to ensure component variants do not contain
   accessibility errors.
 - Always use the destructured `container` from `render()` to ensure the entire
@@ -795,11 +794,6 @@ describe('ComponentName AVT1', () => {
   it('should have no aXe violations', async () => {
     const { container } = render(<ComponentName />);
     await expect(container).toHaveNoAxeViolations();
-  });
-
-  it('should have no AC violations', async () => {
-    const { container } = render(<ComponentName />);
-    await expect(container).toHaveNoACViolations('ComponentName');
   });
 });
 ```
