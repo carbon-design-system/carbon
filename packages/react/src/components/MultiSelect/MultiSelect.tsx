@@ -89,10 +89,6 @@ const {
   ToggleButtonClick: UseSelectStateChangeTypes.ToggleButtonClick;
 };
 
-interface selectedItemType {
-  text: string | number;
-}
-
 interface OnChangeData<ItemType> {
   selectedItems: ItemType[] | null;
 }
@@ -217,8 +213,8 @@ export interface MultiSelectProps<ItemType>
   light?: boolean;
 
   /**
-   * Specify the locale of the control. Used for the default `compareItems`
-   * used for sorting the list of items in the control.
+   * Specify the locale used by the default `compareItems` and when formatting
+   * selected item names for screen readers.
    */
   locale?: string;
 
@@ -719,19 +715,26 @@ export const MultiSelect = React.forwardRef(
       ? cloneElement(candidate, { size: 'mini' })
       : candidate;
 
-    const itemsSelectedText = selectedItems
-      .map((item) => {
-        if (itemToString === defaultItemToString) {
-          const text = (item as selectedItemType)?.text;
-          if (typeof text === 'string' || typeof text === 'number') {
-            return String(text);
-          }
+    const selectedItemNames = selectedItems.flatMap((item) => {
+      if (
+        itemToString === defaultItemToString &&
+        item !== null &&
+        typeof item === 'object' &&
+        'text' in item
+      ) {
+        const { text } = item;
+        if (typeof text === 'string' || typeof text === 'number') {
+          return text === '' ? [] : [String(text)];
         }
+      }
 
-        return itemToString(item);
-      })
-      .filter(Boolean)
-      .join(', ');
+      const name = itemToString(item);
+      return name ? [name] : [];
+    });
+    const itemsSelectedText =
+      selectedItemNames.length > 1
+        ? new Intl.ListFormat(locale).format(selectedItemNames)
+        : selectedItemNames[0];
 
     const selectedItemsLength = selectAll
       ? selectedItems.filter((item) => !isSelectAllItem(item)).length
@@ -1094,8 +1097,8 @@ MultiSelect.propTypes = {
   ),
 
   /**
-   * Specify the locale of the control. Used for the default `compareItems`
-   * used for sorting the list of items in the control.
+   * Specify the locale used by the default `compareItems` and when formatting
+   * selected item names for screen readers.
    */
   locale: PropTypes.string,
 

@@ -33,7 +33,7 @@ test.describe('@avt MultiSelect', () => {
     const toggleButton = page.getByRole('combobox', { expanded: false });
 
     await expect(toggleButton).toHaveAccessibleName(
-      /Label Total items selected: 2 Option 1, Option 2/
+      'Label Total items selected: 2 Option 1 and Option 2, To clear selection, press Delete or Backspace,'
     );
 
     await toggleButton.press('Enter');
@@ -43,7 +43,7 @@ test.describe('@avt MultiSelect', () => {
     await page.keyboard.press('Escape');
 
     await expect(toggleButton).toHaveAccessibleName(
-      /Label Total items selected: 1 Option 2,\s*To clear selection/
+      'Label Total items selected: 1 Option 2, To clear selection, press Delete or Backspace,'
     );
   });
 

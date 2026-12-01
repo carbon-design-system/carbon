@@ -738,13 +738,14 @@ describe('MultiSelect', () => {
       expect(within(container).getByText('marky')).toBeInTheDocument();
     });
 
-    it('should include the formatted selected names in the combobox label', async () => {
+    it('should format selected names in the combobox label using its locale', async () => {
       const items = [{ name: 'Dallas' }, { name: 'London', text: 'LHR' }];
       render(
         <MultiSelect
           id="cities"
           titleText="Cities"
           label="Choose cities"
+          locale="de"
           items={items}
           initialSelectedItems={items}
           itemToString={(item) => item.name}
@@ -753,15 +754,18 @@ describe('MultiSelect', () => {
       await waitForPosition();
 
       const combobox = screen.getByRole('combobox');
-      expect(combobox).toHaveAccessibleName(/2 Dallas, London/);
+      expect(combobox).toHaveAccessibleName(
+        'Cities Total items selected: 2 Dallas und London, To clear selection, press Delete or Backspace'
+      );
 
       await userEvent.click(combobox);
       await userEvent.click(screen.getByRole('option', { name: 'Dallas' }));
       await userEvent.keyboard('{Escape}');
 
       expect(combobox).toHaveAttribute('aria-expanded', 'false');
-      expect(combobox).toHaveAccessibleName(/1 London/);
-      expect(combobox).not.toHaveAccessibleName(/Dallas|LHR/);
+      expect(combobox).toHaveAccessibleName(
+        'Cities Total items selected: 1 London, To clear selection, press Delete or Backspace'
+      );
     });
 
     it('should retain selected item text when no formatter is provided', async () => {
@@ -778,7 +782,37 @@ describe('MultiSelect', () => {
       );
       await waitForPosition();
 
-      expect(screen.getByRole('combobox')).toHaveAccessibleName(/1 Dallas/);
+      expect(screen.getByRole('combobox')).toHaveAccessibleName(
+        'Cities Total items selected: 1 Dallas, To clear selection, press Delete or Backspace'
+      );
+    });
+
+    it('should update the selected name when its translation changes', async () => {
+      const items = ['vienna'];
+      const names = new Map([['vienna', 'Vienna']]);
+      const props = {
+        id: 'cities',
+        label: 'Choose cities',
+        items,
+        initialSelectedItems: items,
+        itemToString: (item: string) => names.get(item) ?? item,
+      };
+      const { rerender } = render(
+        <MultiSelect {...props} titleText="Cities" />
+      );
+      await waitForPosition();
+
+      const combobox = screen.getByRole('combobox');
+      expect(combobox).toHaveAccessibleName(
+        'Cities Total items selected: 1 Vienna, To clear selection, press Delete or Backspace'
+      );
+
+      names.set('vienna', 'Wien');
+      rerender(<MultiSelect {...props} titleText="Städte" />);
+
+      expect(combobox).toHaveAccessibleName(
+        'Städte Total items selected: 1 Wien, To clear selection, press Delete or Backspace'
+      );
     });
 
     it('should include numeric item text, including zero, in the closed label', async () => {
@@ -795,7 +829,28 @@ describe('MultiSelect', () => {
       );
       await waitForPosition();
 
-      expect(screen.getByRole('combobox')).toHaveAccessibleName(/2 42, 0,/);
+      expect(screen.getByRole('combobox')).toHaveAccessibleName(
+        'Numbers Total items selected: 2 42 and 0, To clear selection, press Delete or Backspace'
+      );
+    });
+
+    it('should skip empty names when formatting selected items', async () => {
+      const items = [{ text: 'Dallas' }, { text: '' }, { text: 'London' }];
+      render(
+        <MultiSelect
+          id="cities"
+          titleText="Cities"
+          label="Choose cities"
+          items={items}
+          initialSelectedItems={items}
+          itemToElement={(item) => item.text}
+        />
+      );
+      await waitForPosition();
+
+      expect(screen.getByRole('combobox')).toHaveAccessibleName(
+        'Cities Total items selected: 3 Dallas and London, To clear selection, press Delete or Backspace'
+      );
     });
 
     it('should support a custom itemToElement', async () => {

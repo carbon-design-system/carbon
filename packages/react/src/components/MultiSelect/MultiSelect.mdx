@@ -22,6 +22,7 @@ import { Filterable } from './MultiSelect.stories';
   - [Select all](#select-all)
   - [Filtering](#filtering)
   - [With layer](#with-layer)
+- [Accessibility](#accessibility)
 - [Component API](#component-api)
   - [`downshiftProps`](#downshiftprops)
 - [`inputProps`](#inputprops)
@@ -41,8 +42,6 @@ being selected.
 ### With initial selected items
 
 By passing items into the `initialSelectedItems` prop, they can be pre-selected.
-Use `itemToString` to supply the names screen readers announce for selected
-items when the menu is closed.
 
 <Canvas of={MultiSelect.WithInitialSelectedItems} />
 
@@ -79,6 +78,11 @@ selectable items to a subset.
 ### With layer
 
 <Canvas of={MultiSelect.WithLayerMultiSelect} />
+
+## Accessibility
+
+When the menu is closed, screen readers announce the selected items by name. Use
+`itemToString` to provide those names and `locale` to set how they are joined.
 
 ## Component API
 
