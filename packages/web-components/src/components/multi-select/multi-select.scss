@@ -61,7 +61,7 @@ $legacy-host: '#{$prefix}-multi-select';
     padding-inline-start: 0;
 
     &:focus {
-      outline: none;
+      @include focus-outline('reset');
     }
   }
 

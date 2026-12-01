@@ -103,6 +103,17 @@
     fill: $icon-disabled;
   }
 
+  // Disabled takes precedence over read-only
+  .#{$prefix}--combo-box.#{$prefix}--list-box--disabled,
+  .#{$prefix}--combo-box.#{$prefix}--list-box--disabled:hover {
+    background-color: $field;
+  }
+
+  .#{$prefix}--combo-box.#{$prefix}--list-box--disabled
+    .#{$prefix}--text-input {
+    border-block-end: 1px solid transparent;
+  }
+
   @if enabled('enable-v12-release') {
     @include list-box.trailing-controls(
       '.#{$prefix}--list-box.#{$prefix}--combo-box:not(.#{$prefix}--dropdown, .#{$prefix}--multi-select, .#{$prefix}--list-box__wrapper--fluid *)'
