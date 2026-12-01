@@ -8,11 +8,8 @@
 import { expect, fixture, html } from '@open-wc/testing';
 import { FeatureFlags } from '@carbon/web-components/es/packages/feature-flags/es/index.js';
 import { isFeatureFlagEnabled } from '@carbon/web-components/es/components/feature-flags/index.js';
-// import '@carbon/web-components/es/components/toggle/index.js';
+import '@carbon/web-components/es/components/modal/index.js';
 
-// TODO: The commented-out tests below used `enable-v12-toggle-reduced-label-spacing`
-// and `cds-toggle`. That flag was removed (#24101). Delete tests once all feature
-// flags are removed.
 describe('feature-flag', function () {
   it('should render', async () => {
     const featureFlag = html`<feature-flags enable-dialog-element="true"
@@ -22,23 +19,39 @@ describe('feature-flag', function () {
     await expect(el).dom.to.equalSnapshot();
   });
 
-  //   it('should add feature flag to child component', async () => {
-  //     const featureFlag = html`<feature-flags
-  //       enable-v12-toggle-reduced-label-spacing>
-  //       <cds-toggle
-  //         id="child"
-  //         label-text="Label"
-  //         label-a="On"
-  //         label-b="Off"
-  //         toggled></cds-toggle>
-  //     </feature-flags>`;
-  //     const el = await fixture(featureFlag);
-  //     const child = el.querySelector('#child');
-  //     expect(child).to.have.attribute(
-  //       'enable-v12-toggle-reduced-label-spacing',
-  //       ''
-  //     );
-  //   });
+  it('should add feature flag to child component', async () => {
+    const featureFlag = html`<feature-flags enable-dialog-element>
+      <cds-modal id="child"></cds-modal>
+    </feature-flags>`;
+    const el = await fixture(featureFlag);
+    const child = el.querySelector('#child');
+    expect(child).to.have.attribute('enable-dialog-element', '');
+  });
+
+  it('should remove feature flag from child component when disabled', async () => {
+    const featureFlag = html`<feature-flags enable-dialog-element>
+      <cds-modal id="child"></cds-modal>
+    </feature-flags>`;
+    const el = await fixture(featureFlag);
+    const child = el.querySelector('#child');
+    expect(child).to.have.attribute('enable-dialog-element', '');
+
+    el.setAttribute('enable-dialog-element', 'false');
+    await el.updateComplete;
+
+    expect(child).not.to.have.attribute('enable-dialog-element');
+  });
+
+  it('should add feature flag to child components in nested scopes', async () => {
+    const featureFlag = html`<feature-flags enable-dialog-element>
+      <feature-flags>
+        <cds-modal id="child"></cds-modal>
+      </feature-flags>
+    </feature-flags>`;
+    const el = await fixture(featureFlag);
+    const child = el.querySelector('#child');
+    expect(child).to.have.attribute('enable-dialog-element', '');
+  });
 
   it('should return true if feature is enabled', async () => {
     const featureFlag = html`<feature-flags enable-dialog-element="true"
@@ -69,60 +82,6 @@ describe('feature-flag', function () {
     expect(isFeatureFlagEnabled('enable-dialog-element', child)).to.be.false;
   });
 
-  //   it('should enable v12 flags with the v12 release flag', async () => {
-  //     const featureFlag = html`<feature-flags enable-v12-release
-  //       ><div id="child"></div
-  //     ></feature-flags>`;
-  //     const el = await fixture(featureFlag);
-  //     const child = el.querySelector('#child');
-  //     expect(child).to.exist;
-  //     expect(
-  //       isFeatureFlagEnabled('enable-v12-toggle-reduced-label-spacing', child)
-  //     ).to.be.true;
-  //     expect(isFeatureFlagEnabled('enable-dialog-element', child)).to.be.false;
-  //   });
-
-  //   it('should add enabled v12 release flags to child components', async () => {
-  //     const featureFlag = html`<feature-flags enable-v12-release>
-  //       <cds-toggle
-  //         id="child"
-  //         label-text="Label"
-  //         label-a="On"
-  //         label-b="Off"
-  //         toggled></cds-toggle>
-  //     </feature-flags>`;
-  //     const el = await fixture(featureFlag);
-  //     const child = el.querySelector('#child');
-  //     expect(child).to.have.attribute(
-  //       'enable-v12-toggle-reduced-label-spacing',
-  //       ''
-  //     );
-  //   });
-
-  //   it('should remove v12 release flag attributes from child components when disabled', async () => {
-  //     const featureFlag = html`<feature-flags enable-v12-release>
-  //       <cds-toggle
-  //         id="child"
-  //         label-text="Label"
-  //         label-a="On"
-  //         label-b="Off"
-  //         toggled></cds-toggle>
-  //     </feature-flags>`;
-  //     const el = await fixture(featureFlag);
-  //     const child = el.querySelector('#child');
-  //     expect(child).to.have.attribute(
-  //       'enable-v12-toggle-reduced-label-spacing',
-  //       ''
-  //     );
-  //
-  //     el.setAttribute('enable-v12-release', 'false');
-  //     await el.updateComplete;
-  //
-  //     expect(child).not.to.have.attribute(
-  //       'enable-v12-toggle-reduced-label-spacing'
-  //     );
-  //   });
-
   it('should recognize multiple enabled flags', async () => {
     const el = await fixture(html`
       <feature-flags
@@ -148,94 +107,6 @@ describe('feature-flag', function () {
     const child = el.querySelector('#child');
     expect(isFeatureFlagEnabled('enable-dialog-element', child)).to.be.true;
   });
-
-  //   it('should inherit the v12 release flag from parent feature-flags', async () => {
-  //     const el = await fixture(html`
-  //       <feature-flags enable-v12-release>
-  //         <feature-flags enable-v12-toggle-reduced-label-spacing="false">
-  //           <div id="child"></div>
-  //         </feature-flags>
-  //       </feature-flags>
-  //     `);
-  //     const child = el.querySelector('#child');
-  //     expect(
-  //       isFeatureFlagEnabled('enable-v12-toggle-reduced-label-spacing', child)
-  //     ).to.be.true;
-  //   });
-
-  //   it('should add inherited v12 release flag attributes in nested scopes', async () => {
-  //     const el = await fixture(html`
-  //       <feature-flags enable-v12-release>
-  //         <feature-flags enable-v12-toggle-reduced-label-spacing="false">
-  //           <cds-toggle
-  //             id="child"
-  //             label-text="Label"
-  //             label-a="On"
-  //             label-b="Off"
-  //             toggled></cds-toggle>
-  //         </feature-flags>
-  //       </feature-flags>
-  //     `);
-  //     const child = el.querySelector('#child');
-  //     expect(child).to.have.attribute(
-  //       'enable-v12-toggle-reduced-label-spacing',
-  //       ''
-  //     );
-  //   });
-
-  //   it('should allow nested scopes to disable the v12 release flag', async () => {
-  //     const el = await fixture(html`
-  //       <feature-flags enable-v12-release>
-  //         <feature-flags enable-v12-release="false">
-  //           <cds-toggle
-  //             id="child"
-  //             label-text="Label"
-  //             label-a="On"
-  //             label-b="Off"
-  //             toggled></cds-toggle>
-  //         </feature-flags>
-  //       </feature-flags>
-  //     `);
-  //     const child = el.querySelector('#child');
-  //     expect(
-  //       isFeatureFlagEnabled('enable-v12-toggle-reduced-label-spacing', child)
-  //     ).to.be.false;
-  //     expect(child).not.to.have.attribute(
-  //       'enable-v12-toggle-reduced-label-spacing'
-  //     );
-  //   });
-
-  //   it('should sync nested scopes when a parent v12 release flag changes', async () => {
-  //     const el = await fixture(html`
-  //       <feature-flags enable-v12-release>
-  //         <div>
-  //           <feature-flags>
-  //             <cds-toggle
-  //               id="child"
-  //               label-text="Label"
-  //               label-a="On"
-  //               label-b="Off"
-  //               toggled></cds-toggle>
-  //           </feature-flags>
-  //         </div>
-  //       </feature-flags>
-  //     `);
-  //     const child = el.querySelector('#child');
-  //     expect(child).to.have.attribute(
-  //       'enable-v12-toggle-reduced-label-spacing',
-  //       ''
-  //     );
-  //
-  //     el.setAttribute('enable-v12-release', 'false');
-  //     await el.updateComplete;
-  //
-  //     expect(
-  //       isFeatureFlagEnabled('enable-v12-toggle-reduced-label-spacing', child)
-  //     ).to.be.false;
-  //     expect(child).not.to.have.attribute(
-  //       'enable-v12-toggle-reduced-label-spacing'
-  //     );
-  //   });
 
   it('should override parent flag if child redefines it', async () => {
     const el = await fixture(html`
@@ -339,7 +210,6 @@ describe('feature-flag', function () {
       'enable-v12-overflowmenu',
       'enable-v12-dynamic-floating-styles',
       'enable-v12-autoalign',
-      //       'enable-v12-toggle-reduced-label-spacing',
       'enable-focus-wrap-without-sentinels',
     ];
 
