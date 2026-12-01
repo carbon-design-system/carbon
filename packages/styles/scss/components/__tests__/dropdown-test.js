@@ -29,7 +29,7 @@ describe('scss/components/dropdown', () => {
     expect(unwrap('mixin')).toBe(true);
   });
 
-  test('trailing controls are not positioned without v12', async () => {
+  test('v12 trailing control rules are not emitted without v12', async () => {
     const { result } = await render(`
       @use '../dropdown';
     `);
