@@ -23,6 +23,7 @@ import { moderate02 } from '@carbon/motion';
 import Handle from '../../globals/internal/handle';
 import '../button/index';
 import '../icon-button/index';
+import { isFeatureFlagEnabled } from '../feature-flags';
 import '../layer/index';
 import '../action-set/index.js';
 import '../resizer/index.js';
@@ -507,8 +508,11 @@ class CDSSidePanel extends HostListenerMixin(LitElement) {
     if (this._hasActionToolbar) {
       for (let i = 0; i < toolbarActions.length; i++) {
         const toolbarAction = toolbarActions[i];
-        // toolbar actions size should always be sm
-        toolbarAction.setAttribute('size', 'sm');
+        // toolbar actions size is sm, or md in v12
+        toolbarAction.setAttribute(
+          'size',
+          isFeatureFlagEnabled('enable-v12-release', this) ? 'md' : 'sm'
+        );
 
         // Add leading button class to first button
         if (i === 0) {
@@ -972,7 +976,9 @@ class CDSSidePanel extends HostListenerMixin(LitElement) {
               align="bottom-left"
               aria-label=${navigationBackIconDescription}
               kind="ghost"
-              size="sm"
+              size=${isFeatureFlagEnabled('enable-v12-release', this)
+                ? 'md'
+                : 'sm'}
               class=${`${prefix}--btn ${blockClass}__navigation-back-button`}
               @click=${this._handleNavigateBack}>
               ${iconLoader(ArrowLeft16, { slot: 'icon' })}
@@ -1009,7 +1015,9 @@ class CDSSidePanel extends HostListenerMixin(LitElement) {
                 align=${closeIconTooltipAlignment}
                 aria-label=${closeIconDescription}
                 kind="ghost"
-                size="sm"
+                size=${isFeatureFlagEnabled('enable-v12-release', this)
+                  ? 'md'
+                  : 'sm'}
                 class=${`${blockClass}__close-button`}
                 @click=${this._handleCloseClick}>
                 ${iconLoader(Close16, { slot: 'icon' })}

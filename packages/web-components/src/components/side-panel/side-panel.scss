@@ -14,10 +14,13 @@ $css--plex: true !default;
 @use '@carbon/styles/scss/motion' as *;
 @use '@carbon/styles/scss/spacing' as *;
 @use '@carbon/styles/scss/theme' as *;
+@use '@carbon/styles/scss/border-radius' as *;
+@use '@carbon/styles/scss/components/button/radius' as button;
 @use '@carbon/styles/scss/utilities/ai-gradient' as *;
 @use '@carbon/styles/scss/utilities/convert' as *;
 @use '@carbon/styles/scss/utilities' as *;
 
+@use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/components/side-panel' as side-panel-styles;
 @use '@carbon/styles/scss/components/side-panel/side-panel-variables' as spv;
 @use '@carbon/styles/scss/components/action-set' as action-set-styles;
@@ -79,7 +82,11 @@ $block-class-action-set: #{$prefix}--action-set;
       @extend .#{$block-class}--right-placement !optional;
 
       /* remove if https://github.com/carbon-design-system/ibm-products/pull/3983 merged */
-      border-inline-end: none;
+      /* v12 rounded corners need a border on every edge */
+      @if not flags.enabled('enable-v12-release') {
+        border-inline-end: none;
+      }
+
       inset-inline-end: 0;
     }
 
@@ -87,7 +94,10 @@ $block-class-action-set: #{$prefix}--action-set;
       @extend .#{$block-class}--left-placement !optional;
 
       /* remove if https://github.com/carbon-design-system/ibm-products/pull/3983 merged */
-      border-inline-end: 1px solid $border-subtle-01;
+      @if not flags.enabled('enable-v12-release') {
+        border-inline-end: 1px solid $border-subtle-01;
+      }
+
       inset-inline-start: 0;
     }
 
@@ -182,7 +192,11 @@ $block-class-action-set: #{$prefix}--action-set;
   }
 
   .#{$block-class}__title-text {
-    padding-inline-end: 0;
+    // v12 keeps the shared title padding so the title stays clear of the
+    // close button
+    @if not flags.enabled('enable-v12-release') {
+      padding-inline-end: 0;
+    }
   }
 
   .#{$block-class}__subtitle-text {
@@ -197,12 +211,27 @@ $block-class-action-set: #{$prefix}--action-set;
     margin-block-end: 0;
     padding-inline-start: 0;
 
+    // v12: pill buttons, $spacing-05 above the toolbar and $spacing-02
+    // between buttons
+    @if flags.enabled('enable-v12-release') {
+      @include button.radius($border-radius-max);
+
+      display: flex;
+      gap: $spacing-02;
+      padding-block-start: $spacing-05;
+    }
+
     &[hidden] {
       @extend .#{$prefix}--visually-hidden !optional;
     }
 
     ::slotted(.#{$block-class}__action-toolbar-leading-button) {
       margin-inline-end: $spacing-03;
+
+      // v12: the toolbar `gap` already provides $spacing-02 of the space
+      @if flags.enabled('enable-v12-release') {
+        margin-inline-end: $spacing-03 - $spacing-02;
+      }
     }
   }
 
@@ -307,6 +336,28 @@ $block-class-action-set: #{$prefix}--action-set;
 
     inline-size: 100%;
 
+    // v12: inset pill buttons with $spacing-05 of padding and $spacing-05
+    // between buttons, instead of flush buttons. The container follows the
+    // panel's rounded bottom corners (panel radius minus its 1px border).
+    @if flags.enabled('enable-v12-release') {
+      border-end-end-radius: calc(#{$border-radius-08} - 1px);
+      border-end-start-radius: calc(#{$border-radius-08} - 1px);
+
+      // The action set's own root sets a square radius, so the pill radius
+      // has to be applied to the part to reach the slotted buttons. The
+      // container already provides the $spacing-05 padding.
+      &::part(action-set) {
+        @include button.radius($border-radius-max);
+
+        gap: $spacing-05;
+      }
+
+      // The gap replaces the 1px separator between flush buttons
+      ::slotted(#{$prefix}-button) {
+        box-shadow: none;
+      }
+    }
+
     &[hidden] {
       @extend .#{$prefix}--visually-hidden !optional;
 
@@ -333,6 +384,30 @@ $block-class-action-set: #{$prefix}--action-set;
     }
 
     @include actions-placement();
+
+    // v12: buttons hug their content (at least 144px) and sit at the end of
+    // the footer instead of sharing its width. Stacked layouts, which use the
+    // narrower container widths, keep full width buttons.
+    @if flags.enabled('enable-v12-release') {
+      @container (width > #{map.get(spv.$side-panel-sizes, sm)}) {
+        &[actions-multiple='single'] ::slotted(#{$prefix}-button),
+        &[actions-multiple='double'] ::slotted(#{$prefix}-button) {
+          flex: 0 1 auto;
+          inline-size: auto;
+          max-inline-size: none;
+          min-inline-size: to-rem(144px);
+        }
+      }
+
+      @container (width > #{map.get(spv.$side-panel-sizes, md)}) {
+        &[actions-multiple='triple'] ::slotted(#{$prefix}-button) {
+          flex: 0 1 auto;
+          inline-size: auto;
+          max-inline-size: none;
+          min-inline-size: to-rem(144px);
+        }
+      }
+    }
   }
 
   .sentinel {
@@ -340,7 +415,12 @@ $block-class-action-set: #{$prefix}--action-set;
   }
 
   .#{$block-class}__close-button {
-    inline-size: 2rem;
+    @if flags.enabled('enable-v12-release') {
+      // v12: round md (40px) close button
+      @include button.radius($border-radius-max);
+    } @else {
+      inline-size: 2rem;
+    }
   }
 
   .#{$block-class}__resizer {
