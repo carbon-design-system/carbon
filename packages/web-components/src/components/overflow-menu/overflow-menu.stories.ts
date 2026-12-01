@@ -5,128 +5,277 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import './index';
 import { html } from 'lit';
-import { enabled } from '@carbon/feature-flags';
-import { OVERFLOW_MENU_SIZE } from './overflow-menu';
-import './overflow-menu-body';
-import './overflow-menu-item';
-import '../menu/index';
+import { ref } from 'lit/directives/ref.js';
 import { prefix } from '../../globals/settings';
+import { iconLoader } from '../../globals/internal/icon-loader';
 import OverflowMenuVertical16 from '@carbon/icons/es/overflow-menu--vertical/16.js';
 import Filter16 from '@carbon/icons/es/filter/16.js';
-import { iconLoader } from '../../globals/internal/icon-loader';
-
-const sizes = {
-  [`Extra small size (${OVERFLOW_MENU_SIZE.EXTRA_SMALL})`]:
-    OVERFLOW_MENU_SIZE.EXTRA_SMALL,
-  [`Small size (${OVERFLOW_MENU_SIZE.SMALL})`]: OVERFLOW_MENU_SIZE.SMALL,
-  [`Medium size (default) (${OVERFLOW_MENU_SIZE.MEDIUM})`]:
-    OVERFLOW_MENU_SIZE.MEDIUM,
-  [`Lg size (${OVERFLOW_MENU_SIZE.LARGE})`]: OVERFLOW_MENU_SIZE.LARGE,
-};
+import { OVERFLOW_MENU_SIZE } from './overflow-menu';
+import './index';
+import '../menu/index';
+import mdx from './overflow-menu.mdx';
 
 const args = {
-  flipped: false,
-  iconDescription: 'Options',
   open: false,
-  index: 1,
+  label: 'Options',
+  menuAlignment: 'bottom-start',
   size: OVERFLOW_MENU_SIZE.MEDIUM,
+  align: 'top',
 };
 
+const menuAlignmentOptions = [
+  'bottom-start',
+  'bottom-end',
+  'top-start',
+  'top-end',
+];
+
+const tooltipAlignOptions = [
+  'top',
+  'top-start',
+  'top-end',
+  'bottom',
+  'bottom-start',
+  'bottom-end',
+  'left',
+  'left-start',
+  'left-end',
+  'right',
+  'right-start',
+  'right-end',
+];
+
 const argTypes = {
-  flipped: {
+  autoAlign: {
     control: 'boolean',
-    description: '<code>true</code> if the menu alignment should be flipped.',
-  },
-  iconDescription: {
-    control: 'text',
-    description: 'The icon description.',
+    description:
+      'Specify whether the menu should automatically choose the best alignment.',
   },
   open: {
     control: 'boolean',
-    description: '<code>true</code> if the menu should be open.\n',
+    description: '<code>true</code> if the menu should be open.',
   },
-  index: {
-    control: 'number',
-    description: 'The index for the item which should be focused in the menu.',
+  label: {
+    control: 'text',
+    description:
+      "A label describing the options available. Is used in the trigger tooltip and as the menu's accessible label.",
   },
-  size: {
+  menuAlignment: {
     control: 'select',
     description:
+      'Specify how the menu should align with the button element <code>bottom-start</code> <code>bottom-end</code> <code>top-start</code> <code>top-end</code>.',
+    options: menuAlignmentOptions,
+  },
+  size: {
+    control: 'radio',
+    description:
       'Specify the size of the OverflowMenu. Currently supports either <code>xs</code>, <code>sm</code>, <code>md</code> (default) or <code>lg</code> as an option.',
-    options: sizes,
+    options: ['xs', 'sm', 'md', 'lg'],
+  },
+  align: {
+    control: 'select',
+    description: 'Specify how the trigger should align with the tooltip.',
+    options: tooltipAlignOptions,
   },
 };
 
-const defaultMenu = html`
-  <cds-overflow-menu-item>Stop app</cds-overflow-menu-item>
-  <cds-overflow-menu-item>Restart app</cds-overflow-menu-item>
-  <cds-overflow-menu-item>Rename app</cds-overflow-menu-item>
-  <cds-overflow-menu-item disabled>Clone and move app</cds-overflow-menu-item>
-  <cds-overflow-menu-item>Edit routes and access</cds-overflow-menu-item>
-  <cds-overflow-menu-item divider danger>Delete app</cds-overflow-menu-item>
-`;
+const renderOverflowMenuIcon = () =>
+  iconLoader(OverflowMenuVertical16, {
+    class: `${prefix}--overflow-menu__icon`,
+    slot: 'icon',
+  });
 
-const filterMenu = html`
-  <cds-overflow-menu-item>Filter A</cds-overflow-menu-item>
-  <cds-overflow-menu-item>Filter B</cds-overflow-menu-item>
-`;
-
-const filterMenuV12 = html`
+const renderDefaultMenu = () => html`
   <cds-menu>
-    <cds-menu-item label="Filter A"></cds-menu-item>
-    <cds-menu-item label="Filter B"></cds-menu-item>
+    <cds-menu-item label="Stop app"></cds-menu-item>
+    <cds-menu-item label="Restart app"></cds-menu-item>
+    <cds-menu-item label="Rename app"></cds-menu-item>
+    <cds-menu-item label="Edit routes and access"></cds-menu-item>
+    <cds-menu-item-divider></cds-menu-item-divider>
+    <cds-menu-item label="Delete app" kind="danger"></cds-menu-item>
   </cds-menu>
 `;
 
-const renderOverflowMenu = (args, icon, menu = defaultMenu) => {
-  const { flipped, iconDescription, open, index, size } = args ?? {};
-  return html`
-    <cds-overflow-menu ?open="${open}" size="${size}" index=${index}>
-      ${iconLoader(icon, {
-        class: `${prefix}--overflow-menu__icon`,
-        slot: 'icon',
-      })}
-      <span slot="tooltip-content"> ${iconDescription} </span>
-      <cds-overflow-menu-body ?flipped="${flipped}">
-        ${menu}
-      </cds-overflow-menu-body>
-    </cds-overflow-menu>
-  `;
-};
+const renderOverflowMenu = ({
+  autoAlign = false,
+  label = 'Options',
+  menu = renderDefaultMenu(),
+  menuAlignment = 'bottom-start',
+  open = false,
+  size = OVERFLOW_MENU_SIZE.MEDIUM,
+  align = 'top',
+}: {
+  autoAlign?: boolean;
+  label?: string;
+  menu?: ReturnType<typeof html>;
+  menuAlignment?: string;
+  open?: boolean;
+  size?: OVERFLOW_MENU_SIZE;
+  align?: string;
+} = {}) => html`
+  <cds-overflow-menu
+    ?autoalign=${autoAlign}
+    ?open=${open}
+    label="${label}"
+    menu-alignment="${menuAlignment}"
+    size="${size}"
+    align="${align}">
+    ${renderOverflowMenuIcon()} ${menu}
+  </cds-overflow-menu>
+`;
 
-const renderV12OverflowMenu = (args, icon, menu) => {
-  const { iconDescription, open, size } = args ?? {};
-  return html`
-    <cds-overflow-menu
-      ?open="${open}"
-      size="${size}"
-      label="${iconDescription}">
-      ${iconLoader(icon, {
-        class: `${prefix}--overflow-menu__icon`,
-        slot: 'icon',
-      })}
-      ${menu}
-    </cds-overflow-menu>
-  `;
+const scrollIntoCenter = (el?: Element) => {
+  if (el) {
+    requestAnimationFrame(() =>
+      el.scrollIntoView({ block: 'center', inline: 'center' })
+    );
+  }
 };
 
 export const Default = {
-  render: (args) => renderOverflowMenu(args, OverflowMenuVertical16),
+  parameters: {
+    controls: {
+      include: ['autoAlign', 'open', 'label', 'menuAlignment', 'align', 'size'],
+    },
+  },
+  render: (args) => {
+    const { align, label, menuAlignment, open, size } = args ?? {};
+    return html`
+      ${renderOverflowMenu({ align, label, menuAlignment, open, size })}
+    `;
+  },
+};
+
+export const AutoAlign = {
+  args: {
+    autoAlign: true,
+  },
+  argTypes: {
+    autoAlign: {
+      table: { readonly: true },
+    },
+  },
+  render: (args) => {
+    return html`
+      <div style="width: 4900px; height: 4900px; position: relative;">
+        <div
+          ${ref(scrollIntoCenter)}
+          style="position: absolute; top: 2450px; left: 2450px;">
+          ${renderOverflowMenu(args)}
+        </div>
+      </div>
+    `;
+  },
+};
+
+export const FloatingStyles = {
+  render: (args) => {
+    return html` ${renderOverflowMenu(args)} `;
+  },
+};
+
+export const Nested = {
+  render: (args) => {
+    return html`
+      ${renderOverflowMenu({
+        ...args,
+        menu: html`
+          <cds-menu>
+            <cds-menu-item label="Level 1"></cds-menu-item>
+            <cds-menu-item label="Level 1"></cds-menu-item>
+            <cds-menu-item label="Level 1">
+              <cds-menu-item-group slot="submenu">
+                <cds-menu-item label="Level 2">
+                  <cds-menu-item-group slot="submenu">
+                    <cds-menu-item label="Level 3"></cds-menu-item>
+                    <cds-menu-item label="Level 3">
+                      <cds-menu-item-group slot="submenu">
+                        <cds-menu-item label="Level 4"></cds-menu-item>
+                      </cds-menu-item-group>
+                    </cds-menu-item>
+                  </cds-menu-item-group>
+                </cds-menu-item>
+                <cds-menu-item label="Level 2"></cds-menu-item>
+                <cds-menu-item label="Level 2"></cds-menu-item>
+              </cds-menu-item-group>
+            </cds-menu-item>
+            <cds-menu-item label="Level 1"></cds-menu-item>
+          </cds-menu>
+        `,
+      })}
+    `;
+  },
+};
+
+export const WithMenuAlignment = {
+  parameters: {
+    controls: {
+      include: ['autoAlign', 'label', 'open', 'size'],
+    },
+  },
+  render: ({ autoAlign, label, open, size }) => {
+    const menuArgs = { autoAlign, label, open, size };
+    return html`
+      <div style="display: flex; justify-content: space-between;">
+        ${renderOverflowMenu({
+          ...menuArgs,
+          menuAlignment: 'bottom-start',
+        })}
+        ${renderOverflowMenu({
+          ...menuArgs,
+          menuAlignment: 'bottom-end',
+        })}
+      </div>
+
+      <div
+        style="display: flex; justify-content: space-between; margin-top: 15rem;">
+        ${renderOverflowMenu({
+          ...menuArgs,
+          menuAlignment: 'top-start',
+          align: 'bottom',
+        })}
+        ${renderOverflowMenu({
+          ...menuArgs,
+          menuAlignment: 'top-end',
+          align: 'bottom',
+        })}
+      </div>
+    `;
+  },
 };
 
 export const RenderCustomIcon = {
-  render: (args) =>
-    enabled('enable-v12-overflowmenu')
-      ? renderV12OverflowMenu(args, Filter16, filterMenuV12)
-      : renderOverflowMenu(args, Filter16, filterMenu),
+  parameters: {
+    controls: { include: ['open', 'label', 'size'] },
+  },
+  render: (args) => {
+    const { label, open, size } = args ?? {};
+    return html`
+      <cds-overflow-menu ?open=${open} label=${label} size=${size}>
+        ${iconLoader(Filter16, {
+          class: `${prefix}--overflow-menu__icon`,
+          slot: 'icon',
+        })}
+        <cds-menu>
+          <cds-menu-item label="Filter A"></cds-menu-item>
+          <cds-menu-item label="Filter B"></cds-menu-item>
+        </cds-menu>
+      </cds-overflow-menu>
+    `;
+  },
 };
 
 const meta = {
   title: 'Components/OverflowMenu',
   args,
   argTypes,
+  parameters: {
+    docs: {
+      page: mdx,
+    },
+  },
+  tags: ['!autodocs'],
 };
 
 export default meta;

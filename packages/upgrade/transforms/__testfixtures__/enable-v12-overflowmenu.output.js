@@ -1,54 +1,39 @@
 //prettier-ignore
 import React from 'react';
-import { OverflowMenu, OverflowMenuItem, MenuItem, MenuItemDivider, Button } from '@carbon/react';
-import { FeatureFlags } from '@carbon/feature-flags';
+import { MenuItem, MenuItemDivider, OverflowMenu, OverflowMenuItem } from '@carbon/react';
 
 function TestComponent({ menuProps }) {
- return (  
-   (<div>
-     {/* Old API usage with props - transformed */}
-     <FeatureFlags enableV12Overflowmenu>
-       <OverflowMenu 
-         label="overflow-menu"
-         align="bottom"
-         flipped={true}
-         light={true}
-         size="xl"
-       >
-         <MenuItem 
-           className="test-class" 
-           label="Stop app" 
-           disabled={false}
-           onClick={() => {}}
-         />
-         <MenuItem label="Restart app" />
-         <MenuItemDivider />
-         <MenuItem label="Delete app" kind="danger" />
-       </OverflowMenu>
-     </FeatureFlags>
-
-     {/* Old API with spread props */}
-     <FeatureFlags enableV12Overflowmenu>
-       <OverflowMenu {...menuProps}>
-         <MenuItem label="Dynamic item" />
-         <MenuItemDivider />
-         <MenuItem label="Remove" kind="danger" />
-       </OverflowMenu>
-     </FeatureFlags>
-
+  return (
+    (<div>
+      {/* Old API usage - with explicit props */}
+      <OverflowMenu
+        aria-label="overflow-menu"
+        align="bottom"
+        flipped={true}
+        light={true}
+        size="xl">
+        <MenuItem
+          label="Stop app"
+          disabled={false}
+          onClick={() => {}}
+          className='test-class'
+        />
+        <MenuItem label="Restart app" />
+        <MenuItemDivider /><MenuItem kind='danger' label="Delete app" />
+      </OverflowMenu>
+      {/* Old API with spread props */}
+      <OverflowMenu {...menuProps}>
+        <MenuItem label="Dynamic item" />
+        <MenuItemDivider /><MenuItem kind='danger' label="Remove" />
+      </OverflowMenu>
       {/* Already using new API - should not be transformed */}
-     <FeatureFlags enableV12Overflowmenu>
-       <OverflowMenu label="Already migrated">
-         <MenuItem label="Option 1" />
-         <MenuItemDivider />
-         <MenuItem label="Delete" kind="danger" />
-       </OverflowMenu>
-     </FeatureFlags>
-
-     {/* Other components - unchanged */}
-     <Button>Normal button</Button>
-   </div>)
- );
+      <OverflowMenu label="Already migrated">
+        <MenuItem label="Option 1" />
+        <MenuItemDivider />
+        <MenuItem label="Delete" kind="danger" />
+      </OverflowMenu>
+    </div>)
+  );
 }
 
 export default TestComponent;

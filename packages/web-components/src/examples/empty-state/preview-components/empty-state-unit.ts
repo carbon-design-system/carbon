@@ -138,16 +138,15 @@ export class EmptyStateUnit extends LitElement {
                     placeholder="Search"
                     @cds-search-input="${this._handleSearch}">
                   </cds-table-toolbar-search>
-                  <cds-overflow-menu toolbar-action>
+                  <cds-overflow-menu toolbar-action label="Settings">
                     ${unsafeSVG(iconToSVG(Settings16, {
                       slot: 'icon',
                       class: 'cds--overflow-menu__icon',
                     }))}
-                    <span slot="tooltip-content">Settings</span>
-                    <cds-overflow-menu-body flipped>
-                      <cds-overflow-menu-item>Action 1</cds-overflow-menu-item>
-                      <cds-overflow-menu-item>Action 2</cds-overflow-menu-item>
-                    </cds-overflow-menu-body>
+                    <cds-menu>
+                      <cds-menu-item label="Action 1"></cds-menu-item>
+                      <cds-menu-item label="Action 2"></cds-menu-item>
+                    </cds-menu>
                   </cds-overflow-menu>
                   <cds-button kind="primary">Add asset</cds-button>
                 </cds-table-toolbar-content>

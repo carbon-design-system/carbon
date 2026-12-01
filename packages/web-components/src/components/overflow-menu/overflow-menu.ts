@@ -10,10 +10,8 @@ import { property, query } from 'lit/decorators.js';
 import { prefix } from '../../globals/settings';
 import FocusMixin from '../../globals/mixins/focus';
 import HostListenerMixin from '../../globals/mixins/host-listener';
-import { find } from '../../globals/internal/collection-helpers';
 import CDSFloatingMenuTrigger from '../floating-menu/floating-menu-trigger';
 import { OVERFLOW_MENU_SIZE } from './defs';
-import CDSOverflowMenuBody from './overflow-menu-body';
 import '../menu/index';
 import CDSMenu from '../menu/menu';
 import { MENU_SIZE } from '../menu/defs';
@@ -81,11 +79,6 @@ class CDSOverflowMenu
   private _tooltipContent?: HTMLElement;
 
   /**
-   * The menu body.
-   */
-  private _menuBody: CDSOverflowMenuBody | null = null;
-
-  /**
    * The identifier used by the popup surface.
    */
   private _menuId = `${prefix}-overflow-menu-${Math.random()
@@ -120,16 +113,7 @@ class CDSOverflowMenu
     if (open) {
       await updateComplete;
 
-      if (this._isMenuCompositionEnabled()) {
-        await this._focusManagedMenuItem(index);
-        return;
-      }
-
-      const { _menuBody: menuBody } = this;
-      const menuItem = menuBody?.querySelector(
-        `${prefix}-overflow-menu-item:nth-of-type(${index})`
-      ) as HTMLElement;
-      menuItem?.focus();
+      await this._focusManagedMenuItem(index);
     }
   }
 
@@ -139,14 +123,6 @@ class CDSOverflowMenu
   private _handleClickTrigger = async (event: MouseEvent) => {
     if (this._isTriggerEvent(event)) {
       this._handleUserInitiatedToggle();
-      return;
-    }
-
-    if (
-      !this._isMenuCompositionEnabled() &&
-      this._isDeprecatedOverflowMenuItemEvent(event)
-    ) {
-      this.open = false;
     }
   };
 
@@ -168,7 +144,7 @@ class CDSOverflowMenu
    * Prevents the trigger click from immediately re-opening the menu after blur.
    */
   private _handleMousedownTrigger = (event: MouseEvent) => {
-    if (this._isMenuCompositionEnabled() && this._isTriggerEvent(event)) {
+    if (this._isTriggerEvent(event)) {
       event.preventDefault();
     }
   };
@@ -180,11 +156,7 @@ class CDSOverflowMenu
     event: CustomEvent<{ triggerEventType?: string }>
   ) => {
     const menu = this._getMenuChild();
-    if (
-      !this._isMenuCompositionEnabled() ||
-      !menu ||
-      event.composedPath()[0] !== menu
-    ) {
+    if (!menu || event.composedPath()[0] !== menu) {
       return;
     }
 
@@ -208,16 +180,6 @@ class CDSOverflowMenu
    */
   @property({ type: Boolean, reflect: true })
   disabled = false;
-
-  /**
-   * Enables the menu-composition OverflowMenu implementation leveraging `cds-menu`.
-   */
-  @property({
-    type: Boolean,
-    reflect: true,
-    attribute: 'enable-v12-overflowmenu',
-  })
-  enableV12Overflowmenu = false;
 
   /**
    * `true` if this overflow menu body should be flipped.
@@ -409,43 +371,12 @@ class CDSOverflowMenu
 
   updated(changedProperties) {
     super.updated(changedProperties);
-    const menuCompositionEnabled = this._isMenuCompositionEnabled();
 
     const button = this._tooltip?.querySelector('button');
     button?.classList.add(
       `${prefix}--btn--icon-only`,
       `${prefix}--overflow-menu`
     );
-
-    if (changedProperties.has('open')) {
-      if (!menuCompositionEnabled) {
-        this._menuController.hostDisconnected();
-        this._resetMenuChildFloatingStyles();
-        const { open } = this;
-        if (open && !this._menuBody) {
-          this._menuBody = find(
-            this.childNodes,
-            (elem) =>
-              (elem.constructor as typeof CDSOverflowMenuBody).FLOATING_MENU
-          );
-        }
-        const { _menuBody: menuBody, size } = this;
-        if (menuBody) {
-          menuBody.id ||= this._menuId;
-          menuBody.setAttribute('breadcrumb', String(this.breadcrumb));
-          menuBody.open = open;
-          menuBody.size = size as OVERFLOW_MENU_SIZE;
-        }
-      }
-    }
-
-    if (
-      changedProperties.has('enableV12Overflowmenu') &&
-      !menuCompositionEnabled
-    ) {
-      this._menuController.hostDisconnected();
-      this._resetMenuChildFloatingStyles({ closeMenu: true });
-    }
 
     if (changedProperties.has('dataTable')) {
       this._tooltip?.toggleAttribute('data-table', this.dataTable);
@@ -473,10 +404,6 @@ class CDSOverflowMenu
       } else {
         this._tooltip?.removeAttribute('size');
       }
-
-      if (this._menuBody) {
-        this._menuBody.size = this.size as OVERFLOW_MENU_SIZE;
-      }
     }
 
     if (changedProperties.has('toolbarAction') && this.toolbarAction) {
@@ -484,9 +411,7 @@ class CDSOverflowMenu
     }
 
     const labelText = this._getLabelText();
-    const popupId = menuCompositionEnabled
-      ? (this._getMenuChild()?.id ?? this._menuId)
-      : this._menuBody?.id;
+    const popupId = this._getMenuChild()?.id ?? this._menuId;
 
     button?.setAttribute('aria-haspopup', 'menu');
     button?.setAttribute('aria-expanded', String(this.open));
@@ -499,13 +424,11 @@ class CDSOverflowMenu
     }
 
     const shouldSyncMenuChild =
-      menuCompositionEnabled &&
-      (changedProperties.has('open') ||
-        changedProperties.has('label') ||
-        changedProperties.has('autoalign') ||
-        changedProperties.has('menuAlignment') ||
-        changedProperties.has('size') ||
-        changedProperties.has('enableV12Overflowmenu'));
+      changedProperties.has('open') ||
+      changedProperties.has('label') ||
+      changedProperties.has('autoalign') ||
+      changedProperties.has('menuAlignment') ||
+      changedProperties.has('size');
 
     if (shouldSyncMenuChild) {
       this._syncMenuChild();
@@ -540,26 +463,6 @@ class CDSOverflowMenu
     return !!triggerButton && event.composedPath().includes(triggerButton);
   }
 
-  private _isDeprecatedOverflowMenuItemEvent(event: Event) {
-    return event
-      .composedPath()
-      .some(
-        (entry) =>
-          entry instanceof HTMLElement &&
-          deprecatedOverflowMenuTagNames.has(entry.tagName)
-      );
-  }
-
-  /**
-   * Checks whether the menu-composition path is enabled.
-   */
-  private _isMenuCompositionEnabled() {
-    return (
-      this.enableV12Overflowmenu ||
-      isFeatureFlagEnabled('enable-v12-overflowmenu', this)
-    );
-  }
-
   /**
    * Checks whether floating styles should be driven by Floating UI.
    */
@@ -581,14 +484,14 @@ class CDSOverflowMenu
       return;
     }
 
-    // Migration guard for flagged usage of deprecated overflow-menu children.
+    // Migration guard for usage of deprecated overflow-menu children.
     const hasDeprecatedChildren = Array.from(this.children).some((child) => {
       return deprecatedOverflowMenuTagNames.has(child.tagName);
     });
 
     if (hasDeprecatedChildren) {
       warnInDev(
-        '`cds-overflow-menu` with `enable-v12-overflowmenu` expects a direct `cds-menu` child instead of the deprecated `cds-overflow-menu-body` structure.'
+        '`cds-overflow-menu` expects a direct `cds-menu` child instead of the deprecated `cds-overflow-menu-body` structure.'
       );
       this._didWarnDeprecatedChildren = true;
     }
@@ -606,7 +509,7 @@ class CDSOverflowMenu
 
     if (!hasMenuChild || hasDirectMenuItems) {
       warnInDev(
-        '`cds-overflow-menu` with `enable-v12-overflowmenu` expects a direct `cds-menu` child. Place `cds-menu-item*` descendants inside that `cds-menu`.'
+        '`cds-overflow-menu` expects a direct `cds-menu` child. Place `cds-menu-item*` descendants inside that `cds-menu`.'
       );
       this._didWarnInvalidComposition = true;
     }
@@ -644,7 +547,6 @@ class CDSOverflowMenu
       if (
         menuSyncToken !== this._menuSyncToken ||
         !this.open ||
-        !this._isMenuCompositionEnabled() ||
         this._getMenuChild() !== menu
       ) {
         return;
@@ -654,7 +556,6 @@ class CDSOverflowMenu
       if (
         menuSyncToken !== this._menuSyncToken ||
         !this.open ||
-        !this._isMenuCompositionEnabled() ||
         this._getMenuChild() !== menu
       ) {
         return;
@@ -744,21 +645,6 @@ class CDSOverflowMenu
     const focusTarget = enabledItems[index - 1] ?? enabledItems[0];
 
     focusTarget?.focus();
-  }
-
-  private _resetMenuChildFloatingStyles({
-    closeMenu = false,
-  }: { closeMenu?: boolean } = {}) {
-    const menu = this._getMenuChild();
-    if (!menu) {
-      return;
-    }
-
-    this._resetMenuFloatingStyles(menu);
-
-    if (closeMenu) {
-      menu.open = false;
-    }
   }
 
   private _resetMenuFloatingStyles(menu: CDSMenu) {

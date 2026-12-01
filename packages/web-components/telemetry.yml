@@ -84,7 +84,6 @@ collect:
         - dropShadow
         - enable-counter
         - enable-dialog-element
-        - enable-v12-overflowmenu
         - enabled-range
         - enter-delay-ms
         - even

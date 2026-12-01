@@ -8,7 +8,6 @@
 import { html } from 'lit';
 import { createRef, ref } from 'lit/directives/ref.js';
 import './data-table-story.scss';
-import { enabled } from '@carbon/feature-flags';
 import { prefix } from '../../../globals/settings';
 import { TABLE_SIZE } from '../table';
 import Add from '@carbon/icons/es/add/16.js';
@@ -141,42 +140,18 @@ const addHeader = (table?: HTMLElement) => {
 const renderToolbarOverflowMenu = (
   onAddRow: () => void,
   onAddHeader: () => void
-) =>
-  enabled('enable-v12-overflowmenu')
-    ? html`
-        <cds-overflow-menu
-          enable-v12-overflowmenu
-          toolbar-action
-          label="Settings">
-          ${iconLoader(Settings16, {
-            slot: 'icon',
-            class: `${prefix}--overflow-menu__icon`,
-          })}
-          <cds-menu>
-            <cds-menu-item label="Add row" @click=${onAddRow}></cds-menu-item>
-            <cds-menu-item
-              label="Add header"
-              @click=${onAddHeader}></cds-menu-item>
-          </cds-menu>
-        </cds-overflow-menu>
-      `
-    : html`
-        <cds-overflow-menu toolbar-action>
-          ${iconLoader(Settings16, {
-            slot: 'icon',
-            class: `${prefix}--overflow-menu__icon`,
-          })}
-          <span slot="tooltip-content">Settings</span>
-          <cds-overflow-menu-body flipped>
-            <cds-overflow-menu-item @click=${onAddRow}
-              >Add row</cds-overflow-menu-item
-            >
-            <cds-overflow-menu-item @click=${onAddHeader}
-              >Add header</cds-overflow-menu-item
-            >
-          </cds-overflow-menu-body>
-        </cds-overflow-menu>
-      `;
+) => html`
+  <cds-overflow-menu toolbar-action label="Settings">
+    ${iconLoader(Settings16, {
+      slot: 'icon',
+      class: `${prefix}--overflow-menu__icon`,
+    })}
+    <cds-menu>
+      <cds-menu-item label="Add row" @click=${onAddRow}></cds-menu-item>
+      <cds-menu-item label="Add header" @click=${onAddHeader}></cds-menu-item>
+    </cds-menu>
+  </cds-overflow-menu>
+`;
 
 export const Default = {
   args: defaultArgs,

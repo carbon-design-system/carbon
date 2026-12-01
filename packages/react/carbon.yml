@@ -562,16 +562,6 @@ assets:
       stylePath: https://github.com/carbon-design-system/carbon-website/blob/carbon-platform/src/pages/components/overflow-menu/style.mdx
       accessibilityPath: https://github.com/carbon-design-system/carbon-website/blob/carbon-platform/src/pages/components/overflow-menu/accessibility.mdx
       overviewPath: ./src/components/OverflowMenu/docs/overview.mdx
-  overflow-menu-v2:
-      status: experimental
-      framework: react
-      demoLinks:
-        - type: storybook
-          name: Storybook
-          action: link
-          url: https://react.carbondesignsystem.com/?path=/docs/experimental-unstable-menu-overflowmenuv2
-      docs:
-        overviewPath: ./src/components/OverflowMenuV2/docs/overview.mdx
   pagination:
     status: stable
     externalDocsUrl: https://www.carbondesignsystem.com/components/pagination/usage

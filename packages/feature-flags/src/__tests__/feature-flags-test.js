@@ -195,13 +195,13 @@ describe('@carbon/feature-flags', () => {
     });
 
     it('should include the flag description when there is one', () => {
-      notifyAvailableFlag('enable-v12-overflowmenu', false);
+      notifyAvailableFlag('enable-v12-dynamic-floating-styles', false);
 
-      expect(info.mock.calls[0][0]).toContain('Menu subcomponents');
+      expect(info.mock.calls[0][0]).toContain('floating styles');
     });
 
     it('should point at the release flag, which enables every v12 flag', () => {
-      notifyAvailableFlag('enable-v12-overflowmenu', false);
+      notifyAvailableFlag('enable-v12-dynamic-floating-styles', false);
 
       expect(info.mock.calls[0][0]).toContain(
         'enable `enable-v12-release` to turn on every v12 flag'

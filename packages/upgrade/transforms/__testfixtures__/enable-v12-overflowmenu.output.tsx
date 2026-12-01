@@ -1,6 +1,5 @@
 //prettier-ignore
 import React from 'react';
-import { FeatureFlags } from '@carbon/feature-flags';
 import { MenuItem, MenuItemDivider, OverflowMenu, OverflowMenuItem } from '@carbon/react';
 
 interface MenuItem {
@@ -17,23 +16,19 @@ const TestComponent = ({ items }: Props) => {
   return (
     (<div>
       {/* Old API usage - mapped items */}
-      <FeatureFlags enableV12Overflowmenu>
-        <OverflowMenu aria-label="mapped-menu">
-          {items.map((item) => (
-            <OverflowMenuItem
-              key={item.id}
-              itemText={item.label}
-              onClick={item.action}
-            />
-          ))}
-        </OverflowMenu>
-      </FeatureFlags>
+      <OverflowMenu aria-label="mapped-menu">
+        {items.map((item) => (
+          <OverflowMenuItem
+            key={item.id}
+            itemText={item.label}
+            onClick={item.action}
+          />
+        ))}
+      </OverflowMenu>
       {/* Old API - explicit props */}
-      <FeatureFlags enableV12Overflowmenu>
-        <OverflowMenu direction="top" size="lg" flipped={true}>
-          <MenuItemDivider /><MenuItem kind='danger' label="TypeScript Item" />
-        </OverflowMenu>
-      </FeatureFlags>
+      <OverflowMenu direction="top" size="lg" flipped={true}>
+        <MenuItemDivider /><MenuItem kind='danger' label="TypeScript Item" />
+      </OverflowMenu>
     </div>)
   );
 };

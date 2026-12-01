@@ -162,11 +162,7 @@ AutoAlign.argTypes = {
 
 export const Nested = (args) => {
   return (
-    <FeatureFlags
-      flags={{
-        'enable-v12-overflowmenu': true,
-        'enable-v12-dynamic-floating-styles': false,
-      }}>
+    <FeatureFlags enableV12DynamicFloatingStyles={false}>
       <OverflowMenu {...args}>
         <MenuItem label="Level 1" />
         <MenuItem label="Level 1" />

@@ -6,7 +6,6 @@
  */
 
 import { html } from 'lit';
-import { enabled } from '@carbon/feature-flags';
 import { prefix } from '../../../globals/settings';
 import { TABLE_SIZE } from '../table';
 import Add from '@carbon/icons/es/add/16.js';
@@ -63,44 +62,19 @@ const controls = {
   },
 };
 
-const renderToolbarOverflowMenu = () =>
-  enabled('enable-v12-overflowmenu')
-    ? html`
-        <cds-overflow-menu
-          enable-v12-overflowmenu
-          toolbar-action
-          label="Settings">
-          ${iconLoader(Settings16, {
-            slot: 'icon',
-            class: `${prefix}--overflow-menu__icon`,
-          })}
-          <cds-menu>
-            <cds-menu-item label="Action 1"></cds-menu-item>
-            <cds-menu-item label="Action 2"></cds-menu-item>
-            <cds-menu-item label="Action 3"></cds-menu-item>
-          </cds-menu>
-        </cds-overflow-menu>
-      `
-    : html`
-        <cds-overflow-menu toolbar-action>
-          ${iconLoader(Settings16, {
-            slot: 'icon',
-            class: `${prefix}--overflow-menu__icon`,
-          })}
-          <span slot="tooltip-content">Settings</span>
-          <cds-overflow-menu-body>
-            <cds-overflow-menu-item @click=${() => alert('Alert 1')}>
-              Action 1
-            </cds-overflow-menu-item>
-            <cds-overflow-menu-item @click=${() => alert('Alert 2')}>
-              Action 2
-            </cds-overflow-menu-item>
-            <cds-overflow-menu-item @click=${() => alert('Alert 3')}>
-              Action 3
-            </cds-overflow-menu-item>
-          </cds-overflow-menu-body>
-        </cds-overflow-menu>
-      `;
+const renderToolbarOverflowMenu = () => html`
+  <cds-overflow-menu toolbar-action label="Settings">
+    ${iconLoader(Settings16, {
+      slot: 'icon',
+      class: `${prefix}--overflow-menu__icon`,
+    })}
+    <cds-menu>
+      <cds-menu-item label="Action 1"></cds-menu-item>
+      <cds-menu-item label="Action 2"></cds-menu-item>
+      <cds-menu-item label="Action 3"></cds-menu-item>
+    </cds-menu>
+  </cds-overflow-menu>
+`;
 
 export const Default = {
   args: defaultArgs,

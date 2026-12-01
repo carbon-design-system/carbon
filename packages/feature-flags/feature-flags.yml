@@ -37,10 +37,6 @@ feature-flags:
     description: >
       Enable rendering of radio icons in the RadioTile component
     enabled: false
-  - name: enable-v12-overflowmenu
-    description: >
-      Enable the use of the v12 OverflowMenu leveraging the Menu subcomponents
-    enabled: false
   - name: enable-treeview-controllable
     description: >
       Enable the new TreeView controllable API

@@ -42,11 +42,6 @@ export async function main({ argv, cwd }) {
       describe: 'optionally include additional logs, useful for debugging',
       type: 'boolean',
     })
-    .option('wrapWithFeatureFlag', {
-      default: true,
-      describe: 'wrap the migration with a feature flag',
-      type: 'boolean',
-    })
     .option('decoratorsBeforeExport', {
       default: false,
       describe: 'parse decorators before export declarations',
@@ -59,14 +54,12 @@ export async function main({ argv, cwd }) {
     'upgrade your project',
     {},
     run(async (args) => {
-      const { decoratorsBeforeExport, verbose, write, wrapWithFeatureFlag } =
-        args;
+      const { decoratorsBeforeExport, verbose, write } = args;
       const options = {
         cwd: cwd(),
         decoratorsBeforeExport,
         verbose,
         write,
-        wrapWithFeatureFlag,
       };
       await upgrade(options, upgrades);
     })
@@ -88,14 +81,7 @@ export async function main({ argv, cwd }) {
       );
     },
     run(async (args) => {
-      const {
-        verbose,
-        decoratorsBeforeExport,
-        migration,
-        write,
-        paths,
-        wrapWithFeatureFlag,
-      } = args;
+      const { verbose, decoratorsBeforeExport, migration, write, paths } = args;
       const options = {
         cwd: cwd(),
         verbose,
@@ -103,7 +89,6 @@ export async function main({ argv, cwd }) {
         write,
         migration,
         paths,
-        wrapWithFeatureFlag,
       };
       await migrate(options, upgrades);
     })

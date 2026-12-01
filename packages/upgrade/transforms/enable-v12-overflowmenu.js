@@ -30,24 +30,9 @@ function transform(fileInfo, api, options) {
   const { jscodeshift: j } = api;
   const root = j(fileInfo.source);
   const printOptions = options.printOptions || defaultOptions;
-  const shouldWrapWithFlags = options.wrapWithFeatureFlag !== false;
-  const overflowMenuElements = root
-    .find(j.JSXElement, {
-      openingElement: { name: { name: 'OverflowMenu' } },
-    })
-    .filter((path) => {
-      let parent = path.parent;
-      while (parent) {
-        if (
-          parent.node.type === 'JSXElement' &&
-          parent.node.openingElement.name.name === 'FeatureFlags'
-        ) {
-          return false;
-        }
-        parent = parent.parent;
-      }
-      return true;
-    });
+  const overflowMenuElements = root.find(j.JSXElement, {
+    openingElement: { name: { name: 'OverflowMenu' } },
+  });
 
   if (!overflowMenuElements.length) {
     return null;
@@ -163,55 +148,7 @@ function transform(fileInfo, api, options) {
     });
   }
 
-  function addFeatureFlagsImport() {
-    const hasFeatureFlagsImport = root
-      .find(j.ImportDeclaration)
-      .some(
-        (path) =>
-          path.node.source.value === '@carbon/feature-flags' &&
-          path.node.specifiers.some(
-            (spec) => spec.imported && spec.imported.name === 'FeatureFlags'
-          )
-      );
-
-    if (!hasFeatureFlagsImport) {
-      const featureFlagsImport = j.importDeclaration(
-        [j.importSpecifier(j.identifier('FeatureFlags'))],
-        j.literal('@carbon/feature-flags')
-      );
-
-      const firstImport = root.find(j.ImportDeclaration).at(0);
-      if (firstImport.length) {
-        firstImport.insertAfter(featureFlagsImport);
-      } else {
-        root.get().node.program.body.unshift(featureFlagsImport);
-      }
-    }
-  }
-
-  function wrapWithFeatureFlags(elements) {
-    elements.forEach((path) => {
-      const wrappedElement = j.jsxElement(
-        j.jsxOpeningElement(
-          j.jsxIdentifier('FeatureFlags'),
-          [j.jsxAttribute(j.jsxIdentifier('enableV12Overflowmenu'))],
-          false
-        ),
-        j.jsxClosingElement(j.jsxIdentifier('FeatureFlags')),
-        [j.jsxText('\n      '), path.node, j.jsxText('\n    ')]
-      );
-
-      j(path).replaceWith(wrappedElement);
-    });
-  }
-
-  // Transform based on wrap option
   transformOverflowMenuItems(overflowMenuElements);
-
-  if (shouldWrapWithFlags) {
-    addFeatureFlagsImport();
-    wrapWithFeatureFlags(overflowMenuElements);
-  }
 
   return root.toSource(printOptions);
 }

@@ -6,7 +6,6 @@
  */
 
 import { html, render } from 'lit';
-import { enabled } from '@carbon/feature-flags';
 import { prefix } from '../../../globals/settings';
 import { TABLE_SIZE } from '../table';
 import { PAGINATION_SIZE } from '../../pagination/defs';
@@ -140,43 +139,17 @@ export const Default = {
                 <cds-table-toolbar-search
                   persistent
                   placeholder="Filter table"></cds-table-toolbar-search>
-                ${enabled('enable-v12-overflowmenu')
-                  ? html`
-                      <cds-overflow-menu
-                        enable-v12-overflowmenu
-                        toolbar-action
-                        label="Settings">
-                        ${iconLoader(Settings16, {
-                          slot: 'icon',
-                          class: `${prefix}--overflow-menu__icon`,
-                        })}
-                        <cds-menu>
-                          <cds-menu-item label="Action 1"></cds-menu-item>
-                          <cds-menu-item label="Action 2"></cds-menu-item>
-                          <cds-menu-item label="Action 3"></cds-menu-item>
-                        </cds-menu>
-                      </cds-overflow-menu>
-                    `
-                  : html`
-                      <cds-overflow-menu toolbar-action>
-                        ${iconLoader(Settings16, {
-                          slot: 'icon',
-                          class: `${prefix}--overflow-menu__icon`,
-                        })}
-                        <span slot="tooltip-content">Settings</span>
-                        <cds-overflow-menu-body flipped>
-                          <cds-overflow-menu-item>
-                            Action 1
-                          </cds-overflow-menu-item>
-                          <cds-overflow-menu-item>
-                            Action 2
-                          </cds-overflow-menu-item>
-                          <cds-overflow-menu-item>
-                            Action 3
-                          </cds-overflow-menu-item>
-                        </cds-overflow-menu-body>
-                      </cds-overflow-menu>
-                    `}
+                <cds-overflow-menu toolbar-action label="Settings">
+                  ${iconLoader(Settings16, {
+                    slot: 'icon',
+                    class: `${prefix}--overflow-menu__icon`,
+                  })}
+                  <cds-menu>
+                    <cds-menu-item label="Action 1"></cds-menu-item>
+                    <cds-menu-item label="Action 2"></cds-menu-item>
+                    <cds-menu-item label="Action 3"></cds-menu-item>
+                  </cds-menu>
+                </cds-overflow-menu>
                 <cds-button>Primary Button</cds-button>
               </cds-table-toolbar-content>
             </cds-table-toolbar>

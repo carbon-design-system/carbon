@@ -3660,9 +3660,6 @@ Map {
       "enableV12DynamicFloatingStyles": {
         "type": "bool",
       },
-      "enableV12Overflowmenu": {
-        "type": "bool",
-      },
       "enableV12Release": {
         "type": "bool",
       },
@@ -7767,112 +7764,39 @@ Map {
   "OverflowMenu" => {
     "$$typeof": Symbol(react.forward_ref),
     "propTypes": {
-      "align": [Function],
-      "aria-label": {
-        "type": "string",
+      "autoAlign": {
+        "type": "bool",
       },
-      "ariaLabel": [Function],
       "children": {
         "type": "node",
       },
       "className": {
         "type": "string",
       },
-      "direction": {
+      "disabled": {
+        "type": "bool",
+      },
+      "enterDelayMs": [Function],
+      "label": {
+        "type": "string",
+      },
+      "leaveDelayMs": [Function],
+      "menuAlignment": {
         "args": [
           [
-            "top",
-            "bottom",
+            "top-start",
+            "top-end",
+            "bottom-start",
+            "bottom-end",
           ],
         ],
         "type": "oneOf",
       },
-      "flipped": {
-        "type": "bool",
-      },
-      "focusTrap": {
-        "type": "bool",
-      },
-      "iconClass": {
-        "type": "string",
-      },
-      "iconDescription": {
-        "type": "string",
-      },
-      "id": {
-        "type": "string",
-      },
-      "light": [Function],
-      "menuOffset": {
+      "menuTarget": {
         "args": [
-          [
-            {
-              "args": [
-                {
-                  "left": {
-                    "isRequired": true,
-                    "type": "number",
-                  },
-                  "top": {
-                    "isRequired": true,
-                    "type": "number",
-                  },
-                },
-              ],
-              "type": "shape",
-            },
-            {
-              "type": "func",
-            },
-          ],
+          [Function],
         ],
-        "type": "oneOfType",
-      },
-      "menuOffsetFlip": {
-        "args": [
-          [
-            {
-              "args": [
-                {
-                  "left": {
-                    "isRequired": true,
-                    "type": "number",
-                  },
-                  "top": {
-                    "isRequired": true,
-                    "type": "number",
-                  },
-                },
-              ],
-              "type": "shape",
-            },
-            {
-              "type": "func",
-            },
-          ],
-        ],
-        "type": "oneOfType",
-      },
-      "menuOptionsClass": {
-        "type": "string",
-      },
-      "onClick": {
-        "type": "func",
-      },
-      "onClose": {
-        "type": "func",
-      },
-      "onFocus": {
-        "type": "func",
-      },
-      "onKeyDown": {
-        "type": "func",
-      },
-      "onOpen": {
-        "type": "func",
-      },
-      "open": {
-        "type": "bool",
+        "type": "instanceOf",
       },
       "renderIcon": {
         "args": [
@@ -7887,9 +7811,6 @@ Map {
         ],
         "type": "oneOfType",
       },
-      "selectorPrimaryFocus": {
-        "type": "string",
-      },
       "size": {
         "args": [
           [
@@ -7900,6 +7821,22 @@ Map {
           ],
         ],
         "type": "oneOf",
+      },
+      "tabIndex": {
+        "type": "number",
+      },
+      "tooltipAlignment": [Function],
+      "tooltipAutoAlign": {
+        "type": "bool",
+      },
+      "tooltipDefaultOpen": {
+        "type": "bool",
+      },
+      "tooltipEnterDelayMs": {
+        "type": "number",
+      },
+      "tooltipLeaveDelayMs": {
+        "type": "number",
       },
     },
     "render": [Function],
@@ -12238,9 +12175,6 @@ Map {
       "enableV12DynamicFloatingStyles": {
         "type": "bool",
       },
-      "enableV12Overflowmenu": {
-        "type": "bool",
-      },
       "enableV12Release": {
         "type": "bool",
       },
@@ -12336,7 +12270,6 @@ Map {
       },
     },
   },
-  "preview_OverflowMenuV2" => {},
   "preview_Text" => {
     "$$typeof": Symbol(react.forward_ref),
     "propTypes": {
@@ -14265,9 +14198,6 @@ Map {
       "enableV12DynamicFloatingStyles": {
         "type": "bool",
       },
-      "enableV12Overflowmenu": {
-        "type": "bool",
-      },
       "enableV12Release": {
         "type": "bool",
       },
@@ -14363,7 +14293,6 @@ Map {
       },
     },
   },
-  "unstable_OverflowMenuV2" => {},
   "unstable_Text" => {
     "$$typeof": Symbol(react.forward_ref),
     "propTypes": {

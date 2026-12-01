@@ -377,10 +377,10 @@ describe('cds-overflow-menu', () => {
     });
   });
 
-  describe('enable-v12-overflowmenu', () => {
-    it('should support align on the flagged path', async () => {
+  describe('menu composition', () => {
+    it('should support align', async () => {
       const featureFlag = await fixture(html`
-        <feature-flags enable-v12-overflowmenu="true">
+        <feature-flags>
           <cds-overflow-menu label="Actions" align="bottom">
             <cds-menu>
               <cds-menu-item label="Stop app"></cds-menu-item>
@@ -400,7 +400,7 @@ describe('cds-overflow-menu', () => {
 
     it('should use the label prop for the trigger tooltip and menu label', async () => {
       const featureFlag = await fixture(html`
-        <feature-flags enable-v12-overflowmenu="true">
+        <feature-flags>
           <cds-overflow-menu label="Actions">
             <cds-menu>
               <cds-menu-item label="Stop app"></cds-menu-item>
@@ -419,7 +419,7 @@ describe('cds-overflow-menu', () => {
 
     it('should manage a cds-menu child when the feature flag is enabled', async () => {
       const featureFlag = await fixture(html`
-        <feature-flags enable-v12-overflowmenu="true">
+        <feature-flags>
           <cds-overflow-menu label="Actions">
             <cds-menu>
               <cds-menu-item label="Stop app"></cds-menu-item>
@@ -448,9 +448,9 @@ describe('cds-overflow-menu', () => {
       );
     });
 
-    it('should propagate menu-alignment to the flagged cds-menu child', async () => {
+    it('should propagate menu-alignment to the cds-menu child', async () => {
       const featureFlag = await fixture(html`
-        <feature-flags enable-v12-overflowmenu="true">
+        <feature-flags>
           <cds-overflow-menu label="Actions" menu-alignment="top-end">
             <cds-menu>
               <cds-menu-item label="Stop app"></cds-menu-item>
@@ -480,7 +480,7 @@ describe('cds-overflow-menu', () => {
 
       for (const alignment of validAlignments) {
         const featureFlag = await fixture(html`
-          <feature-flags enable-v12-overflowmenu="true">
+          <feature-flags>
             <cds-overflow-menu label="Actions" menu-alignment="${alignment}">
               <cds-menu>
                 <cds-menu-item label="Stop app"></cds-menu-item>
@@ -498,7 +498,7 @@ describe('cds-overflow-menu', () => {
 
     it('should not apply floating UI styles when dynamic floating styles are disabled', async () => {
       const featureFlag = await fixture(html`
-        <feature-flags enable-v12-overflowmenu="true">
+        <feature-flags>
           <cds-overflow-menu label="Actions">
             <cds-menu>
               <cds-menu-item label="Stop app"></cds-menu-item>
@@ -528,7 +528,7 @@ describe('cds-overflow-menu', () => {
 
         try {
           const featureFlag = await fixture(html`
-            <feature-flags enable-v12-overflowmenu="true">
+            <feature-flags>
               <div style="padding-inline-start: 300px">
                 <cds-overflow-menu label="Actions">
                   <cds-menu>
@@ -567,7 +567,7 @@ describe('cds-overflow-menu', () => {
 
     const renderNestedOverflowMenu = () =>
       fixture(html`
-        <feature-flags enable-v12-overflowmenu="true">
+        <feature-flags>
           <cds-overflow-menu label="Actions" size="md">
             <cds-menu>
               <cds-menu-item label="Level 1">
@@ -624,9 +624,7 @@ describe('cds-overflow-menu', () => {
 
     it('should apply floating UI styles when dynamic floating styles are enabled', async () => {
       const featureFlag = await fixture(html`
-        <feature-flags
-          enable-v12-overflowmenu="true"
-          enable-v12-dynamic-floating-styles="true">
+        <feature-flags enable-v12-dynamic-floating-styles="true">
           <cds-overflow-menu label="Actions">
             <cds-menu>
               <cds-menu-item label="Stop app"></cds-menu-item>
@@ -655,7 +653,7 @@ describe('cds-overflow-menu', () => {
 
     it('should apply floating UI styles when autoalign is enabled', async () => {
       const featureFlag = await fixture(html`
-        <feature-flags enable-v12-overflowmenu="true">
+        <feature-flags>
           <cds-overflow-menu label="Actions" autoalign>
             <cds-menu>
               <cds-menu-item label="Stop app"></cds-menu-item>
@@ -685,7 +683,7 @@ describe('cds-overflow-menu', () => {
 
     it('should close the root menu when the managed menu emits a close event', async () => {
       const featureFlag = await fixture(html`
-        <feature-flags enable-v12-overflowmenu="true">
+        <feature-flags>
           <cds-overflow-menu label="Actions">
             <cds-menu>
               <cds-menu-item label="Stop app"></cds-menu-item>
@@ -724,7 +722,7 @@ describe('cds-overflow-menu', () => {
 
     it('should focus the first enabled menu item when opened from the trigger', async () => {
       const featureFlag = await fixture(html`
-        <feature-flags enable-v12-overflowmenu="true">
+        <feature-flags>
           <cds-overflow-menu label="Actions">
             <cds-menu>
               <cds-menu-item label="Stop app"></cds-menu-item>
@@ -751,7 +749,7 @@ describe('cds-overflow-menu', () => {
 
     it('should focus selectable composition when it is the first active item', async () => {
       const featureFlag = await fixture(html`
-        <feature-flags enable-v12-overflowmenu="true">
+        <feature-flags>
           <cds-overflow-menu label="Actions">
             <cds-menu>
               <cds-menu-item-selectable
@@ -785,7 +783,7 @@ describe('cds-overflow-menu', () => {
 
     it('should close when opened from the trigger and the menu emits focusout close', async () => {
       const featureFlag = await fixture(html`
-        <feature-flags enable-v12-overflowmenu="true">
+        <feature-flags>
           <cds-overflow-menu label="Actions">
             <cds-menu>
               <cds-menu-item label="Stop app"></cds-menu-item>
@@ -829,7 +827,7 @@ describe('cds-overflow-menu', () => {
 
     it('should keep trigger tooltip closed when hovering a v12 menu item', async () => {
       const featureFlag = await fixture(html`
-        <feature-flags enable-v12-overflowmenu="true">
+        <feature-flags>
           <cds-overflow-menu label="Actions">
             <cds-menu>
               <cds-menu-item label="Stop app"></cds-menu-item>

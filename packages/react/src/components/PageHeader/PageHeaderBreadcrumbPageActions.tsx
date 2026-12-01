@@ -9,7 +9,6 @@ import classnames from 'classnames';
 import Button from '../Button';
 import { OverflowMenu } from '../OverflowMenu';
 import { MenuItem } from '../Menu/MenuItem';
-import { FeatureFlags } from '../FeatureFlags';
 import { createOverflowHandler } from '@carbon/utilities';
 import { blockClass } from './utils';
 
@@ -119,20 +118,14 @@ export const PageHeaderBreadcrumbPageActions = ({
         data-hidden
         data-floating-menu-container
         className={`${blockClass}__breadcrumb-page-actions__overflow-item`}>
-        <FeatureFlags enableV12Overflowmenu>
-          <OverflowMenu
-            menuAlignment="bottom-end"
-            size={buttonSize}
-            aria-label={overflowMenuLabel}>
-            {hiddenItems.map((item) => (
-              <MenuItem
-                key={item.id}
-                label={item.label}
-                onClick={item.onClick}
-              />
-            ))}
-          </OverflowMenu>
-        </FeatureFlags>
+        <OverflowMenu
+          menuAlignment="bottom-end"
+          size={buttonSize}
+          aria-label={overflowMenuLabel}>
+          {hiddenItems.map((item) => (
+            <MenuItem key={item.id} label={item.label} onClick={item.onClick} />
+          ))}
+        </OverflowMenu>
       </li>
     </ul>
   );

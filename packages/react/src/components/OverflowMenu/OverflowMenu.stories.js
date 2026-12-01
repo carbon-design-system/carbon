@@ -7,10 +7,8 @@
 
 import React from 'react';
 import { OverflowMenu } from './';
-import { default as OverflowMenuItem } from '../OverflowMenuItem';
 import { MenuItem, MenuItemDivider } from '../Menu';
 import { Filter } from '@carbon/icons-react';
-import { useFeatureFlag } from '../FeatureFlags';
 import mdx from './OverflowMenu.mdx';
 
 const args = {
@@ -87,7 +85,7 @@ export default {
   title: 'Components/OverflowMenu',
   component: OverflowMenu,
   subcomponents: {
-    OverflowMenuItem,
+    MenuItem,
   },
   parameters: {
     docs: {
@@ -111,53 +109,24 @@ export default {
 };
 
 export const RenderCustomIcon = (args) => {
-  const enableV12OverflowMenu = useFeatureFlag('enable-v12-overflowmenu');
-
   return (
     <OverflowMenu {...args} renderIcon={Filter}>
-      {enableV12OverflowMenu ? (
-        <>
-          <MenuItem label="Filter A" />
-          <MenuItem label="Filter B" />
-        </>
-      ) : (
-        <>
-          <OverflowMenuItem itemText="Filter A" />
-          <OverflowMenuItem itemText="Filter B" />
-        </>
-      )}
+      <MenuItem label="Filter A" />
+      <MenuItem label="Filter B" />
     </OverflowMenu>
   );
 };
-export const Default = (args) => {
-  const enableV12OverflowMenu = useFeatureFlag('enable-v12-overflowmenu');
 
+export const Default = (args) => {
   return (
     <OverflowMenu {...args} label="overflow-menu">
-      {enableV12OverflowMenu ? (
-        <>
-          <MenuItem label="Stop app" />
-          <MenuItem label="Restart app" />
-          <MenuItem label="Rename app" />
-          <MenuItem label="Clone and move app" disabled />
-          <MenuItem label="Edit routes and access" />
-          <MenuItemDivider />
-          <MenuItem label="Delete app" kind="danger" />
-        </>
-      ) : (
-        <>
-          <OverflowMenuItem itemText="Stop app" />
-          <OverflowMenuItem itemText="Restart app" />
-          <OverflowMenuItem itemText="Rename app" />
-          <OverflowMenuItem
-            itemText="Clone and move app"
-            disabled
-            requireTitle
-          />
-          <OverflowMenuItem itemText="Edit routes and access" requireTitle />
-          <OverflowMenuItem hasDivider isDelete itemText="Delete app" />
-        </>
-      )}
+      <MenuItem label="Stop app" />
+      <MenuItem label="Restart app" />
+      <MenuItem label="Rename app" />
+      <MenuItem label="Clone and move app" disabled />
+      <MenuItem label="Edit routes and access" />
+      <MenuItemDivider />
+      <MenuItem label="Delete app" kind="danger" />
     </OverflowMenu>
   );
 };

@@ -10,27 +10,21 @@ import cx from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
 import { usePrefix } from '../../internal/usePrefix';
-import { useFeatureFlag } from '../FeatureFlags';
-import OverflowMenu from '../OverflowMenu';
-import { type OverflowMenuProps as OverflowMenuV11Props } from '../OverflowMenu/OverflowMenu';
+import OverflowMenu, { type OverflowMenuProps } from '../OverflowMenu';
 import { useTableToolbar } from './TableToolbar';
 
 const defaultIconDescription = 'Settings';
 
-// Intentionally pinned to v11 since TableToolbarMenu only supports
-// v11-specific props like `iconDescription` (tracked in #23375).
-export type TableToolbarMenuProps = OverflowMenuV11Props;
+export type TableToolbarMenuProps = OverflowMenuProps;
 
 const TableToolbarMenu = ({
   className,
   renderIcon = Settings,
   iconDescription = defaultIconDescription,
   children,
-  menuOptionsClass,
   size: sizeProp,
   ...rest
 }: TableToolbarMenuProps) => {
-  const enableV12OverflowMenu = useFeatureFlag('enable-v12-overflowmenu');
   const toolbarContext = useTableToolbar();
   const size = sizeProp ?? toolbarContext.size;
   const prefix = usePrefix();
@@ -39,33 +33,13 @@ const TableToolbarMenu = ({
     `${prefix}--toolbar-action ${prefix}--overflow-menu`
   );
 
-  if (enableV12OverflowMenu) {
-    return (
-      <OverflowMenu
-        renderIcon={renderIcon}
-        className={toolbarActionClasses}
-        label={iconDescription}
-        size={size}
-        menuAlignment="bottom-end"
-        {...rest}>
-        {children}
-      </OverflowMenu>
-    );
-  }
-
-  const menuOptionsClasses = cx(
-    menuOptionsClass,
-    `${prefix}--toolbar-action__menu`
-  );
-
   return (
     <OverflowMenu
       renderIcon={renderIcon}
       className={toolbarActionClasses}
-      iconDescription={iconDescription}
-      menuOptionsClass={menuOptionsClasses}
+      label={iconDescription}
       size={size}
-      flipped
+      menuAlignment="bottom-end"
       {...rest}>
       {children}
     </OverflowMenu>
