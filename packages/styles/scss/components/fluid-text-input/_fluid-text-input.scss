@@ -16,6 +16,7 @@
 @use '../../feature-flags' as *;
 @use '../../utilities/convert';
 @use '../../utilities/focus-outline' as *;
+@use '../../utilities/high-contrast-mode' as *;
 @use '../text-input';
 
 @mixin fluid-text-input {
@@ -161,13 +162,11 @@
   }
 
   .#{$prefix}--text-input--fluid
-    .#{$prefix}--text-input__field-wrapper[data-invalid]:focus-within {
-    @include focus-outline('outline-lg');
-  }
-
+    .#{$prefix}--text-input__field-wrapper[data-invalid]:focus-within,
   .#{$prefix}--text-input--fluid
     .#{$prefix}--text-input__field-wrapper--warning:focus-within {
     @include focus-outline('outline');
+    @include high-contrast-mode('focus-lg');
   }
 
   .#{$prefix}--text-input--fluid
