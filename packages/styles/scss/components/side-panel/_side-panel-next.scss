@@ -181,6 +181,15 @@
     min-block-size: $spacing-08;
   }
 
+  // With nothing but the close button (and decorator), the header is only
+  // `min-block-size` tall, so the close button, which is inset from the top,
+  // hangs below it. Add space below so the body does not sit against it.
+  .#{$block-class}__header:has(
+      > .#{$block-class}__decorator-and-close:only-child
+    ) {
+    margin-block-end: $spacing-05;
+  }
+
   // Divider below the header, shown once the header is collapsed.
   .#{$block-class}__header::after {
     position: absolute;
@@ -271,11 +280,285 @@
       .#{$block-class}__title-media,
       .#{$block-class}__header-label,
       .#{$block-class}__title-row,
-      .#{$block-class}__header-description
+      .#{$block-class}__header-description,
+      .#{$block-class}__header-actions
     ) {
     margin-block-start: $spacing-05;
   }
 
+  // ──────────────────────────────────────────────────────────────
+  // Header actions
+  // ──────────────────────────────────────────────────────────────
+  // With header actions, the header content is a three-column grid:
+  //   1. the label, title and description, which take the remaining space
+  //   2. the header actions, as wide as the actions need, up to the budget
+  //   3. space reserved for the AI label and close button (positioned in
+  //      `__decorator-and-close`), with `$spacing-02` between them and the
+  //      actions
+  // The budget, 50% of the header unless `overflowWidth` sets another, covers
+  // the actions and the reserved space. Actions that do not fit fold into an
+  // overflow menu.
+  .#{$block-class}__header-content.#{$block-class}__header-content--with-actions {
+    --#{$block-class}--header-end-space: #{$spacing-03};
+    --#{$block-class}--header-actions-end-space: calc(
+      #{$spacing-08} + #{$spacing-02}
+    );
+
+    display: grid;
+    // `fit-content()` cannot shrink below the min-content width of the actions,
+    // which never wrap, so the cap is applied with `min()` instead. Before the
+    // actions publish their width, 100% falls back to the cap.
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(
+        0,
+        min(
+          var(--#{$block-class}--header-actions-inline-size, 100%),
+          calc(
+            var(--#{$block-class}--header-actions-max-inline-size, 50%) - var(
+                --#{$block-class}--header-actions-end-space
+              )
+          )
+        )
+      )
+      var(--#{$block-class}--header-actions-end-space);
+  }
+
+  // Reserve the AI label (`$spacing-06` plus `$spacing-02` margin on each
+  // side) and the `$spacing-02` gap before the close button.
+  .#{$block-class}--has-ai-label .#{$block-class}__header-content--with-actions,
+  .#{$block-class}--has-decorator
+    .#{$block-class}__header-content--with-actions {
+    --#{$block-class}--header-actions-end-space: calc(
+      #{$spacing-08} + #{$spacing-06} + #{$spacing-02} * 4
+    );
+  }
+
+  .#{$block-class}__header-content--with-actions
+    > .#{$block-class}__title-media,
+  .#{$block-class}__header-content--with-actions
+    > .#{$block-class}__header-label,
+  .#{$block-class}__header-content--with-actions > .#{$block-class}__title-row {
+    grid-column: 1;
+  }
+
+  // The description sits below the AI label and close button, so it only needs
+  // to stop short of the reserved space.
+  .#{$block-class}__header-content--with-actions
+    > .#{$block-class}__header-description {
+    grid-column: 1 / 3;
+  }
+
+  .#{$block-class}__header-content--with-actions
+    > :not(
+      .#{$block-class}__title-media,
+      .#{$block-class}__header-label,
+      .#{$block-class}__title-row,
+      .#{$block-class}__header-description,
+      .#{$block-class}__header-actions
+    ) {
+    grid-column: 1 / -1;
+  }
+
+  // The actions sit in the second column of the first row, level with the
+  // close button. The negative end margin cancels their height, so only the
+  // label and title rows size the header.
+  //
+  // `SidePanel.HeaderActions` publishes the width needed to show every action,
+  // collapsed ones included, as a custom property on the header content, where
+  // the grid reads it. That value does not depend on the overflow state, so the
+  // column width is stable for `createOverflowHandler` to measure.
+  .#{$block-class}__header-actions {
+    display: flex;
+    align-items: center;
+    align-self: start;
+    justify-content: flex-end;
+    block-size: $spacing-08;
+    gap: $spacing-02;
+    grid-column: 2;
+    grid-row: 1;
+    inline-size: 100%;
+    margin-block-end: -$spacing-08;
+  }
+
+  .#{$block-class}__header-action-item,
+  .#{$block-class}__header-actions-overflow {
+    position: relative;
+    flex: none;
+  }
+
+  // In a toolbar, the actions are a flex item rather than a grid column. They
+  // are as wide as the actions need, capped at `overflowWidth` of the toolbar
+  // (the full width by default), and size themselves, so both custom properties
+  // are set on the actions.
+  .#{$block-class}__toolbar > .#{$block-class}__header-actions {
+    flex: 0 1 auto;
+    align-self: auto;
+    justify-content: flex-start;
+    block-size: auto;
+    inline-size: min(
+      var(--#{$block-class}--header-actions-inline-size, 100%),
+      var(--#{$block-class}--header-actions-max-inline-size, 100%)
+    );
+    margin-block-end: 0;
+    min-inline-size: 0;
+  }
+
+  // In a toolbar, the space between actions depends on what they are, so it is
+  // a margin on each action rather than a `gap`. The overflow handler counts
+  // margins when it measures, so the actions still fold at the right point.
+  // Icon-only actions are detected like in `Card`, and the overflow trigger
+  // counts as an action.
+  // - button and button: `$spacing-05`
+  // - button and icon-only button: `$spacing-03`
+  // - icon-only button and icon-only button: `$spacing-02`
+  $icon-only: ':has(.#{$prefix}--btn--icon-only)';
+
+  .#{$block-class}__toolbar > .#{$block-class}__header-actions {
+    gap: 0;
+  }
+
+  .#{$block-class}__toolbar > .#{$block-class}__header-actions > * + * {
+    margin-inline-start: $spacing-05;
+  }
+
+  .#{$block-class}__toolbar
+    > .#{$block-class}__header-actions
+    > #{$icon-only}
+    + :not(#{$icon-only}),
+  .#{$block-class}__toolbar
+    > .#{$block-class}__header-actions
+    > :not(#{$icon-only})
+    + #{$icon-only} {
+    margin-inline-start: $spacing-03;
+  }
+
+  .#{$block-class}__toolbar
+    > .#{$block-class}__header-actions
+    > #{$icon-only}
+    + #{$icon-only} {
+    margin-inline-start: $spacing-02;
+  }
+
+  // Between two `HeaderActions` in a toolbar, the space depends on the action
+  // at the end of the first group and the one at the start of the second. The
+  // end of a group is its overflow trigger when that is visible, and otherwise
+  // its last action. `:has()` cannot be nested, so each check looks for the
+  // icon-only button inside the child it names.
+  $icon-btn: '.#{$prefix}--btn--icon-only';
+  $ends-icon: ':is(:has(> :last-child:not([data-hidden]) #{$icon-btn}), :has(> :last-child[data-hidden]):has(> :nth-last-child(2) #{$icon-btn}))';
+  $ends-text: ':is(:has(> :last-child:not([data-hidden])):not(:has(> :last-child #{$icon-btn})), :has(> :last-child[data-hidden]):not(:has(> :nth-last-child(2) #{$icon-btn})))';
+  $starts-icon: ':has(> :first-child #{$icon-btn})';
+  $starts-text: ':not(:has(> :first-child #{$icon-btn}))';
+
+  .#{$block-class}__toolbar
+    > .#{$block-class}__header-actions#{$ends-icon}
+    + .#{$block-class}__header-actions#{$starts-text},
+  .#{$block-class}__toolbar
+    > .#{$block-class}__header-actions#{$ends-text}
+    + .#{$block-class}__header-actions#{$starts-icon} {
+    margin-inline-start: $spacing-03;
+  }
+
+  .#{$block-class}__toolbar
+    > .#{$block-class}__header-actions#{$ends-icon}
+    + .#{$block-class}__header-actions#{$starts-icon} {
+    margin-inline-start: $spacing-02;
+  }
+
+  // `createOverflowHandler` marks overflowed items with `data-hidden`. Hide
+  // them so only the overflow menu remains.
+  .#{$block-class}__header-actions [data-hidden]:not([data-fixed]) {
+    display: none;
+  }
+
+  // ──────────────────────────────────────────────────────────────
+  // Title media
+  // ──────────────────────────────────────────────────────────────
+  // Without media, the label, title and description are a single column. With
+  // media, the content is a grid of two columns: the media (`$spacing-05` from
+  // the start edge, from the header padding), and the label, title and
+  // description, `$spacing-05` after it. The media sits beside the label, title
+  // and description. The description lines up with the title text, and slotted children
+  // span both columns.
+  //
+  // The media is taller than the text it sits beside when there is no label or
+  // description. The last row is `1fr` so that extra height goes there, and the
+  // title stays at the top.
+  .#{$block-class}__header-content--with-media {
+    display: grid;
+    column-gap: $spacing-05;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+  }
+
+  .#{$block-class}__header-content--with-media > .#{$block-class}__title-media {
+    align-self: start;
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    margin-block-end: 0;
+  }
+
+  .#{$block-class}__header-content--with-media
+    > .#{$block-class}__header-label {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .#{$block-class}__header-content--with-media > .#{$block-class}__title-row {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .#{$block-class}__header-content--with-media
+    > .#{$block-class}__header-description {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .#{$block-class}__header-content--with-media
+    > :not(
+      .#{$block-class}__title-media,
+      .#{$block-class}__header-label,
+      .#{$block-class}__title-row,
+      .#{$block-class}__header-description,
+      .#{$block-class}__header-actions
+    ) {
+    grid-column: 1 / -1;
+  }
+
+  // With header actions, the grid gets a third and fourth column: the actions
+  // and the space reserved for the AI label and close button.
+  .#{$block-class}__header-content--with-media.#{$block-class}__header-content--with-actions {
+    grid-template-columns:
+      auto
+      minmax(0, 1fr)
+      minmax(
+        0,
+        min(
+          var(--#{$block-class}--header-actions-inline-size, 100%),
+          calc(
+            var(--#{$block-class}--header-actions-max-inline-size, 50%) - var(
+                --#{$block-class}--header-actions-end-space
+              )
+          )
+        )
+      )
+      var(--#{$block-class}--header-actions-end-space);
+  }
+
+  .#{$block-class}__header-content--with-media.#{$block-class}__header-content--with-actions
+    > .#{$block-class}__header-actions {
+    grid-column: 3;
+  }
+
+  .#{$block-class}__header-content--with-media.#{$block-class}__header-content--with-actions
+    > .#{$block-class}__header-description {
+    grid-column: 2 / 4;
+  }
+
+  // The media sits outside the label, title and description. Without it, it
+  // keeps the `$spacing-03` space below it.
   .#{$block-class}__title-media {
     margin-block-end: $spacing-03;
   }
@@ -395,10 +678,12 @@
   // ──────────────────────────────────────────────────────────────
   // Toolbar, body and footer
   // ──────────────────────────────────────────────────────────────
-  // Align with the title's start padding (`__header-content`).
+  // Align with the title's start padding (`__header-content`). The space below
+  // is a margin, so it stays when a collapsible toolbar collapses.
   .#{$block-class}__toolbar {
     display: flex;
     align-items: center;
+    margin-block-end: $spacing-05;
     padding-inline-start: $spacing-05;
   }
 
