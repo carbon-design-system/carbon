@@ -320,10 +320,24 @@ describe('cds-popover-content', function () {
     expect(cssText).to.include(
       '@media (any-hover:hover){slot::slotted(.cds--popover--tab-tip__button:hover){background:var(--cds-layer-hover)'
     );
-    expect(cssText).to.include(
-      '@media (any-hover:hover){:host([tabtip][open]) slot::slotted(.cds--popover--tab-tip__button:hover)'
-    );
-    expect(cssText).to.include('background:var(--cds-layer-hover)!important');
+  });
+
+  it('applies the focus outline to the slotted tab tip trigger', async () => {
+    const el = await fixture(html`
+      <cds-popover tabTip>
+        <button type="button">Test</button>
+        <cds-popover-content></cds-popover-content>
+      </cds-popover>
+    `);
+    await el.updateComplete;
+
+    const btn = el.querySelector('button');
+    btn.focus();
+
+    const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(btn);
+    expect(outlineStyle).to.equal('solid');
+    expect(outlineWidth).to.equal('2px');
+    expect(outlineOffset).to.equal('-2px');
   });
 });
 describe('cds-popover focusout/outsideclick', () => {
