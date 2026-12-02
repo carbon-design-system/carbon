@@ -285,10 +285,8 @@
           min-block-size: unset;
           padding-inline-start: $spacing-05;
           transition:
-            $spacing-08
-              max-block-size
-              $motion-duration
-              motion(entrance, expressive),
+            max-block-size $motion-duration motion(entrance, expressive),
+            min-block-size $motion-duration motion(entrance, expressive),
             opacity $motion-duration motion(entrance, expressive),
             margin $motion-duration motion(entrance, expressive),
             padding $motion-duration motion(entrance, expressive);
@@ -518,6 +516,18 @@
 
       .#{$block-class}__header-content-wrapper {
         min-block-size: $spacing-08;
+
+        // In column layouts (< md) the wrapper centers its content. While the
+        // header collapses the wrapper is already clamped at `min-block-size`
+        // but its content is still shrinking, so a centered title drifts up and
+        // back down. Top-align with a fixed offset instead:
+        // ($spacing-08 - 24px title row) / 2 = $spacing-03.
+        @if enabled('enable-v12-release') {
+          @include breakpoint-down(md) {
+            justify-content: flex-start;
+            padding-block-start: $spacing-03;
+          }
+        }
       }
 
       .#{$block-class}__navigation-bar::before {
@@ -527,7 +537,7 @@
         block-size: 1px;
         content: '';
         inline-size: calc(100% + $spacing-11);
-        inset-block-start: 0;
+        inset-block-start: -1px;
         pointer-events: none;
 
         @if enabled('enable-v12-release') {
@@ -621,7 +631,8 @@
 
     @if enabled('enable-v12-release') {
       inset-block-start: convert.to-rem(20px);
-      // Sit to the left of the close button (48px wide).
+      // Sit to the left of the close button: 16px edge offset + 40px (md)
+      // button + 8px gap = 64px.
       inset-inline-end: $spacing-10;
 
       // When there is no close button, align to the same edge the close button
@@ -860,6 +871,15 @@
 
       .#{$block-class}__header-content {
         align-self: flex-start;
+      }
+
+      // Same as the `< md` collapsed layout: avoid the centered title drifting
+      // while the header collapses.
+      @if enabled('enable-v12-release') {
+        .#{$block-class}__header-content-wrapper {
+          justify-content: flex-start;
+          padding-block-start: $spacing-03;
+        }
       }
     }
 

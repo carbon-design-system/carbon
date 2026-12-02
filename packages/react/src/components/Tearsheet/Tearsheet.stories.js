@@ -21,7 +21,6 @@ import { Section } from '../Heading';
 import { Tab } from '../Tab';
 import { Tabs, TabList, TabPanel, TabPanels } from '../Tabs';
 import TextInput from '../TextInput';
-import { Toggletip, ToggletipButton, ToggletipContent } from '../Toggletip';
 import { breakpoints } from '@carbon/layout';
 import { useMatchMedia } from '../../internal/useMatchMedia';
 

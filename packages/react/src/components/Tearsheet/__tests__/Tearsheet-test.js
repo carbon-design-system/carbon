@@ -20,6 +20,7 @@ import {
   act,
   waitFor,
 } from '@testing-library/react';
+import { FeatureFlags } from '../../FeatureFlags';
 import { StackProvider } from '../StackContext';
 
 const prefix = 'cds';
@@ -41,6 +42,7 @@ Object.defineProperty(window, 'matchMedia', {
 });
 
 let mockOverflowOnChange;
+const mockOverflowDisconnect = jest.fn();
 
 jest.mock('../../../internal/useResizeObserver', () => ({
   useResizeObserver: () => ({ width: 800 }), // arbitrary test width
@@ -48,6 +50,7 @@ jest.mock('../../../internal/useResizeObserver', () => ({
 jest.mock('@carbon/utilities', () => ({
   createOverflowHandler: jest.fn(({ onChange }) => {
     mockOverflowOnChange = onChange;
+    return { disconnect: mockOverflowDisconnect };
   }),
 }));
 
@@ -377,6 +380,159 @@ describe(Tearsheet.displayName, () => {
       `.${blockClass}__header-actions-menuButton.${blockClass}____header-actions-menuButton--hidden`
     );
     expect(menuButton).toBeDefined();
+  });
+
+  it('shows the menu button as items overflow and hides it again as they return', async () => {
+    const { unmount } = render(
+      <Tearsheet.HeaderActions
+        menuButtonProps={{ label: 'Actions', kind: 'tertiary' }}>
+        <Tearsheet.HeaderActionItem overflowItemLabel="Action 1">
+          <Button kind="tertiary" size="sm">
+            Action 1
+          </Button>
+        </Tearsheet.HeaderActionItem>
+        <Tearsheet.HeaderActionItem overflowItemLabel="Action 2">
+          <Button kind="tertiary" size="sm">
+            Action 2
+          </Button>
+        </Tearsheet.HeaderActionItem>
+      </Tearsheet.HeaderActions>
+    );
+
+    const menuButtonWrapper = () =>
+      document.querySelector(`.${blockClass}__header-actions-menuButton`);
+    const hiddenClass = `${blockClass}__header-actions-menuButton--hidden`;
+
+    // Nothing has overflowed yet.
+    expect(menuButtonWrapper()).toHaveClass(hiddenClass);
+
+    // One item overflows.
+    await act(async () => {
+      mockOverflowOnChange([{}], [{}]);
+    });
+    expect(menuButtonWrapper()).not.toHaveClass(hiddenClass);
+
+    // The item returns.
+    await act(async () => {
+      mockOverflowOnChange([{}, {}], []);
+    });
+    expect(menuButtonWrapper()).toHaveClass(hiddenClass);
+
+    // The overflow observer is cleaned up on unmount.
+    mockOverflowDisconnect.mockClear();
+    unmount();
+    expect(mockOverflowDisconnect).toHaveBeenCalled();
+  });
+
+  describe('header action offset (v12)', () => {
+    const aiLabelWidth = 100;
+    const closeButtonWidth = 40;
+    const offsetProperty = '--tearsheet-header-action-offset';
+    let offsetWidthSpy;
+    let originalResizeObserver;
+
+    const getOffset = () =>
+      document.documentElement.style.getPropertyValue(offsetProperty);
+
+    const renderV12Tearsheet = ({ decorator, hideCloseButton } = {}) =>
+      render(
+        <FeatureFlags enableV12Release>
+          <Tearsheet open={true} decorator={decorator} disablePortal={true}>
+            <Tearsheet.Header hideCloseButton={hideCloseButton}>
+              <Tearsheet.HeaderContent title="Title" decorator={decorator} />
+            </Tearsheet.Header>
+          </Tearsheet>
+        </FeatureFlags>
+      );
+
+    beforeEach(() => {
+      originalResizeObserver = global.ResizeObserver;
+      document.documentElement.style.removeProperty(offsetProperty);
+      offsetWidthSpy = jest
+        .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+        .mockImplementation(function () {
+          if (this.classList.contains(`${prefix}--ai-label`)) {
+            return aiLabelWidth;
+          }
+          if (this.classList.contains(`${blockClass}__close-button`)) {
+            return closeButtonWidth;
+          }
+          return 0;
+        });
+    });
+
+    afterEach(() => {
+      offsetWidthSpy.mockRestore();
+      global.ResizeObserver = originalResizeObserver;
+    });
+
+    it('equals the measured AI label and close button widths plus gaps', () => {
+      renderV12Tearsheet({ decorator: <AILabel /> });
+      expect(getOffset()).toBe(`${aiLabelWidth + 8 + closeButtonWidth + 8}px`);
+    });
+
+    it('only includes the close button when there is no AI label', () => {
+      renderV12Tearsheet();
+      expect(getOffset()).toBe(`${closeButtonWidth + 8}px`);
+    });
+
+    it('only includes the AI label when the close button is hidden', () => {
+      renderV12Tearsheet({ decorator: <AILabel />, hideCloseButton: true });
+      expect(getOffset()).toBe(`${aiLabelWidth + 8}px`);
+    });
+
+    it('is 0px with neither an AI label nor a close button', () => {
+      renderV12Tearsheet({ hideCloseButton: true });
+      expect(getOffset()).toBe('0px');
+    });
+
+    it('updates when the measured elements resize', () => {
+      // Other components (e.g. floating-ui) also create observers, so track
+      // each instance and pick the one watching the AI label.
+      const observers = [];
+      global.ResizeObserver = jest.fn((callback) => {
+        const observer = {
+          callback,
+          observed: [],
+          observe: jest.fn((element) => observer.observed.push(element)),
+          unobserve: jest.fn(),
+          disconnect: jest.fn(),
+        };
+        observers.push(observer);
+        return observer;
+      });
+
+      const { unmount } = renderV12Tearsheet({ decorator: <AILabel /> });
+      const offsetObserver = observers.find((observer) =>
+        observer.observed.some((el) =>
+          el.classList.contains(`${prefix}--ai-label`)
+        )
+      );
+      expect(offsetObserver).toBeDefined();
+      expect(
+        offsetObserver.observed.some((el) =>
+          el.classList.contains(`${blockClass}__close-button`)
+        )
+      ).toBe(true);
+
+      // The label's width settles after the first measurement.
+      offsetWidthSpy.mockImplementation(function () {
+        if (this.classList.contains(`${prefix}--ai-label`)) {
+          return 150;
+        }
+        if (this.classList.contains(`${blockClass}__close-button`)) {
+          return closeButtonWidth;
+        }
+        return 0;
+      });
+      act(() => {
+        offsetObserver.callback();
+      });
+      expect(getOffset()).toBe(`${150 + 8 + closeButtonWidth + 8}px`);
+
+      unmount();
+      expect(offsetObserver.disconnect).toHaveBeenCalled();
+    });
   });
 
   describe('portal behavior', () => {

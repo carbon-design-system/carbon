@@ -119,7 +119,8 @@
 
   @if flags.enabled('enable-v12-release') {
     inset-block-start: convert.to-rem(20px);
-    // Sit to the left of the close button (48px wide).
+    // Sit to the left of the close button: 16px edge offset + 40px (md)
+    // button + 8px gap = 64px.
     inset-inline-end: $spacing-10;
 
     // When there is no close button, align to the same edge the close button
