@@ -49,6 +49,7 @@ collect:
         - clearSelectionText
         - closeButtonLabelText
         - closeIconDescription
+        - closeMenu
         - closeModal
         - closeOnActivation
         - closePopover
@@ -315,7 +316,6 @@ collect:
         - warnText
         - width
         - withRowGap
-        - wrapperClasses
         - wrapperClassName
         # AccordionItem
         - handleAnimationEnd
@@ -412,12 +412,15 @@ collect:
         - clickable
         - horizontal
         - renderFooterIcon
+        # CardHeader
+        - headerMedia
         # CardMedia
         - mediaWidth
         # CardTitle
         - descriptionTruncate
         - labelTruncate
         - maxWidth
+        - titleMedia
         # ChatButton
         - isQuickAction
         # ClickableTile
@@ -598,6 +601,8 @@ collect:
         - renderMenuIcon
         # HeaderPanel
         - onHeaderPanelFocus
+        # IconButton
+        - wrapperClasses
         # IconTab
         - badgeIndicator
         # InlineLoading
@@ -736,7 +741,6 @@ collect:
         - tooltipEnterDelayMs
         - tooltipLeaveDelayMs
         # OverflowMenuItem
-        - closeMenu
         - handleOverflowMenuItemFocus
         - isDelete
         - requireTitle
@@ -1082,6 +1086,9 @@ collect:
         - critical
         - custom
         - danger
+        - danger--ghost
+        - danger--primary
+        - danger--tertiary
         - default
         - disclosed
         - draft
@@ -1254,9 +1261,21 @@ collect:
         - g90
         - white
         # General - tooltipAlignment
+        - bottom
+        - bottom-end
+        - bottom-start
         - center
         - end
+        - left
+        - left-end
+        - left-start
+        - right
+        - right-end
+        - right-start
         - start
+        - top
+        - top-end
+        - top-start
         # General - tooltipPosition
         - bottom
         - left
