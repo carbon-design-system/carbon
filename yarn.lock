@@ -4205,7 +4205,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@carbon/web-components@workspace:packages/web-components"
   dependencies:
-    "@carbon/icon-helpers": "npm:10.47.0"
+    "@carbon/icon-helpers": "npm:^11.0.0-alpha.5"
     "@carbon/icons": "npm:^12.0.0-alpha.7"
     "@carbon/layout": "npm:^12.0.0-alpha.9"
     "@carbon/motion": "npm:^12.0.0-alpha.11"

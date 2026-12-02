@@ -134,6 +134,19 @@ describe('cds-date-picker', () => {
   });
 
   describe('Date Picker Functionality', () => {
+    it('should keep the calendar icon decorative', async () => {
+      const el = await fixture(html`
+        <cds-date-picker-input
+          kind="single"
+          label-text="Date"></cds-date-picker-input>
+      `);
+      const icon = el.shadowRoot.querySelector('.cds--date-picker__icon');
+
+      expect(icon.getAttribute('aria-hidden')).to.equal('true');
+      expect(icon.hasAttribute('aria-label')).to.be.false;
+      expect(icon.getAttribute('title')).to.equal('Open calendar');
+    });
+
     it('should render date picker with calendar', async () => {
       const el = await fixture(html`
         <cds-date-picker>
