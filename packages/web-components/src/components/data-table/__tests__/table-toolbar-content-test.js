@@ -8,6 +8,7 @@
 import { expect, fixture, html } from '@open-wc/testing';
 import '@carbon/web-components/es/components/button/index.js';
 import '@carbon/web-components/es/components/data-table/index.js';
+import '@carbon/web-components/es/components/icon-button/index.js';
 import '@carbon/web-components/es/components/multi-select/index.js';
 import '@carbon/web-components/es/components/overflow-menu/index.js';
 import '@carbon/web-components/es/components/tag/index.js';
@@ -101,6 +102,7 @@ describe('cds-table-toolbar-content', () => {
     const el = await fixture(html`
       <cds-table-toolbar-content>
         <cds-button>Button</cds-button>
+        <cds-icon-button>Icon button</cds-icon-button>
         <cds-table-toolbar-search></cds-table-toolbar-search>
         <cds-overflow-menu></cds-overflow-menu>
       </cds-table-toolbar-content>
@@ -108,6 +110,7 @@ describe('cds-table-toolbar-content', () => {
     const actions = [...el.children];
     await Promise.all(actions.map((action) => action.updateComplete));
     expect(el.querySelector('cds-button').size).to.equal('lg');
+    expect(el.querySelector('cds-icon-button').size).to.equal('lg');
 
     for (const [size, expectedSize] of [
       ['xs', 'xs'],

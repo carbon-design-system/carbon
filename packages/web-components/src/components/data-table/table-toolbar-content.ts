@@ -63,7 +63,7 @@ class CDSTableToolbarContent extends LitElement {
    * The CSS selector to find actions that follow the toolbar size.
    */
   static get selectorToolbarActions() {
-    return `${prefix}-button, ${prefix}-table-toolbar-search, ${prefix}-overflow-menu`;
+    return `${prefix}-button, ${prefix}-icon-button, ${prefix}-table-toolbar-search, ${prefix}-overflow-menu`;
   }
 
   static styles = styles;
