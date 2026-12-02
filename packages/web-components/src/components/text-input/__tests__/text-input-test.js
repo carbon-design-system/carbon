@@ -630,7 +630,7 @@ describe('cds-text-input', () => {
             validation === 'invalid' ? 'Some error' : 'Some warning';
           const feedback = () =>
             el.shadowRoot.querySelector('.cds--form-requirement');
-          expect(feedback().textContent).to.include(message);
+          expect(feedback().textContent.trim()).to.equal(message);
 
           el[state] = true;
           await el.updateComplete;
@@ -642,7 +642,7 @@ describe('cds-text-input', () => {
 
           el[state] = false;
           await el.updateComplete;
-          expect(feedback().textContent).to.include(message);
+          expect(feedback().textContent.trim()).to.equal(message);
           expect(input.getAttribute('aria-describedby')).to.equal(
             feedback().id
           );
@@ -685,7 +685,7 @@ describe('cds-text-input', () => {
       el.readonly = false;
       await el.updateComplete;
       const feedback = el.shadowRoot.querySelector('.cds--form-requirement');
-      expect(feedback.textContent).to.include('Some error');
+      expect(feedback.textContent.trim()).to.equal('Some error');
       expect(input.getAttribute('aria-describedby')).to.equal(feedback.id);
       expect(input.classList.contains('cds--text-input--invalid')).to.be.true;
       expect(input.classList.contains('cds--text-input--warning')).to.be.false;

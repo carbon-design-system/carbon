@@ -831,18 +831,17 @@ describe('TextInput', () => {
           />
         );
         const input = screen.getByRole('textbox');
+        const helperText = screen.getByText('Helper text');
 
         expect(input).not.toHaveClass(`${prefix}--text-input--invalid`);
         expect(input).not.toHaveClass(`${prefix}--text-input--warning`);
         expect(input).not.toHaveAttribute('data-invalid');
         expect(input).not.toHaveAttribute('aria-invalid');
         expect(input).not.toHaveAttribute('aria-errormessage');
-        expect(input).toHaveAttribute(
-          'aria-describedby',
-          screen.getByText('Helper text').id
-        );
-        expect(screen.queryByText('Some error')).not.toBeInTheDocument();
-        expect(screen.queryByText('Some warning')).not.toBeInTheDocument();
+        expect(input).toHaveAttribute('aria-describedby', helperText.id);
+        expect(
+          screen.queryAllByText(/^(Some error|Some warning)$/)
+        ).toHaveLength(0);
         expect(
           container.querySelector(`.${prefix}--text-input__invalid-icon`)
         ).not.toBeInTheDocument();
