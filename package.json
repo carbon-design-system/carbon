@@ -39,9 +39,9 @@
     "flatpickr@4.6.13": "patch:flatpickr@npm%3A4.6.13#./.yarn/patches/flatpickr-npm-4.6.13-06399933fc.patch",
     "@octokit/rest": "^22.0.0",
     "eslint": "9.39.5",
-    "typescript-eslint": "8.73.0",
+    "typescript-eslint": "8.74.0",
     "immutable": "^5.1.8",
-    "tar@7.5.20": "7.5.23",
+    "tar@7.5.20": "7.5.24",
     "vite@5.0.10": "6.4.6"
   },
   "devDependencies": {
