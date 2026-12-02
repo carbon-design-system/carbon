@@ -43,7 +43,7 @@ import {
   TabPanel,
   OperationalTag,
   OverflowMenu,
-  OverflowMenuItem,
+  MenuItem,
   Tag,
 } from '@carbon/react';
 import { Bee } from '@carbon/icons-react';
@@ -1392,9 +1392,9 @@ describe('PageHeader', () => {
                 return (
                   <BreadcrumbItem>
                     <OverflowMenu
-                      align="bottom"
+                      tooltipAlignment="bottom"
                       aria-label="Overflow menu in a breadcrumb">
-                      <OverflowMenuItem itemText={'Hidden item'} />
+                      <MenuItem label="Hidden item" />
                     </OverflowMenu>
                   </BreadcrumbItem>
                 );
@@ -1601,7 +1601,7 @@ describe('PageHeader', () => {
           <BreadcrumbItem>
             <OverflowMenu aria-label="Overflow menu">
               {hiddenBreadcrumbs.map((_, i) => (
-                <OverflowMenuItem key={i} itemText={`hidden-${i}`} />
+                <MenuItem key={i} label={`hidden-${i}`} />
               ))}
             </OverflowMenu>
           </BreadcrumbItem>
@@ -1741,7 +1741,7 @@ describe('PageHeader', () => {
           selector: '[aria-label="More page actions"]',
         })
       ).toBeInTheDocument();
-      // The OverflowMenuItem for the hidden action renders its text into the list
+      // The MenuItem for the hidden action renders its text into the list
       expect(screen.getByText('Delete')).toBeInTheDocument();
     });
 
