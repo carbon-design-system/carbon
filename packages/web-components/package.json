@@ -1,7 +1,7 @@
 {
   "name": "@carbon/web-components",
   "description": "Web components for the Carbon Design System",
-  "version": "3.0.0-alpha.18",
+  "version": "3.0.0-alpha.21",
   "license": "Apache-2.0",
   "main": "es/index.js",
   "module": "es/index.js",
@@ -43,10 +43,10 @@
       "default": "./es/globals/*"
     },
     "./es": "./es/index.js",
-    "./es/": "./es/",
+    "./es/*": "./es/*",
     "./es-custom/*": "./es-custom/*",
-    "./lib/": "./lib/",
-    "./scss/": "./scss/",
+    "./lib/*": "./lib/*",
+    "./scss/*": "./scss/*",
     "./custom-elements.json": "./custom-elements.json",
     "./package.json": "./package.json"
   },
@@ -75,7 +75,7 @@
   "dependencies": {
     "@carbon/icon-helpers": "^11.0.0-alpha.5",
     "@carbon/icons": "^12.0.0-alpha.7",
-    "@carbon/styles": "^2.0.0-alpha.17",
+    "@carbon/styles": "^2.0.0-alpha.18",
     "@carbon/utilities": "^1.0.0-alpha.6",
     "@floating-ui/dom": "^1.6.3",
     "@ibm/telemetry-js": "^1.10.2",

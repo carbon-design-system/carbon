@@ -11,7 +11,6 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { prefix } from '../../globals/settings';
 import CDSDropdownItem from '../dropdown/dropdown-item';
 import styles from './multi-select.scss?lit';
-import { isFeatureFlagEnabled } from '../feature-flags';
 import '../checkbox';
 /**
  * Multi select item.
@@ -60,7 +59,7 @@ class CDSMultiSelectItem extends CDSDropdownItem {
           <slot></slot>
         </cds-checkbox>
       </div>
-      ${this.isSelectAll && isFeatureFlagEnabled('enable-v12-release', this)
+      ${this.isSelectAll
         ? html`<div
             class="${prefix}--list-box__menu-divider"
             aria-hidden="true"></div>`
