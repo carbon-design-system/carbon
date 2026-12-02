@@ -18,28 +18,23 @@ $css--plex: true !default;
 @use '@carbon/styles/scss/components/menu' as *;
 @use '@carbon/styles/scss/utilities/component-reset';
 @use '@carbon/styles/scss/border-radius' as *;
-@use '@carbon/styles/scss/feature-flags' as flags;
 
 :host(#{$prefix}-menu-item) {
   @include type-style('body-short-01');
 
   display: grid;
   align-items: center;
+  border-radius: $border-radius-04;
   block-size: $spacing-07;
   color: $text-secondary;
   column-gap: $spacing-03;
   cursor: pointer;
   grid-template-columns: 1fr max-content;
-  padding-inline: $spacing-05;
+  padding-inline: $spacing-04;
   transition: background-color $duration-fast-01 motion(standard, productive);
 
   svg {
     color: $icon-secondary;
-  }
-
-  @if flags.enabled('enable-v12-release') {
-    border-radius: $border-radius-04;
-    padding-inline: $spacing-04;
   }
 }
 
