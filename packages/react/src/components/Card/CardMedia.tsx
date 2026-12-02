@@ -28,7 +28,9 @@ export interface CardMediaProps extends Omit<AspectRatioProps, 'className'> {
   /**
    * Width of the media column when the card is in horizontal layout.
    * Accepts any valid CSS width value (e.g. '200px', '40%').
-   * Defaults to '33.33%'. Has no effect in vertical (default) layout.
+   * Defaults to '33.33%' via CSS, which can be customized with the
+   * `--cds--card--media-width` custom property. Has no effect in vertical
+   * (default) layout.
    */
   mediaWidth?: string;
 }
@@ -38,13 +40,14 @@ export interface CardMediaProps extends Omit<AspectRatioProps, 'className'> {
  *
  * In vertical (default) mode it delegates to Carbon's AspectRatio.
  * In horizontal mode it renders a plain div sized to `mediaWidth` (default
- * 33.33%) that stretches to the full card height — no aspect-ratio math needed.
+ * 33.33% via CSS) that stretches to the full card height — no aspect-ratio
+ * math needed.
  */
 export const CardMedia = ({
   children,
   className,
   ratio,
-  mediaWidth = '33.33%',
+  mediaWidth,
   ...rest
 }: CardMediaProps) => {
   const prefix = usePrefix();
@@ -61,9 +64,11 @@ export const CardMedia = ({
           className
         )}
         style={
-          {
-            [`--${prefix}--card--media-width`]: mediaWidth,
-          } as React.CSSProperties
+          mediaWidth
+            ? ({
+                [`--${prefix}--card--media-width`]: mediaWidth,
+              } as React.CSSProperties)
+            : undefined
         }>
         {children}
       </div>

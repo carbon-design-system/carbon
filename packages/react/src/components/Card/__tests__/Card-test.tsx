@@ -21,8 +21,6 @@ import {
   CardFooter,
   CardTitle,
   CardMedia,
-  CardHeaderMedia,
-  CardTitleMedia,
   CardActions,
   CardAction,
 } from '..';
@@ -906,69 +904,37 @@ describe('CardMedia', () => {
       container.querySelector('.cds--card__media--horizontal')
     ).toBeInTheDocument();
   });
-});
 
-// ---------------------------------------------------------------------------
-// CardHeaderMedia
-// ---------------------------------------------------------------------------
-
-describe('CardHeaderMedia', () => {
-  it('renders children', () => {
-    render(
-      <Card>
-        <CardHeader>
-          <CardHeaderMedia>
-            <img src="header.png" alt="header media" />
-          </CardHeaderMedia>
-        </CardHeader>
-      </Card>
-    );
-    expect(screen.getByAltText('header media')).toBeInTheDocument();
-  });
-
-  it('applies custom className', () => {
+  it('does not set an inline media width in horizontal mode when mediaWidth is unset', () => {
     const { container } = render(
-      <Card>
-        <CardHeader>
-          <CardHeaderMedia className="custom-header-media">
-            <span />
-          </CardHeaderMedia>
-        </CardHeader>
+      <Card horizontal>
+        <CardMedia ratio="16x9">
+          <span />
+        </CardMedia>
+        <CardBody>Content</CardBody>
       </Card>
     );
-    expect(container.querySelector('.custom-header-media')).toBeInTheDocument();
-  });
-});
-
-// ---------------------------------------------------------------------------
-// CardTitleMedia
-// ---------------------------------------------------------------------------
-
-describe('CardTitleMedia', () => {
-  it('renders children', () => {
-    render(
-      <Card>
-        <CardHeader>
-          <CardTitleMedia>
-            <span data-testid="title-media-icon" />
-          </CardTitleMedia>
-        </CardHeader>
-      </Card>
+    const media = container.querySelector<HTMLElement>(
+      '.cds--card__media--horizontal'
     );
-    expect(screen.getByTestId('title-media-icon')).toBeInTheDocument();
+    expect(media?.style.getPropertyValue('--cds--card--media-width')).toBe('');
   });
 
-  it('applies custom className', () => {
+  it('sets the media width custom property in horizontal mode when mediaWidth is provided', () => {
     const { container } = render(
-      <Card>
-        <CardHeader>
-          <CardTitleMedia className="custom-title-media">
-            <span />
-          </CardTitleMedia>
-        </CardHeader>
+      <Card horizontal>
+        <CardMedia ratio="16x9" mediaWidth="50%">
+          <span />
+        </CardMedia>
+        <CardBody>Content</CardBody>
       </Card>
     );
-    expect(container.querySelector('.custom-title-media')).toBeInTheDocument();
+    const media = container.querySelector<HTMLElement>(
+      '.cds--card__media--horizontal'
+    );
+    expect(media?.style.getPropertyValue('--cds--card--media-width')).toBe(
+      '50%'
+    );
   });
 });
 

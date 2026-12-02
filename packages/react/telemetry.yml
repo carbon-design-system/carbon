@@ -49,6 +49,7 @@ collect:
         - clearSelectionText
         - closeButtonLabelText
         - closeIconDescription
+        - closeMenu
         - closeModal
         - closeOnActivation
         - closePopover
@@ -315,7 +316,6 @@ collect:
         - warnText
         - width
         - withRowGap
-        - wrapperClasses
         - wrapperClassName
         # AccordionItem
         - handleAnimationEnd
@@ -601,6 +601,8 @@ collect:
         - renderMenuIcon
         # HeaderPanel
         - onHeaderPanelFocus
+        # IconButton
+        - wrapperClasses
         # IconTab
         - badgeIndicator
         # InlineLoading
@@ -739,7 +741,6 @@ collect:
         - tooltipEnterDelayMs
         - tooltipLeaveDelayMs
         # OverflowMenuItem
-        - closeMenu
         - handleOverflowMenuItemFocus
         - isDelete
         - requireTitle
