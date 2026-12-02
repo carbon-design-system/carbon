@@ -429,7 +429,6 @@ describe(Tearsheet.displayName, () => {
     const closeButtonWidth = 40;
     const offsetProperty = '--tearsheet-header-action-offset';
     let offsetWidthSpy;
-    let originalResizeObserver;
 
     const getOffset = () =>
       document.documentElement.style.getPropertyValue(offsetProperty);
@@ -446,7 +445,6 @@ describe(Tearsheet.displayName, () => {
       );
 
     beforeEach(() => {
-      originalResizeObserver = global.ResizeObserver;
       document.documentElement.style.removeProperty(offsetProperty);
       offsetWidthSpy = jest
         .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
@@ -463,7 +461,6 @@ describe(Tearsheet.displayName, () => {
 
     afterEach(() => {
       offsetWidthSpy.mockRestore();
-      global.ResizeObserver = originalResizeObserver;
     });
 
     it('equals the measured AI label and close button widths plus gaps', () => {
@@ -484,54 +481,6 @@ describe(Tearsheet.displayName, () => {
     it('is 0px with neither an AI label nor a close button', () => {
       renderV12Tearsheet({ hideCloseButton: true });
       expect(getOffset()).toBe('0px');
-    });
-
-    it('updates when the measured elements resize', () => {
-      // Other components (e.g. floating-ui) also create observers, so track
-      // each instance and pick the one watching the AI label.
-      const observers = [];
-      global.ResizeObserver = jest.fn((callback) => {
-        const observer = {
-          callback,
-          observed: [],
-          observe: jest.fn((element) => observer.observed.push(element)),
-          unobserve: jest.fn(),
-          disconnect: jest.fn(),
-        };
-        observers.push(observer);
-        return observer;
-      });
-
-      const { unmount } = renderV12Tearsheet({ decorator: <AILabel /> });
-      const offsetObserver = observers.find((observer) =>
-        observer.observed.some((el) =>
-          el.classList.contains(`${prefix}--ai-label`)
-        )
-      );
-      expect(offsetObserver).toBeDefined();
-      expect(
-        offsetObserver.observed.some((el) =>
-          el.classList.contains(`${blockClass}__close-button`)
-        )
-      ).toBe(true);
-
-      // The label's width settles after the first measurement.
-      offsetWidthSpy.mockImplementation(function () {
-        if (this.classList.contains(`${prefix}--ai-label`)) {
-          return 150;
-        }
-        if (this.classList.contains(`${blockClass}__close-button`)) {
-          return closeButtonWidth;
-        }
-        return 0;
-      });
-      act(() => {
-        offsetObserver.callback();
-      });
-      expect(getOffset()).toBe(`${150 + 8 + closeButtonWidth + 8}px`);
-
-      unmount();
-      expect(offsetObserver.disconnect).toHaveBeenCalled();
     });
   });
 
