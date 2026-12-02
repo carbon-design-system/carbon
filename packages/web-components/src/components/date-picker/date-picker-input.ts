@@ -105,9 +105,8 @@ class CDSDatePickerInput extends FocusMixin(LitElement) {
       ? undefined
       : iconLoader(Calendar16, {
           class: `${prefix}--date-picker__icon`,
-          role: 'img',
           title: 'Open calendar',
-          'aria-label': 'Open calendar',
+          'aria-hidden': 'true',
         });
   }
 

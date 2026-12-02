@@ -134,7 +134,7 @@ describe('cds-date-picker', () => {
   });
 
   describe('Date Picker Functionality', () => {
-    it('should preserve the accessible name and title of the calendar icon', async () => {
+    it('should keep the calendar icon decorative', async () => {
       const el = await fixture(html`
         <cds-date-picker-input
           kind="single"
@@ -142,9 +142,8 @@ describe('cds-date-picker', () => {
       `);
       const icon = el.shadowRoot.querySelector('.cds--date-picker__icon');
 
-      expect(icon.getAttribute('role')).to.equal('img');
-      expect(icon.getAttribute('aria-label')).to.equal('Open calendar');
-      expect(icon.getAttribute('aria-hidden')).not.to.equal('true');
+      expect(icon.getAttribute('aria-hidden')).to.equal('true');
+      expect(icon.hasAttribute('aria-label')).to.be.false;
       expect(icon.getAttribute('title')).to.equal('Open calendar');
     });
 

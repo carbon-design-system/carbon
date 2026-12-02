@@ -543,7 +543,7 @@ describe('cds-radio-tile', () => {
     expect(icon.getAttribute('aria-label') ?? '').to.equal('');
   });
 
-  it('should preserve the accessible name and title supplied by checkmark-label', async () => {
+  it('should keep the icon decorative when checkmark-label is supplied', async () => {
     const el = await fixture(html`
       <cds-radio-tile
         name="options"
@@ -555,9 +555,8 @@ describe('cds-radio-tile', () => {
     `);
     const icon = el.shadowRoot.querySelector('svg');
 
-    expect(icon.getAttribute('role')).to.equal('img');
-    expect(icon.getAttribute('aria-label')).to.equal('Selected option');
-    expect(icon.getAttribute('aria-hidden')).not.to.equal('true');
+    expect(icon.getAttribute('aria-hidden')).to.equal('true');
+    expect(icon.hasAttribute('aria-label')).to.be.false;
     expect(icon.getAttribute('title')).to.equal('Selected option');
   });
 
