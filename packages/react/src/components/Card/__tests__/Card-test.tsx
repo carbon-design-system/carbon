@@ -904,6 +904,38 @@ describe('CardMedia', () => {
       container.querySelector('.cds--card__media--horizontal')
     ).toBeInTheDocument();
   });
+
+  it('does not set an inline media width in horizontal mode when mediaWidth is unset', () => {
+    const { container } = render(
+      <Card horizontal>
+        <CardMedia ratio="16x9">
+          <span />
+        </CardMedia>
+        <CardBody>Content</CardBody>
+      </Card>
+    );
+    const media = container.querySelector<HTMLElement>(
+      '.cds--card__media--horizontal'
+    );
+    expect(media?.style.getPropertyValue('--cds--card--media-width')).toBe('');
+  });
+
+  it('sets the media width custom property in horizontal mode when mediaWidth is provided', () => {
+    const { container } = render(
+      <Card horizontal>
+        <CardMedia ratio="16x9" mediaWidth="50%">
+          <span />
+        </CardMedia>
+        <CardBody>Content</CardBody>
+      </Card>
+    );
+    const media = container.querySelector<HTMLElement>(
+      '.cds--card__media--horizontal'
+    );
+    expect(media?.style.getPropertyValue('--cds--card--media-width')).toBe(
+      '50%'
+    );
+  });
 });
 
 // ---------------------------------------------------------------------------

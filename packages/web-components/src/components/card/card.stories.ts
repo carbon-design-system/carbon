@@ -920,6 +920,9 @@ export const WithHeaderActions = {
       <cds-column lg="4" md="4" sm="4">
         <cds-card>
           <cds-card-header>
+            <div slot="header-media">
+              <cds-tag type="blue">New</cds-tag>
+            </div>
             <cds-card-title
               label="Category"
               description="Last updated 2 hours ago">
@@ -1171,7 +1174,7 @@ export const WithHeaderMedia = {
               <img
                 src=${illustration1}
                 alt=""
-                style="width:48px;height:48px;border-radius:4px" />
+                style="display:block;width:48px;height:48px;border-radius:4px" />
             </div>
             <cds-card-title>Card with Image</cds-card-title>
           </cds-card-header>
@@ -1324,7 +1327,10 @@ export const WithHorizontalMedia = {
             </cds-card-action>
           </cds-card-footer>
           <cds-card-media>
-            <img src=${illustration1x1} alt="" style="width:100%;height:100%" />
+            <img
+              src=${illustration1x1}
+              alt="Placeholder illustration"
+              style="width:100%;height:100%" />
           </cds-card-media>
         </cds-card>
       </cds-column>
@@ -1339,7 +1345,7 @@ export const WithIcon = {
       ${styles}
     </style>
     <cds-grid with-row-gap>
-      <!-- Header media icon + footer with mixed actions -->
+      <!-- Header media icon + header actions + footer with mixed actions -->
       <cds-column lg="4" md="4" sm="4">
         <cds-card>
           <cds-card-header>
@@ -1349,10 +1355,34 @@ export const WithIcon = {
             <cds-card-title description="Real-time metrics">
               Analytics Dashboard
             </cds-card-title>
+            <cds-card-actions
+              slot="actions"
+              overflow-menu-label="More actions for Analytics Dashboard">
+              <cds-card-action label="Edit Analytics Dashboard">
+                <cds-icon-button kind="ghost" size="sm">
+                  ${iconLoader(Edit16, { slot: 'icon' })}
+                  <span slot="tooltip-content">Edit Analytics Dashboard</span>
+                </cds-icon-button>
+              </cds-card-action>
+              <cds-card-action label="Share Analytics Dashboard">
+                <cds-icon-button kind="ghost" size="sm">
+                  ${iconLoader(Share16, { slot: 'icon' })}
+                  <span slot="tooltip-content">Share Analytics Dashboard</span>
+                </cds-icon-button>
+              </cds-card-action>
+              <cds-card-action label="Download Analytics Dashboard">
+                <cds-icon-button kind="ghost" size="sm">
+                  ${iconLoader(Download16, { slot: 'icon' })}
+                  <span slot="tooltip-content"
+                    >Download Analytics Dashboard</span
+                  >
+                </cds-icon-button>
+              </cds-card-action>
+            </cds-card-actions>
           </cds-card-header>
-          <cds-card-body>
-            This card includes a small icon (16px) alongside the title.
-          </cds-card-body>
+          <cds-card-body
+            >Inbound traffic up 8% since last Tuesday.</cds-card-body
+          >
           <cds-card-footer>
             <cds-card-action>
               <cds-button
@@ -1384,7 +1414,7 @@ export const WithIcon = {
         </cds-card>
       </cds-column>
 
-      <!-- Larger 32px header media icon -->
+      <!-- Larger 32px header media icon + header actions -->
       <cds-column lg="4" md="4" sm="4">
         <cds-card>
           <cds-card-header>
@@ -1394,10 +1424,24 @@ export const WithIcon = {
             <cds-card-title description="Your saved content">
               Favorite Items
             </cds-card-title>
+            <cds-card-actions
+              slot="actions"
+              overflow-menu-label="More actions for Favorite Items">
+              <cds-card-action label="Edit Favorite Items">
+                <cds-icon-button kind="ghost" size="sm">
+                  ${iconLoader(Edit16, { slot: 'icon' })}
+                  <span slot="tooltip-content">Edit Favorite Items</span>
+                </cds-icon-button>
+              </cds-card-action>
+              <cds-card-action label="Delete Favorite Items">
+                <cds-icon-button kind="ghost" size="sm">
+                  ${iconLoader(TrashCan16, { slot: 'icon' })}
+                  <span slot="tooltip-content">Delete Favorite Items</span>
+                </cds-icon-button>
+              </cds-card-action>
+            </cds-card-actions>
           </cds-card-header>
-          <cds-card-body>
-            This card includes a larger icon (32px) for more prominence.
-          </cds-card-body>
+          <cds-card-body>12 items saved across 3 workspaces.</cds-card-body>
           <cds-card-footer>
             <cds-button
               kind="tertiary"
@@ -1432,10 +1476,14 @@ export const WithMedia = {
               Product Launch Event
             </cds-card-title>
           </cds-card-header>
-          <cds-card-body>
-            This card features a 16:9 aspect ratio media slot at the top.
-          </cds-card-body>
+          <cds-card-body>Registration closes 30 April.</cds-card-body>
           <cds-card-footer>
+            <div style="padding: 0 1rem; margin-inline-end: auto">
+              <cds-icon-indicator
+                kind="in-progress"
+                size="16"
+                label="In progress"></cds-icon-indicator>
+            </div>
             <cds-card-action>
               <cds-icon-button kind="ghost" size="md">
                 ${iconLoader(Share16, { slot: 'icon' })}

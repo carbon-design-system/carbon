@@ -58,16 +58,16 @@ $css--plex: true !default;
 
 // The host elements are the actual flex children of .cds--card__content.
 // flex: 1 0 auto on the inner shadow div has no effect — it must be on the host.
-:host(#{$prefix}-card-body[data-card-horizontal]) {
+:host(#{$prefix}-card-body):host-context(#{$prefix}-card[horizontal]) {
   flex: 1 0 auto;
 }
 
-:host(#{$prefix}-card-footer[data-card-horizontal]) .#{$prefix}--card__footer {
+:host-context(#{$prefix}-card[horizontal]) .#{$prefix}--card__footer {
   margin-block-start: auto;
 }
 
 // Same issue for footer: margin-block-start: auto must be on the host element.
-:host(#{$prefix}-card-footer[data-card-horizontal]) {
+:host(#{$prefix}-card-footer):host-context(#{$prefix}-card[horizontal]) {
   margin-block-start: auto;
 }
 
