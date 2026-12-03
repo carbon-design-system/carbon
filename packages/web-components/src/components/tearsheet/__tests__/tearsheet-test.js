@@ -8,9 +8,6 @@
 import { fixture, html, expect } from '@open-wc/testing';
 import '@carbon/web-components/es/components/tearsheet/index.js';
 
-const prefix = 'cds';
-const blockClass = `${prefix}--tearsheet`;
-
 describe('cds-tearsheet', () => {
   it('renders', async () => {
     const el = await fixture(html`<cds-tearsheet></cds-tearsheet>`);

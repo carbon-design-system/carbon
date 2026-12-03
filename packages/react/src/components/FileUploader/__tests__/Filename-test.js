@@ -7,7 +7,6 @@
 
 import { getByText, render, fireEvent } from '@testing-library/react';
 import React from 'react';
-import { Simulate } from 'react-dom/test-utils';
 import { Filename } from '../';
 
 const statuses = ['uploading', 'edit', 'complete'];

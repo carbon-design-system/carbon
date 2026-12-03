@@ -113,7 +113,6 @@ describe('DefinitionTooltip', () => {
       expect(button).toHaveAttribute('aria-expanded', 'false');
     });
     it('should close on unhover/mouseout when openOnHover is false', async () => {
-      const user = userEvent.setup();
       const definition = 'Uniform Resource Locator';
       render(
         <DefinitionTooltip

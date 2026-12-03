@@ -19,7 +19,7 @@ import {
 import { act } from 'react';
 import { Notification } from '@carbon/icons-react';
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as hooks from '../../../internal/useMatchMedia';
 
@@ -2144,7 +2144,7 @@ describe('TabListVertical', () => {
   });
 
   it('should keep hidden panels hidden after auto-height effect runs', () => {
-    const { container } = render(
+    render(
       <TabsVertical defaultSelectedIndex={1}>
         <TabListVertical aria-label="List of tabs">
           <Tab>Tab Label 1</Tab>

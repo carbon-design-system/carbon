@@ -846,7 +846,6 @@ export const narrowTearsheet = {
     const summaryPanelTriggerRef = useRef(null);
     const influencerPanelTriggerRef = useRef(null);
     const currentStep = 1;
-    const buttonSize = 'xl'; // narrow variant always uses xl
     return (
       <>
         <Button

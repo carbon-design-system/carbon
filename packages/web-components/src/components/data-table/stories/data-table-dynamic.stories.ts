@@ -11,7 +11,6 @@ import './data-table-story.scss';
 import { enabled } from '@carbon/feature-flags';
 import { prefix } from '../../../globals/settings';
 import { TABLE_SIZE } from '../table';
-import Add from '@carbon/icons/es/add/16.js';
 import Save from '@carbon/icons/es/save/16.js';
 import TrashCan from '@carbon/icons/es/trash-can/16.js';
 // @ts-ignore

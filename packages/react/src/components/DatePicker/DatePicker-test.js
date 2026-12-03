@@ -1317,7 +1317,7 @@ describe('Single date picker', () => {
 describe('Range date picker', () => {
   it('should not fire onChange handler when clicking outside the datepicker in range mode', () => {
     const handleChange = jest.fn();
-    const { getByLabelText, getByText } = render(
+    const { getByLabelText } = render(
       <DatePicker
         onChange={handleChange}
         dateFormat="m/d/Y"

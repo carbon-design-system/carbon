@@ -8,7 +8,6 @@
 import './Icons.stories.scss';
 import React from 'react';
 import { Bee, Edit } from '../../../icons';
-import { IconButton } from '../IconButton';
 import mdx from './Icons.mdx';
 
 export default {

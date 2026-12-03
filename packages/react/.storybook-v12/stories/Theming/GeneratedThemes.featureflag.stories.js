@@ -27,7 +27,7 @@ function useTokenValue(ref, token, prefix) {
   return value;
 }
 
-function TokenRow({ label, token }) {
+function TokenRow({ token }) {
   const prefix = usePrefix();
   const ref = useRef(null);
   const value = useTokenValue(ref, token, prefix);

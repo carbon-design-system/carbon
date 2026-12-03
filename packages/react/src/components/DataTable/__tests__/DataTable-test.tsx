@@ -1580,7 +1580,7 @@ describe('DataTable', () => {
         ),
       };
 
-      const { rerender } = render(<DataTable {...mockProps} />);
+      render(<DataTable {...mockProps} />);
 
       // Get initial cell values
       const getCells = () =>
@@ -1738,7 +1738,7 @@ describe('DataTable', () => {
       render(<DataTable {...mockProps} />);
 
       // Verify state was always valid
-      stateCapture.forEach((state, index) => {
+      stateCapture.forEach((state) => {
         expect(state.hasRows).toBe(true);
         expect(state.hasCells).toBe(true);
         expect(state.cellCount).toBe(2); // Should always have 2 cells for 2 headers

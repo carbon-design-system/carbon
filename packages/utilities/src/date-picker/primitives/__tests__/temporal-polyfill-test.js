@@ -20,7 +20,6 @@ import {
   DatePickerState,
   generateCalendarGrid,
   getMonthYearLabel,
-  getWeekdayLabels,
   isTemporalAvailable,
 } from '../../index.js';
 

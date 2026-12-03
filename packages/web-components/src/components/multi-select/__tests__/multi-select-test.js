@@ -9,23 +9,7 @@ import { expect, fixture, html, oneEvent } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
 import '@carbon/web-components/es/components/multi-select/index.js';
 
-const generateItems = (count, itemGenerator) => {
-  return Array.from({ length: count }, (_, i) => itemGenerator(i));
-};
-
-const generateGenericItem = (index) => ({
-  value: `item-${index}`,
-  label: `Item ${index}`,
-  text: `Item ${index}`,
-});
-
-describe('cds-multi-select', function () {
-  let mockItems;
-
-  beforeEach(() => {
-    mockItems = generateItems(5, generateGenericItem);
-  });
-
+describe('cds-multi-select', () => {
   const multiSelect = html`
     <cds-multi-select label="Test label">
       <cds-multi-select-item value="item-0">Item 0</cds-multi-select-item>

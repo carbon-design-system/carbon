@@ -451,7 +451,6 @@ describe('Toggletip', () => {
         );
 
         const toggleButton = screen.getByText('Toggle');
-        const externalButton = screen.getByTestId('external-button');
 
         await user.click(toggleButton);
         await user.tab();
@@ -530,7 +529,7 @@ describe('Toggletip', () => {
         const shadowContainer = document.createElement('div');
         shadowRoot.appendChild(shadowContainer);
 
-        const { container, getByTestId, getByRole } = render(
+        const { getByTestId, getByRole } = render(
           <Toggletip data-testid="toggletip" defaultOpen>
             <ToggletipButton label="Show information">test</ToggletipButton>
             <ToggletipContent>

@@ -492,8 +492,7 @@ export const TwoPanelsVerticalGrid = (args) => {
     }fr`;
   };
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
-  const handleResizeEnd = (event, _ref) => {
+  const handleResizeEnd = (event) => {
     const container = containerRef.current;
     container.style.transition = event.type === 'keydown' ? '' : 'unset';
     startWidthRef.current = 0;

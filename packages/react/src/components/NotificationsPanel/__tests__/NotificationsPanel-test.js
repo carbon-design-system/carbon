@@ -102,7 +102,7 @@ describe(componentName, () => {
   });
 
   it('adds the Devtools attribute to the containing node', () => {
-    const { container } = renderNotifications({ 'data-testid': 'test-np' });
+    renderNotifications({ 'data-testid': 'test-np' });
     expect(screen.getByTestId('test-np')).toHaveAttribute(
       'data-component-name',
       componentName

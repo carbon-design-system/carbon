@@ -219,7 +219,7 @@ describe('Card', () => {
   });
 
   it('renders as an <a> element when as="a" is passed', () => {
-    const { container } = render(
+    render(
       <Card clickable as="a" href="/dashboard" aria-label="Dashboard">
         <CardBody>Content</CardBody>
       </Card>
@@ -610,7 +610,7 @@ describe('CardFooter', () => {
     const consoleSpy = jest
       .spyOn(console, 'error')
       .mockImplementation(() => {});
-    const { container } = render(
+    render(
       <Card clickable onClick={() => {}} aria-label="Test card">
         <CardFooter>Footer</CardFooter>
       </Card>

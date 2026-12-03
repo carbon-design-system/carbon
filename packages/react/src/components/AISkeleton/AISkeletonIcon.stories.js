@@ -20,20 +20,6 @@ export default {
   },
 };
 
-const propsSkeleton = {
-  style: {
-    margin: '50px',
-  },
-};
-
-const propsSkeleton2 = {
-  style: {
-    margin: '50px',
-    width: '24px',
-    height: '24px',
-  },
-};
-
 export const _AISkeletonIcon = () => {
   const propsSkeleton = {
     style: {

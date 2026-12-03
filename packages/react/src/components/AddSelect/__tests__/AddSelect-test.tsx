@@ -643,7 +643,7 @@ describe('AddSelect.Row', () => {
 
   it('calls onNavigate with itemId, title, and parentId when the nav indicator is clicked', () => {
     const onNavigate = jest.fn();
-    const { container } = render(
+    render(
       <AddSelect>
         <AddSelect.Body hideSearch>
           <AddSelect.Column hideSearch onNavigate={onNavigate}>
@@ -1093,7 +1093,7 @@ describe('AddSelect.Column', () => {
 
   it('wires column-level onNavigate through context so child rows can call it', () => {
     const onNavigate = jest.fn();
-    const { container } = render(
+    render(
       <AddSelect>
         <AddSelect.Body hideSearch>
           <AddSelect.Column hideSearch onNavigate={onNavigate}>

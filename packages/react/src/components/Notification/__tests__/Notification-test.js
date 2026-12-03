@@ -461,7 +461,7 @@ describe('Callout', () => {
   });
 
   it('supports `title`, `subtitle`, `titleId` props', () => {
-    const { container } = render(
+    render(
       <Callout title="A title" subtitle="A subtitle" titleId="aTitleID">
         <p>Sample text</p>
       </Callout>

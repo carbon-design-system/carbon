@@ -25,7 +25,7 @@ const accordion = html`
 
 describe('cds-accordion', () => {
   it('should render', async () => {
-    const el = await fixture(accordion);
+    await fixture(accordion);
   });
 
   describe('automated verification testing', () => {

@@ -19,7 +19,6 @@ const MenuDivider = React.forwardRef(function MenuDivider(_props, ref) {
 
 describe('OverflowMenu', () => {
   describe('Renders as expected', () => {
-    const closeMenuMock = jest.fn();
     it('should support a custom `className` prop on the button element', () => {
       render(
         <OverflowMenu open aria-label="Overflow menu" className="extra-class">
