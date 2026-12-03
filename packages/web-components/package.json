@@ -1,7 +1,7 @@
 {
   "name": "@carbon/web-components",
   "description": "Web components for the Carbon Design System",
-  "version": "3.0.0-alpha.22",
+  "version": "3.0.0-alpha.23",
   "license": "Apache-2.0",
   "main": "es/index.js",
   "module": "es/index.js",
@@ -75,7 +75,7 @@
   "dependencies": {
     "@carbon/icon-helpers": "^11.0.0-alpha.5",
     "@carbon/icons": "^12.0.0-alpha.7",
-    "@carbon/styles": "^2.0.0-alpha.18",
+    "@carbon/styles": "^2.0.0-alpha.19",
     "@carbon/utilities": "^1.0.0-alpha.6",
     "@floating-ui/dom": "^1.6.3",
     "@ibm/telemetry-js": "^1.10.2",
@@ -87,7 +87,7 @@
   "devDependencies": {
     "@carbon/layout": "^12.0.0-alpha.9",
     "@carbon/motion": "^12.0.0-alpha.11",
-    "@carbon/pictograms": "^13.0.0-alpha.6",
+    "@carbon/pictograms": "^13.0.0-alpha.7",
     "@custom-elements-manifest/analyzer": "^0.11.0",
     "@juggle/resize-observer": "^3.4.0",
     "@mordech/vite-lit-loader": "^0.40.0",
