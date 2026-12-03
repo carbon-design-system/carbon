@@ -95,17 +95,13 @@ change for you.
   }
 ```
 
-**Behavior differences to expect:** Carbon's custom decorator swallowed a
-duplicate `define()` and logged `Attempting to re-define <tag>`. Lit's
-`customElement` throws a `NotSupportedError` if the tag or class is already
-registered. To prevent the same module from loading twice in your app, you can
-guard against it with:
-
-```js
-if (!customElements.get('my-widget')) {
-  customElements.define('my-widget', MyWidget);
-}
-```
+**Behavior differences to expect:** `carbonElement` exists to catch the error
+when the same tag is defined more than once on a page, for example by two copies
+of Carbon, and logs `Attempting to re-define <tag>` instead. Lit's
+`customElement` lets `customElements.define()` throw a `NotSupportedError`. This
+does not change in v3, so if your elements can be defined more than once, use
+[Option B](#option-b--pure-class-and-definecustomelement): `defineCustomElement`
+skips a tag that is already defined, as `carbonElement` did.
 
 ### Option B — pure class and `defineCustomElement`
 
@@ -460,4 +456,7 @@ npx @carbon/upgrade migrate wc-carbon-element-to-lit --write
 + import { customElement, property } from 'lit/decorators.js';
 ```
 
-It works on v2, so you can run it before upgrading.
+Run it as part of the v3 migration. It applies Option A, so it is not a drop-in
+replacement on v2 and does not keep `carbonElement`'s protection against
+duplicate definitions; see the
+[behavior differences](#option-a--use-lits-customelement).
