@@ -62,6 +62,13 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: '.nvmrc'
+      # Runs before `yarn install` so lint errors fail first.
+      # oxlint is a standalone binary; the version comes from yarn.lock
+      # so no install is needed.
+      - name: Lint code
+        run: |
+          version=$(awk '/^"oxlint@npm:/ {found=1; next} found && /version:/ {print $2; exit}' yarn.lock)
+          npx --yes --package "oxlint@${version}" -- $(node -p "require('./package.json').scripts.lint")
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: github.event_name != 'merge_group'
         with:
@@ -77,8 +84,6 @@ jobs:
         env:
           YARN_ENABLE_HARDENED_MODE: 0
         run: yarn install --immutable
-      - name: Lint code
-        run: yarn lint
       - name: Lint styles
         run: yarn lint:styles
 
