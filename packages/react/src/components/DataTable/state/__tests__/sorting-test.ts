@@ -24,6 +24,7 @@ describe('sorting state', () => {
       sortRows: () => ['b', 'a', 'c'],
     }));
 
+    // eslint-disable-next-line typescript/no-require-imports -- load the module after jest.mock()
     sorting = require('../sorting');
     initialSortState = sorting.initialSortState;
     getNextSortDirection = sorting.getNextSortDirection;

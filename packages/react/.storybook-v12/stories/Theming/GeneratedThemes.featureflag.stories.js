@@ -23,7 +23,7 @@ function useTokenValue(ref, token, prefix) {
       .getPropertyValue(`--${prefix}-${token}`)
       .trim();
     setValue(raw);
-  }, [token, prefix]);
+  }, [ref, token, prefix]);
   return value;
 }
 

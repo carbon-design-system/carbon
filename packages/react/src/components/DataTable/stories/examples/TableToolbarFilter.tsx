@@ -106,6 +106,7 @@ const TableToolbarFilter = ({
 
   return (
     <Layer>
+    {/* eslint-disable-next-line typescript/no-explicit-any -- the onChange type conflicts with the default span props */}
     <Popover<any>
       open={isOpen}
       isTabTip

@@ -103,10 +103,11 @@ const ExampleDropContainerApp = (props) => {
     }, rand + 1000);
   };
 
+  const { multiple, onAddFiles: onAddFilesProp } = props;
   const onAddFiles = useCallback(
     (evt, { addedFiles }) => {
       evt.stopPropagation();
-      props.onAddFiles?.(evt, { addedFiles });
+      onAddFilesProp?.(evt, { addedFiles });
       const newFiles = addedFiles.map((file) => ({
         uuid: uniqueId + file.name + file.size,
         name: file.name,
@@ -115,7 +116,7 @@ const ExampleDropContainerApp = (props) => {
         iconDescription: 'Uploading',
         invalidFileType: file.invalidFileType,
       }));
-      if (props.multiple) {
+      if (multiple) {
         setFiles([...files, ...newFiles]);
         newFiles.forEach(uploadFile);
       } else if (newFiles[0]) {
@@ -123,7 +124,7 @@ const ExampleDropContainerApp = (props) => {
         uploadFile(newFiles[0]);
       }
     },
-    [files, props.multiple, props.onAddFiles]
+    [files, multiple, onAddFilesProp, uniqueId]
   );
 
   const handleFileUploaderItemClick = useCallback(

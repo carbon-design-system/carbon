@@ -184,6 +184,7 @@ describe('validateTheme — interactive tokens', () => {
   it('reports an error when an opacity-state token is missing alpha', () => {
     const theme = generateTheme('light');
     const { alpha: _removed, ...withoutAlpha } = theme.interactive.disabled;
+    // eslint-disable-next-line typescript/no-explicit-any -- deliberately invalid theme
     theme.interactive = { ...theme.interactive, disabled: withoutAlpha as any };
 
     const result = validateTheme(theme);
@@ -215,6 +216,7 @@ describe('validateTheme — interactive tokens', () => {
     const theme = generateTheme('light');
     theme.interactive = {
       ...theme.interactive,
+      // eslint-disable-next-line typescript/no-explicit-any -- deliberately invalid config
       hover: { ...theme.interactive.hover, source: { type: 'fixed' } as any },
     };
 
@@ -230,6 +232,7 @@ describe('generateTheme — mergeSpecification (override semantics)', () => {
         interactive: {
           hover: { type: 'lightness-delta', status: 'confirmed', delta: -0.05 },
         },
+        // eslint-disable-next-line typescript/no-explicit-any -- deliberately invalid config
       } as any,
     });
 
