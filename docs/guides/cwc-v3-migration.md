@@ -11,6 +11,7 @@
   - [The `es-custom` build is removed](#the-es-custom-build-is-removed)
     - [A custom tag name, for individual elements](#a-custom-tag-name-for-individual-elements)
     - [A prefixed build, for the whole package](#a-prefixed-build-for-the-whole-package)
+      - [Using a prefixed build in your app](#using-a-prefixed-build-in-your-app)
     - [A scoped registry, for isolation](#a-scoped-registry-for-isolation)
   - [The WCA manifest is replaced by CEM](#the-wca-manifest-is-replaced-by-cem)
   - [Form participation moves to `ElementInternals`](#form-participation-moves-to-elementinternals)
@@ -192,8 +193,9 @@ defineCustomElement(CWCButton);
 
 ### A prefixed build, for the whole package
 
-`create-prefixed-build` writes a copy of the package with every `cds-*` element
-renamed, composites included, rewriting the JavaScript and the Sass together:
+`create-prefixed-build` writes a copy of the package's `es/` build with every
+`cds-*` element renamed, composites included. The components' compiled styles
+are rewritten with it, so `:host(cds-button)` becomes `:host(foo-button)`:
 
 ```sh
 npx -p @carbon/web-components create-prefixed-build --prefix foo --out ./vendor/carbon-foo
@@ -210,6 +212,30 @@ replacement for `es-custom`, without the fixed `cds-custom-` name. The rename
 happens at build time, so there is no polyfill, no runtime cost, and no
 load-order constraint. Prefer it over a custom tag name as soon as composites
 are involved.
+
+#### Using a prefixed build in your app
+
+Unlike `es-custom`, the prefixed build is not shipped in the package: your app
+generates it and owns it. A few things note:
+
+- **Regenerate it on every upgrade.** The copy is pinned to the version of
+  `@carbon/web-components` it was generated from. Either run the binary as a
+  build step and ignore the output directory, or commit the output and rerun it
+  whenever you bump Carbon. Write it into your project, not into `node_modules`,
+  which your package manager replaces on install.
+- **Declare Carbon's dependencies in your project.** The generated files still
+  import `lit`, `@lit/context`, `@carbon/icons` and Carbon's other runtime
+  dependencies by package name. They now resolve from your project rather than
+  from inside `@carbon/web-components`, so list them as direct dependencies of
+  your app.
+- **Import only what you use.** The output is a full copy of `es/`, but nothing
+  in it registers until imported, so a bundler keeps only the components you
+  import, as it does for the unprefixed package.
+
+The copy replaces nothing else. Code that imports `@carbon/web-components`
+directly, including libraries built on Carbon, still gets the original `cds-*`
+elements. `--src` makes a renamed copy of any other ESM build, such as a
+library's `es/`, and every `cds` in it is renamed, its own tags included.
 
 ### A scoped registry, for isolation
 
