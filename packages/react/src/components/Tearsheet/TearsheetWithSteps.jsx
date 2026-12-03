@@ -5,13 +5,12 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-/* eslint-disable react/prop-types */
 import React, { useEffect, useRef, useState } from 'react';
 import {
   StepGroup,
   StepProvider,
   useStepContext,
-} from '../../../../utilities-react/src/StepFlow';
+} from '@carbon/utilities-react';
 import { Tearsheet } from '.';
 import Button from '../Button';
 import CodeSnippet from '../CodeSnippet';
@@ -144,6 +143,7 @@ function Step3() {
           role="status"
           aria-live="polite"
           aria-atomic="true"
+          // eslint-disable-next-line react/forbid-dom-props -- https://github.com/carbon-design-system/carbon/issues/20452
           style={{
             position: 'absolute',
             left: '-10000px',
@@ -307,6 +307,7 @@ function TearsheetWithStepsInner({
               role="status"
               aria-live="polite"
               aria-atomic="true"
+              // eslint-disable-next-line react/forbid-dom-props -- https://github.com/carbon-design-system/carbon/issues/20452
               style={{
                 position: 'absolute',
                 left: '-10000px',

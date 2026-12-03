@@ -121,6 +121,8 @@ export const MenuItem = forwardRef<HTMLLIElement, MenuItemProps>(
     const submenuMainAxisOffset = enableV12Release ? -2 : -6;
     const submenuLeftMainAxisOffset = enableV12Release ? 14 : 10;
 
+    const hasChildren = React.Children.toArray(children).length > 0;
+
     const {
       refs,
       floatingStyles,
@@ -179,7 +181,7 @@ export const MenuItem = forwardRef<HTMLLIElement, MenuItemProps>(
     const { getReferenceProps, getFloatingProps } = useInteractions([
       useHover(floatingContext, {
         delay: 100,
-        enabled: true,
+        enabled: hasChildren,
         handleClose: safePolygon({
           requireIntent: false,
         }),
@@ -191,8 +193,6 @@ export const MenuItem = forwardRef<HTMLLIElement, MenuItemProps>(
 
     const menuItem = useRef<HTMLLIElement>(null);
     const ref = useMergedRefs([forwardRef, menuItem, refs.setReference]);
-
-    const hasChildren = React.Children.toArray(children).length > 0;
 
     const isDisabled = disabled && !hasChildren;
     const isDanger = kind === 'danger' && !hasChildren;
@@ -699,6 +699,7 @@ export const MenuItemDivider = forwardRef<HTMLLIElement, MenuItemDividerProps>(
     const classNames = cx(className, `${prefix}--menu-item-divider`);
 
     return (
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- https://github.com/carbon-design-system/carbon/issues/20452
       <li {...rest} className={classNames} role="separator" ref={forwardRef} />
     );
   }
