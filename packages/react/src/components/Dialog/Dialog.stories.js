@@ -5,8 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-/* eslint-disable storybook/story-exports */
-
 import React, { useEffect, useState } from 'react';
 import { VStack } from '../Stack';
 import {

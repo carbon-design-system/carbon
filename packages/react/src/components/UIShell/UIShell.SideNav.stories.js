@@ -43,7 +43,6 @@ import {
 } from '@carbon/icons-react';
 import mdx from './UIShell.mdx';
 
-/* eslint-disable react/prop-types */
 const StoryContent = ({ useResponsiveOffset = true }) => {
   const [open, setOpen] = useState(false);
   const classNameFirstColumn = cx({
@@ -176,7 +175,6 @@ const sideNavArgTypes = {
   ...sideNavAriaLabelArgType,
 };
 
-// eslint-disable-next-line storybook/csf-component
 export default {
   title: 'Components/UI Shell/SideNav',
   component: Header,

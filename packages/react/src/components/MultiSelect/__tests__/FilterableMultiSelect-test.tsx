@@ -138,7 +138,6 @@ describe('FilterableMultiSelect', () => {
     await userEvent.click(screen.getByRole('combobox'));
 
     expect(
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       container.querySelector('[aria-expanded="true"][aria-haspopup="listbox"]')
     ).toBeFalsy();
   });
