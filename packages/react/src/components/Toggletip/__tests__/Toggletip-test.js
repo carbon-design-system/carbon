@@ -235,7 +235,7 @@ describe('Toggletip', () => {
               <ToggletipContent>
                 <p>Test content</p>
                 <ToggletipActions>
-                  <a href="#">Link</a>
+                  <a href="/">Link</a>
                   <button>Button</button>
                 </ToggletipActions>
               </ToggletipContent>
@@ -492,6 +492,7 @@ describe('Toggletip', () => {
         const onKeyDown = jest.fn();
 
         render(
+          // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- captures keydown events bubbling out of the Toggletip
           <div onKeyDown={onKeyDown}>
             <Toggletip defaultOpen>
               <ToggletipButton>Toggle</ToggletipButton>

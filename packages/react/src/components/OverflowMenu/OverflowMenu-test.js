@@ -14,6 +14,7 @@ import React from 'react';
 import userEvent from '@testing-library/user-event';
 
 const MenuDivider = React.forwardRef(function MenuDivider(_props, ref) {
+  // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- matches the MenuDivider markup under test
   return <li ref={ref} data-testid="menu-divider" role="separator" />;
 });
 

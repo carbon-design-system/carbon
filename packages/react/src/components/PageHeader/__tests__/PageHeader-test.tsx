@@ -874,7 +874,7 @@ describe('PageHeader', () => {
               />
               <img
                 src="https://picsum.photos/200/100"
-                alt="a default image"
+                alt="Default"
                 style={{ maxWidth: '100%', height: 'auto' }}
               />
             </picture>
@@ -902,7 +902,7 @@ describe('PageHeader', () => {
               />
               <img
                 src="https://picsum.photos/200/100"
-                alt="a default image"
+                alt="Default"
                 style={{ maxWidth: '100%', height: 'auto' }}
               />
             </picture>

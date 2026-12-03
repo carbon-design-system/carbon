@@ -381,6 +381,7 @@ describe('Search', () => {
     });
 
     it('should respect role prop', () => {
+      // eslint-disable-next-line jsx-a11y/role-has-required-aria-props -- tests the role prop passthrough only
       render(<Search labelText="test-search" role="combobox" />);
 
       expect(screen.getByRole('combobox')).toBeInTheDocument();

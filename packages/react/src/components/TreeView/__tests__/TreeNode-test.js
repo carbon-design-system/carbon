@@ -291,8 +291,7 @@ describe('TreeNode - handleKeyDown', () => {
         label="Tree Node"
         selected={[]}
         onToggle={onToggle}
-        data-testid="key-node"
-        children>
+        data-testid="key-node">
         <TreeNode id="child-1" label="Child Node" depth={1} />
       </TreeNode>
     );
