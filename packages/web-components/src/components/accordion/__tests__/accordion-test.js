@@ -23,7 +23,7 @@ const accordion = html`
   </cds-accordion>
 `;
 
-describe('cds-accordion', function () {
+describe('cds-accordion', () => {
   it('should render', async () => {
     const el = await fixture(accordion);
   });

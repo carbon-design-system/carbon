@@ -60,7 +60,7 @@ const multi15 = `  "scripts": {
   "resolutions": {
     "react": "~16.9.0",`;
 
-describe('cds-code-snippet', function () {
+describe('cds-code-snippet', () => {
   it('should render', async () => {
     const el = await fixture(html`
       <cds-code-snippet type="single">${single}</cds-code-snippet>

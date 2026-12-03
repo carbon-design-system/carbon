@@ -7,7 +7,7 @@
 import { expect, fixture, html, oneEvent } from '@open-wc/testing';
 import '@carbon/web-components/es/components/checkbox/index.js';
 
-describe('cds-checkbox-group', function () {
+describe('cds-checkbox-group', () => {
   it('should render', async () => {
     const group = html`<cds-checkbox-group
       legend-text="Checkbox heading"></cds-checkbox-group>`;

@@ -7,7 +7,7 @@
 import { expect, fixture, html, oneEvent } from '@open-wc/testing';
 import '@carbon/web-components/es/components/checkbox/index.js';
 
-describe('cds-checkbox-skeleton', function () {
+describe('cds-checkbox-skeleton', () => {
   it('should render', async () => {
     const skeleton = html`<cds-checkbox-skeleton></cds-checkbox-skeleton>`;
     const el = await fixture(skeleton);

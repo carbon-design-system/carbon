@@ -7,7 +7,7 @@
 import { expect, fixture, html, oneEvent } from '@open-wc/testing';
 import '@carbon/web-components/es/components/toggle-tip/index.js';
 
-describe('cds-toggletip', function () {
+describe('cds-toggletip', () => {
   it('should render', async () => {
     const el = await fixture(html`<cds-toggletip></cds-toggletip>`);
     expect(el).to.exist;

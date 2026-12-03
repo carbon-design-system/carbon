@@ -9,7 +9,7 @@ import { expect, fixture, html, triggerFocusFor } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
 import '@carbon/web-components/es/components/link/index.js';
 
-describe('cds-link', function () {
+describe('cds-link', () => {
   const basicLink = html`<cds-link href="https://carbondesignsystem.com"
     >test</cds-link
   >`;

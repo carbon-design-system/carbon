@@ -2023,7 +2023,7 @@ describe('cds-multi-select', function () {
       expect(selectAllItem.hasAttribute('indeterminate')).to.be.true;
     });
 
-    describe('Default sorting behavior', function () {
+    describe('Default sorting behavior', () => {
       it('should sort items by default on render', async () => {
         const el = await fixture(html`
           <cds-multi-select open>
