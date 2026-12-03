@@ -17,8 +17,6 @@ import {
   StructuredListInput,
   StructuredListCell,
 } from './';
-import { CheckmarkFilled } from '@carbon/icons-react';
-const prefix = 'cds';
 import StructuredListSkeleton from './StructuredList.Skeleton';
 
 const defaultArgs = {
@@ -155,7 +153,7 @@ Default.parameters = {
 Default.argTypes = { ...defaultArgTypes };
 const structuredListBodyRowGenerator = (numRows) => {
   return selectionRows.slice(0, numRows).map((row, i) => (
-    <StructuredListRow key={`row-${i}`} id={`row-${i}`}>
+    <StructuredListRow key={`row-${i}`} id={`row-${i}`} selection>
       <StructuredListCell>{row.environment}</StructuredListCell>
       <StructuredListCell>{row.region}</StructuredListCell>
       <StructuredListCell>{row.purpose}</StructuredListCell>
@@ -166,13 +164,6 @@ const structuredListBodyRowGenerator = (numRows) => {
         name="row-0"
         aria-label={`row-${i}`}
       />
-      <StructuredListCell>
-        <CheckmarkFilled
-          className={`${prefix}--structured-list-svg`}
-          aria-label="select an option">
-          <title>select an option</title>
-        </CheckmarkFilled>
-      </StructuredListCell>
     </StructuredListRow>
   ));
 };
@@ -181,7 +172,7 @@ export const Selection = (args) => {
   return (
     <StructuredListWrapper {...args}>
       <StructuredListHead>
-        <StructuredListRow head>
+        <StructuredListRow head selection>
           <StructuredListCell head>Environment</StructuredListCell>
           <StructuredListCell head>Region</StructuredListCell>
           <StructuredListCell head>Purpose</StructuredListCell>
@@ -198,7 +189,7 @@ export const InitialSelection = (args) => {
   return (
     <StructuredListWrapper key={args.selectedInitialRow} {...args}>
       <StructuredListHead>
-        <StructuredListRow head>
+        <StructuredListRow head selection>
           <StructuredListCell head>Environment</StructuredListCell>
           <StructuredListCell head>Region</StructuredListCell>
           <StructuredListCell head>Purpose</StructuredListCell>
@@ -243,7 +234,7 @@ export const WithBackgroundLayer = (args) => {
     <WithLayer>
       <StructuredListWrapper {...args}>
         <StructuredListHead>
-          <StructuredListRow head>
+          <StructuredListRow head selection>
             <StructuredListCell head>Environment</StructuredListCell>
             <StructuredListCell head>Region</StructuredListCell>
             <StructuredListCell head>Purpose</StructuredListCell>
