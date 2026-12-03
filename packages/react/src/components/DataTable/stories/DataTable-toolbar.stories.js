@@ -129,9 +129,9 @@ export const Default = ({ persistent, ...args }) => {
               {showEmptyState
                 ? null
                 : rows.map((row) => (
-                    <TableRow {...getRowProps({ row })}>
+                    <TableRow key={row.id} {...getRowProps({ row })}>
                       {row.cells.map((cell) => (
-                        <TableCell {...getCellProps({ cell })}>
+                        <TableCell key={cell.id} {...getCellProps({ cell })}>
                           {cell.value}
                         </TableCell>
                       ))}
@@ -231,9 +231,9 @@ export const PersistentToolbar = ({ persistent, ...args }) => {
               {showEmptyState
                 ? null
                 : rows.map((row) => (
-                    <TableRow {...getRowProps({ row })}>
+                    <TableRow key={row.id} {...getRowProps({ row })}>
                       {row.cells.map((cell) => (
-                        <TableCell {...getCellProps({ cell })}>
+                        <TableCell key={cell.id} {...getCellProps({ cell })}>
                           {cell.value}
                         </TableCell>
                       ))}
@@ -343,9 +343,9 @@ export const SmallPersistentToolbar = ({ persistent, ...args }) => {
               {showEmptyState
                 ? null
                 : rows.map((row) => (
-                    <TableRow {...getRowProps({ row })}>
+                    <TableRow key={row.id} {...getRowProps({ row })}>
                       {row.cells.map((cell) => (
-                        <TableCell {...getCellProps({ cell })}>
+                        <TableCell key={cell.id} {...getCellProps({ cell })}>
                           {cell.value}
                         </TableCell>
                       ))}
@@ -446,9 +446,9 @@ export const WithOverflowMenu = ({ persistent, ...args }) => {
               {showEmptyState
                 ? null
                 : rows.map((row) => (
-                    <TableRow {...getRowProps({ row })}>
+                    <TableRow key={row.id} {...getRowProps({ row })}>
                       {row.cells.map((cell) => (
-                        <TableCell {...getCellProps({ cell })}>
+                        <TableCell key={cell.id} {...getCellProps({ cell })}>
                           {cell.value}
                         </TableCell>
                       ))}

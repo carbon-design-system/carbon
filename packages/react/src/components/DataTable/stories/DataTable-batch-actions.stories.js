@@ -184,13 +184,13 @@ export const Default = (args) => {
                 {showEmptyState
                   ? null
                   : tableRows.map((row) => (
-                      <TableRow {...getRowProps({ row })}>
+                      <TableRow key={row.id} {...getRowProps({ row })}>
                         <TableSelectRow
                           {...getSelectionProps({ row })}
                           onChange={action('TableSelectRow - onChange')}
                         />
                         {row.cells.map((cell) => (
-                          <TableCell {...getCellProps({ cell })}>
+                          <TableCell key={cell.id} {...getCellProps({ cell })}>
                             {cell.value}
                           </TableCell>
                         ))}
