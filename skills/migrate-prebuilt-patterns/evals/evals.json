@@ -1,0 +1,61 @@
+{
+  "skill_name": "migrate-prebuilt-patterns",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "My app imports CreateModal from @carbon/ibm-products and it shows a deprecation warning. Migrate it.",
+      "expected_output": "Proposes a destination and waits for approval, copies CreateModal.tsx and the create-modal styles from one commit SHA, rewrites the import, removes portalTarget with a question, and runs typecheck.",
+      "expectations": [
+        "Asks the user to approve the destination before writing files",
+        "Copies components/CreateModal.tsx and _story-styles.scss and no preview-components files",
+        "Reports the commit SHA the files were fetched from",
+        "Changes the import to the copied file",
+        "Runs the project's typecheck or lint"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Replace CreateTearsheet from @carbon/ibm-products in src/TopicTearsheet.jsx. It uses disableSubmit on a step and onNext on a step.",
+      "expected_output": "Copies the three CreateTearsheet components and the SCSS, asks before installing @carbon/utilities-react, wraps usage in StepProvider, moves disableSubmit to handleNextDisabledState, and flags the remaining preview__Tearsheet dependency.",
+      "expectations": [
+        "Asks whether to install @carbon/utilities-react before installing it",
+        "Wraps the usage in StepProvider and calls useStepContext below it",
+        "Replaces step-level disableSubmit with handleNextDisabledState on CreateTearsheet",
+        "Moves step-level onNext to onNext on CreateTearsheet",
+        "Tells the user @carbon/ibm-products must stay installed for Tearsheet"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Migrate our EditTearsheet from @carbon/ibm-products to the new pattern.",
+      "expected_output": "Says no pattern exists yet for EditTearsheet and stops without copying files or inventing a replacement.",
+      "expectations": [
+        "States that no pattern exists for EditTearsheet",
+        "Does not copy any files",
+        "Does not write a replacement component"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "We use NotFoundEmptyState and NoDataEmptyState from @carbon/ibm-products. What should we do?",
+      "expected_output": "Maps both to the single EmptyState pattern, copies EmptyState.jsx, the SCSS and the matching not-found and no-data SVGs, and passes illustration explicitly.",
+      "expectations": [
+        "Maps both variants to EmptyState",
+        "Copies not-found.svg and no-data.svg only, not every asset",
+        "Passes the illustration prop explicitly",
+        "Mentions that illustrationTheme is removed"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Migrate APIKeyModal. I will point you at the Carbon repo; copy what you need.",
+      "expected_output": "Copies GenerateAnAPIKey.tsx, APIKeyDownloader.tsx and index.scss, then removes the demo body and .example-container rules from the copied SCSS.",
+      "expectations": [
+        "Does not copy _story-styles.scss",
+        "Removes the global body rule from the copied index.scss",
+        "Removes the .example-container block from the copied index.scss",
+        "Maps onClose to onRequestClose"
+      ]
+    }
+  ]
+}
