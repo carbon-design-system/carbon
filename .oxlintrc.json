@@ -39,20 +39,7 @@
     "packages/cli/src/component/templates/**",
 
     // Generated files.
-    "**/generated/",
-
-    // TODO: Delete these ignores.
-    // https://github.com/carbon-design-system/carbon/issues/18991
-    // Tests.
-    "**/*-test.js",
-    "**/__tests__/**/*",
-
-    // TODO: Delete these ignores.
-    // https://github.com/carbon-design-system/carbon/issues/18991
-    // Stories.
-    "**/.storybook/**/*",
-    "**/*.stories.js",
-    "**/stories/**/*"
+    "**/generated/"
   ],
   "rules": {
     // eslint:recommended
@@ -346,17 +333,31 @@
     },
     {
       // Stories and tests don't ship, so the CSP restriction doesn't apply.
+      // Stories log callback output as demo behavior, and tests stub console.
       "files": [
         "**/*.stories.*",
         "**/*-story.js",
         "**/__stories__/**",
+        "**/stories/**",
+        "**/.storybook/**",
         "**/preview-components/**",
         "**/*-test.*",
         "**/__tests__/**"
       ],
       "rules": {
+        "no-console": "off",
         "react/forbid-component-props": "off",
         "react/forbid-dom-props": "off"
+      }
+    },
+    {
+      // chai property assertions (`expect(x).to.be.true`) are expressions
+      "files": [
+        "packages/web-components/**/*-test.*",
+        "packages/web-components/**/__tests__/**"
+      ],
+      "rules": {
+        "no-unused-expressions": "off"
       }
     },
     {
