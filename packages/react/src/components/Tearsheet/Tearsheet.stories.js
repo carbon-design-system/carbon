@@ -694,6 +694,8 @@ export const WithTabs = {
     const [open, setOpen] = useState(context?.viewMode !== 'docs');
     const [isCollapsed, setIsCollapsed] = useState(false);
     const launcherButtonRef = useRef(null);
+    const [summaryPanelOpen, setSummaryPanelOpen] = useState(false);
+    const summaryPanelTriggerRef = useRef(null);
     const smMediaQuery = `(max-width: ${breakpoints.md.width})`;
     const isSm = useMatchMedia(smMediaQuery) || variant === 'narrow';
     const buttonSize = isSm ? 'xl' : '2xl';
@@ -765,10 +767,13 @@ export const WithTabs = {
               <Tearsheet.MainContent isFlush={isFlush}>
                 <div className="summaryPanelTrigger">
                   <Button
+                    ref={summaryPanelTriggerRef}
                     kind="ghost"
                     label="Open right panel"
                     onClick={() => setSummaryPanelOpen(true)}
                     renderIcon={() => <RightPanelClose />}
+                    aria-expanded={summaryPanelOpen}
+                    aria-controls="summary-panel"
                     size="md"></Button>
                 </div>
                 <TabPanels>
@@ -795,6 +800,26 @@ export const WithTabs = {
                   </TabPanel>
                 </TabPanels>
               </Tearsheet.MainContent>
+              <Tearsheet.SummaryContent
+                summaryPanelOpen={summaryPanelOpen}
+                onSummaryPanelClose={() => setSummaryPanelOpen(false)}
+                summaryPanelTriggerRef={summaryPanelTriggerRef}>
+                <h3 className="summaryPanelHeading">Summary details</h3>
+                <div className="rightDetailsBody">
+                  <div>
+                    <strong>item 1</strong>
+                    <p>item description</p>
+                  </div>
+                  <div>
+                    <strong>item 2</strong>
+                    <p>item description</p>
+                  </div>
+                  <div>
+                    <strong>item 3</strong>
+                    <p>item description</p>
+                  </div>
+                </div>
+              </Tearsheet.SummaryContent>
             </Tearsheet.Body>
             <Tearsheet.Footer
               actions={[
