@@ -163,19 +163,21 @@ describe('RadioTile', () => {
         window.HTMLElement.prototype.scrollIntoView;
       window.HTMLElement.prototype.scrollIntoView = scrollIntoView;
 
-      render(<RadioTile value="standard">Option 1</RadioTile>);
+      try {
+        render(<RadioTile value="standard">Option 1</RadioTile>);
 
-      screen.getByRole('radio').focus();
+        screen.getByRole('radio').focus();
 
-      expect(scrollIntoView.mock.instances[0]).toBe(
-        screen.getByText('Option 1').closest('label')
-      );
-      expect(scrollIntoView).toHaveBeenCalledWith({
-        block: 'nearest',
-        inline: 'nearest',
-      });
-
-      window.HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
+        expect(scrollIntoView.mock.instances[0]).toBe(
+          screen.getByText('Option 1').closest('label')
+        );
+        expect(scrollIntoView).toHaveBeenCalledWith({
+          block: 'nearest',
+          inline: 'nearest',
+        });
+      } finally {
+        window.HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
+      }
     });
 
     it('should pass "required" prop to the input element', () => {
