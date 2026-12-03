@@ -63,7 +63,10 @@ yarn add carbon-components@^10.35.0 carbon-components-react@^7.35.0
 ```
 
 Next, follow our [feature flags guide](../feature-flags.md) to
-enable the appropriate feature flags in Sass and React. Here's a quick breakdown
+enable the appropriate feature flags in Sass and React. That guide covers the
+current flags, so for the v10 packages above see the
+[archived v11 beta feature-flag instructions](https://github.com/carbon-design-system/carbon/blob/v10.35.0/docs/migration/v11.x.md#feature-flags).
+Here's a quick breakdown
 of the flags that are available and what features they correspond with:
 
 | Feature flag                   | Description                                                                                   |
