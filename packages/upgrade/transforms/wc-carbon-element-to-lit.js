@@ -15,7 +15,6 @@ const LIT_DECORATORS_SOURCE = /^lit\/decorators(\.js)?$/;
 const LIT_DECORATORS = 'lit/decorators.js';
 const IMPORTED = 'carbonElement';
 const LIT_IMPORTED = 'customElement';
-const FALLBACK_LOCAL = 'litCustomElement';
 
 /**
  * Replace the deprecated `carbonElement` decorator, removed in
@@ -28,11 +27,6 @@ const FALLBACK_LOCAL = 'litCustomElement';
  *  - merges into an existing `lit/decorators.js` import, and reuses its
  *    `customElement` binding when there already is one
  *  - an unaliased `carbonElement` has its use sites renamed
- *  - when `customElement` is already bound to something else, imports Lit's as
- *    `litCustomElement`
- *  - re-exports keep their public name:
- *    `export { carbonElement } from '…'` →
- *    `export { customElement as carbonElement } from 'lit/decorators.js'`
  *  - other names imported from the decorator module (its exported types) are
  *    left in place and reported, because they have no Lit equivalent
  *
@@ -56,49 +50,11 @@ function transform(fileInfo, api) {
   const imports = root
     .find(j.ImportDeclaration)
     .filter((p) => isCarbonElementSource(p.node));
-  const reexports = root
-    .find(j.ExportNamedDeclaration)
-    .filter((p) => isCarbonElementSource(p.node));
-
-  let changed = false;
   const report = (message) => {
     if (typeof api.report === 'function') {
       api.report(message);
     }
   };
-
-  // re-exports: move `carbonElement` to Lit under the same exported name
-  reexports.forEach((p) => {
-    const moved = [];
-    const kept = [];
-    for (const s of p.node.specifiers || []) {
-      (s.local && s.local.name === IMPORTED ? moved : kept).push(s);
-    }
-    if (moved.length === 0) {
-      return;
-    }
-    const litExport = j.exportNamedDeclaration(
-      null,
-      moved.map((s) =>
-        j.exportSpecifier.from({
-          local: j.identifier(LIT_IMPORTED),
-          exported: j.identifier(s.exported.name),
-        })
-      ),
-      j.stringLiteral(LIT_DECORATORS)
-    );
-    if (kept.length === 0) {
-      litExport.comments = p.node.comments;
-      j(p).replaceWith(litExport);
-    } else {
-      p.node.specifiers = kept;
-      j(p).insertAfter(litExport);
-      report(
-        `${p.node.source.value}: re-exports names other than \`${IMPORTED}\`; migrate them by hand`
-      );
-    }
-    changed = true;
-  });
 
   // collect the local names bound to `carbonElement`
   const carbonLocals = new Set();
@@ -110,7 +66,7 @@ function transform(fileInfo, api) {
     }
   });
   if (carbonLocals.size === 0) {
-    return changed ? root.toSource({ quote: 'single' }) : fileInfo.source;
+    return fileInfo.source;
   }
 
   // find an existing `lit/decorators` import and its `customElement` binding
@@ -131,32 +87,7 @@ function transform(fileInfo, api) {
   });
 
   if (!litLocal) {
-    // `customElement` is free unless something other than the old import binds it
-    const taken = (name) =>
-      root
-        .find(j.Identifier, { name })
-        .filter((p) => {
-          const parent = p.parent && p.parent.node;
-          if (!parent) {
-            return false;
-          }
-          if (parent.type === 'ImportSpecifier') {
-            return parent.local === p.node && !isCarbonElementSpecifier(parent);
-          }
-          return (
-            (parent.type === 'VariableDeclarator' && parent.id === p.node) ||
-            ((parent.type === 'FunctionDeclaration' ||
-              parent.type === 'ClassDeclaration') &&
-              parent.id === p.node) ||
-            parent.type === 'ImportDefaultSpecifier' ||
-            parent.type === 'ImportNamespaceSpecifier'
-          );
-        })
-        .size() > 0;
-    litLocal =
-      carbonLocals.has(LIT_IMPORTED) || !taken(LIT_IMPORTED)
-        ? LIT_IMPORTED
-        : FALLBACK_LOCAL;
+    litLocal = LIT_IMPORTED;
   }
 
   // rename use sites of any other local name
@@ -197,10 +128,7 @@ function transform(fileInfo, api) {
       });
   }
 
-  const litSpecifier = () =>
-    litLocal === LIT_IMPORTED
-      ? j.importSpecifier(j.identifier(LIT_IMPORTED))
-      : j.importSpecifier(j.identifier(LIT_IMPORTED), j.identifier(litLocal));
+  const litSpecifier = () => j.importSpecifier(j.identifier(LIT_IMPORTED));
 
   const litHasBinding = litImports.some((p) =>
     (p.node.specifiers || []).some(

@@ -14,12 +14,8 @@ const fixtures = [
   'wc-carbon-element-to-lit',
   // unaliased `carbonElement`: import replaced, use sites renamed
   'wc-carbon-element-to-lit-unaliased',
-  // `customElement` already bound to something else: imported as `litCustomElement`
-  'wc-carbon-element-to-lit-collision',
   // existing Lit `customElement` binding reused; relative import path
   'wc-carbon-element-to-lit-existing',
-  // re-exports keep their public name
-  'wc-carbon-element-to-lit-reexport',
   // already migrated: unchanged
   'wc-carbon-element-to-lit-noop',
 ];
