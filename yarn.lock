@@ -2423,7 +2423,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon/react@npm:^1.122.0, @carbon/react@workspace:packages/react":
+"@carbon/react@npm:^1.122.1, @carbon/react@workspace:packages/react":
   version: 0.0.0-use.local
   resolution: "@carbon/react@workspace:packages/react"
   dependencies:
@@ -10134,7 +10134,7 @@ __metadata:
     "@babel/plugin-transform-react-constant-elements": "npm:^8.0.0"
     "@babel/preset-env": "npm:^8.0.0"
     "@babel/preset-react": "npm:^8.0.0"
-    "@carbon/react": "npm:^1.122.0"
+    "@carbon/react": "npm:^1.122.1"
     "@carbon/styles": "npm:^1.121.0"
     "@carbon/test-utils": "npm:^10.45.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
