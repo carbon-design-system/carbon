@@ -174,8 +174,8 @@ describe('TableExpandHeader', () => {
                     />
                     {headers.map((header) => (
                       <TableHeader
-                        key={header.key}
-                        {...getHeaderProps({ header })}>
+                        {...getHeaderProps({ header })}
+                        key={header.key}>
                         {header.header}
                       </TableHeader>
                     ))}
@@ -279,8 +279,8 @@ describe('TableExpandHeader', () => {
                       />
                       {headers.map((header) => (
                         <TableHeader
-                          key={header.key}
-                          {...getHeaderProps({ header })}>
+                          {...getHeaderProps({ header })}
+                          key={header.key}>
                           {header.header}
                         </TableHeader>
                       ))}
@@ -292,8 +292,8 @@ describe('TableExpandHeader', () => {
                         <TableExpandRow {...getRowProps({ row })}>
                           {row.cells.map((cell) => (
                             <TableCell
-                              key={cell.id}
-                              {...getCellProps({ cell })}>
+                              {...getCellProps({ cell })}
+                              key={cell.id}>
                               {cell.value}
                             </TableCell>
                           ))}
