@@ -6,7 +6,7 @@
  */
 
 import { expect, fixture, html, nextFrame } from '@open-wc/testing';
-import { sendKeys } from '@web/test-runner-commands';
+import { resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
 import '@carbon/web-components/es/components/popover/index.js';
 import '@carbon/web-components/es/components/feature-flags/index.js';
 
@@ -333,33 +333,53 @@ describe('cds-popover-content', function () {
     ).to.be.false;
   });
 
-  it('guards tab tip trigger hover styles with any-hover', async () => {
-    const { styles } = customElements.get('cds-popover');
-    const cssText = Array.isArray(styles)
-      ? styles.map((style) => style.cssText || style.toString()).join('')
-      : styles.cssText || styles.toString();
+  describe('tab tip trigger interaction styles', () => {
+    const center = (node) => {
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return [Math.round(x + width / 2), Math.round(y + height / 2)];
+    };
 
-    expect(cssText).to.include(
-      '@media (any-hover:hover){slot::slotted(.cds--popover--tab-tip__button:hover){background:var(--cds-layer-hover)'
-    );
-  });
+    // define tokens for the test since the test page doesn't load themes
+    const renderTabTip = () =>
+      fixture(html`
+        <cds-popover
+          tabTip
+          style="--cds-layer-hover: rgb(1, 2, 3); --cds-focus: rgb(4, 5, 6)">
+          <button type="button">Test</button>
+          <cds-popover-content></cds-popover-content>
+        </cds-popover>
+      `);
 
-  it('applies the focus outline to the slotted tab tip trigger', async () => {
-    const el = await fixture(html`
-      <cds-popover tabTip>
-        <button type="button">Test</button>
-        <cds-popover-content></cds-popover-content>
-      </cds-popover>
-    `);
-    await el.updateComplete;
+    afterEach(async () => {
+      await resetMouse();
+    });
 
-    const btn = el.querySelector('button');
-    btn.focus();
+    it('applies the hover background to the slotted trigger', async () => {
+      const el = await renderTabTip();
+      await el.updateComplete;
+      const btn = el.querySelector('button');
 
-    const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(btn);
-    expect(outlineStyle).to.equal('solid');
-    expect(outlineWidth).to.equal('2px');
-    expect(outlineOffset).to.equal('-2px');
+      await sendMouse({ type: 'move', position: center(btn) });
+
+      expect(getComputedStyle(btn).backgroundColor).to.equal('rgb(1, 2, 3)');
+    });
+
+    it('applies the focus outline to the slotted trigger', async () => {
+      const el = await renderTabTip();
+      await el.updateComplete;
+      const btn = el.querySelector('button');
+
+      // simulate user click; focus the trigger and give the page window focus
+      await sendMouse({ type: 'click', position: center(btn) });
+      expect(document.activeElement).to.equal(btn);
+
+      const { outlineColor, outlineStyle, outlineWidth, outlineOffset } =
+        getComputedStyle(btn);
+      expect(outlineColor).to.equal('rgb(4, 5, 6)');
+      expect(outlineStyle).to.equal('solid');
+      expect(outlineWidth).to.equal('2px');
+      expect(outlineOffset).to.equal('-2px');
+    });
   });
 });
 describe('cds-popover focusout/outsideclick', () => {
