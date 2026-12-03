@@ -16,6 +16,9 @@ const fixtures = [
   'wc-carbon-element-to-lit-unaliased',
   // existing Lit `customElement` binding reused; relative import path
   'wc-carbon-element-to-lit-existing',
+  // other names imported from the module stay and are reported; `lib/` path;
+  // no existing `lit/decorators.js` import
+  'wc-carbon-element-to-lit-other-names',
   // already migrated: unchanged
   'wc-carbon-element-to-lit-noop',
 ];
