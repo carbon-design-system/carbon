@@ -241,6 +241,8 @@ export const upgrades = [
             dry: !options.write,
             transform,
             paths,
+            // only code files, so a directory path skips assets and JSON
+            extensions: 'js,jsx,ts,tsx',
             verbose: options.verbose,
           });
         },
