@@ -85,9 +85,9 @@ describe('Toggletip', () => {
   });
 
   it('should render with custom element using as prop', () => {
-    const CustomElement = forwardRef((props, ref) => (
-      <div data-testid="custom-toggletip" ref={ref} {...props} />
-    ));
+    const CustomElement = forwardRef(function CustomElement(props, ref) {
+      return <div data-testid="custom-toggletip" ref={ref} {...props} />;
+    });
 
     render(<Toggletip as={CustomElement}>Content</Toggletip>);
     expect(screen.getByTestId('custom-toggletip')).toBeInTheDocument();
@@ -95,7 +95,7 @@ describe('Toggletip', () => {
 
   describe('Component API', () => {
     it('should support custom elements with the `as` prop', () => {
-      const CustomComponent = forwardRef((props, ref) => {
+      const CustomComponent = forwardRef(function CustomComponent(props, ref) {
         return <div data-testid="custom-component" ref={ref} {...props} />;
       });
 
@@ -247,9 +247,9 @@ describe('Toggletip', () => {
 
     describe('ToggletipLabel', () => {
       it('should render with custom element using as prop', () => {
-        const CustomElement = forwardRef((props, ref) => (
-          <div data-testid="custom-label" ref={ref} {...props} />
-        ));
+        const CustomElement = forwardRef(function CustomElement(props, ref) {
+          return <div data-testid="custom-label" ref={ref} {...props} />;
+        });
 
         render(<Toggletip as={CustomElement}>Label</Toggletip>);
         expect(screen.getByTestId('custom-label')).toBeInTheDocument();
@@ -257,9 +257,9 @@ describe('Toggletip', () => {
     });
 
     describe('ToggletipButton', () => {
-      const CustomButton = forwardRef((props, ref) => (
-        <div data-testid="custom-button" ref={ref} {...props} />
-      ));
+      const CustomButton = forwardRef(function CustomButton(props, ref) {
+        return <div data-testid="custom-button" ref={ref} {...props} />;
+      });
 
       it('should render custom component with onClick handler', async () => {
         const user = userEvent.setup();

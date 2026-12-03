@@ -183,7 +183,7 @@ const description = (
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 export const Default = {
-  render: (
+  render: function Render(
     {
       decorator,
       isFlush,
@@ -197,7 +197,7 @@ export const Default = {
       closeIconDescription,
     },
     context
-  ) => {
+  ) {
     const [open, setOpen] = useState(context?.viewMode !== 'docs');
     const [isCollapsed, setIsCollapsed] = useState(false);
     const launcherButtonRef = useRef(null);
@@ -433,7 +433,7 @@ export const Default = {
   },
 };
 export const WithInfluencer = {
-  render: (
+  render: function Render(
     {
       decorator,
       isFlush,
@@ -447,7 +447,7 @@ export const WithInfluencer = {
       closeIconDescription,
     },
     context
-  ) => {
+  ) {
     const [open, setOpen] = useState(context?.viewMode !== 'docs');
     const [isCollapsed, setIsCollapsed] = useState(false);
     const launcherButtonRef = useRef(null);
@@ -676,7 +676,7 @@ export const WithInfluencer = {
   },
 };
 export const WithTabs = {
-  render: (
+  render: function Render(
     {
       decorator,
       isFlush,
@@ -690,7 +690,7 @@ export const WithTabs = {
       closeIconDescription,
     },
     context
-  ) => {
+  ) {
     const [open, setOpen] = useState(context?.viewMode !== 'docs');
     const [isCollapsed, setIsCollapsed] = useState(false);
     const launcherButtonRef = useRef(null);
@@ -827,7 +827,7 @@ export const WithTabs = {
   },
 };
 export const narrowTearsheet = {
-  render: (
+  render: function Render(
     {
       decorator,
       isFlush,
@@ -837,7 +837,7 @@ export const narrowTearsheet = {
       keepMounted,
     },
     context
-  ) => {
+  ) {
     const [open, setOpen] = useState(context?.viewMode !== 'docs');
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [summaryPanelOpen, setSummaryPanelOpen] = useState(false);
@@ -1101,7 +1101,7 @@ export const narrowTearsheet = {
   },
 };
 export const StackingTearsheet = {
-  render: (
+  render: function Render(
     {
       variant = ['wide', 'wide', 'wide'],
       decorator,
@@ -1111,7 +1111,7 @@ export const StackingTearsheet = {
       closeIconDescription,
     },
     context
-  ) => {
+  ) {
     const [open1, setOpen1] = useState(context?.viewMode !== 'docs');
     const [open2, setOpen2] = useState(false);
     const [open3, setOpen3] = useState(false);
@@ -1496,7 +1496,7 @@ export const stackingNarrowTearsheets = {
 };
 
 export const WithCustomFooterActions = {
-  render: (
+  render: function Render(
     {
       decorator,
       isFlush,
@@ -1510,7 +1510,7 @@ export const WithCustomFooterActions = {
       closeIconDescription,
     },
     context
-  ) => {
+  ) {
     const [open, setOpen] = useState(context?.viewMode !== 'docs');
     const [isCollapsed, setIsCollapsed] = useState(false);
     const launcherButtonRef = useRef(null);
@@ -1697,7 +1697,7 @@ export const WithCustomFooterActions = {
 };
 
 export const withSteps = {
-  render: (
+  render: function Render(
     {
       decorator,
       variant,
@@ -1708,7 +1708,7 @@ export const withSteps = {
       keepMounted,
     },
     context
-  ) => {
+  ) {
     const [open, setOpen] = React.useState(context?.viewMode !== 'docs');
     const launcherButtonRef = React.useRef(null);
     return (
@@ -1737,7 +1737,7 @@ export const withSteps = {
 };
 
 export const withStepsAndHorizontalProgressIndicator = {
-  render: (
+  render: function Render(
     {
       decorator,
       variant,
@@ -1748,7 +1748,7 @@ export const withStepsAndHorizontalProgressIndicator = {
       keepMounted,
     },
     context
-  ) => {
+  ) {
     const [open, setOpen] = React.useState(context?.viewMode !== 'docs');
     const launcherButtonRef = React.useRef(null);
     return (

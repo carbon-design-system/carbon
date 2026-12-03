@@ -430,7 +430,10 @@ export const WithIcons = (args) => {
   );
 };
 
-const TreeViewWithLinks = React.memo(({ setCurrentPage, ...args }) => {
+const TreeViewWithLinks = React.memo(function TreeViewWithLinks({
+  setCurrentPage,
+  ...args
+}) {
   const { onSelect, ...treeViewArgs } = args;
   const nodes = [
     {
