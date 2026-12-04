@@ -120,6 +120,55 @@ test.describe('@avt Modal', () => {
     await expect(page.getByRole('button', { name: 'close' })).toBeFocused();
   });
 
+  test('@avt Escape closes the modal from a collapsed ComboBox', async ({
+    page,
+  }) => {
+    await visitStory(page, {
+      component: 'Modal',
+      id: 'components-modal--default',
+    });
+
+    const dialog = page.getByRole('dialog');
+    const combobox = dialog.getByRole('combobox', { name: /^Permissions/ });
+
+    await combobox.focus();
+    await expect(combobox).toBeFocused();
+    await expect(combobox).toHaveAttribute('aria-expanded', 'false');
+
+    await page.keyboard.press('Escape');
+
+    await expect(dialog).toBeHidden();
+  });
+
+  test('@avt Escape closes the ComboBox menu before closing the modal', async ({
+    page,
+  }) => {
+    await visitStory(page, {
+      component: 'Modal',
+      id: 'components-modal--default',
+    });
+
+    const dialog = page.getByRole('dialog');
+    const combobox = dialog.getByRole('combobox', { name: /^Permissions/ });
+
+    await combobox.fill('Edi');
+    await expect(combobox).toHaveAttribute('aria-expanded', 'true');
+
+    await page.keyboard.press('Escape');
+
+    await expect(dialog).toBeVisible();
+    await expect(combobox).toHaveAttribute('aria-expanded', 'false');
+    await expect(combobox).toBeFocused();
+    await expect(combobox).toHaveValue('Edi');
+
+    await page.keyboard.press('Escape');
+
+    await expect(dialog).toBeHidden();
+
+    await page.getByRole('button', { name: 'Launch modal' }).click();
+    await expect(combobox).toHaveValue('Edi');
+  });
+
   test('@avt-keyboard-nav should only scrollIntoView interactive elements if necessary', async ({
     page,
   }) => {
