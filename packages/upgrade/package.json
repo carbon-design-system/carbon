@@ -12,6 +12,9 @@
     "directory": "packages/upgrade"
   },
   "bugs": "https://github.com/carbon-design-system/carbon/issues",
+  "engines": {
+    "node": ">=22"
+  },
   "files": [
     "bin",
     "cli.js",
