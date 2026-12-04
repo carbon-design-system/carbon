@@ -20,10 +20,10 @@ var currentNodeVersion = process.versions.node;
 var semver = currentNodeVersion.split('.');
 var major = semver[0];
 
-if (major < 14) {
+if (major < 22) {
   console.error(
     `You are running Node ${currentNodeVersion}.\n` +
-      `carbon-upgrade requires Node 14 or higher, please update your ` +
+      `carbon-upgrade requires Node 22 or higher, please update your ` +
       `version of Node.`
   );
   process.exit(1);
