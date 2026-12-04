@@ -11,13 +11,13 @@ import { action } from 'storybook/actions';
 
 import DocsPage from './empty-state.mdx';
 
-import './example/src/styles/_empty-state.scss';
-import './example/src/styles/_story-styles.scss';
-import './example/src/preview-components/empty-state-preview';
-import './example/src/preview-components/illustration-empty-state-previews';
-import './example/src/preview-components/empty-state-with-isometric-illustration';
-import './example/src/preview-components/empty-state-with-pictogram-illustration';
-import './example/src/preview-components/empty-state-unit';
+import './styles/_empty-state.scss';
+import './styles/_story-styles.scss';
+import './preview-components/empty-state-preview';
+import './preview-components/illustration-empty-state-previews';
+import './preview-components/empty-state-with-isometric-illustration';
+import './preview-components/empty-state-with-pictogram-illustration';
+import './preview-components/empty-state-unit';
 
 // ─── Stories: base empty-state (same as ibm-products) ────────────────────────
 
