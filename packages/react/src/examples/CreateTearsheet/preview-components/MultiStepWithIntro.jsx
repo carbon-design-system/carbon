@@ -24,8 +24,8 @@ import {
 } from '@carbon/react';
 import { StepProvider, useStepContext } from '@carbon/utilities-react';
 import cx from 'classnames';
-import { EmptyState } from '../components/EmptyState';
-import noDataIllustration from '../assets/no-data.svg';
+import { EmptyState } from '../../EmptyState/components/EmptyState';
+import noDataIllustration from '../../EmptyState/assets/no-data.svg';
 import { CreateTearsheet } from '../components/CreateTearsheet';
 import { CreateTearsheetStep } from '../components/CreateTearsheetStep';
 

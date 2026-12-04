@@ -28,8 +28,8 @@ import {
   AddSelectData,
   AddSelectItem,
 } from '@carbon/react';
-import { EmptyState } from '../EmptyState/EmptyState';
-import noDataIllustration from '../../assets/no-data.svg';
+import { EmptyState } from '../../../EmptyState/components/EmptyState';
+import noDataIllustration from '../../../EmptyState/assets/no-data.svg';
 import { ArrowsVertical, Filter } from '@carbon/react/icons';
 import './MultiAddSelectWithColumnActions.scss';
 
