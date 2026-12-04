@@ -82,6 +82,14 @@ describe('cds-tooltip', () => {
     expect(getComputedStyle(caret).display).to.equal('none');
   });
 
+  // Headless Chrome may not have page focus (e.g. after an earlier test file
+  // tabs out of the page), and then `focus()` fires no `focus` event.
+  // Dispatch one so the tooltip opens either way.
+  const focusTrigger = (button) => {
+    button.focus();
+    button.dispatchEvent(new FocusEvent('focus'));
+  };
+
   const keyboardTemplate = ({
     closeOnActivation = false,
     defaultOpen = false,
@@ -114,7 +122,7 @@ describe('cds-tooltip', () => {
         const tooltip = popover.querySelector('cds-tooltip');
         const button = tooltip.querySelector('button');
 
-        button.focus();
+        focusTrigger(button);
         await new Promise((resolve) =>
           setTimeout(resolve, tooltip.enterDelayMs)
         );
@@ -143,7 +151,7 @@ describe('cds-tooltip', () => {
           const content = tooltip.querySelector('cds-tooltip-content');
 
           if (interaction === 'focus') {
-            button.focus();
+            focusTrigger(button);
           } else {
             button.dispatchEvent(
               new MouseEvent('mouseover', { bubbles: true })
@@ -198,10 +206,41 @@ describe('cds-tooltip', () => {
     });
   });
 
+  it('should close on Escape without blocking it for the focused element', async () => {
+    const root = await fixture(html`
+      <div>
+        ${keyboardTemplate()}
+        <input />
+      </div>
+    `);
+    const tooltip = root.querySelector('cds-tooltip');
+    const input = root.querySelector('input');
+    let escapeCount = 0;
+    input.addEventListener('keydown', ({ key }) => {
+      if (key === 'Escape') {
+        escapeCount++;
+      }
+    });
+
+    tooltip
+      .querySelector('button')
+      .dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, tooltip.enterDelayMs));
+    await tooltip.updateComplete;
+    expect(tooltip.open).to.be.true;
+
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+    );
+
+    expect(tooltip.open).to.be.false;
+    expect(escapeCount).to.equal(1);
+  });
+
   it('should cancel a pending opening when Escape is pressed', async () => {
     const tooltip = await fixture(keyboardTemplate({ enterDelayMs: 50 }));
     const button = tooltip.querySelector('button');
-    button.focus();
+    focusTrigger(button);
 
     button.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
@@ -218,7 +257,7 @@ describe('cds-tooltip', () => {
   it('should reopen on focus after dismissal with Escape', async () => {
     const tooltip = await fixture(keyboardTemplate());
     const button = tooltip.querySelector('button');
-    button.focus();
+    focusTrigger(button);
     await new Promise((resolve) => setTimeout(resolve, tooltip.enterDelayMs));
     await tooltip.updateComplete;
     expect(tooltip.open).to.be.true;
@@ -230,7 +269,7 @@ describe('cds-tooltip', () => {
     expect(tooltip.open).to.be.false;
 
     button.blur();
-    button.focus();
+    focusTrigger(button);
     await new Promise((resolve) => setTimeout(resolve, tooltip.enterDelayMs));
     await tooltip.updateComplete;
 
