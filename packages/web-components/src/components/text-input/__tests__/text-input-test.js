@@ -611,4 +611,84 @@ describe('cds-text-input', () => {
     expect(input.disabled).to.be.true;
     expect(input.readOnly).to.be.false;
   });
+
+  describe('validation state transitions', () => {
+    for (const state of ['disabled', 'readonly']) {
+      for (const validation of ['invalid', 'warn']) {
+        it(`should restore ${validation} feedback after removing ${state}`, async () => {
+          const el = await fixture(html`
+            <cds-text-input
+              label="TextInput"
+              invalid-text="Some error"
+              warn-text="Some warning"
+              helper-text="Helper text"></cds-text-input>
+          `);
+          el[validation] = true;
+          await el.updateComplete;
+          const input = el.shadowRoot.querySelector('input');
+          const message =
+            validation === 'invalid' ? 'Some error' : 'Some warning';
+          const feedback = () =>
+            el.shadowRoot.querySelector('.cds--form-requirement');
+          expect(feedback().textContent.trim()).to.equal(message);
+
+          el[state] = true;
+          await el.updateComplete;
+          expect(feedback()).to.not.exist;
+          const helper = el.shadowRoot.querySelector('.cds--form__helper-text');
+          expect(helper.hidden).to.be.false;
+          expect(input.getAttribute('aria-describedby')).to.equal(helper.id);
+          expect(el[validation]).to.be.true;
+
+          el[state] = false;
+          await el.updateComplete;
+          expect(feedback().textContent.trim()).to.equal(message);
+          expect(input.getAttribute('aria-describedby')).to.equal(
+            feedback().id
+          );
+          expect(
+            input.classList.contains(
+              `cds--text-input--${validation === 'invalid' ? 'invalid' : 'warning'}`
+            )
+          ).to.be.true;
+        });
+      }
+    }
+
+    it('should keep disabled readonly inputs unfocusable and suppress validation', async () => {
+      const el = await fixture(html`
+        <cds-text-input
+          label="TextInput"
+          disabled
+          readonly
+          invalid
+          warn
+          invalid-text="Some error"
+          warn-text="Some warning"></cds-text-input>
+      `);
+      const input = el.shadowRoot.querySelector('input');
+
+      expect(input.disabled).to.be.true;
+      input.focus();
+      expect(el.shadowRoot.activeElement).to.not.equal(input);
+      expect(el.shadowRoot.querySelector('.cds--form-requirement')).to.not
+        .exist;
+      expect(el.shadowRoot.querySelector('.cds--text-input__invalid-icon')).to
+        .not.exist;
+
+      el.disabled = false;
+      await el.updateComplete;
+      expect(input.readOnly).to.be.true;
+      expect(el.shadowRoot.querySelector('.cds--form-requirement')).to.not
+        .exist;
+
+      el.readonly = false;
+      await el.updateComplete;
+      const feedback = el.shadowRoot.querySelector('.cds--form-requirement');
+      expect(feedback.textContent.trim()).to.equal('Some error');
+      expect(input.getAttribute('aria-describedby')).to.equal(feedback.id);
+      expect(input.classList.contains('cds--text-input--invalid')).to.be.true;
+      expect(input.classList.contains('cds--text-input--warning')).to.be.false;
+    });
+  });
 });
