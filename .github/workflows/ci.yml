@@ -62,6 +62,13 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: '.nvmrc'
+      # Runs before `yarn install` so lint errors fail first.
+      # oxlint is a standalone binary; the version comes from yarn.lock
+      # so no install is needed.
+      - name: Lint code
+        run: |
+          version=$(awk '/^"oxlint@npm:/ {found=1; next} found && /version:/ {print $2; exit}' yarn.lock)
+          npx --yes --package "oxlint@${version}" -- $(node -p "require('./package.json').scripts.lint")
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: github.event_name != 'merge_group'
         with:
@@ -77,8 +84,6 @@ jobs:
         env:
           YARN_ENABLE_HARDENED_MODE: 0
         run: yarn install --immutable
-      - name: Lint code
-        run: yarn lint
       - name: Lint styles
         run: yarn lint:styles
 
@@ -172,34 +177,6 @@ jobs:
           verbose: true
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-
-  elements-previews:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Use Node.js version from .nvmrc
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: '.nvmrc'
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: github.event_name != 'merge_group'
-        with:
-          path: |
-            node_modules
-            */**/node_modules
-          key:
-            ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock',
-            'packages/**/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn-
-      - name: Install dependencies
-        env:
-          YARN_ENABLE_HARDENED_MODE: 0
-        run: yarn install --immutable
-      - name: Build project
-        run: yarn build
-      - name: Build elements previews
-        run: node tasks/examples.js
 
   e2e:
     name: 'test:e2e'
@@ -474,7 +451,7 @@ jobs:
           path: packages/react/storybook-static
       - id: chromatic
         name: Run Chromatic
-        uses: chromaui/action@be7717762c5efa8c59c1e51b7ee173ae9968aa73 # v18.15.5
+        uses: chromaui/action@7a465b13039e8ea0d067a1808b0e364edcfab201 # v18.15.6
         with:
           # 👇 Token is intentionally plaintext
           # https://www.chromatic.com/docs/github-actions/#run-chromatic-on-external-forks-of-open-source-projects

@@ -19,8 +19,8 @@
     "doctoc": "doctoc --title '## Table of Contents'",
     "format": "prettier --cache --write '**/*.{js,md,mdx,scss,ts,tsx}' '!**/{build,es,lib,storybook,ts,umd}/**'",
     "format:diff": "prettier --list-different '**/*.{js,md,mdx,scss,ts,tsx}' '!**/{build,es,lib,storybook,ts,umd}/**'",
-    "lint": "eslint actions config packages",
-    "lint:fix": "eslint --cache --fix --max-warnings 0 actions config packages",
+    "lint": "oxlint actions config packages",
+    "lint:fix": "oxlint --fix --max-warnings 0 actions config packages",
     "lint:styles": "stylelint '**/*.scss' --report-needless-disables --report-invalid-scope-disables",
     "postinstall": "husky",
     "telemetry:config": "lerna run telemetry:config",
@@ -38,8 +38,6 @@
     "react-is": "~19.3.0",
     "flatpickr@4.6.13": "patch:flatpickr@npm%3A4.6.13#./.yarn/patches/flatpickr-npm-4.6.13-06399933fc.patch",
     "@octokit/rest": "^22.0.0",
-    "eslint": "9.39.5",
-    "typescript-eslint": "8.74.0",
     "immutable": "^5.1.8",
     "tar@7.5.20": "7.5.24",
     "vite@5.0.10": "6.4.6"
@@ -58,8 +56,6 @@
     "@carbon/ibm-products-web-components": "latest",
     "@commitlint/cli": "^21.0.0",
     "@commitlint/config-conventional": "^21.0.0",
-    "@eslint/compat": "^2.0.1",
-    "@eslint/js": "^9.24.0",
     "@figma/code-connect": "2.1.1",
     "@playwright/test": "1.65.1",
     "@testing-library/dom": "^10.1.0",
@@ -72,27 +68,19 @@
     "cross-env": "^10.0.0",
     "cross-spawn": "^7.0.0",
     "doctoc": "^2.0.0",
-    "eslint": "^9.32.0",
-    "eslint-plugin-jsdoc": "^65.0.0",
-    "eslint-plugin-jsx-a11y": "^6.10.2",
-    "eslint-plugin-playwright": "^2.0.0",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^7.0.0",
-    "eslint-plugin-testing-library": "^7.6.6",
     "fs-extra": "^11.0.0",
     "glob": "^14.0.0",
-    "globals": "17.14.0",
     "husky": "^9.0.0",
     "jest": "^30.2.0",
     "jest-junit": "^17.0.0",
     "lerna": "^10.0.0",
     "lint-staged": "^17.0.0",
+    "oxlint": "^1.96.0",
     "prettier": "^3.3.3",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "rimraf": "^6.0.1",
-    "stylelint": "^17.0.0",
-    "typescript-eslint": "^8.34.0"
+    "stylelint": "^18.0.0"
   },
   "commitlint": {
     "extends": [
@@ -136,7 +124,7 @@
   "lint-staged": {
     "**/*.{cjs,js,jsx,mjs,ts,tsx}": [
       "prettier --cache --write",
-      "eslint --cache --fix --max-warnings 0 --no-warn-ignored"
+      "oxlint --fix --max-warnings 0 --no-error-on-unmatched-pattern"
     ],
     "**/*.scss": [
       "prettier --cache --write",
