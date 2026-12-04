@@ -21,21 +21,18 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 ## Overview
 
-This version of the `OverflowMenu` can be enabled by using the
-`enable-v12-overflowmenu` feature flag and supports all
+The `OverflowMenu` supports all
 [subcomponents of `Menu`](/docs/components-menu--default#subcomponents).
 
 ```jsx
-<FeatureFlags enableV12Overflowmenu>
-  <OverflowMenu label="Primary action">
-    <MenuItem label="Stop app" />
-    <MenuItem label="Restart app" />
-    <MenuItem label="Rename app" />
-    <MenuItem label="Edit routes and access" />
-    <MenuItemDivider />
-    <MenuItem label="Delete app" kind="danger" />
-  </OverflowMenu>
-</FeatureFlags>
+<OverflowMenu label="Primary action">
+  <MenuItem label="Stop app" />
+  <MenuItem label="Restart app" />
+  <MenuItem label="Rename app" />
+  <MenuItem label="Edit routes and access" />
+  <MenuItemDivider />
+  <MenuItem label="Delete app" kind="danger" />
+</OverflowMenu>
 ```
 
 ## Menu Alignment

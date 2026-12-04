@@ -54,9 +54,6 @@ const hasOwn = <T extends object>(obj: T, key: PropertyKey): key is keyof T =>
  * icons in the tile components. Becomes the default behavior in v12.
  * @attr {boolean} enable-v12-tile-radio-icons - Enable rendering of radio icons
  * in the `cds-radio-tile` component. Becomes the default behavior in v12.
- * @attr {boolean} enable-v12-overflowmenu - Enable the use of the v12
- * `cds-overflow-menu` leveraging the menu subcomponents. Becomes the default
- * behavior in v12.
  * @attr {boolean} enable-v12-dynamic-floating-styles - Enable dynamic setting
  * of floating styles for components like `cds-popover`, `cds-tooltip`, etc.
  * Becomes the default behavior in v12.
@@ -91,7 +88,6 @@ class FeatureFlagsElement extends LitElement {
     'enable-v12-release': null,
     'enable-v12-tile-default-icons': 'CDS-CLICKABLE-TILE',
     'enable-v12-tile-radio-icons': 'CDS-TILE',
-    'enable-v12-overflowmenu': 'CDS-OVERFLOW-MENU',
     'enable-treeview-controllable': 'CDS-TREEVIEW',
     'enable-experimental-focus-wrap-without-sentinels': 'CDS-FOCUS-WRAP',
     'enable-focus-wrap-without-sentinels': 'CDS-FOCUS-WRAP',

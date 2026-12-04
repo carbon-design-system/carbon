@@ -268,12 +268,11 @@ simply add a `cds-table-cell` containing the `cds-overflow-menu`.
         <circle cx="16" cy="16" r="2"></circle>
         <circle cx="16" cy="24" r="2"></circle>
       </svg>
-      <span slot="tooltip-content"> Options </span>
-      <cds-overflow-menu-body>
-        <cds-overflow-menu-item> Stop app </cds-overflow-menu-item>
-        <cds-overflow-menu-item> Restart app </cds-overflow-menu-item>
-        <cds-overflow-menu-item> Rename </cds-overflow-menu-item>
-      </cds-overflow-menu-body>
+      <cds-menu>
+        <cds-menu-item label="Stop app"></cds-menu-item>
+        <cds-menu-item label="Restart app"></cds-menu-item>
+        <cds-menu-item label="Rename"></cds-menu-item>
+      </cds-menu>
     </cds-overflow-menu>
   </cds-table-cell>
 </cds-table-row>

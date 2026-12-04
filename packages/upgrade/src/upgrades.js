@@ -447,16 +447,13 @@ export const upgrades = [
       {
         name: 'enable-v12-overflowmenu',
         description: `
-          Updates OverflowMenu components to v12 with optional FeatureFlags wrapping:
+          Updates OverflowMenu components to the Menu-based API:
           1. Migrates to new API (OverflowMenuItem -> MenuItem)
           2. Updates props (itemText -> label, etc)
-          3. Optional FeatureFlags wrapping (--wrapWithFeatureFlag=false to disable)
-       
+
           Example:
           Before:  <OverflowMenu aria-label="menu"><OverflowMenuItem itemText="Option" /></OverflowMenu>
-          After:   <FeatureFlags enableV12Overflowmenu>
-                    <OverflowMenu label="menu"><MenuItem label="Option" /></OverflowMenu>
-                   </FeatureFlags>
+          After:   <OverflowMenu label="menu"><MenuItem label="Option" /></OverflowMenu>
         `,
         migrate: async (options) => {
           const transform = path.join(
@@ -482,7 +479,6 @@ export const upgrades = [
             transform,
             paths,
             verbose: options.verbose,
-            wrapWithFeatureFlag: options.wrapWithFeatureFlag,
           });
         },
       },

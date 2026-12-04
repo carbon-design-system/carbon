@@ -16,6 +16,10 @@ import * as OverflowMenuStories from './overflow-menu.stories';
 
 - [Overview](#overview)
 - [Render Custom Icon](#render-custom-icon)
+- [Menu Alignment](#menu-alignment)
+- [menuTarget Prop](#menutarget-prop)
+- [Dynamically set floating styles](#dynamically-set-floating-styles)
+- [Enable dynamic setting of floating styles](#enable-dynamic-setting-of-floating-styles)
 - [Component API](#component-api)
 - [CDN](#cdn)
 - [Feedback](#feedback)
@@ -24,7 +28,9 @@ import * as OverflowMenuStories from './overflow-menu.stories';
 
 The `cds-overflow-menu` component is a clickable element that contains
 additional options that are available to the user, but there is a space
-constraint.
+constraint. It expects a direct `cds-menu` child and supports the same
+`cds-menu` composition patterns used by `cds-menu-button` and
+`cds-combo-button`.
 
 <Canvas of={OverflowMenuStories.Default} />
 
@@ -32,17 +38,62 @@ constraint.
 
 <Canvas of={OverflowMenuStories.RenderCustomIcon} />
 
+## Menu Alignment
+
+The `menu-alignment` prop enables you to define the preferred placement of the
+Menu in relation to `cds-overflow-menu`.
+
+For instance, setting `menu-alignment="top-start"` on `cds-overflow-menu` will
+prefer rendering the Menu above the trigger.
+
+If it seems your specified `menu-alignment` is not being used exactly, it's
+because we prioritize keeping the Menu visible when positioning is computed.
+
+## menuTarget Prop
+
+React's `menuTarget` prop is not applicable to the Web Components
+implementation.
+
+In Web Components, `cds-menu` remains a direct child of `cds-overflow-menu` and
+positioning is handled by the FloatingUI controller relative to the trigger.
+
+## Dynamically set floating styles
+
+Components with `autoalign` use the
+[`floating-ui`](https://github.com/floating-ui/floating-ui) library to handle
+the dynamic positioning of floating elements relative to their trigger / anchor
+element. This also includes collision detection that repositions the floating
+element as necessary to keep it visible within the viewport.
+
+The `enable-v12-dynamic-floating-styles` flag enables this dynamic floating
+styling without collision detection.
+
+**Note**: The flag has no effect when used with `autoalign` because `autoalign`
+includes both dynamic floating styles and collision detection.
+
+## Enable dynamic setting of floating styles
+
+```html
+import '@carbon/web-components/es/components/feature-flags/index.js'; import
+'@carbon/web-components/es/components/overflow-menu/index.js';
+
+<feature-flags enable-v12-dynamic-floating-styles="true">
+  <cds-overflow-menu label="Options">
+    <cds-menu>
+      <cds-menu-item label="Stop app"></cds-menu-item>
+      <cds-menu-item label="Restart app"></cds-menu-item>
+      <cds-menu-item label="Rename app"></cds-menu-item>
+      <cds-menu-item label="Edit routes and access"></cds-menu-item>
+      <cds-menu-item-divider></cds-menu-item-divider>
+      <cds-menu-item label="Delete app" kind="danger"></cds-menu-item>
+    </cds-menu>
+  </cds-overflow-menu>
+</feature-flags>
+```
+
 ## Component API
 
 <ArgTypes of="cds-overflow-menu" />
-
-## `cds-overflow-menu-body`
-
-<ArgTypes of="cds-overflow-menu-body" />
-
-## `cds-overflow-menu-item`
-
-<ArgTypes of="cds-overflow-menu-item" />
 
 <Markdown>{`${cdnJs({ components: ['overflow-menu'] })}`}</Markdown>
 

@@ -290,7 +290,7 @@ describe('feature-flag', function () {
     });
 
     it('should call console.info when a v12 flag is available but not enabled', async () => {
-      // Disable enable-v12-release on the wrapper so enable-v12-overflowmenu
+      // Disable enable-v12-release on the wrapper so enable-v12-autoalign
       // is not implicitly enabled via the global scope.
       const el = await fixture(html`
         <feature-flags enable-v12-release="false">
@@ -298,21 +298,21 @@ describe('feature-flag', function () {
         </feature-flags>
       `);
       const child = el.querySelector('#child');
-      isFeatureFlagEnabled('enable-v12-overflowmenu', child);
-      expect(infoCalls.some((msg) => msg.includes('enable-v12-overflowmenu')))
-        .to.be.true;
+      isFeatureFlagEnabled('enable-v12-autoalign', child);
+      expect(infoCalls.some((msg) => msg.includes('enable-v12-autoalign'))).to
+        .be.true;
     });
 
     it('should not call console.info when a v12 flag is enabled', async () => {
       const el = await fixture(html`
-        <feature-flags enable-v12-overflowmenu>
+        <feature-flags enable-v12-autoalign>
           <div id="child"></div>
         </feature-flags>
       `);
       const child = el.querySelector('#child');
-      isFeatureFlagEnabled('enable-v12-overflowmenu', child);
-      expect(infoCalls.some((msg) => msg.includes('enable-v12-overflowmenu')))
-        .to.be.false;
+      isFeatureFlagEnabled('enable-v12-autoalign', child);
+      expect(infoCalls.some((msg) => msg.includes('enable-v12-autoalign'))).to
+        .be.false;
     });
 
     it('should not call console.info for non-v12 flags', async () => {
@@ -333,7 +333,6 @@ describe('feature-flag', function () {
     const v12Flags = [
       'enable-v12-tile-default-icons',
       'enable-v12-tile-radio-icons',
-      'enable-v12-overflowmenu',
       'enable-v12-dynamic-floating-styles',
       'enable-v12-autoalign',
       'enable-v12-toggle-reduced-label-spacing',

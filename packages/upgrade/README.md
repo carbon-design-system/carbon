@@ -155,18 +155,8 @@ Updates OverflowMenu to use the new Menu-based implementation.
 
 **Usage:**
 
-The OverflowMenu codemod provides two different options:
-
-1. With FeatureFlags wrapping (default):
-
 ```bash
 npx @carbon/upgrade migrate enable-v12-overflowmenu --write
-```
-
-2. API migration only (for apps already using FeatureFlags at the root):
-
-```bash
-npx @carbon/upgrade migrate enable-v12-overflowmenu --wrapWithFeatureFlag=false --write
 ```
 
 This codemod:
@@ -174,28 +164,8 @@ This codemod:
 - Converts `OverflowMenuItem` to `MenuItem` components
 - Maps props: `itemText` → `label`, `isDelete` → `kind="danger"`
 - Adds `MenuItemDivider` for items with `hasDivider`
-- Optionally wraps with `<FeatureFlags enableV12Overflowmenu>` based on your
-  needs
 
-**Example with wrapping:**
-
-```jsx
-// Before
-<OverflowMenu>
-  <OverflowMenuItem itemText="Option 1" />
-  <OverflowMenuItem itemText="Delete" isDelete />
-</OverflowMenu>
-
-// After
-<FeatureFlags enableV12Overflowmenu>
-  <OverflowMenu>
-    <MenuItem label="Option 1" />
-    <MenuItem label="Delete" kind="danger" />
-  </OverflowMenu>
-</FeatureFlags>
-```
-
-**Example without wrapping (API changes only):**
+**Example:**
 
 ```jsx
 // Before

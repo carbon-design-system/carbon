@@ -286,7 +286,6 @@ class CDSCardActions extends LitElement {
         ? html`
             <cds-overflow-menu
               size="sm"
-              enable-v12-overflowmenu
               autoalign
               menu-alignment="bottom-end"
               label=${overflowMenuLabel}

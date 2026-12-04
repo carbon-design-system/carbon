@@ -279,7 +279,6 @@ export default defineConfig(
       // TODO: Delete these ignores.
       // https://github.com/carbon-design-system/carbon/issues/19012
       'packages/react/src/components/Notification/a11yIconWarningSolid.js',
-      'packages/react/src/components/OverflowMenuV2/index.js',
       'packages/react/src/components/Switch/IconSwitch.js',
     ],
   }

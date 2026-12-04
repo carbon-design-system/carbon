@@ -54,14 +54,6 @@ export interface FeatureFlagsProps {
   enableV12TileRadioIcons?: boolean;
 
   /**
-   * Enable the use of the v12 `OverflowMenu` leveraging the `Menu`
-   * subcomponents.
-   *
-   * Becomes the default behavior in v12.
-   */
-  enableV12Overflowmenu?: boolean;
-
-  /**
    * Enable the new `TreeView` controllable API.
    */
   enableTreeviewControllable?: boolean;
@@ -130,7 +122,6 @@ const PROP_TO_FLAG: Record<string, string> = {
   enableV12Release: 'enable-v12-release',
   enableV12TileDefaultIcons: 'enable-v12-tile-default-icons',
   enableV12TileRadioIcons: 'enable-v12-tile-radio-icons',
-  enableV12Overflowmenu: 'enable-v12-overflowmenu',
   enableTreeviewControllable: 'enable-treeview-controllable',
   enableExperimentalFocusWrapWithoutSentinels:
     'enable-experimental-focus-wrap-without-sentinels',
@@ -153,7 +144,6 @@ export const FeatureFlags = ({
   enableV12Release,
   enableV12TileDefaultIcons,
   enableV12TileRadioIcons,
-  enableV12Overflowmenu,
   enableTreeviewControllable,
   enableExperimentalFocusWrapWithoutSentinels,
   enableFocusWrapWithoutSentinels,
@@ -173,7 +163,6 @@ export const FeatureFlags = ({
       enableV12Release,
       enableV12TileDefaultIcons,
       enableV12TileRadioIcons,
-      enableV12Overflowmenu,
       enableTreeviewControllable,
       enableExperimentalFocusWrapWithoutSentinels,
       enableFocusWrapWithoutSentinels,
@@ -203,7 +192,6 @@ export const FeatureFlags = ({
     enableV12Release,
     enableV12TileDefaultIcons,
     enableV12TileRadioIcons,
-    enableV12Overflowmenu,
     enableTreeviewControllable,
     enableExperimentalFocusWrapWithoutSentinels,
     enableFocusWrapWithoutSentinels,
@@ -237,7 +225,6 @@ FeatureFlags.propTypes = {
   enableV12Release: PropTypes.bool,
   enableV12TileDefaultIcons: PropTypes.bool,
   enableV12TileRadioIcons: PropTypes.bool,
-  enableV12Overflowmenu: PropTypes.bool,
   enableTreeviewControllable: PropTypes.bool,
   enableExperimentalFocusWrapWithoutSentinels: PropTypes.bool,
   enableFocusWrapWithoutSentinels: PropTypes.bool,

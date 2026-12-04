@@ -8,7 +8,6 @@
 import { LitElement, html } from 'lit';
 import { prefix } from '../../globals/settings';
 import styles from './breadcrumb.scss?lit';
-import type CDSOverflowMenuBody from '../overflow-menu/overflow-menu-body';
 /**
  * Breadcrumb item.
  *
@@ -33,14 +32,6 @@ class CDSBreadcrumbItem extends LitElement {
       const size = this.getAttribute('size');
       if (size) {
         (item as HTMLElement).setAttribute('breadcrumb-size', size);
-      }
-
-      const overflowMenuBody = (item as HTMLElement).querySelector(
-        `${prefix}-overflow-menu-body`
-      ) as CDSOverflowMenuBody;
-
-      if (overflowMenuBody) {
-        overflowMenuBody.menuOffset = { top: 10, left: 59 };
       }
     });
   }

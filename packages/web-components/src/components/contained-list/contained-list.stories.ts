@@ -7,7 +7,6 @@
 
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { enabled } from '@carbon/feature-flags';
 import './index';
 import '../button/index';
 import '../search/index';
@@ -422,36 +421,19 @@ const renderUsageOverflowMenu = () => {
     slot: 'icon',
   });
 
-  if (enabled('enable-v12-overflowmenu')) {
-    return html`
-      <cds-overflow-menu
-        slot="action"
-        size="lg"
-        label="List item options"
-        menu-alignment="bottom-end">
-        ${icon}
-        <cds-menu>
-          <cds-menu-item label="View details"></cds-menu-item>
-          <cds-menu-item label="Edit"></cds-menu-item>
-          <cds-menu-item-divider></cds-menu-item-divider>
-          <cds-menu-item kind="danger" label="Remove"></cds-menu-item>
-        </cds-menu>
-      </cds-overflow-menu>
-    `;
-  }
-
   return html`
-    <cds-overflow-menu slot="action" size="lg">
+    <cds-overflow-menu
+      slot="action"
+      size="lg"
+      label="List item options"
+      menu-alignment="bottom-end">
       ${icon}
-      <span slot="tooltip-content">Options</span>
-      <cds-overflow-menu-body flipped>
-        <cds-overflow-menu-item>View details</cds-overflow-menu-item>
-        <cds-overflow-menu-item>Edit</cds-overflow-menu-item>
-        <cds-overflow-menu-item danger>
-          <div class="${prefix}--overflow-menu-item__divider"></div>
-          Remove
-        </cds-overflow-menu-item>
-      </cds-overflow-menu-body>
+      <cds-menu>
+        <cds-menu-item label="View details"></cds-menu-item>
+        <cds-menu-item label="Edit"></cds-menu-item>
+        <cds-menu-item-divider></cds-menu-item-divider>
+        <cds-menu-item kind="danger" label="Remove"></cds-menu-item>
+      </cds-menu>
     </cds-overflow-menu>
   `;
 };

@@ -9,14 +9,13 @@ import React, { act } from 'react';
 import { OverflowMenu } from '.';
 import { OverflowMenu as OverflowMenuWrapper } from '..';
 import { MenuItem } from '../../Menu';
-import { FeatureFlags } from '../../FeatureFlags';
 import { Filter } from '@carbon/icons-react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const prefix = 'cds';
 
-describe('OverflowMenu (enable-v12-overflowmenu)', () => {
+describe('OverflowMenu', () => {
   it('should render closed by default', () => {
     render(
       <OverflowMenu>
@@ -130,34 +129,107 @@ describe('OverflowMenu (enable-v12-overflowmenu)', () => {
     expect(icon).toHaveAttribute('aria-label', 'filter icon');
   });
 
-  // TODO: V12 - Remove this test
-  it('should spread extra props on the button element through the wrapper', () => {
-    render(
-      <FeatureFlags enableV12Overflowmenu>
+  describe('wrapper (public OverflowMenu export)', () => {
+    const items = [
+      <MenuItem key="one" label="one" />,
+      <MenuItem key="two" label="two" />,
+    ];
+
+    it('should spread extra props on the button element', () => {
+      render(
         <OverflowMenuWrapper
           label="Options"
           renderIcon={() => <Filter aria-label="filter icon" />}
           tabIndex={-1}
           tooltipDefaultOpen>
-          <MenuItem label="item" className="test-child">
-            one
-          </MenuItem>
-          <MenuItem label="item" className="test-child">
-            two
-          </MenuItem>
+          {items}
         </OverflowMenuWrapper>
-      </FeatureFlags>
-    );
+      );
 
-    const tooltip = screen.getByRole('tooltip');
-    expect(tooltip).toHaveAttribute('aria-hidden', 'false');
-    expect(tooltip).toHaveTextContent('Options');
+      const tooltip = screen.getByRole('tooltip');
+      expect(tooltip).toHaveAttribute('aria-hidden', 'false');
+      expect(tooltip).toHaveTextContent('Options');
 
-    const button = screen.getByRole('button');
-    expect(button).toHaveAttribute('tabIndex', '-1');
+      const button = screen.getByRole('button');
+      expect(button).toHaveAttribute('tabIndex', '-1');
 
-    const icon = button.querySelector('svg');
-    expect(icon).toHaveAttribute('aria-label', 'filter icon');
+      const icon = button.querySelector('svg');
+      expect(icon).toHaveAttribute('aria-label', 'filter icon');
+    });
+
+    it('should use `iconDescription` as the label', () => {
+      render(
+        <OverflowMenuWrapper iconDescription="Legacy description">
+          {items}
+        </OverflowMenuWrapper>
+      );
+
+      expect(screen.getByRole('button')).toHaveAccessibleName(
+        'Legacy description'
+      );
+    });
+
+    it('should use `aria-label` as the label', () => {
+      render(
+        <OverflowMenuWrapper aria-label="Aria label">
+          {items}
+        </OverflowMenuWrapper>
+      );
+
+      expect(screen.getByRole('button')).toHaveAccessibleName('Aria label');
+    });
+
+    it('should prefer `label` over `iconDescription`', () => {
+      render(
+        <OverflowMenuWrapper label="Label" iconDescription="Legacy description">
+          {items}
+        </OverflowMenuWrapper>
+      );
+
+      expect(screen.getByRole('button')).toHaveAccessibleName('Label');
+    });
+
+    it('should map `flipped` and `direction` onto `menuAlignment`', async () => {
+      const { rerender } = render(
+        <OverflowMenuWrapper label="Options" flipped direction="top">
+          {items}
+        </OverflowMenuWrapper>
+      );
+
+      await userEvent.click(screen.getByRole('button'));
+      expect(screen.getByRole('menu').className).toContain(
+        `${prefix}--overflow-menu__top-end`
+      );
+
+      rerender(
+        <OverflowMenuWrapper label="Options" menuAlignment="bottom-end">
+          {items}
+        </OverflowMenuWrapper>
+      );
+      expect(screen.getByRole('menu').className).toContain(
+        `${prefix}--overflow-menu__bottom-end`
+      );
+    });
+
+    it('should not forward props that have no `Menu`-based equivalent to the DOM', () => {
+      const { container } = render(
+        <OverflowMenuWrapper
+          label="Options"
+          focusTrap
+          iconClass="icon"
+          light
+          menuOptionsClass="menu-options"
+          selectorPrimaryFocus=".foo">
+          {items}
+        </OverflowMenuWrapper>
+      );
+
+      const root = container.firstChild;
+      expect(root).not.toHaveAttribute('focustrap');
+      expect(root).not.toHaveAttribute('light');
+      expect(root).not.toHaveAttribute('menuoptionsclass');
+      expect(root).not.toHaveAttribute('selectorprimaryfocus');
+    });
   });
 
   it('should apply disabled styling classes', () => {

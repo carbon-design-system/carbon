@@ -10,9 +10,8 @@ import '@testing-library/jest-dom/jest-globals';
 import { render, screen } from '@testing-library/react';
 import React, { type RefCallback } from 'react';
 import { BreadcrumbItem } from '../../Breadcrumb';
-import { FeatureFlags } from '../../FeatureFlags';
+import { MenuItem } from '../../Menu';
 import OverflowMenu from '../../OverflowMenu';
-import OverflowMenuItem from '../../OverflowMenuItem';
 
 const prefix = 'cds';
 
@@ -46,20 +45,17 @@ describe('BreadcrumbItem', () => {
 
   it('should render overflow menu children with breadcrumb menu props', () => {
     render(
-      // v12 OverflowMenu does not accept `menuOffset`. BreadcrumbItem still
-      // passes it, and the v12 menu forwards that prop onto a DOM node.
-      <FeatureFlags enableV12Release={false}>
-        <BreadcrumbItem>
-          <OverflowMenu aria-label="Overflow menu in breadcrumb">
-            <OverflowMenuItem itemText="Breadcrumb 3" />
-          </OverflowMenu>
-        </BreadcrumbItem>
-      </FeatureFlags>
+      <BreadcrumbItem>
+        <OverflowMenu aria-label="Overflow menu in breadcrumb">
+          <MenuItem label="Breadcrumb 3" />
+        </OverflowMenu>
+      </BreadcrumbItem>
     );
 
-    const trigger = screen.getByRole('button', { name: 'Options' });
+    const trigger = screen.getByRole('button', {
+      name: 'Overflow menu in breadcrumb',
+    });
 
-    expect(trigger).toHaveClass(`${prefix}--overflow-menu`);
     expect(
       trigger.querySelector(`.${prefix}--overflow-menu__icon`)
     ).toBeTruthy();

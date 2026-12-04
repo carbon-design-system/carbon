@@ -7,11 +7,7 @@
 
 import PropTypes from 'prop-types';
 import React, { forwardRef, type Ref } from 'react';
-import { useFeatureFlag } from '../FeatureFlags';
 import { MenuItem, type MenuItemProps } from '../Menu';
-import OverflowMenuItem, {
-  type OverflowMenuItemProps,
-} from '../OverflowMenuItem/OverflowMenuItem';
 
 export interface TableToolbarActionProps
   extends Omit<React.HTMLAttributes<HTMLElement>, 'onClick'> {
@@ -40,32 +36,17 @@ const frFn = forwardRef<HTMLElement, TableToolbarActionProps>;
 
 const TableToolbarAction = frFn((props, ref) => {
   const { children, onClick, ...rest } = props;
-  const enableV12OverflowMenu = useFeatureFlag('enable-v12-overflowmenu');
-
-  if (enableV12OverflowMenu) {
-    const label =
-      typeof children === 'string'
-        ? children
-        : React.Children.toArray(children).join('');
-
-    return (
-      <MenuItem
-        ref={ref as Ref<HTMLLIElement>}
-        label={label}
-        onClick={onClick as MenuItemProps['onClick']}
-        {...(rest as Omit<MenuItemProps, 'label'>)}
-      />
-    );
-  }
-
-  const overflowMenuItemProps = rest as OverflowMenuItemProps;
+  const label =
+    typeof children === 'string'
+      ? children
+      : React.Children.toArray(children).join('');
 
   return (
-    <OverflowMenuItem
-      ref={ref as Ref<HTMLElement>}
-      itemText={children}
-      onClick={onClick as React.MouseEventHandler<HTMLDivElement>}
-      {...overflowMenuItemProps}
+    <MenuItem
+      ref={ref as Ref<HTMLLIElement>}
+      label={label}
+      onClick={onClick as MenuItemProps['onClick']}
+      {...(rest as Omit<MenuItemProps, 'label'>)}
     />
   );
 });

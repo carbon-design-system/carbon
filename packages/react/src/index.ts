@@ -264,10 +264,6 @@ export {
   LayoutDirection as preview_LayoutDirection,
   useLayoutDirection as preview_useLayoutDirection,
 } from './components/LayoutDirection';
-export {
-  OverflowMenuV2 as unstable_OverflowMenuV2,
-  OverflowMenuV2 as preview_OverflowMenuV2,
-} from './components/OverflowMenuV2';
 export * from './components/Popover';
 export * from './components/ProgressBar';
 export { AILabel, AILabelContent, AILabelActions } from './components/AILabel';

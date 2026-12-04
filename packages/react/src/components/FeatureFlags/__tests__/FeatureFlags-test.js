@@ -81,20 +81,20 @@ describe('FeatureFlags', () => {
 
     function TestComponent() {
       const featureFlags = useFeatureFlags();
-      const enableV12Overflowmenu = useFeatureFlag('enable-v12-overflowmenu');
+      const enableV12Autoalign = useFeatureFlag('enable-v12-autoalign');
       const enableTreeviewControllable = useFeatureFlag(
         'enable-treeview-controllable'
       );
 
       checkFlags({
-        enableV12Overflowmenu: featureFlags.enabled('enable-v12-overflowmenu'),
+        enableV12Autoalign: featureFlags.enabled('enable-v12-autoalign'),
         enableTreeviewControllable: featureFlags.enabled(
           'enable-treeview-controllable'
         ),
       });
 
       checkFlag({
-        enableV12Overflowmenu,
+        enableV12Autoalign,
         enableTreeviewControllable,
       });
 
@@ -102,17 +102,17 @@ describe('FeatureFlags', () => {
     }
 
     render(
-      <FeatureFlags enableV12Overflowmenu>
+      <FeatureFlags enableV12Autoalign>
         <TestComponent />
       </FeatureFlags>
     );
 
     expect(checkFlags).toHaveBeenLastCalledWith({
-      enableV12Overflowmenu: true,
+      enableV12Autoalign: true,
       enableTreeviewControllable: false,
     });
     expect(checkFlag).toHaveBeenLastCalledWith({
-      enableV12Overflowmenu: true,
+      enableV12Autoalign: true,
       enableTreeviewControllable: false,
     });
   });
@@ -124,14 +124,14 @@ describe('FeatureFlags', () => {
     function TestComponent() {
       const featureFlags = useFeatureFlags();
       const enableV12Release = useFeatureFlag('enable-v12-release');
-      const enableV12Overflowmenu = useFeatureFlag('enable-v12-overflowmenu');
+      const enableV12Autoalign = useFeatureFlag('enable-v12-autoalign');
       const enableTreeviewControllable = useFeatureFlag(
         'enable-treeview-controllable'
       );
 
       checkFlags({
         enableV12Release: featureFlags.enabled('enable-v12-release'),
-        enableV12Overflowmenu: featureFlags.enabled('enable-v12-overflowmenu'),
+        enableV12Autoalign: featureFlags.enabled('enable-v12-autoalign'),
         enableTreeviewControllable: featureFlags.enabled(
           'enable-treeview-controllable'
         ),
@@ -139,7 +139,7 @@ describe('FeatureFlags', () => {
 
       checkFlag({
         enableV12Release,
-        enableV12Overflowmenu,
+        enableV12Autoalign,
         enableTreeviewControllable,
       });
 
@@ -154,12 +154,12 @@ describe('FeatureFlags', () => {
 
     expect(checkFlags).toHaveBeenLastCalledWith({
       enableV12Release: true,
-      enableV12Overflowmenu: true,
+      enableV12Autoalign: true,
       enableTreeviewControllable: false,
     });
     expect(checkFlag).toHaveBeenLastCalledWith({
       enableV12Release: true,
-      enableV12Overflowmenu: true,
+      enableV12Autoalign: true,
       enableTreeviewControllable: false,
     });
   });
@@ -168,16 +168,16 @@ describe('FeatureFlags', () => {
     const checkFlag = jest.fn();
 
     function TestComponent() {
-      const enableV12Overflowmenu = useFeatureFlag('enable-v12-overflowmenu');
+      const enableV12Autoalign = useFeatureFlag('enable-v12-autoalign');
 
-      checkFlag(enableV12Overflowmenu);
+      checkFlag(enableV12Autoalign);
 
       return null;
     }
 
     render(
       <FeatureFlags enableV12Release>
-        <FeatureFlags enableV12Overflowmenu={false}>
+        <FeatureFlags enableV12Autoalign={false}>
           <TestComponent />
         </FeatureFlags>
       </FeatureFlags>
@@ -190,9 +190,9 @@ describe('FeatureFlags', () => {
     const checkFlag = jest.fn();
 
     function TestComponent() {
-      const enableV12Overflowmenu = useFeatureFlag('enable-v12-overflowmenu');
+      const enableV12Autoalign = useFeatureFlag('enable-v12-autoalign');
 
-      checkFlag(enableV12Overflowmenu);
+      checkFlag(enableV12Autoalign);
 
       return null;
     }
@@ -214,20 +214,20 @@ describe('FeatureFlags', () => {
 
     function TestComponent() {
       const featureFlags = useFeatureFlags();
-      const enableV12Overflowmenu = useFeatureFlag('enable-v12-overflowmenu');
+      const enableV12Autoalign = useFeatureFlag('enable-v12-autoalign');
       const enableTreeviewControllable = useFeatureFlag(
         'enable-treeview-controllable'
       );
 
       checkFlags({
-        enableV12Overflowmenu: featureFlags.enabled('enable-v12-overflowmenu'),
+        enableV12Autoalign: featureFlags.enabled('enable-v12-autoalign'),
         enableTreeviewControllable: featureFlags.enabled(
           'enable-treeview-controllable'
         ),
       });
 
       checkFlag({
-        enableV12Overflowmenu,
+        enableV12Autoalign,
         enableTreeviewControllable,
       });
 
@@ -235,17 +235,17 @@ describe('FeatureFlags', () => {
     }
 
     const { rerender } = render(
-      <FeatureFlags enableV12Overflowmenu>
+      <FeatureFlags enableV12Autoalign>
         <TestComponent />
       </FeatureFlags>
     );
 
     expect(checkFlags).toHaveBeenLastCalledWith({
-      enableV12Overflowmenu: true,
+      enableV12Autoalign: true,
       enableTreeviewControllable: false,
     });
     expect(checkFlag).toHaveBeenLastCalledWith({
-      enableV12Overflowmenu: true,
+      enableV12Autoalign: true,
       enableTreeviewControllable: false,
     });
 
@@ -256,11 +256,11 @@ describe('FeatureFlags', () => {
     );
 
     expect(checkFlags).toHaveBeenLastCalledWith({
-      enableV12Overflowmenu: true,
+      enableV12Autoalign: true,
       enableTreeviewControllable: true,
     });
     expect(checkFlag).toHaveBeenLastCalledWith({
-      enableV12Overflowmenu: true,
+      enableV12Autoalign: true,
       enableTreeviewControllable: true,
     });
   });
@@ -269,12 +269,12 @@ describe('FeatureFlags', () => {
     const checkFlag = jest.fn();
 
     function TestComponent() {
-      const enableV12Overflowmenu = useFeatureFlag('enable-v12-overflowmenu');
+      const enableV12Autoalign = useFeatureFlag('enable-v12-autoalign');
       const enableTreeviewControllable = useFeatureFlag(
         'enable-treeview-controllable'
       );
 
-      checkFlag({ enableV12Overflowmenu, enableTreeviewControllable });
+      checkFlag({ enableV12Autoalign, enableTreeviewControllable });
 
       return null;
     }
@@ -286,22 +286,22 @@ describe('FeatureFlags', () => {
     );
 
     expect(checkFlag).toHaveBeenLastCalledWith({
-      enableV12Overflowmenu: true,
+      enableV12Autoalign: true,
       enableTreeviewControllable: true,
     });
 
-    // Inner scope adds enableV12Overflowmenu but does not specify
+    // Inner scope adds enableV12Autoalign but does not specify
     // enableTreeviewControllable, so the parent's true value is inherited.
     render(
       <FeatureFlags enableTreeviewControllable>
-        <FeatureFlags enableV12Overflowmenu>
+        <FeatureFlags enableV12Autoalign>
           <TestComponent />
         </FeatureFlags>
       </FeatureFlags>
     );
 
     expect(checkFlag).toHaveBeenLastCalledWith({
-      enableV12Overflowmenu: true,
+      enableV12Autoalign: true,
       enableTreeviewControllable: true,
     });
 
@@ -310,10 +310,10 @@ describe('FeatureFlags', () => {
     // enables every v12 flag regardless of what a scope sets.
     render(
       <FeatureFlags enableV12Release={false} enableTreeviewControllable>
-        <FeatureFlags enableV12Overflowmenu>
+        <FeatureFlags enableV12Autoalign>
           <FeatureFlags
             enableTreeviewControllable={false}
-            enableV12Overflowmenu={false}>
+            enableV12Autoalign={false}>
             <TestComponent />
           </FeatureFlags>
         </FeatureFlags>
@@ -321,7 +321,7 @@ describe('FeatureFlags', () => {
     );
 
     expect(checkFlag).toHaveBeenLastCalledWith({
-      enableV12Overflowmenu: false,
+      enableV12Autoalign: false,
       enableTreeviewControllable: false,
     });
   });
@@ -406,20 +406,20 @@ describe('FeatureFlags', () => {
 
     function TestComponent() {
       const featureFlags = useFeatureFlags();
-      const enableV12Overflowmenu = useFeatureFlag('enable-v12-overflowmenu');
+      const enableV12Autoalign = useFeatureFlag('enable-v12-autoalign');
       const enableExperimentalFocusWrapWithoutSentinels = useFeatureFlag(
         'enable-experimental-focus-wrap-without-sentinels'
       );
 
       checkFlags({
-        enableV12Overflowmenu: featureFlags.enabled('enable-v12-overflowmenu'),
+        enableV12Autoalign: featureFlags.enabled('enable-v12-autoalign'),
         enableExperimentalFocusWrapWithoutSentinels: featureFlags.enabled(
           'enable-experimental-focus-wrap-without-sentinels'
         ),
       });
 
       checkFlag({
-        enableV12Overflowmenu,
+        enableV12Autoalign,
         enableExperimentalFocusWrapWithoutSentinels,
       });
 
@@ -433,11 +433,11 @@ describe('FeatureFlags', () => {
     );
 
     expect(checkFlags).toHaveBeenLastCalledWith({
-      enableV12Overflowmenu: true,
+      enableV12Autoalign: true,
       enableExperimentalFocusWrapWithoutSentinels: true,
     });
     expect(checkFlag).toHaveBeenLastCalledWith({
-      enableV12Overflowmenu: true,
+      enableV12Autoalign: true,
       enableExperimentalFocusWrapWithoutSentinels: true,
     });
   });
@@ -448,20 +448,20 @@ describe('FeatureFlags', () => {
 
     function TestComponent() {
       const featureFlags = useFeatureFlags();
-      const enableV12Overflowmenu = useFeatureFlag('enable-v12-overflowmenu');
+      const enableV12Autoalign = useFeatureFlag('enable-v12-autoalign');
       const enableTreeviewControllable = useFeatureFlag(
         'enable-treeview-controllable'
       );
 
       checkFlags({
-        enableV12Overflowmenu: featureFlags.enabled('enable-v12-overflowmenu'),
+        enableV12Autoalign: featureFlags.enabled('enable-v12-autoalign'),
         enableTreeviewControllable: featureFlags.enabled(
           'enable-treeview-controllable'
         ),
       });
 
       checkFlag({
-        enableV12Overflowmenu,
+        enableV12Autoalign,
         enableTreeviewControllable,
       });
 
@@ -469,17 +469,17 @@ describe('FeatureFlags', () => {
     }
 
     render(
-      <FeatureFlags enableV12Overflowmenu enableTreeviewControllable={false}>
+      <FeatureFlags enableV12Autoalign enableTreeviewControllable={false}>
         <TestComponent />
       </FeatureFlags>
     );
 
     expect(checkFlags).toHaveBeenLastCalledWith({
-      enableV12Overflowmenu: true,
+      enableV12Autoalign: true,
       enableTreeviewControllable: false,
     });
     expect(checkFlag).toHaveBeenLastCalledWith({
-      enableV12Overflowmenu: true,
+      enableV12Autoalign: true,
       enableTreeviewControllable: false,
     });
   });
@@ -640,58 +640,6 @@ describe('FeatureFlags', () => {
       });
       expect(checkFlag).toHaveBeenLastCalledWith({
         enableV12TileRadioIcons: true,
-      });
-    });
-
-    it('enable-v12-overflowmenu - enableV12Overflowmenu', () => {
-      const checkFlags = jest.fn();
-      const checkFlag = jest.fn();
-
-      function TestComponent() {
-        const featureFlags = useFeatureFlags();
-        const enableV12Overflowmenu = useFeatureFlag('enable-v12-overflowmenu');
-
-        checkFlags({
-          enableV12Overflowmenu: featureFlags.enabled(
-            'enable-v12-overflowmenu'
-          ),
-        });
-
-        checkFlag({
-          enableV12Overflowmenu,
-        });
-
-        return null;
-      }
-
-      // Render the default
-      const { rerender } = render(
-        <FeatureFlags>
-          <TestComponent />
-        </FeatureFlags>
-      );
-
-      // Ensure the default value is as defined and as expected
-      expect(checkFlags).toHaveBeenLastCalledWith({
-        enableV12Overflowmenu: true,
-      });
-      expect(checkFlag).toHaveBeenLastCalledWith({
-        enableV12Overflowmenu: true,
-      });
-
-      // Enable the flag
-      rerender(
-        <FeatureFlags enableV12Overflowmenu>
-          <TestComponent />
-        </FeatureFlags>
-      );
-
-      // Ensure that when enabled, this flag does not error
-      expect(checkFlags).toHaveBeenLastCalledWith({
-        enableV12Overflowmenu: true,
-      });
-      expect(checkFlag).toHaveBeenLastCalledWith({
-        enableV12Overflowmenu: true,
       });
     });
 

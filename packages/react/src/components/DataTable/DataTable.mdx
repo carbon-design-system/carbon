@@ -383,10 +383,10 @@ cell.
         <TableCell {...getCellProps({ cell })}>{cell.value}</TableCell>
       ))}
       <TableCell className="cds--table-column-menu">
-        <OverflowMenu size="sm" flipped>
-          <OverflowMenuItem>Action 1</OverflowMenuItem>
-          <OverflowMenuItem>Action 2</OverflowMenuItem>
-          <OverflowMenuItem>Action 3</OverflowMenuItem>
+        <OverflowMenu size="sm" label="Actions" menuAlignment="bottom-end">
+          <MenuItem label="Action 1" />
+          <MenuItem label="Action 2" />
+          <MenuItem label="Action 3" />
         </OverflowMenu>
       </TableCell>
     </TableRow>

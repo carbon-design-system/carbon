@@ -22,9 +22,7 @@ import { WithLayer } from '../../../.storybook/templates/WithLayer';
 import Button from '../Button';
 import Search from '../Search';
 import OverflowMenu from '../OverflowMenu';
-import OverflowMenuItem from '../OverflowMenuItem';
 import { MenuItem, MenuItemDivider } from '../Menu';
-import { useFeatureFlag } from '../FeatureFlags';
 import Tag from '../Tag';
 
 import mdx from './ContainedList.mdx';
@@ -364,18 +362,11 @@ _WithLayer.parameters = sharedParameters;
 
 export const UsageExamples = (args) => {
   const prefix = 'cds';
-  const enableV12OverflowMenu = useFeatureFlag('enable-v12-overflowmenu');
-  const overflowMenuProps = enableV12OverflowMenu
-    ? {
-        label: 'List item options',
-        menuAlignment: 'bottom-end',
-        size: 'lg',
-      }
-    : {
-        flipped: true,
-        size: 'lg',
-        ariaLabel: 'List item options',
-      };
+  const overflowMenuProps = {
+    label: 'List item options',
+    menuAlignment: 'bottom-end',
+    size: 'lg',
+  };
 
   return (
     <>
@@ -394,26 +385,12 @@ export const UsageExamples = (args) => {
             key={i}
             action={
               <OverflowMenu {...overflowMenuProps}>
-                {enableV12OverflowMenu
-                  ? [
-                      <MenuItem key="view-details" label="View details" />,
-                      <MenuItem key="edit" label="Edit" />,
-                      <MenuItemDivider key="divider" />,
-                      <MenuItem key="remove" kind="danger" label="Remove" />,
-                    ]
-                  : [
-                      <OverflowMenuItem
-                        key="view-details"
-                        itemText="View details"
-                      />,
-                      <OverflowMenuItem key="edit" itemText="Edit" />,
-                      <OverflowMenuItem
-                        key="remove"
-                        itemText="Remove"
-                        isDelete
-                        hasDivider
-                      />,
-                    ]}
+                {[
+                  <MenuItem key="view-details" label="View details" />,
+                  <MenuItem key="edit" label="Edit" />,
+                  <MenuItemDivider key="divider" />,
+                  <MenuItem key="remove" kind="danger" label="Remove" />,
+                ]}
               </OverflowMenu>
             }>
             List item

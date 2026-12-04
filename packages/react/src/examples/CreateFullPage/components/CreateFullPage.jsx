@@ -17,7 +17,7 @@ import {
   ModalHeader,
   BreadcrumbItem,
   OverflowMenu,
-  OverflowMenuItem,
+  MenuItem,
 } from '@carbon/react';
 import {
   StepProvider,
@@ -186,14 +186,14 @@ const CreateFullPageContent = ({
               renderOverflowBreadcrumb={(hiddenItems) => (
                 <BreadcrumbItem data-floating-menu-container>
                   <OverflowMenu
-                    align="bottom"
+                    tooltipAlignment="bottom"
                     aria-label={
                       breadcrumbsOverflowAriaLabel ||
                       'Open and close additional breadcrumb item list.'
                     }
                   >
                     {hiddenItems.map((el, index) => (
-                      <OverflowMenuItem key={index} itemText={el.innerText} />
+                      <MenuItem key={index} label={el.innerText} />
                     ))}
                   </OverflowMenu>
                 </BreadcrumbItem>

@@ -32,7 +32,7 @@ import {
   TabPanels,
   TabPanel,
   OverflowMenu,
-  OverflowMenuItem,
+  MenuItem,
   OperationalTag,
   HeaderContainer,
   Header,
@@ -158,13 +158,10 @@ export const Default = (args) => {
               renderOverflowBreadcrumb={(hiddenItems) => (
                 <BreadcrumbItem data-floating-menu-container>
                   <OverflowMenu
-                    align="bottom"
+                    tooltipAlignment="bottom"
                     aria-label="Overflow menu in a breadcrumb">
                     {hiddenItems.map((el) => (
-                      <OverflowMenuItem
-                        key={el.innerText}
-                        itemText={el.innerText}
-                      />
+                      <MenuItem key={el.innerText} label={el.innerText} />
                     ))}
                   </OverflowMenu>
                 </BreadcrumbItem>
@@ -304,13 +301,10 @@ export const ContentWithIcon = (args) => (
           renderOverflowBreadcrumb={(hiddenItems) => (
             <BreadcrumbItem data-floating-menu-container>
               <OverflowMenu
-                align="bottom"
+                tooltipAlignment="bottom"
                 aria-label="Overflow menu in a breadcrumb">
                 {hiddenItems.map((el) => (
-                  <OverflowMenuItem
-                    key={el.innerText}
-                    itemText={el.innerText}
-                  />
+                  <MenuItem key={el.innerText} label={el.innerText} />
                 ))}
               </OverflowMenu>
             </BreadcrumbItem>
@@ -345,13 +339,10 @@ export const ContentWithContextualActions = (args) => (
           renderOverflowBreadcrumb={(hiddenItems) => (
             <BreadcrumbItem data-floating-menu-container>
               <OverflowMenu
-                align="bottom"
+                tooltipAlignment="bottom"
                 aria-label="Overflow menu in a breadcrumb">
                 {hiddenItems.map((el) => (
-                  <OverflowMenuItem
-                    key={el.innerText}
-                    itemText={el.innerText}
-                  />
+                  <MenuItem key={el.innerText} label={el.innerText} />
                 ))}
               </OverflowMenu>
             </BreadcrumbItem>
@@ -395,13 +386,10 @@ export const ContentWithHeroImage = (args) => (
               renderOverflowBreadcrumb={(hiddenItems) => (
                 <BreadcrumbItem data-floating-menu-container>
                   <OverflowMenu
-                    align="bottom"
+                    tooltipAlignment="bottom"
                     aria-label="Overflow menu in a breadcrumb">
                     {hiddenItems.map((el) => (
-                      <OverflowMenuItem
-                        key={el.innerText}
-                        itemText={el.innerText}
-                      />
+                      <MenuItem key={el.innerText} label={el.innerText} />
                     ))}
                   </OverflowMenu>
                 </BreadcrumbItem>
@@ -455,13 +443,10 @@ export const ContentWithContextualActionsAndPageActions = (args) => (
           renderOverflowBreadcrumb={(hiddenItems) => (
             <BreadcrumbItem data-floating-menu-container>
               <OverflowMenu
-                align="bottom"
+                tooltipAlignment="bottom"
                 aria-label="Overflow menu in a breadcrumb">
                 {hiddenItems.map((el) => (
-                  <OverflowMenuItem
-                    key={el.innerText}
-                    itemText={el.innerText}
-                  />
+                  <MenuItem key={el.innerText} label={el.innerText} />
                 ))}
               </OverflowMenu>
             </BreadcrumbItem>
@@ -554,13 +539,10 @@ export const TabBarWithTabsAndTags = (args) => (
               renderOverflowBreadcrumb={(hiddenItems) => (
                 <BreadcrumbItem data-floating-menu-container>
                   <OverflowMenu
-                    align="bottom"
+                    tooltipAlignment="bottom"
                     aria-label="Overflow menu in a breadcrumb">
                     {hiddenItems.map((el) => (
-                      <OverflowMenuItem
-                        key={el.innerText}
-                        itemText={el.innerText}
-                      />
+                      <MenuItem key={el.innerText} label={el.innerText} />
                     ))}
                   </OverflowMenu>
                 </BreadcrumbItem>
@@ -695,13 +677,10 @@ export const Compact = (args) => (
             renderOverflowBreadcrumb={(hiddenItems) => (
               <BreadcrumbItem data-floating-menu-container>
                 <OverflowMenu
-                  align="bottom"
+                  tooltipAlignment="bottom"
                   aria-label="Overflow menu in a breadcrumb">
                   {hiddenItems.map((el) => (
-                    <OverflowMenuItem
-                      key={el.innerText}
-                      itemText={el.innerText}
-                    />
+                    <MenuItem key={el.innerText} label={el.innerText} />
                   ))}
                 </OverflowMenu>
               </BreadcrumbItem>
@@ -835,13 +814,10 @@ export const CustomRenderWithCallbacks = (args) => {
               renderOverflowBreadcrumb={(hiddenItems) => (
                 <BreadcrumbItem data-floating-menu-container>
                   <OverflowMenu
-                    align="bottom"
+                    tooltipAlignment="bottom"
                     aria-label="Overflow menu in a breadcrumb">
                     {hiddenItems.map((el) => (
-                      <OverflowMenuItem
-                        key={el.innerText}
-                        itemText={el.innerText}
-                      />
+                      <MenuItem key={el.innerText} label={el.innerText} />
                     ))}
                   </OverflowMenu>
                 </BreadcrumbItem>
@@ -975,13 +951,10 @@ export const WithDisabledStickyTabBar = (args) => {
             renderOverflowBreadcrumb={(hiddenItems) => (
               <BreadcrumbItem data-floating-menu-container>
                 <OverflowMenu
-                  align="bottom"
+                  tooltipAlignment="bottom"
                   aria-label="Overflow menu in a breadcrumb">
                   {hiddenItems.map((el) => (
-                    <OverflowMenuItem
-                      key={el.innerText}
-                      itemText={el.innerText}
-                    />
+                    <MenuItem key={el.innerText} label={el.innerText} />
                   ))}
                 </OverflowMenu>
               </BreadcrumbItem>
