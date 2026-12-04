@@ -170,9 +170,9 @@ internals have to be registered there too.
 
 ## Prefixed build
 
-`create-prefixed-build` outputs a copy of the entire package with every `cds-*`
-element renamed, composites included, rewriting the JavaScript and the Sass
-together:
+`create-prefixed-build` outputs a copy of the package's `es/` build with every
+`cds-*` element renamed, composites included. The components' compiled styles
+are rewritten with it, so `:host(cds-button)` becomes `:host(foo-button)`:
 
 ```sh
 npx -p @carbon/web-components create-prefixed-build --prefix foo --out ./vendor/carbon-foo
@@ -190,6 +190,13 @@ direct replacement for `es-custom`, without the fixed `cds-custom-` name. The
 rename happens at build time, so there is no polyfill, no runtime cost, and no
 load-order constraint. Use this over a custom tag name as soon as composites are
 involved.
+
+Your app generates and owns the copy, so regenerate it on every upgrade. Declare
+Carbon's runtime dependencies in your project. Code that imports
+`@carbon/web-components` directly, including libraries built on Carbon, still
+gets the original `cds-*` elements. See
+[Using a prefixed build in your app](https://github.com/carbon-design-system/carbon/blob/main/docs/guides/cwc-v3-migration.md#using-a-prefixed-build-in-your-app)
+in the v3 migration guide.
 
 ## Feedback
 
