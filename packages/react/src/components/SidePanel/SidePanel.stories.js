@@ -324,12 +324,10 @@ export default {
     actions: {
       control: { type: 'select' },
       options: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
-      mapping: actionSets,
     },
     actionToolbarButtons: {
       control: { type: 'select' },
       options: [0, 1, 2, 3],
-      mapping: toolbarActions,
     },
     aiLabel: {
       control: { type: 'boolean' },
