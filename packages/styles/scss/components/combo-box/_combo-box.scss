@@ -113,4 +113,10 @@
     .#{$prefix}--text-input {
     border-block-end: 1px solid transparent;
   }
+
+  @if enabled('enable-v12-release') {
+    @include list-box.trailing-controls(
+      '.#{$prefix}--list-box.#{$prefix}--combo-box:not(.#{$prefix}--dropdown, .#{$prefix}--multi-select, .#{$prefix}--list-box__wrapper--fluid *)'
+    );
+  }
 }
