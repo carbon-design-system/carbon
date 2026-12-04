@@ -8,7 +8,7 @@
 import { expect, fixture, html } from '@open-wc/testing';
 import '@carbon/web-components/es/components/layer/index.js';
 
-describe('cds-layer', function () {
+describe('cds-layer', () => {
   const basicLayer = html`<cds-layer>
     <div class="test-content">Test content</div>
   </cds-layer>`;

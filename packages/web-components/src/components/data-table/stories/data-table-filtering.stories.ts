@@ -9,7 +9,6 @@ import { html } from 'lit';
 import { enabled } from '@carbon/feature-flags';
 import { prefix } from '../../../globals/settings';
 import { TABLE_SIZE } from '../table';
-// @ts-ignore
 import Settings16 from '@carbon/icons/es/settings/16.js';
 import '../index';
 import '../../overflow-menu/';

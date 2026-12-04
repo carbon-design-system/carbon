@@ -8,7 +8,7 @@ import { expect, fixture, html, oneEvent } from '@open-wc/testing';
 import '@carbon/web-components/es/components/tile/index.js';
 import '@carbon/web-components/es/components/feature-flags/index.js';
 
-describe('cds-tile', function () {
+describe('cds-tile', () => {
   const tile = html`<cds-tile>Default tile</cds-tile>`;
 
   it('should render', async () => {

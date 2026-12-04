@@ -31,6 +31,7 @@ import {
 } from '../PageHeader';
 import { PageHeaderBreadcrumbPageActions } from '../PageHeaderBreadcrumbPageActions';
 import { blockClass, scrollableAncestor, getHeaderOffset } from '../utils';
+import * as contextModule from '../context';
 import type { PageHeaderObserverState } from '../context';
 import { breakpoints } from '@carbon/layout';
 import {
@@ -874,7 +875,7 @@ describe('PageHeader', () => {
               />
               <img
                 src="https://picsum.photos/200/100"
-                alt="a default image"
+                alt="Default"
                 style={{ maxWidth: '100%', height: 'auto' }}
               />
             </picture>
@@ -902,7 +903,7 @@ describe('PageHeader', () => {
               />
               <img
                 src="https://picsum.photos/200/100"
-                alt="a default image"
+                alt="Default"
                 style={{ maxWidth: '100%', height: 'auto' }}
               />
             </picture>
@@ -2308,11 +2309,9 @@ describe('PageHeader', () => {
     it('throws a descriptive error when called outside a PageHeader.Root provider', () => {
       // Patch useContext for one call so it returns undefined, simulating
       // a component tree that has no PageHeaderContext.Provider ancestor.
-      const React_ = require('react');
-      const contextModule = require('../context');
-      const origUseContext = React_.useContext;
+      const origUseContext = React.useContext;
 
-      jest.spyOn(React_, 'useContext').mockImplementationOnce((ctx) => {
+      jest.spyOn(React, 'useContext').mockImplementationOnce((ctx) => {
         if (ctx === contextModule.PageHeaderContext) return undefined;
         return origUseContext(ctx);
       });

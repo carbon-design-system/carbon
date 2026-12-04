@@ -39,7 +39,7 @@ describe('Tag', () => {
     it('should support onClose event', async () => {
       const onClick = jest.fn();
 
-      const { container } = render(
+      render(
         <DismissibleTag
           type="red"
           title="Close tag"
@@ -196,7 +196,7 @@ describe('Tag', () => {
     it('should accept other props such as onClick', async () => {
       const onClick = jest.fn();
 
-      const { container } = render(
+      render(
         <OperationalTag
           type="red"
           className="some-class"

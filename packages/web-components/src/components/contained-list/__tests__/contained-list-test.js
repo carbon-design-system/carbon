@@ -12,7 +12,7 @@ import '@carbon/web-components/es/components/search/index.js';
 
 const prefix = 'cds';
 
-describe('cds-contained-list', function () {
+describe('cds-contained-list', () => {
   const basicContainedList = html`
     <cds-contained-list label="Heading">
       <cds-contained-list-item>List item</cds-contained-list-item>
@@ -163,7 +163,7 @@ describe('cds-contained-list', function () {
   });
 });
 
-describe('cds-contained-list-item', function () {
+describe('cds-contained-list-item', () => {
   const basicItem = html`
     <cds-contained-list label="Heading">
       <cds-contained-list-item>List item content</cds-contained-list-item>
@@ -472,7 +472,7 @@ describe('cds-contained-list-item', function () {
   });
 });
 
-describe('cds-contained-list-description', function () {
+describe('cds-contained-list-description', () => {
   it('should render with correct styles', async () => {
     const el = await fixture(html`
       <cds-contained-list label="Heading">

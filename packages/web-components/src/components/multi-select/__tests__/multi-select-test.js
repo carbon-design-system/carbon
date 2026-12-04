@@ -9,23 +9,7 @@ import { expect, fixture, html, oneEvent } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
 import '@carbon/web-components/es/components/multi-select/index.js';
 
-const generateItems = (count, itemGenerator) => {
-  return Array.from({ length: count }, (_, i) => itemGenerator(i));
-};
-
-const generateGenericItem = (index) => ({
-  value: `item-${index}`,
-  label: `Item ${index}`,
-  text: `Item ${index}`,
-});
-
-describe('cds-multi-select', function () {
-  let mockItems;
-
-  beforeEach(() => {
-    mockItems = generateItems(5, generateGenericItem);
-  });
-
+describe('cds-multi-select', () => {
   const multiSelect = html`
     <cds-multi-select label="Test label">
       <cds-multi-select-item value="item-0">Item 0</cds-multi-select-item>
@@ -2023,7 +2007,7 @@ describe('cds-multi-select', function () {
       expect(selectAllItem.hasAttribute('indeterminate')).to.be.true;
     });
 
-    describe('Default sorting behavior', function () {
+    describe('Default sorting behavior', () => {
       it('should sort items by default on render', async () => {
         const el = await fixture(html`
           <cds-multi-select open>

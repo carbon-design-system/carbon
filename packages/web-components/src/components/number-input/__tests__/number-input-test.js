@@ -1251,7 +1251,7 @@ describe('<cds-number-input>', () => {
         });
       });
 
-      it('should handle switching from text back to number type', async function () {
+      it('should handle switching from text back to number type', async () => {
         const el = await fixture(
           html`<cds-number-input
             type="number"
@@ -1483,8 +1483,8 @@ describe('<cds-number-input>', () => {
     });
   });
 
-  describe('Min/max validation for type="number"', function () {
-    it('should show invalid state when value exceeds max', async function () {
+  describe('Min/max validation for type="number"', () => {
+    it('should show invalid state when value exceeds max', async () => {
       const el = await fixture(html`
         <cds-number-input
           type="number"
@@ -1509,7 +1509,7 @@ describe('<cds-number-input>', () => {
       expect(el.value).to.equal('5023');
     });
 
-    it('should show invalid state when value is below min', async function () {
+    it('should show invalid state when value is below min', async () => {
       const el = await fixture(html`
         <cds-number-input
           type="number"

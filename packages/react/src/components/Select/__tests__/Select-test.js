@@ -260,7 +260,6 @@ describe('Select', () => {
         <Select id="select" labelText="Select" inline />
       );
 
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const selectWrapper = container.querySelector(`.${prefix}--select`);
       expect(selectWrapper).toHaveClass(`${prefix}--select--inline`);
     });
@@ -270,9 +269,7 @@ describe('Select', () => {
         <Select id="select" labelText="Select" invalid />
       );
 
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const selectWrapper = container.querySelector(`.${prefix}--select`);
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const selectInput = container.querySelector(`.${prefix}--select-input`);
 
       expect(selectWrapper).toHaveClass(`${prefix}--select--invalid`);
@@ -307,7 +304,6 @@ describe('Select', () => {
         <Select id="select" labelText="Select" noLabel />
       );
 
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const selectWrapper = container.querySelector('label');
 
       expect(selectWrapper).not.toBeInTheDocument();
@@ -357,7 +353,6 @@ describe('Select', () => {
         <Select id="select" labelText="Select" warn warnText="Warning" />
       );
 
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const selectWrapper = container.querySelector(`.${prefix}--select`);
 
       expect(selectWrapper).toHaveClass(`${prefix}--select--warning`);
@@ -470,7 +465,6 @@ describe('Select', () => {
         <Select id="select" labelText="Select" disabled warn />
       );
 
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const selectWrapper = container.querySelector(`.${prefix}--select`);
 
       expect(selectWrapper).not.toHaveClass(`${prefix}--select--warning`);
@@ -481,7 +475,6 @@ describe('Select', () => {
         <Select id="select" labelText="Select" readOnly warn />
       );
 
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const selectWrapper = container.querySelector(`.${prefix}--select`);
 
       expect(selectWrapper).not.toHaveClass(`${prefix}--select--warning`);
@@ -575,7 +568,6 @@ describe('Select', () => {
     it('should render a skeleton state', () => {
       const { container } = render(<SelectSkeleton />);
 
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const selectWrapper = container.querySelector(`.${prefix}--select`);
 
       expect(selectWrapper).toHaveClass(`${prefix}--skeleton`);

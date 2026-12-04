@@ -19,7 +19,7 @@ import {
 import { act } from 'react';
 import { Notification } from '@carbon/icons-react';
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as hooks from '../../../internal/useMatchMedia';
 
@@ -239,7 +239,6 @@ describe('Tab', () => {
     );
 
     expect(screen.getByTestId('svg')).toBeInTheDocument();
-    // eslint-disable-next-line testing-library/no-node-access
     expect(screen.getByTestId('svg').parentElement).toHaveClass(
       'cds--tabs__nav-item--icon'
     );
@@ -1088,7 +1087,6 @@ describe('Tab', () => {
       screen.getAllByLabelText('Press delete to remove Tab Label 1 tab')[0]
     ).not.toHaveClass(`${prefix}--visually-hidden`);
     expect(screen.getByTestId('svg')).toBeInTheDocument();
-    // eslint-disable-next-line testing-library/no-node-access
     expect(screen.getByTestId('svg').parentElement).toHaveClass(
       `${prefix}--tabs__nav-item--icon-left`
     );
@@ -1304,11 +1302,9 @@ describe('Tab', () => {
         const nextButton = screen.getByLabelText('Scroll left');
 
         // ChevronRight path starts with "M11", ChevronLeft path starts with "M5"
-        // eslint-disable-next-line testing-library/no-node-access
         const prevPath = prevButton
           .querySelector('svg path')
           ?.getAttribute('d');
-        // eslint-disable-next-line testing-library/no-node-access
         const nextPath = nextButton
           .querySelector('svg path')
           ?.getAttribute('d');
@@ -1334,11 +1330,9 @@ describe('Tab', () => {
         const prevButton = screen.getByLabelText('Scroll left');
         const nextButton = screen.getByLabelText('Scroll right');
 
-        // eslint-disable-next-line testing-library/no-node-access
         const prevPath = prevButton
           .querySelector('svg path')
           ?.getAttribute('d');
-        // eslint-disable-next-line testing-library/no-node-access
         const nextPath = nextButton
           .querySelector('svg path')
           ?.getAttribute('d');
@@ -2150,7 +2144,7 @@ describe('TabListVertical', () => {
   });
 
   it('should keep hidden panels hidden after auto-height effect runs', () => {
-    const { container } = render(
+    render(
       <TabsVertical defaultSelectedIndex={1}>
         <TabListVertical aria-label="List of tabs">
           <Tab>Tab Label 1</Tab>
