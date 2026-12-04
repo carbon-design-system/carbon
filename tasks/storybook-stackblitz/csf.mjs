@@ -113,6 +113,7 @@ export function analyzeCsf(sourceFile) {
   const sideEffectImports = [];
   const declarations = new Map(); // name -> top-level statement
   const assignments = new Map(); // story name -> [ExpressionStatement]
+  const sideEffects = []; // other top-level ExpressionStatements
   const stories = [];
   let meta = null;
 
@@ -156,6 +157,13 @@ export function analyzeCsf(sourceFile) {
         assignments.set(story, []);
       }
       assignments.get(story).push(statement);
+    } else if (
+      ts.isExpressionStatement(statement) &&
+      !isVoidReference(statement.expression)
+    ) {
+      // module-level code Storybook runs on load, e.g. registering an element
+      // with `defineCustomElement(...)`; every story keeps it
+      sideEffects.push(statement);
     }
   }
 
@@ -173,9 +181,17 @@ export function analyzeCsf(sourceFile) {
     sideEffectImports,
     declarations,
     assignments,
+    sideEffects,
     stories,
     meta,
   };
+}
+
+// `void name;`: silences unused-variable lint, does nothing at runtime
+function isVoidReference(expression) {
+  return (
+    ts.isVoidExpression(expression) && ts.isIdentifier(expression.expression)
+  );
 }
 
 // Identifiers in `node` that refer to one of `names`, excluding property names
@@ -337,7 +353,8 @@ function storyArgNames(sourceFile, csf, nodes) {
  * - `story`: object literal source for the story (runtime keys only)
  * - `meta`: same for the default export, or null when the story doesn't use it
  * - `renderFrom`: 'story' | 'meta' | 'either' — where `render` comes from
- * - `declarations`: referenced top-level statements, in source order
+ * - `declarations`: referenced top-level statements plus module-level side
+ *   effects (`csf.sideEffects`), in source order
  * - `imports`: side-effect imports plus the imports binding referenced names,
  *   each as `{ declaration, names }` (names = the referenced local bindings)
  * - `usesArgTypesMapping`: whether `argTypes.mapping` must be applied
@@ -441,12 +458,12 @@ export function extractStory(sourceFile, csf, storyName, { keep = [] } = {}) {
       ),
     ];
     const needed = new Set();
-    for (const root of roots) {
+    for (const root of [...roots, ...csf.sideEffects]) {
       referencedNames(root, topLevel, needed);
     }
     needed.delete(storyName);
     const queue = [...needed];
-    const statements = new Set();
+    const statements = new Set(csf.sideEffects);
     while (queue.length) {
       const name = queue.pop();
       const statement = csf.declarations.get(name);
