@@ -39,7 +39,7 @@
     "flatpickr@4.6.13": "patch:flatpickr@npm%3A4.6.13#./.yarn/patches/flatpickr-npm-4.6.13-06399933fc.patch",
     "@octokit/rest": "^22.0.0",
     "immutable": "^5.1.8",
-    "tar@7.5.20": "7.5.24",
+    "tar@7.5.20": "8.0.0",
     "vite@5.0.10": "6.4.6"
   },
   "devDependencies": {
