@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2019, 2025
+ * Copyright IBM Corp. 2019, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
@@ -105,8 +105,8 @@ class CDSDatePickerInput extends FocusMixin(LitElement) {
       ? undefined
       : iconLoader(Calendar16, {
           class: `${prefix}--date-picker__icon`,
-          role: 'img',
           title: 'Open calendar',
+          'aria-hidden': 'true',
         });
   }
 

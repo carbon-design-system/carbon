@@ -220,6 +220,7 @@ export default class CDSProgressStep extends FocusMixin(LitElement) {
                 ? `${prefix}--progress__warning`
                 : '',
             title: svgLabel,
+            'aria-label': svgLabel || '',
           }
         )}
         <slot name="label-text">
