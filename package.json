@@ -66,7 +66,7 @@
     "@types/react-is": "^19.0.0",
     "accessibility-checker": "4.0.35",
     "cross-env": "^10.0.0",
-    "cross-spawn": "^7.0.0",
+    "cross-spawn": "^8.0.0",
     "doctoc": "^2.0.0",
     "fs-extra": "^11.0.0",
     "glob": "^14.0.0",
