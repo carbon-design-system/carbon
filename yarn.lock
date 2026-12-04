@@ -2068,7 +2068,7 @@ __metadata:
     tinyclip: "npm:^1.0.0"
     tsdown: "npm:^0.23.0"
     typescript: "npm:^6.0.3"
-    yargs: "npm:^17.7.2"
+    yargs: "npm:^18.0.0"
   bin:
     carbon-cli: ./bin/carbon-cli.js
   languageName: unknown
@@ -2672,7 +2672,7 @@ __metadata:
     rimraf: "npm:^6.0.1"
     semver: "npm:^7.7.2"
     tsdown: "npm:^0.23.0"
-    yargs: "npm:^17.0.1"
+    yargs: "npm:^18.0.0"
   bin:
     carbon-upgrade: ./bin/carbon-upgrade.js
   languageName: unknown
@@ -9780,7 +9780,7 @@ __metadata:
     "@types/react-is": "npm:^19.0.0"
     accessibility-checker: "npm:4.0.35"
     cross-env: "npm:^10.0.0"
-    cross-spawn: "npm:^7.0.0"
+    cross-spawn: "npm:^8.0.0"
     doctoc: "npm:^2.0.0"
     fs-extra: "npm:^11.0.0"
     glob: "npm:^14.0.0"
@@ -10664,7 +10664,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cross-spawn@npm:^7.0.0, cross-spawn@npm:^7.0.3, cross-spawn@npm:^7.0.6":
+"cross-spawn@npm:^7.0.3, cross-spawn@npm:^7.0.6":
   version: 7.1.2
   resolution: "cross-spawn@npm:7.1.2"
   dependencies:
@@ -10672,6 +10672,16 @@ __metadata:
     shebang-command: "npm:^2.0.0"
     which: "npm:^2.0.1"
   checksum: 10/04a29c96a6d2323485bc227bce1449be989bc574d53574f6edf49996b06d701c89aee8ddff58190aea30c127368e70cad11a0f1ee24f71a9debe243a354c0341
+  languageName: node
+  linkType: hard
+
+"cross-spawn@npm:^8.0.0":
+  version: 8.0.0
+  resolution: "cross-spawn@npm:8.0.0"
+  dependencies:
+    path-key: "npm:^4.0.0"
+    shebang-command: "npm:^2.0.0"
+  checksum: 10/2dd382a9a2894a87225be4bd652e7e06bb3e70e8807814bd38e6ca9ba05c56e956752a6c897062a6f2f75ed570f9ab284ee3bee6b27b4ddc0a8403b931648f93
   languageName: node
   linkType: hard
 
@@ -22062,7 +22072,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"yargs@npm:17.7.2, yargs@npm:^17.0.1, yargs@npm:^17.7.2":
+"yargs@npm:17.7.2, yargs@npm:^17.7.2":
   version: 17.7.2
   resolution: "yargs@npm:17.7.2"
   dependencies:
