@@ -1,0 +1,54 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as SkeletonPlaceholderStories from './SkeletonPlaceholder.stories';
+
+<Meta of={SkeletonPlaceholderStories} />
+
+# Skeleton placeholder
+
+[Source code](https://github.com/carbon-design-system/carbon/tree/main/packages/angular/src/stories/SkeletonPlaceholder)
+&nbsp;|&nbsp;
+[Usage guidelines](https://www.carbondesignsystem.com/components/skeleton-states/usage)
+&nbsp;|&nbsp;
+[Accessibility](https://www.carbondesignsystem.com/components/skeleton-states/accessibility)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Component API](#component-api)
+- [Angular-specific notes](#angular-specific-notes)
+- [Feedback](#feedback)
+
+## Overview
+
+Skeleton placeholder is a generic block placeholder, typically used for images
+or other media while they load.
+
+```ts
+import { SkeletonPlaceholderComponent } from '@carbon/angular/skeleton-placeholder';
+
+@Component({
+  standalone: true,
+  imports: [SkeletonPlaceholderComponent],
+  template: `<cds-ng-skeleton-placeholder id="hero-placeholder" />`,
+})
+export class MyComponent {}
+```
+
+<Canvas of={SkeletonPlaceholderStories.Default} />
+
+## Component API
+
+<ArgTypes of={SkeletonPlaceholderStories.Default} />
+
+## Angular-specific notes
+
+- Size the placeholder through the `placeholder` shadow part, for example
+  `#hero-placeholder::part(placeholder) { block-size: 100px; inline-size: 100px; }`.
+- `height` and `width` in the story controls are demonstration controls that
+  drive that CSS; they are not inputs of the component.
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/SkeletonPlaceholder/__stories__/SkeletonPlaceholder.mdx).

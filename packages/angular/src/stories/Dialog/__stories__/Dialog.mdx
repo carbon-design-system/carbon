@@ -1,0 +1,71 @@
+import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import * as DialogStories from './Dialog.stories';
+
+<Meta of={DialogStories} />
+
+# Dialog
+
+[Source code](https://github.com/carbon-design-system/carbon/tree/main/packages/angular/src/stories/Dialog)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Component API](#component-api)
+- [Angular-specific notes](#angular-specific-notes)
+- [Feedback](#feedback)
+
+## Overview
+
+The `cds-ng-dialog` component is a primitive that wraps the native `<dialog>`
+and provides a composable api of related components that match the spec for
+Modals and non-modal dialogs as documented in the Dialog pattern.
+
+```ts
+import {
+  DialogBodyComponent,
+  DialogComponent,
+  DialogHeaderComponent,
+  DialogTitleComponent,
+} from '@carbon/angular/dialog';
+
+@Component({
+  standalone: true,
+  imports: [
+    DialogComponent,
+    DialogHeaderComponent,
+    DialogTitleComponent,
+    DialogBodyComponent,
+  ],
+  template: `
+    <cds-ng-dialog [modal]="true" [open]="open">
+      <cds-ng-dialog-header>
+        <cds-ng-dialog-title>Title</cds-ng-dialog-title>
+      </cds-ng-dialog-header>
+      <cds-ng-dialog-body>Content</cds-ng-dialog-body>
+    </cds-ng-dialog>
+  `,
+})
+export class MyComponent {
+  open = false;
+}
+```
+
+Chrome's built in focus wrap behavior includes the browser bar in the tab order.
+This is expected and consistent with `alert()` behavior.
+https://github.com/w3c/html/issues/1514#issuecomment-404097904
+
+## Component API
+
+<ArgTypes of={DialogStories.Modal} />
+
+## Angular-specific notes
+
+- Use `(dialogBeingclosed)` and `(dialogClosed)` to react to close events.
+- Add `data-dialog-close` to a `cds-ng-dialog-footer-button` to close the dialog
+  when it is activated.
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/Dialog/__stories__/Dialog.mdx).
