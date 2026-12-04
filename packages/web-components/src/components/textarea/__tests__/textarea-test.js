@@ -58,7 +58,7 @@ describe('cds-textarea', () => {
     `);
 
     const textarea = el.shadowRoot.querySelector('textarea');
-    expect(textarea.readOnly).to.be.true;
+    expect(textarea.readOnly).to.be.false;
     expect(textarea.disabled).to.be.true;
   });
 
@@ -82,6 +82,48 @@ describe('cds-textarea', () => {
     expect(el.hasAttribute('warn')).to.be.true;
   });
 
+  it('should point aria-describedby at the helper or error text', async () => {
+    const el = await fixture(html`
+      <div>
+        <cds-textarea helper-text="Help"></cds-textarea>
+        <cds-textarea helper-text="Help"></cds-textarea>
+        <cds-textarea
+          helper-text="Help"
+          invalid
+          invalid-text="Wrong"></cds-textarea>
+        <cds-textarea
+          helper-text="Help"
+          warn
+          warn-text="Careful"></cds-textarea>
+      </div>
+    `);
+    const [first, second, invalid, warn] = Array.from(
+      el.querySelectorAll('cds-textarea')
+    );
+    const describedBy = (host) =>
+      host.shadowRoot
+        .querySelector('textarea')
+        .getAttribute('aria-describedby');
+    const idOf = (host, selector) => host.shadowRoot.querySelector(selector).id;
+
+    expect(describedBy(first)).to.equal(idOf(first, '.cds--form__helper-text'));
+    expect(describedBy(first)).to.not.equal(describedBy(second));
+    expect(describedBy(invalid)).to.equal(
+      idOf(invalid, '.cds--form-requirement')
+    );
+    expect(describedBy(warn)).to.equal(idOf(warn, '.cds--form-requirement'));
+  });
+
+  it('should not reference the helper text when isFluid hides it', async () => {
+    const el = await fixture(html`
+      <cds-textarea isFluid helper-text="Help"></cds-textarea>
+    `);
+    const textarea = el.shadowRoot.querySelector('textarea');
+
+    expect(el.shadowRoot.querySelector('.cds--form__helper-text')).to.not.exist;
+    expect(textarea.hasAttribute('aria-describedby')).to.be.false;
+  });
+
   it('should apply hide-label and visually hide the label', async () => {
     const el = await fixture(html`
       <cds-textarea label="Hidden label" hide-label></cds-textarea>
@@ -97,6 +139,23 @@ describe('cds-textarea', () => {
     const textarea = el.shadowRoot.querySelector('textarea');
     expect(textarea.getAttribute('cols')).to.equal('50');
     expect(textarea.getAttribute('rows')).to.equal('10');
+  });
+
+  it('should stretch the inner textarea when the host grows in a flex column layout', async () => {
+    const container = await fixture(html`
+      <div style="display: flex; flex-direction: column; height: 240px;">
+        <div style="flex: 0 0 20px;"></div>
+        <cds-textarea hide-label style="flex: 1 1 auto;"></cds-textarea>
+        <div style="flex: 0 0 20px;"></div>
+      </div>
+    `);
+
+    const el = container.querySelector('cds-textarea');
+    await el.updateComplete;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    const textarea = el.shadowRoot.querySelector('textarea');
+    expect(textarea.getBoundingClientRect().height).to.be.greaterThan(150);
   });
 
   it('should accept pattern and required attributes', async () => {

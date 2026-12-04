@@ -37,6 +37,11 @@ export interface CardTitleProps extends React.HTMLAttributes<HTMLDivElement> {
   maxWidth?: string;
 
   /**
+   * Icon, avatar, or image rendered to the left of the title text block.
+   */
+  titleMedia?: ReactNode;
+
+  /**
    * Optional leading icon or content to display before the title text.
    * - Productive density: 16px icon recommended
    * - Expressive density: 24px icon recommended
@@ -92,6 +97,7 @@ export const CardTitle = forwardRef<HTMLDivElement, CardTitleProps>(
       className,
       titleTruncate = false,
       maxWidth = '100%',
+      titleMedia,
       titleStart,
       titleEnd,
       label,
@@ -109,7 +115,9 @@ export const CardTitle = forwardRef<HTMLDivElement, CardTitleProps>(
     const isLabelMulti = typeof labelTruncate === 'number';
     const isDescMulti = typeof descriptionTruncate === 'number';
 
-    const containerClasses = cx(`${blockClass}__title`, className);
+    const containerClasses = cx(`${blockClass}__title`, className, {
+      [`${blockClass}__title--has-media`]: titleMedia,
+    });
 
     // Truncation and icon classes live on the inner text-row so they never
     // override the outer container's display:flex flex-direction:column,
@@ -118,7 +126,6 @@ export const CardTitle = forwardRef<HTMLDivElement, CardTitleProps>(
       [`${blockClass}__title-text-row--truncate`]: titleTruncate === true,
       [`${blockClass}__title-text-row--truncate-multi`]: isTitleMulti,
       [`${blockClass}__title-text-row--with-start-icon`]: titleStart,
-      [`${blockClass}__title-text-row--with-end-icon`]: titleEnd,
     });
 
     // Dynamic values passed as CSS custom properties so SCSS rules can read
@@ -143,40 +150,50 @@ export const CardTitle = forwardRef<HTMLDivElement, CardTitleProps>(
 
     return (
       <div {...rest} ref={ref} className={containerClasses}>
-        {label && (
-          <div
-            className={cx(`${blockClass}__label`, {
-              [`${blockClass}__label--truncate`]: labelTruncate === true,
-              [`${blockClass}__label--truncate-multi`]: isLabelMulti,
-            })}
-            style={labelVars as React.CSSProperties}>
-            {label}
-          </div>
+        {titleMedia && (
+          <div className={`${blockClass}__title-media`}>{titleMedia}</div>
         )}
-        <span
-          className={textRowClasses}
-          style={titleVars as React.CSSProperties}>
-          {titleStart && (
-            <span className={`${blockClass}__title-start-icon`}>
-              {titleStart}
-            </span>
+        <div className={`${blockClass}__title-text`}>
+          {label && (
+            <div
+              className={cx(`${blockClass}__label`, {
+                [`${blockClass}__label--truncate`]: labelTruncate === true,
+                [`${blockClass}__label--truncate-multi`]: isLabelMulti,
+              })}
+              // eslint-disable-next-line react/forbid-dom-props -- https://github.com/carbon-design-system/carbon/issues/20452
+              style={labelVars as React.CSSProperties}>
+              {label}
+            </div>
           )}
-          {children}
-          {titleEnd && (
-            <span className={`${blockClass}__title-end-icon`}>{titleEnd}</span>
+          <span
+            className={textRowClasses}
+            // eslint-disable-next-line react/forbid-dom-props -- https://github.com/carbon-design-system/carbon/issues/20452
+            style={titleVars as React.CSSProperties}>
+            {titleStart && (
+              <span className={`${blockClass}__title-start-icon`}>
+                {titleStart}
+              </span>
+            )}
+            {children}
+            {titleEnd && (
+              <span className={`${blockClass}__title-end-icon`}>
+                {titleEnd}
+              </span>
+            )}
+          </span>
+          {description && (
+            <div
+              className={cx(`${blockClass}__description`, {
+                [`${blockClass}__description--truncate`]:
+                  descriptionTruncate === true,
+                [`${blockClass}__description--truncate-multi`]: isDescMulti,
+              })}
+              // eslint-disable-next-line react/forbid-dom-props -- https://github.com/carbon-design-system/carbon/issues/20452
+              style={descVars as React.CSSProperties}>
+              {description}
+            </div>
           )}
-        </span>
-        {description && (
-          <div
-            className={cx(`${blockClass}__description`, {
-              [`${blockClass}__description--truncate`]:
-                descriptionTruncate === true,
-              [`${blockClass}__description--truncate-multi`]: isDescMulti,
-            })}
-            style={descVars as React.CSSProperties}>
-            {description}
-          </div>
-        )}
+        </div>
       </div>
     );
   }

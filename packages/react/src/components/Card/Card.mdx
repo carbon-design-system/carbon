@@ -59,17 +59,15 @@ function Example() {
 
 ## Subcomponents
 
-| Subcomponent      | Alias              | Purpose                                                                    |
-| ----------------- | ------------------ | -------------------------------------------------------------------------- |
-| `CardHeader`      | `Card.Header`      | Contains title, media, and actions                                         |
-| `CardBody`        | `Card.Body`        | Primary content area                                                       |
-| `CardFooter`      | `Card.Footer`      | Bottom action bar                                                          |
-| `CardMedia`       | `Card.Media`       | Image/video slot (aspect ratio wrapper)                                    |
-| `CardHeaderMedia` | `Card.HeaderMedia` | Icon/image slot spanning the full header width above the title             |
-| `CardTitleMedia`  | `Card.TitleMedia`  | Media slot to the left of the title                                        |
-| `CardTitle`       | `Card.Title`       | Primary heading text; accepts `label` and `description` props for sub-text |
-| `CardActions`     | `Card.Actions`     | Action button group in the header                                          |
-| `CardAction`      | `Card.Action`      | Individual action wrapper (footer or header)                               |
+| Subcomponent  | Alias          | Purpose                                                                    |
+| ------------- | -------------- | -------------------------------------------------------------------------- |
+| `CardHeader`  | `Card.Header`  | Contains title, media, and actions                                         |
+| `CardBody`    | `Card.Body`    | Primary content area                                                       |
+| `CardFooter`  | `Card.Footer`  | Bottom action bar                                                          |
+| `CardMedia`   | `Card.Media`   | Image/video slot (aspect ratio wrapper)                                    |
+| `CardTitle`   | `Card.Title`   | Primary heading text; accepts `label` and `description` props for sub-text |
+| `CardActions` | `Card.Actions` | Action button group in the header                                          |
+| `CardAction`  | `Card.Action`  | Individual action wrapper (footer or header)                               |
 
 ## Density
 
@@ -78,7 +76,7 @@ Cards support two density variants via the `density` prop:
 - **`productive`** (default) — uses `$heading-compact-02` for a compact layout
 - **`expressive`** — uses `$heading-03` for a more spacious layout
 
-<Canvas of={CardStories.ProductiveAndExpressive} />
+<Canvas of={CardStories.WithDensities} />
 
 ## Clickable cards
 

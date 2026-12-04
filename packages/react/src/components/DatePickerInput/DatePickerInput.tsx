@@ -13,6 +13,7 @@ import React, {
   cloneElement,
   forwardRef,
   useContext,
+  useRef,
   type HTMLAttributes,
   type ReactNode,
 } from 'react';
@@ -24,6 +25,8 @@ import { deprecate } from '../../prop-types/deprecate';
 import { AILabel } from '../AILabel';
 import { isComponentElement } from '../../internal';
 import { useNormalizedInputProps } from '../../internal/useNormalizedInputProps';
+import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
+import { useFeatureFlag } from '../FeatureFlags';
 
 type ExcludedAttributes = 'value' | 'onChange' | 'locale' | 'children';
 export type ReactNodeLike =
@@ -171,7 +174,9 @@ const DatePickerInput = frFn((props, ref) => {
   } = props;
   const prefix = usePrefix();
   const { isFluid } = useContext(FormContext);
+  const enableV12Release = useFeatureFlag('enable-v12-release');
   const datePickerInputInstanceId = useId();
+  const labelRef = useRef<HTMLLabelElement>(null);
 
   const normalizedProps = useNormalizedInputProps({
     id,
@@ -222,7 +227,7 @@ const DatePickerInput = frFn((props, ref) => {
   const labelClasses = cx(`${prefix}--label`, {
     [`${prefix}--visually-hidden`]: hideLabel,
     [`${prefix}--label--disabled`]: normalizedProps.disabled,
-    [`${prefix}--label--readonly`]: readOnly,
+    [`${prefix}--label--readonly`]: readOnly && !normalizedProps.disabled,
   });
   const helperTextClasses = cx(`${prefix}--form__helper-text`, {
     [`${prefix}--form__helper-text--disabled`]: normalizedProps.disabled,
@@ -261,6 +266,10 @@ const DatePickerInput = frFn((props, ref) => {
     ref,
     ['aria-describedby']: ariaDescribedBy,
   };
+
+  if (readOnly && !normalizedProps.disabled) {
+    inputProps.readOnly = true;
+  }
   if (normalizedProps.invalid) {
     inputProps['data-invalid'] = true;
     inputProps['aria-invalid'] = true;
@@ -273,14 +282,18 @@ const DatePickerInput = frFn((props, ref) => {
   const normalizedDecorator = candidateIsAILabel
     ? cloneElement(candidate, { size: 'mini' })
     : candidate;
+  useNoInteractiveChildrenForLabel(
+    labelRef,
+    'The DatePickerInput component `labelText` prop must have no interactive content'
+  );
 
   return (
     <div className={containerClasses}>
-      {labelText && (
-        <Text as="label" htmlFor={id} className={labelClasses}>
+      {labelText ? (
+        <Text as="label" htmlFor={id} className={labelClasses} ref={labelRef}>
           {labelText}
         </Text>
-      )}
+      ) : null}
       <div className={wrapperClasses}>
         <span>
           {input}
@@ -303,6 +316,11 @@ const DatePickerInput = frFn((props, ref) => {
           />
         </span>
       </div>
+      {enableV12Release &&
+        isFluid &&
+        (normalizedProps.invalid || normalizedProps.warn) && (
+          <hr className={`${prefix}--date-picker__divider`} />
+        )}
       {normalizedProps.validation}
       {helperText && !normalizedProps.invalid && !normalizedProps.warn && (
         <Text

@@ -1,5 +1,5 @@
 //
-// Copyright IBM Corp. 2016, 2024
+// Copyright IBM Corp. 2016, 2026
 //
 // This source code is licensed under the Apache-2.0 license found in the
 // LICENSE file in the root directory of this source tree.
@@ -9,13 +9,17 @@
 @use 'tokens' as *;
 @use 'vars' as *;
 @use 'mixins' as *;
+@use 'radius' as button-radius;
 @use '../tooltip';
+@use '../../border-radius' as *;
 @use '../../config' as *;
+@use '../../feature-flags' as *;
 @use '../../spacing' as *;
 @use '../../theme' as *;
 @use '../../type' as *;
 @use '../../layer' as *;
 @use '../../utilities/convert';
+@use '../../utilities/custom-property';
 @use '../../utilities/focus-outline';
 @use '../../utilities/high-contrast-mode' as *;
 @use '../../utilities/skeleton' as *;
@@ -42,7 +46,13 @@
   }
 }
 
-@mixin button-set-fluid-layout() {
+/// Emit all fluid layout rules for a ButtonSet.
+///
+/// @param {Number} $min-inline-size [$button-min-inline-size] - The minimum
+///   inline size per button used as the container-query stacking threshold.
+///   Pass a smaller value (e.g. `7.5rem` / 120px) for contexts with narrower
+///   footers (Tearsheet, narrow SidePanel) so buttons don't stack too early.
+@mixin button-set-fluid-layout($min-inline-size: $button-min-inline-size) {
   container-type: inline-size;
 
   .#{$prefix}--btn-set__fluid-inner {
@@ -55,13 +65,6 @@
     inline-size: 100%;
   }
 
-  // NOTE: Container queries are based on this value which is based on IBM Products implementation
-  // Side panel has up to 3 buttons unstacked from size lg (640px). Min 160.33px/button
-  // Narrow Tearsheet 540px has 4 buttons unstacked buttons. Min 135px/button
-  // Override via `@use '@carbon/styles/scss/components/button' with
-  //   ($button-min-inline-size: <value>)` for contexts that need a different threshold.
-  $min-inline-button-size: $button-min-inline-size;
-
   .#{$prefix}--btn-set__fluid-inner .#{$prefix}--btn {
     // default non-column layout
     flex: 0 1 25%;
@@ -71,7 +74,7 @@
   }
 
   .#{$prefix}--btn-set__fluid-inner--auto-stack .#{$prefix}--btn {
-    min-inline-size: $min-inline-button-size;
+    min-inline-size: $min-inline-size;
   }
 
   .#{$prefix}--btn-set__fluid-inner .#{$prefix}--btn--ghost,
@@ -85,14 +88,14 @@
   $max-fluid-buttons: 4;
   // this determines whether or not column is used
   @for $i from 1 through $max-fluid-buttons {
-    @container (width <= #{$i * $min-inline-button-size}) {
+    @container (width <= #{$i * $min-inline-size}) {
       .#{$prefix}--btn-set__fluid-inner--auto-stack#{has-n-children($i)} {
         @include button-set-fluid-column();
       }
     }
   }
 
-  @container (width <= #{4 * $min-inline-button-size}) {
+  @container (width <= #{4 * $min-inline-size}) {
     .#{$prefix}--btn-set__fluid-inner#{has-n-children(2)} {
       .#{$prefix}--btn {
         flex-basis: 50%;
@@ -101,7 +104,7 @@
     }
   }
 
-  @container (width <= #{3 * $min-inline-button-size}) {
+  @container (width <= #{3 * $min-inline-size}) {
     .#{$prefix}--btn-set__fluid-inner#{has-n-children(1)} .#{$prefix}--btn {
       flex: 1 1 100%;
       max-inline-size: none;
@@ -213,6 +216,9 @@
       margin-inline-start: $spacing-03;
     }
 
+    // Ghost keeps a consistent 8px label/icon gap from the icon margin
+    @include button-v12-ghost-structure;
+
     // Apply hover styles only on devices that support hover
     @media (hover: hover) {
       &:hover {
@@ -256,11 +262,14 @@
 
     .#{$prefix}--btn__icon {
       position: static;
+
+      @if enabled('enable-v12-release') {
+        margin-inline-start: 0;
+      }
     }
 
     &.#{$prefix}--btn--ghost {
       &:focus {
-        background-color: $background-active;
         box-shadow: inset 0 0 0 $button-outline-width $button-focus-color;
       }
     }
@@ -282,11 +291,17 @@
     padding-block-start: 1.5px;
   }
 
-  // Adjust icon positioning in extra small, small, medium variants only
-  .#{$prefix}--btn--xs:not(.#{$prefix}--btn--icon-only) .#{$prefix}--btn__icon,
-  .#{$prefix}--btn--sm:not(.#{$prefix}--btn--icon-only) .#{$prefix}--btn__icon,
-  .#{$prefix}--btn--md:not(.#{$prefix}--btn--icon-only) .#{$prefix}--btn__icon {
-    margin-block-start: 0;
+  // Adjust icon positioning in extra small, small, medium variants only. v12
+  // icons size their own block margins.
+  @if not enabled('enable-v12-release') {
+    .#{$prefix}--btn--xs:not(.#{$prefix}--btn--icon-only)
+      .#{$prefix}--btn__icon,
+    .#{$prefix}--btn--sm:not(.#{$prefix}--btn--icon-only)
+      .#{$prefix}--btn__icon,
+    .#{$prefix}--btn--md:not(.#{$prefix}--btn--icon-only)
+      .#{$prefix}--btn__icon {
+      margin-block-start: 0;
+    }
   }
 
   .#{$prefix}--btn--icon-only.#{$prefix}--btn--selected {
@@ -401,6 +416,8 @@
         margin-inline-start: $spacing-03;
       }
 
+      @include button-v12-ghost-structure;
+
       @media (hover: hover) {
         &:hover {
           color: $text-on-color;
@@ -449,6 +466,16 @@
     inline-size: convert.to-rem(20px);
   }
 
+  .#{$prefix}--btn--expressive {
+    @include button-v12-structure {
+      .#{$prefix}--btn__icon {
+        margin-block: calc(
+          (var(--temp-expressive-1lh) - #{convert.to-rem(20px)}) / 2
+        );
+      }
+    }
+  }
+
   .#{$prefix}--btn-set .#{$prefix}--btn.#{$prefix}--btn--expressive {
     max-inline-size: convert.to-rem(320px);
   }
@@ -457,12 +484,31 @@
   .#{$prefix}--btn.#{$prefix}--skeleton {
     @include skeleton;
 
+    overflow: hidden;
     inline-size: convert.to-rem(150px);
   }
 
   // button set styles
   .#{$prefix}--btn-set {
     display: flex;
+
+    @if enabled('enable-v12-release') {
+      @include button-radius.radius($border-radius-00);
+
+      // Buttons stretch to fill a set, so keep the label at the start, the
+      // icon at the end and the v11 16px inset. Custom properties inherit into
+      // web component shadow roots.
+      @include custom-property.declaration(
+        'button-justify-content',
+        space-between
+      );
+      @include custom-property.declaration('button-text-align', start);
+      // -1px to compensate for border width
+      @include custom-property.declaration(
+        'button-padding-inline',
+        calc(#{$spacing-05} - #{convert.to-rem(1px)})
+      );
+    }
   }
 
   .#{$prefix}--btn-set--stacked {

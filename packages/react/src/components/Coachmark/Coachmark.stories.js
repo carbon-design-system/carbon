@@ -59,7 +59,7 @@ function useCarbonTheme() {
 }
 
 export default {
-  title: 'Components/Coachmark',
+  title: 'Components/Onboarding/Coachmark',
   component: Coachmark,
   subcomponents: {
     CoachmarkContent: Coachmark.Content,
@@ -68,7 +68,7 @@ export default {
     CoachmarkBeacon,
     CoachmarkTagline,
   },
-  tags: ['autodocs'],
+  tags: ['autodocs', 'ibm-products-migrated'],
   parameters: {
     docs: {
       page: mdx,

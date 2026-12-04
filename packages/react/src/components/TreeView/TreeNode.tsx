@@ -155,7 +155,7 @@ export type TreeNodeProps = {
    * @see https://github.com/carbon-design-system/carbon/issues/18714
    */
   autoAlign?: boolean;
-} & Omit<React.LiHTMLAttributes<HTMLElement>, 'onSelect'>;
+} & Omit<React.LiHTMLAttributes<HTMLElement>, 'onSelect' | 'onToggle'>;
 
 const extractTextContent = (node: React.ReactNode): string => {
   if (node === null || node === undefined) return '';
@@ -226,10 +226,12 @@ const useEllipsisCheck = (
     return () => {
       cancelAnimationFrame(animationFrameId);
       if (resizeObserver) {
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
         if (labelTextRef.current) {
           // eslint-disable-next-line  react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
           resizeObserver.unobserve(labelTextRef.current);
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
         if (detailsWrapperRef.current) {
           // eslint-disable-next-line  react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
           resizeObserver.unobserve(detailsWrapperRef.current);
@@ -262,7 +264,7 @@ const TreeNode = React.forwardRef<HTMLElement, TreeNodeProps>(
       value,
       href,
       align = 'bottom',
-      autoAlign = false,
+      autoAlign,
       // These props are fallback props if the TreeContext is not available or only TreeNode is used as a standalone component
       active: propActive,
       depth: propDepth,
@@ -631,9 +633,9 @@ const TreeNode = React.forwardRef<HTMLElement, TreeNodeProps>(
 
     return (
       <>
-        {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props -- https://github.com/carbon-design-system/carbon/issues/20452 */}
         <li
           {...treeNodeProps}
+          // eslint-disable-next-line jsx-a11y/role-supports-aria-props -- https://github.com/carbon-design-system/carbon/issues/20452
           aria-expanded={children ? !!expanded : undefined}
           ref={setRefs}>
           {nodeContent}

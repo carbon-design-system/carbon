@@ -1,11 +1,12 @@
 /**
- * Copyright IBM Corp. 2025
+ * Copyright IBM Corp. 2025, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
  */
 
 import '@carbon/web-components/es/components/menu/index.js';
+import CaretRight16 from '@carbon/icons/es/caret--right/16.js';
 import { expect, fixture, html } from '@open-wc/testing';
 
 describe('cds-menu-item', () => {
@@ -256,7 +257,7 @@ describe('cds-menu-item', () => {
       expect(el.boundaries.y).to.deep.equal([200, 240]);
     });
 
-    it('should calculate correct boundaries for submenu in RTL mode', async () => {
+    it('should report physical boundaries for submenu in RTL mode', async () => {
       // Save original document direction
       const originalDir = document.dir;
 
@@ -280,11 +281,84 @@ describe('cds-menu-item', () => {
 
       el._openSubmenu();
 
-      expect(el.boundaries.x).to.deep.equal([-100, -50]);
+      // Boundaries stay in viewport coordinates regardless of direction.
+      // `cds-menu` converts them to inline-relative values.
+      expect(el.boundaries.x).to.deep.equal([100, 250]);
       expect(el.boundaries.y).to.deep.equal([200, 240]);
 
       // Restore original document direction
       document.dir = originalDir;
+    });
+  });
+
+  describe('submenu indicator', () => {
+    let originalDir;
+
+    beforeEach(() => {
+      originalDir = document.dir;
+    });
+
+    afterEach(() => {
+      document.dir = originalDir;
+    });
+
+    const renderNested = () =>
+      fixture(html`
+        <cds-menu-item label="Level 1">
+          <cds-menu-item-group slot="submenu">
+            <cds-menu-item label="Level 2">
+              <cds-menu-item slot="submenu" label="Level 3"></cds-menu-item>
+            </cds-menu-item>
+          </cds-menu-item-group>
+        </cds-menu-item>
+      `);
+
+    const getIndicators = (el) =>
+      [el, el.querySelector('cds-menu-item[label="Level 2"]')].map((item) =>
+        item.shadowRoot.querySelector('.cds--menu-item__shortcut svg')
+      );
+
+    const pointsRight = (svg) => {
+      const d = svg.querySelector('path').getAttribute('d');
+      const isMirrored =
+        new DOMMatrix(getComputedStyle(svg).transform).a === -1;
+      return (d === CaretRight16.content[0].attrs.d) !== isMirrored;
+    };
+
+    it('should point towards the inline end in LTR', async () => {
+      document.dir = 'ltr';
+      const el = await renderNested();
+      await el.updateComplete;
+
+      getIndicators(el).forEach((svg) => {
+        expect(pointsRight(svg)).to.be.true;
+      });
+    });
+
+    it('should point towards the inline end in RTL', async () => {
+      document.dir = 'rtl';
+      const el = await renderNested();
+      await el.updateComplete;
+
+      getIndicators(el).forEach((svg) => {
+        expect(pointsRight(svg)).to.be.false;
+      });
+    });
+
+    it('should follow direction changes after the first render', async () => {
+      document.dir = 'ltr';
+      const el = await renderNested();
+      await el.updateComplete;
+
+      document.dir = 'rtl';
+      getIndicators(el).forEach((svg) => {
+        expect(pointsRight(svg)).to.be.false;
+      });
+
+      document.dir = 'ltr';
+      getIndicators(el).forEach((svg) => {
+        expect(pointsRight(svg)).to.be.true;
+      });
     });
   });
 });

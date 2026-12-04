@@ -10,6 +10,8 @@ import PropTypes from 'prop-types';
 import React, { useEffect, useRef, useState, type HTMLAttributes } from 'react';
 import { matches, keys } from '../../internal/keyboard';
 import { useId } from '../../internal/useId';
+import { useMergedRefs } from '../../internal/useMergedRefs';
+import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
 import { usePrefix } from '../../internal/usePrefix';
 import { deprecate } from '../../prop-types/deprecate';
 import { noopFn } from '../../internal/noopFn';
@@ -93,7 +95,7 @@ export interface FileUploaderButtonProps
    * Specify the size of the FileUploaderButton, from a list of available
    * sizes.
    */
-  size?: 'sm' | 'small' | 'field' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'small' | 'field' | 'md' | 'lg';
 
   /**
    * @deprecated The `tabIndex` prop for `FileUploaderButton` has been deprecated since it now renders a button element by default.
@@ -114,7 +116,7 @@ function FileUploaderButton({
   multiple = false,
   onChange = noopFn,
   name,
-  size = 'md',
+  size,
 
   innerRef,
   ...other
@@ -124,14 +126,26 @@ function FileUploaderButton({
   const generatedId = useId();
   const { current: inputId } = useRef(id || generatedId);
   const inputNode = useRef<HTMLInputElement>(null);
-  const classes = cx(`${prefix}--btn`, className, {
-    [`${prefix}--btn--${buttonKind}`]: buttonKind,
-    [`${prefix}--btn--disabled`]: disabled,
-    // V11: remove field, small
-    [`${prefix}--btn--md`]: size === 'field' || size === 'md',
-    [`${prefix}--btn--sm`]: size === 'small' || size === 'sm',
-    [`${prefix}--layout--size-${size}`]: size,
-  });
+  const labelRef = useRef<HTMLLabelElement>(null);
+  const mergedLabelRef = useMergedRefs([labelRef, innerRef]);
+  const normalizedSize =
+    size === 'field' || size === 'small'
+      ? { field: 'md', small: 'sm' }[size]
+      : size;
+  const classes = cx(
+    `${prefix}--btn`,
+    `${prefix}--file-uploader-button`,
+    className,
+    {
+      [`${prefix}--btn--${buttonKind}`]: buttonKind,
+      [`${prefix}--btn--disabled`]: disabled,
+      [`${prefix}--btn--xs`]: size === 'xs',
+      // V11: remove field, small
+      [`${prefix}--btn--md`]: size === 'field' || size === 'md',
+      [`${prefix}--btn--sm`]: size === 'small' || size === 'sm',
+      [`${prefix}--layout--size-${normalizedSize}`]: normalizedSize,
+    }
+  );
 
   useEffect(() => {
     setLabelText(ownerLabelText);
@@ -168,6 +182,11 @@ function FileUploaderButton({
     onChange(event);
   }
 
+  useNoInteractiveChildrenForLabel(
+    labelRef,
+    'The FileUploaderButton component `labelText` prop must have no interactive content'
+  );
+
   return (
     <>
       <button
@@ -186,7 +205,7 @@ function FileUploaderButton({
       </button>
       <label
         className={`${prefix}--visually-hidden`}
-        ref={innerRef}
+        ref={mergedLabelRef}
         htmlFor={inputId}>
         <span>{labelText}</span>
       </label>
@@ -275,7 +294,7 @@ FileUploaderButton.propTypes = {
    * Specify the size of the FileUploaderButton, from a list of available
    * sizes.
    */
-  size: PropTypes.oneOf(['sm', 'md', 'lg']),
+  size: PropTypes.oneOf(['xs', 'sm', 'md', 'lg']),
 
   /**
    * Provide a custom tabIndex value for the `<FileUploaderButton>`

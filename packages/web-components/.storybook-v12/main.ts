@@ -13,6 +13,7 @@ import type { StorybookConfig } from '@storybook/web-components-vite';
 import { mergeConfig } from 'vite';
 
 import baseConfig from '../.storybook/main.ts';
+import { productMigratedStoryGlobs } from '../product-migrated-components.mjs';
 
 const configDir = fileURLToPath(new URL('.', import.meta.url));
 const manifestPath = path.join(configDir, 'generated', 'manifest.json');
@@ -78,8 +79,14 @@ function hasTopLevelTitle(story: string, title: keyof typeof titlePatterns) {
 function getV12StoryPath(
   story: NonNullable<StorybookConfig['stories']>[number]
 ) {
-  if (typeof story === 'string' && story.startsWith('./')) {
-    return `../.storybook/${story.slice(2)}`;
+  // fast-glob drops the leading `./`, so base-config entries such as
+  // `registration/register.mdx` arrive empty
+  if (
+    typeof story === 'string' &&
+    !story.startsWith('../') &&
+    !path.isAbsolute(story)
+  ) {
+    return `../.storybook/${story.replace(/^\.\//, '')}`;
   }
 
   return story;
@@ -107,7 +114,9 @@ const stories = (baseConfig.stories ?? [])
     ...(fs.existsSync(deprecatedStoriesDir)
       ? ['./deprecated/**/*.mdx', './deprecated/**/*.stories.@(js|jsx|ts|tsx)']
       : []),
-    './generated/**/*.stories.@(js|jsx|ts|tsx)'
+    './generated/**/*.stories.@(js|jsx|ts|tsx)',
+    // ibm-products components in migration — only shown in v12 Storybook
+    ...productMigratedStoryGlobs
   );
 
 const config: StorybookConfig = {

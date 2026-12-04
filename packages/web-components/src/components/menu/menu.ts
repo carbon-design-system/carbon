@@ -19,6 +19,7 @@ import {
   type MenuContextUpdate,
 } from './menu-context';
 import CDSmenuItem, { MENU_CLOSE_ROOT_EVENT } from './menu-item';
+import { isFeatureFlagEnabled } from '../feature-flags';
 import { consume, provide } from '@lit/context';
 import { MENU_BACKGROUND_TOKEN, MENU_SIZE } from './defs';
 
@@ -190,6 +191,13 @@ class CDSMenu extends HostListenerMixin(LitElement) {
     return `${prefix}-menu-opened`;
   }
   updated(changedProperties) {
+    if (changedProperties.has('size')) {
+      // Nested submenus are sized from the root menu when their item renders,
+      // so the items need to render again to pick up the new size.
+      this.querySelectorAll<CDSmenuItem>(`${prefix}-menu-item`).forEach(
+        (item) => item.requestUpdate()
+      );
+    }
     if (changedProperties.has('open')) {
       if (this.open) {
         this._handleOpen();
@@ -217,7 +225,7 @@ class CDSMenu extends HostListenerMixin(LitElement) {
     super.disconnectedCallback();
   }
   async firstUpdated() {
-    this.isRtl = this.direction === 'rtl';
+    this.isRtl = this._isRtlDirection();
     this.isRoot = this.context.isRoot;
 
     if (this.isChild) {
@@ -249,7 +257,9 @@ class CDSMenu extends HostListenerMixin(LitElement) {
       [`${prefix}--menu--shown`]: position[0] >= 0 && position[1] >= 0,
       [`${prefix}--menu--with-selectable-items`]:
         this.context.hasSelectableItems,
-      [`${prefix}--menu--border`]: this.border,
+      // In v12 the menu always renders a border
+      [`${prefix}--menu--border`]:
+        this.border || isFeatureFlagEnabled('enable-v12-release', this),
       [`${prefix}--menu--background-token__background`]:
         this.backgroundToken === MENU_BACKGROUND_TOKEN.BACKGROUND,
     });
@@ -346,13 +356,23 @@ class CDSMenu extends HostListenerMixin(LitElement) {
       this._menuElement ?? this
     ).getBoundingClientRect();
     const alignment = isRoot ? 'vertical' : 'horizontal';
+
+    // The submenu is positioned against the menu item, which in v12 is inset
+    // from the menu's edge by the menu's inline padding ($spacing-02 = 4px).
+    // Adjust the offset accordingly (by 4px).
+    const submenuOffset = isRoot
+      ? 0
+      : isFeatureFlagEnabled('enable-v12-release', this)
+        ? -6
+        : -2;
+
     const axes = {
       x: {
         max: window.innerWidth,
         size: width,
         anchor: alignment === 'horizontal' ? range[1] : range[0],
         reversedAnchor: alignment === 'horizontal' ? range[0] : range[1],
-        offset: 0,
+        offset: submenuOffset,
       },
       y: {
         max: window.innerHeight,
@@ -363,7 +383,7 @@ class CDSMenu extends HostListenerMixin(LitElement) {
       },
     };
 
-    // Avoid that the Menu render incorrectly when the postion is set in the right side of the screen
+    // Avoid that the Menu render incorrectly when the position is set in the right side of the screen
     if (
       this.actionButtonWidth &&
       this.actionButtonWidth < axes.x.size &&
@@ -434,6 +454,30 @@ class CDSMenu extends HostListenerMixin(LitElement) {
       return [x, x];
     }
   };
+
+  _isRtlDirection = () => {
+    return (
+      this.direction === 'rtl' || getComputedStyle(this).direction === 'rtl'
+    );
+  };
+
+  /**
+   * Converts a measured viewport range into distances from the viewport's
+   * inline start.
+   *
+   * Endpoints swap in rtl because mirroring reverses their order: a box's left
+   * edge is the nearer edge measured from the left, but the farther edge
+   * measured from the right.
+   */
+  _toInlineRange = (range: number[]) => {
+    if (!this._isRtlDirection()) {
+      return range;
+    }
+
+    const max = window.innerWidth;
+    return [max - range[1], max - range[0]];
+  };
+
   _calculatePosition = () => {
     const ranges = {
       x: this._getPosition(this.x),
@@ -443,20 +487,20 @@ class CDSMenu extends HostListenerMixin(LitElement) {
     if (!ranges.x || !ranges.y) {
       return [-1, -1];
     }
+
+    const x = this.context.isRoot
+      ? (ranges.x as number[])
+      : this._toInlineRange(ranges.x as number[]);
+
     return [
-      this._fitValue(ranges.x as number[], 'x') ?? -1,
+      this._fitValue(x, 'x') ?? -1,
       this._fitValue(ranges.y as number[], 'y') ?? -1,
     ];
   };
   _handleOpen = async () => {
     const pos = this._calculatePosition();
-    if (this.isRtl) {
-      this.style.insetInlineStart = `initial`;
-      this.style.insetInlineEnd = `${pos[0]}px`;
-    } else {
-      this.style.insetInlineStart = `${pos[0]}px`;
-      this.style.insetInlineEnd = `initial`;
-    }
+    this.style.insetInlineStart = `${pos[0]}px`;
+    this.style.insetInlineEnd = `initial`;
     this.style.insetBlockStart = `${pos[1]}px`;
     this.position = pos;
 
