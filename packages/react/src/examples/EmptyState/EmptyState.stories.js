@@ -8,10 +8,10 @@
 import React from 'react';
 import { action } from 'storybook/actions';
 import DocsPage from './EmptyState.mdx';
-import { EmptyStateVariantsPreview } from './example/preview-components/EmptyState/EmptyStateVariantsPreview';
-import { EmptyStateWithIsometricIllustration } from './example/preview-components/EmptyState/EmptyStateWithIsometricIllustration';
-import { EmptyStateWithPictogramIllustration } from './example/preview-components/EmptyState/EmptyStateWithPictogramIllustration';
-import { EmptyStateUnit } from './example/preview-components/EmptyState/EmptyStateUnit';
+import { EmptyStateVariantsPreview } from './preview-components/EmptyStateVariantsPreview';
+import { EmptyStateWithIsometricIllustration } from './preview-components/EmptyStateWithIsometricIllustration';
+import { EmptyStateWithPictogramIllustration } from './preview-components/EmptyStateWithPictogramIllustration';
+import { EmptyStateUnit } from './preview-components/EmptyStateUnit';
 import {
   ErrorEmptyStatePreview,
   NoDataEmptyStatePreview,
@@ -19,7 +19,7 @@ import {
   NotFoundEmptyStatePreview,
   NotificationsEmptyStatePreview,
   UnauthorizedEmptyStatePreview,
-} from './example/preview-components/EmptyState/IllustrationEmptyStatePreviews';
+} from './preview-components/IllustrationEmptyStatePreviews';
 
 export default {
   title: 'Examples/EmptyState',
@@ -185,7 +185,7 @@ UnauthorizedEmptyState.parameters = { layout: 'padded' };
 UnauthorizedEmptyState.argTypes = illustrationArgTypes;
 UnauthorizedEmptyState.args = { ...illustrationDefaultArgs };
 
-// ─── Story: Empty state with isometric illustration ───────────────────────────
+// ─── Story: unit with isometric illustration ─────────────────────────────────
 export const emptyStateIsometric = (args) => (
   <EmptyStateWithIsometricIllustration {...args} />
 );
@@ -258,7 +258,6 @@ emptyStateInUI.argTypes = {
   placement: {
     control: { type: 'radio' },
     options: ['left', 'centre'],
-    description:
-      'Alignment of every empty state relative to its own container.',
+    description: 'Alignment of every empty state relative to its own container.',
   },
 };
