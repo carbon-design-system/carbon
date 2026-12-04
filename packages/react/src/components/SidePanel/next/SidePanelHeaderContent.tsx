@@ -36,7 +36,12 @@ const SidePanelHeaderContent = forwardRef<
     const { titleId } = useContext(SidePanelContext);
 
     return (
-      <div ref={ref} className={cx(`${blockClass}__header-content`, className)}>
+      <div
+        ref={ref}
+        className={cx(`${blockClass}__header-content`, className, {
+          [`${blockClass}__header-content--with-actions`]: !!headerActions,
+          [`${blockClass}__header-content--with-media`]: !!titleMedia,
+        })}>
         {titleMedia && (
           <div className={`${blockClass}__title-media`}>{titleMedia}</div>
         )}
@@ -68,8 +73,10 @@ const SidePanelHeaderContent = forwardRef<
               )}
             </Heading>
           )}
-          {headerActions}
         </div>
+        {/* A direct child of the header content grid, so the actions sit in the
+            second column, level with the close button. */}
+        {headerActions}
         {description && (
           <div className={`${blockClass}__header-description`}>
             {description}

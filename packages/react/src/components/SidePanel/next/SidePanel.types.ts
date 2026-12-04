@@ -16,6 +16,7 @@ import type {
 } from 'react';
 import type { ButtonProps } from '../../Button';
 import type { MenuButtonProps } from '../../MenuButton';
+import type { OverflowMenuProps } from '../../OverflowMenu/next';
 
 export type SidePanelSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 export type SidePanelPlacement = 'right' | 'left';
@@ -213,7 +214,7 @@ export interface SidePanelHeaderContentProps {
   titleEnd?: ReactNode;
 
   /**
-   * Media slot (e.g. pictogram or thumbnail) aligned alongside the title.
+   * Media slot (e.g. pictogram or thumbnail) placed before the label and title.
    */
   titleMedia?: ReactNode;
 
@@ -236,8 +237,34 @@ export interface SidePanelHeaderActionsProps {
   className?: string;
 
   /**
-   * Props forwarded to the overflow `MenuButton` shown when action items exceed
-   * the available header space.
+   * Maximum width of the actions, as a share of the width of the container they
+   * sit in: the header content or `SidePanel.Toolbar`. A number is treated as
+   * px, a string as any CSS length, for example `'60%'`. Actions that do not fit
+   * fold into the overflow menu.
+   *
+   * In the header, this is the budget for the actions, the AI label and the
+   * close button together, and defaults to `'50%'`. In a toolbar, it defaults
+   * to the full width of the toolbar.
+   */
+  overflowWidth?: string | number;
+
+  /**
+   * What opens the overflow menu: an icon-only button (`'icon'`), or a button
+   * with a label (`'button'`).
+   * @default 'icon'
+   */
+  overflowTrigger?: 'icon' | 'button';
+
+  /**
+   * Props forwarded to the overflow menu when `overflowTrigger` is `'icon'`. Use
+   * `label` to set the accessible name of the trigger; it defaults to
+   * "More actions".
+   */
+  overflowMenuProps?: Partial<OverflowMenuProps>;
+
+  /**
+   * Props forwarded to the `MenuButton` when `overflowTrigger` is `'button'`. Use
+   * `label` to set the text of the button; it defaults to "Actions".
    */
   menuButtonProps?: Partial<MenuButtonProps>;
 }
