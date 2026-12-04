@@ -330,14 +330,60 @@ describe('<cds-number-input>', () => {
     expect(blurFired).to.be.true;
   });
 
-  // Checks presence of basic ARIA attributes
-  it('should have accessibility roles and attributes', async () => {
-    const el = await fixture(
-      html`<cds-number-input label="Label"></cds-number-input>`
-    );
-    const input = el.shadowRoot.querySelector('input');
-    expect(input.getAttribute('role')).to.equal('alert');
-    expect(input.getAttribute('aria-atomic')).to.equal('true');
+  describe('accessibility', () => {
+    it('should not set disallowed role or aria-atomic on inner input and should be accessible', async () => {
+      const el = await fixture(
+        html`<cds-number-input label="Label"></cds-number-input>`
+      );
+      const input = el.shadowRoot.querySelector('input');
+      expect(input.hasAttribute('role')).to.be.false;
+      expect(input.hasAttribute('aria-atomic')).to.be.false;
+      await expect(el).to.be.accessible();
+    });
+
+    it('should be accessible with type="text"', async () => {
+      const el = await fixture(
+        html`<cds-number-input type="text" label="Label"></cds-number-input>`
+      );
+      const input = el.shadowRoot.querySelector('input');
+      expect(input.hasAttribute('role')).to.be.false;
+      expect(input.hasAttribute('aria-atomic')).to.be.false;
+      await expect(el).to.be.accessible();
+    });
+
+    it('should be accessible in invalid state', async () => {
+      const el = await fixture(
+        html`<cds-number-input
+          invalid
+          invalid-text="Invalid value"
+          label="Label"></cds-number-input>`
+      );
+      await expect(el).to.be.accessible();
+    });
+
+    it('should be accessible in warn state', async () => {
+      const el = await fixture(
+        html`<cds-number-input
+          warn
+          warn-text="Warning message"
+          label="Label"></cds-number-input>`
+      );
+      await expect(el).to.be.accessible();
+    });
+
+    it('should be accessible in disabled state', async () => {
+      const el = await fixture(
+        html`<cds-number-input disabled label="Label"></cds-number-input>`
+      );
+      await expect(el).to.be.accessible();
+    });
+
+    it('should be accessible in readonly state', async () => {
+      const el = await fixture(
+        html`<cds-number-input readonly label="Label"></cds-number-input>`
+      );
+      await expect(el).to.be.accessible();
+    });
   });
 
   it('should disable step buttons when disabled', async () => {
