@@ -31,6 +31,7 @@ import {
 } from '../PageHeader';
 import { PageHeaderBreadcrumbPageActions } from '../PageHeaderBreadcrumbPageActions';
 import { blockClass, scrollableAncestor, getHeaderOffset } from '../utils';
+import * as contextModule from '../context';
 import type { PageHeaderObserverState } from '../context';
 import { breakpoints } from '@carbon/layout';
 import {
@@ -2308,13 +2309,9 @@ describe('PageHeader', () => {
     it('throws a descriptive error when called outside a PageHeader.Root provider', () => {
       // Patch useContext for one call so it returns undefined, simulating
       // a component tree that has no PageHeaderContext.Provider ancestor.
-      // eslint-disable-next-line typescript/no-require-imports -- spyOn needs the mutable CJS module
-      const React_ = require('react');
-      // eslint-disable-next-line typescript/no-require-imports -- same module instance the spy patches
-      const contextModule = require('../context');
-      const origUseContext = React_.useContext;
+      const origUseContext = React.useContext;
 
-      jest.spyOn(React_, 'useContext').mockImplementationOnce((ctx) => {
+      jest.spyOn(React, 'useContext').mockImplementationOnce((ctx) => {
         if (ctx === contextModule.PageHeaderContext) return undefined;
         return origUseContext(ctx);
       });

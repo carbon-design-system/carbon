@@ -87,8 +87,6 @@ describe('Toggle', () => {
     it("doesn't render sideLabel if props.hideLabel and no props.labelText is provided", () => {
       wrapper.rerender(
         <Toggle
-          // eslint-disable-next-line jsx-a11y/role-has-required-aria-props -- Toggle sets aria-checked itself
-          role="switch"
           {...props}
           hideLabel
           labelText={null}

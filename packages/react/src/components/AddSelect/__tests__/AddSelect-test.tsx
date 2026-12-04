@@ -1004,8 +1004,7 @@ describe('AddSelect.Column', () => {
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
-  // eslint-disable-next-line no-template-curly-in-string -- literal id pattern in the test name
-  it('gives each Select All checkbox a unique DOM id (useId, not select-all-${title})', () => {
+  it('gives each Select All checkbox a unique DOM id (useId, not select-all-<title>)', () => {
     // Two columns with the same title must not share a DOM id —
     // the old `select-all-${title}` scheme broke the <label for> association.
     const { container } = render(
