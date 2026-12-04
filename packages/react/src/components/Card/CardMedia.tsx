@@ -63,6 +63,7 @@ export const CardMedia = ({
           `${blockClass}__media--horizontal`,
           className
         )}
+        // eslint-disable-next-line react/forbid-dom-props -- https://github.com/carbon-design-system/carbon/issues/20452
         style={
           mediaWidth
             ? ({
