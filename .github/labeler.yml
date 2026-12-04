@@ -261,8 +261,6 @@
   - '(@carbon/cli-reporter)'
 'package: colors':
   - '(@carbon/colors)'
-'package: components':
-  - '(carbon-components)'
 'package: elements':
   - '(@carbon/elements)'
 'package: feature-flags':
@@ -293,8 +291,6 @@
   - '(@carbon/pictograms)'
 'package: pictograms-react':
   - '(@carbon/pictograms-react)'
-'package: react':
-  - '(carbon-components-react)'
 'package: scss-generator':
   - '(@carbon/scss-generator)'
 'package: sketch':
