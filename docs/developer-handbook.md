@@ -516,7 +516,7 @@ function SomeComponent() {
     warning(
       didWarnAboutDeprecation,
       'The `SomeComponent` component has been deprecated and will be removed ' +
-        'in the next major release of `carbon-components-react`'
+        'in the next major release of `@carbon/react`'
     );
     didWarnAboutDeprecation = true;
   }
@@ -534,14 +534,14 @@ to use instead, or share a link for more information. This may look like:_
 warning(
   didWarnAboutDeprecation,
   'The `SomeComponent` component has been deprecated and will be removed ' +
-    'in the next major release of `carbon-components-react`. Please use the ' +
+    'in the next major release of `@carbon/react`. Please use the ' +
     '`SomeOtherComponent` component instead'
 );
 
 warning(
   didWarnAboutDeprecation,
   'The `SomeComponent` component has been deprecated and will be removed ' +
-    'in the next major release of `carbon-components-react`. Please visit ' +
+    'in the next major release of `@carbon/react`. Please visit ' +
     'ibm.biz/<some-hash> for more information'
 );
 ```

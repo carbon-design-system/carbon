@@ -336,15 +336,13 @@ cases, follow these steps below to ensure a proper patch release:
 
   Note:
 
-  - Do NOT do this for the <kbd>carbon-components</kbd> package.
   - You need to use the individual generated version number for the package
     here, not the released github tag version.
   - Ensure you log into the npm cli as `carbon-bot` to avoid auth issues
 
-- [ ] for each package (replace <kbd>carbon-components-react</kbd> with the
-      package name):
+- [ ] for each package (replace <kbd>@carbon/react</kbd> with the package name):
   ```bash
-  npm dist-tag add carbon-components-react@vX.Y.Z latest
+  npm dist-tag add @carbon/react@vX.Y.Z latest
   ```
 - [ ] Verify the packages have been promoted to latest on
       [NPM](https://www.npmjs.com)
