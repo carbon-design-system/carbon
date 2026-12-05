@@ -1,0 +1,70 @@
+name: Apply visual baseline proposal
+
+on:
+  workflow_run:
+    workflows: ['Visual tests']
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: read
+  actions: read
+
+jobs:
+  apply:
+    # Same-repository branches only; fork branches cannot be pushed to.
+    if: >
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for the label
+        id: label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+        run: |
+          labels=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json labels --jq '.labels[].name')
+          if echo "$labels" | grep -qx 'update-visual-baselines'; then echo "apply=true" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/checkout@v4
+        if: steps.label.outputs.apply == 'true'
+        with:
+          ref: ${{ github.event.workflow_run.head_branch }}
+
+      - uses: actions/download-artifact@v4
+        if: steps.label.outputs.apply == 'true'
+        with:
+          name: viewev-proposal
+          path: proposal
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Validate and apply
+        if: steps.label.outputs.apply == 'true'
+        run: |
+          set -euo pipefail
+          pattern='^\.viewev/baselines/linux-chromium/[a-z0-9][a-z0-9._@-]*\.(png|json)$'
+
+          # Never trust the artifact: check every path before extracting anything.
+          if [ -s proposal/proposal.tar ]; then
+            tar -tf proposal/proposal.tar | while read -r path; do
+              echo "$path" | grep -Eq "$pattern" || { echo "Unexpected path: $path"; exit 1; }
+            done
+            tar -xf proposal/proposal.tar
+          fi
+
+          # Deleted baselines are listed as "D<TAB>path" in proposal.txt.
+          awk -F'\t' '$1 == "D" { print $2 }' proposal/proposal.txt | while read -r path; do
+            echo "$path" | grep -Eq "$pattern" || { echo "Unexpected path: $path"; exit 1; }
+            rm -f -- "$path"
+          done
+
+      - name: Commit
+        if: steps.label.outputs.apply == 'true'
+        run: |
+          git config user.name "viewev[bot]"
+          git config user.email "viewev@users.noreply.github.com"
+          git add -A .viewev/baselines
+          git diff --cached --quiet || git commit -m "chore: update visual baselines"
+          git push
