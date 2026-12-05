@@ -46,12 +46,31 @@ jobs:
           set -euo pipefail
           pattern='^\.viewev/baselines/linux-chromium/[a-z0-9][a-z0-9._@-]*\.(png|json)$'
 
-          # Never trust the artifact: check every path before extracting anything.
+          # Validate archive paths and file types before writing anything.
           if [ -s proposal/proposal.tar ]; then
-            tar -tf proposal/proposal.tar | while read -r path; do
-              echo "$path" | grep -Eq "$pattern" || { echo "Unexpected path: $path"; exit 1; }
-            done
-            tar -xf proposal/proposal.tar
+            python3 - <<'PY'
+            import re
+            import tarfile
+            from pathlib import Path
+            from shutil import copyfileobj
+
+            pattern = re.compile(r'^\.viewev/baselines/linux-chromium/[a-z0-9][a-z0-9._@-]*\.(png|json)$')
+            with tarfile.open('proposal/proposal.tar', 'r') as archive:
+                seen = set()
+                for member in archive.getmembers():
+                    if not member.isfile() or not pattern.fullmatch(member.name):
+                        raise SystemExit(f'Unexpected archive entry: {member.name}')
+                    if member.name in seen:
+                        raise SystemExit(f'Duplicate archive entry: {member.name}')
+                    seen.add(member.name)
+                    target = Path(member.name)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    source = archive.extractfile(member)
+                    if source is None:
+                        raise SystemExit(f'Could not read archive entry: {member.name}')
+                    with source, target.open('wb') as destination:
+                        copyfileobj(source, destination)
+            PY
           fi
 
           # Deleted baselines are listed as "D<TAB>path" in proposal.txt.

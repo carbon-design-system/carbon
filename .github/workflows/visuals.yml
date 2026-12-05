@@ -8,7 +8,7 @@ permissions:
 jobs:
   visual:
     runs-on: ubuntu-latest
-    # The tag must match the playwright-core version that Viewev pins.
+    # Match the Playwright version pinned by Viewev.
     container: mcr.microsoft.com/playwright:v1.60.0-noble
     steps:
       - uses: actions/checkout@v4 # the pull request and target branch history
@@ -18,24 +18,34 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build-storybook # your command that writes the static Storybook
+          cache: yarn
+          cache-dependency-path: yarn.lock
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Build Carbon packages
+        run: yarn build
+
+      - name: Build React Storybook
+        working-directory: packages/react
+        run: yarn storybook:build
 
       - name: Visual tests
-        run: >
-          npx viewev test
-          --proposed-dir .viewev/baselines
+        run: yarn viewev test --proposed-dir .viewev/baselines
 
       - name: Propose baselines for any change
         if: always()
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          npx viewev baseline update --all
-          npx viewev baseline prune --yes
+          yarn viewev baseline update --all
+          yarn viewev baseline prune --yes
           git add -A .viewev/baselines
           git diff --cached --name-status -- .viewev/baselines > proposal.txt
-          tar -cf proposal.tar $(git diff --cached --name-only --diff-filter=AM -- .viewev/baselines) 2>/dev/null || true
+          mapfile -d '' -t changed_files < <(git diff --cached --name-only --diff-filter=AM -z -- .viewev/baselines)
+          if ((${#changed_files[@]})); then
+            tar -cf proposal.tar -- "${changed_files[@]}"
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
