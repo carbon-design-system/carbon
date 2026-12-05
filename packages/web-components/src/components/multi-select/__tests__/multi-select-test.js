@@ -819,6 +819,132 @@ describe('cds-multi-select', function () {
       await el.updateComplete;
       expect(el.value).to.equal('');
     });
+
+    it('should not accept typing or open the menu when read-only', async () => {
+      const el = await fixture(html`
+        <cds-multi-select label="test-label" filterable read-only>
+          <cds-multi-select-item value="apple">Apple</cds-multi-select-item>
+          <cds-multi-select-item value="banana">Banana</cds-multi-select-item>
+        </cds-multi-select>
+      `);
+
+      const filterInput = el.shadowRoot.querySelector('input');
+      filterInput.focus();
+      await sendKeys({ type: 'a' });
+      await el.updateComplete;
+
+      expect(filterInput.value).to.equal('');
+      expect(el.open).to.be.false;
+      expect(el.shadowRoot.querySelector('#clear-button')).to.not.exist;
+      expect(
+        el.querySelectorAll('cds-multi-select-item[filtered]').length
+      ).to.equal(0);
+    });
+
+    it('should not open the menu on Enter when read-only', async () => {
+      const el = await fixture(html`
+        <cds-multi-select label="test-label" filterable read-only>
+          <cds-multi-select-item value="apple">Apple</cds-multi-select-item>
+        </cds-multi-select>
+      `);
+
+      const filterInput = el.shadowRoot.querySelector('input');
+      filterInput.focus();
+      await sendKeys({ press: 'Enter' });
+      await el.updateComplete;
+
+      expect(el.open).to.be.false;
+    });
+
+    it('should set readonly on the filter input when read-only', async () => {
+      const el = await fixture(html`
+        <cds-multi-select label="test-label" filterable read-only>
+          <cds-multi-select-item value="apple">Apple</cds-multi-select-item>
+        </cds-multi-select>
+      `);
+
+      const filterInput = el.shadowRoot.querySelector('input');
+      expect(filterInput.readOnly).to.be.true;
+      expect(filterInput.disabled).to.be.false;
+    });
+
+    it('should disable the filter input and ignore typing when disabled', async () => {
+      const el = await fixture(html`
+        <cds-multi-select label="test-label" filterable disabled>
+          <cds-multi-select-item value="apple">Apple</cds-multi-select-item>
+        </cds-multi-select>
+      `);
+
+      const filterInput = el.shadowRoot.querySelector('input');
+      expect(filterInput.disabled).to.be.true;
+
+      filterInput.focus();
+      expect(el.shadowRoot.activeElement).to.not.equal(filterInput);
+      await sendKeys({ type: 'a' });
+      await el.updateComplete;
+
+      expect(filterInput.value).to.equal('');
+      expect(el.open).to.be.false;
+    });
+
+    it('should prefer disabled over readonly on the filter input', async () => {
+      const el = await fixture(html`
+        <cds-multi-select label="test-label" filterable disabled read-only>
+          <cds-multi-select-item value="apple">Apple</cds-multi-select-item>
+        </cds-multi-select>
+      `);
+
+      const filterInput = el.shadowRoot.querySelector('input');
+      expect(filterInput.disabled).to.be.true;
+      expect(filterInput.readOnly).to.be.false;
+    });
+
+    it('should not clear the selection from the keyboard when disabled', async () => {
+      const el = await fixture(html`
+        <cds-multi-select label="test-label" filterable disabled value="apple">
+          <cds-multi-select-item value="apple" selected
+            >Apple</cds-multi-select-item
+          >
+          <cds-multi-select-item value="banana">Banana</cds-multi-select-item>
+        </cds-multi-select>
+      `);
+      await el.updateComplete;
+
+      const closeIcon = el.shadowRoot.querySelector(
+        '#selection-button .cds--tag__close-icon'
+      );
+      expect(closeIcon).to.exist;
+      closeIcon.focus();
+      await sendKeys({ press: 'Enter' });
+      await el.updateComplete;
+
+      expect(el.value).to.equal('apple');
+      expect(el.querySelector('cds-multi-select-item[selected]')).to.exist;
+    });
+
+    it('should not clear the selection from the keyboard when read-only', async () => {
+      const el = await fixture(html`
+        <cds-multi-select label="test-label" filterable read-only value="apple">
+          <cds-multi-select-item value="apple" selected
+            >Apple</cds-multi-select-item
+          >
+          <cds-multi-select-item value="banana">Banana</cds-multi-select-item>
+        </cds-multi-select>
+      `);
+      await el.updateComplete;
+
+      const closeIcon = el.shadowRoot.querySelector(
+        '#selection-button .cds--tag__close-icon'
+      );
+      expect(closeIcon).to.exist;
+      closeIcon.focus();
+      await sendKeys({ press: 'Enter' });
+      await el.updateComplete;
+
+      expect(el.value).to.equal('apple');
+      expect(el.querySelector('cds-multi-select-item[selected]')).to.exist;
+      expect(el.open).to.be.false;
+    });
   });
 
   describe('State Management and Events', () => {
