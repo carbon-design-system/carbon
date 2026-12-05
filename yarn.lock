@@ -9796,6 +9796,7 @@ __metadata:
     rimraf: "npm:^6.0.1"
     stylelint: "npm:^18.0.0"
     unrun: "npm:^0.3.1"
+    viewev: "npm:0.1.0-beta.5"
   languageName: unknown
   linkType: soft
 
@@ -17717,6 +17718,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"pixelmatch@npm:^7.1.0":
+  version: 7.2.0
+  resolution: "pixelmatch@npm:7.2.0"
+  dependencies:
+    pngjs: "npm:^7.0.0"
+  bin:
+    pixelmatch: bin/pixelmatch
+  checksum: 10/cba5174bb6fe516f8264416cdd0f82c4e90f1d65a0e747dfd3af3bd06f3b35be63644da83ce1018d7ba6639849abb7501569b6a44f67d4b96334ff631da9dd0c
+  languageName: node
+  linkType: hard
+
 "pkg-dir@npm:^3.0.0":
   version: 3.0.0
   resolution: "pkg-dir@npm:3.0.0"
@@ -17732,6 +17744,15 @@ __metadata:
   dependencies:
     find-up: "npm:^4.0.0"
   checksum: 10/9863e3f35132bf99ae1636d31ff1e1e3501251d480336edb1c211133c8d58906bed80f154a1d723652df1fda91e01c7442c2eeaf9dc83157c7ae89087e43c8d6
+  languageName: node
+  linkType: hard
+
+"playwright-core@npm:1.60.0":
+  version: 1.60.0
+  resolution: "playwright-core@npm:1.60.0"
+  bin:
+    playwright-core: cli.js
+  checksum: 10/66c0f83d627e673261c848dd6fe1f2856d5b5b6859268acb61a45c00f5bf926e596a351a9c481a3a4e82a45022c7c6b5d99ebc3906fc6876ac582ed6f7e16190
   languageName: node
   linkType: hard
 
@@ -17752,6 +17773,13 @@ __metadata:
   bin:
     playwright: cli.js
   checksum: 10/41ffd721fe18ddc907abbe61479aa0c1ecb16719d7a6840f4f530a61e6c737f757d8ba0935dac10d9e80f308fd3f2eba47e2e9a0a8ceb8fdc0588af08d08fcba
+  languageName: node
+  linkType: hard
+
+"pngjs@npm:^7.0.0":
+  version: 7.0.0
+  resolution: "pngjs@npm:7.0.0"
+  checksum: 10/e843ebbb0df092ee0f3a3e7dbd91ff87a239a4e4c4198fff202916bfb33b67622f4b83b3c29f3ccae94fcb97180c289df06068624554f61686fe6b9a4811f7db
   languageName: node
   linkType: hard
 
@@ -21482,6 +21510,21 @@ __metadata:
   languageName: node
   linkType: hard
 
+"viewev@npm:0.1.0-beta.5":
+  version: 0.1.0-beta.5
+  resolution: "viewev@npm:0.1.0-beta.5"
+  dependencies:
+    commander: "npm:^12.1.0"
+    pixelmatch: "npm:^7.1.0"
+    playwright-core: "npm:1.60.0"
+    pngjs: "npm:^7.0.0"
+    zod: "npm:^3.23.8"
+  bin:
+    viewev: dist/cli/bin.js
+  checksum: 10/5c18e0578fa47c3988a7e4f977b84809a5e44ff5eab7ab770aeed72ee868915549855a5694717d4748c35d07ed0d5157a48afcf295920f83e98266a969194e77
+  languageName: node
+  linkType: hard
+
 "vite@npm:6.4.6":
   version: 6.4.6
   resolution: "vite@npm:6.4.6"
@@ -22237,6 +22280,13 @@ __metadata:
   version: 4.6.7
   resolution: "zod@npm:4.6.7"
   checksum: 10/3ca8b8d6bb401538e59504c543db629ea7beaa775e504c3f22269b406fdffbf1431c856d59a597bf66d8487e4d2be12b03a55d76fc2c63d9f046eae1ca173bca
+  languageName: node
+  linkType: hard
+
+"zod@npm:^3.23.8":
+  version: 3.25.76
+  resolution: "zod@npm:3.25.76"
+  checksum: 10/f0c963ec40cd96858451d1690404d603d36507c1fc9682f2dae59ab38b578687d542708a7fdbf645f77926f78c9ed558f57c3d3aa226c285f798df0c4da16995
   languageName: node
   linkType: hard
 

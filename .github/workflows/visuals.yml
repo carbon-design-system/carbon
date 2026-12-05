@@ -1,0 +1,50 @@
+name: Visual tests
+
+on: pull_request
+
+permissions:
+  contents: read # untrusted code runs here: no write access, no secrets
+
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    # The target-branch Yarn install runs inside Viewev and inherits this setting too.
+    env:
+      YARN_ENABLE_HARDENED_MODE: 0
+    # Match the Playwright version pinned by Viewev.
+    container: mcr.microsoft.com/playwright:v1.60.0-noble
+    steps:
+      - uses: actions/checkout@v4 # the pull request and target branch history
+        with:
+          fetch-depth: 0 # Viewev needs the target ref and merge base
+
+      - name: Trust the checkout for Git commands
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+          cache-dependency-path: yarn.lock
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Build Carbon packages
+        run: yarn build
+
+      - name: Build React Storybook
+        working-directory: packages/react
+        run: yarn storybook:build
+
+      # Viewev uses GITHUB_BASE_REF for the target and reference.build for its Storybook.
+      - name: Compare affected UI with the target branch
+        run: yarn viewev test
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: viewev-report
+          path: .viewev/report
+          retention-days: 30
+          if-no-files-found: warn
