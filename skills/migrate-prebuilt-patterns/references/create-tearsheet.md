@@ -3,11 +3,17 @@
 Example folder: `CreateTearsheet`. Files and dependencies are in
 [inventory.md](inventory.md).
 
-Import `styles/_create-tearsheet.scss` from the project's Sass entry. It `@use`s
-`@carbon/ibm-products/scss/components/Tearsheet` and `EmptyStates`, and
-`CreateTearsheet.tsx` imports `preview__Tearsheet` from `@carbon/ibm-products`.
-These are expected until the Tearsheet import is moved. Flag them; keep
-`@carbon/ibm-products` installed for now.
+Import `styles/_create-tearsheet.scss` from the project's Sass entry.
+
+`Tearsheet` comes from `@carbon/react`, so the pattern needs no
+`@carbon/ibm-products` dependency:
+
+- In `CreateTearsheet.tsx`, use `import { Tearsheet } from '@carbon/react'`
+  (merge it into the existing `@carbon/react` import).
+- In `styles/_create-tearsheet.scss`, use
+  `@use '@carbon/styles/scss/components/Tearsheet'`, and do not include an
+  `EmptyStates` `@use`. Skip the Tearsheet `@use` if the project already loads
+  all of `@carbon/styles`.
 
 ## What changes
 

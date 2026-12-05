@@ -6,12 +6,18 @@ Example folder: `AddSelect`. Files and dependencies are in
 Copy `components/SingleAddSelect/SingleAddSelect.tsx`. It has no style file of
 its own.
 
-**Expected remaining dependency.** The component imports `preview__AddSelect`,
-`preview__Tearsheet`, `AddSelectData` and `AddSelectItem` from
-`@carbon/ibm-products`. AddSelect is not exported from `@carbon/react`. Tell the
-user that `@carbon/ibm-products` must stay installed, together with its
-AddSelect, Tearsheet and EmptyStates styles (see `AddSelect/_story-styles.scss`
-in the Carbon repo for the `@use` lines). Do not try to replace them.
+**Imports.**
+
+- `Tearsheet`: import from `@carbon/react`.
+- `AddSelectData`, `AddSelectItem`: import from `@carbon/utilities`. Add it to
+  the extra dependencies.
+- `AddSelect`: import from `@carbon/react` when the installed version exports
+  it. If it does not, keep `preview__AddSelect as AddSelect` from
+  `@carbon/ibm-products`, and tell the user it must stay installed for this.
+
+**Styles.** Load `@carbon/styles/scss/components/add-select` and
+`@carbon/styles/scss/components/Tearsheet` from the project's stylesheet (skip
+them if it already loads all of `@carbon/styles`).
 
 For hierarchy variants, copy `SingleAddSelectWithHierarchy` or
 `AddSingleItemFromHierarchy` (with its `.scss`) instead, only if the user's code

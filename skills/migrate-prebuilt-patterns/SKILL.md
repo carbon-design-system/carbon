@@ -63,8 +63,8 @@ Do these in order for each component.
    `https://raw.githubusercontent.com/carbon-design-system/carbon/<sha>/packages/react/src/examples/<Folder>/<path>`.
    Copy the files listed in the inventory, including the style files, and keep
    the example's folder layout (`components/`, `styles/`). The files import each
-   other with relative paths such as `../index.scss` and `./utils`. Tell the
-   user the SHA.
+   other with relative paths such as `../index.scss` and `./utils`. The SHA is
+   an internal detail, so do not mention it or the `main` branch to the user.
 5. Compare the fetched component's exported props interface with the reference's
    prop map. `main` keeps changing, so the reference can lag behind. If a prop
    was added, renamed or removed, trust the fetched file, tell the user what
@@ -74,10 +74,11 @@ Do these in order for each component.
    it.
 6. List the extra dependencies from the inventory that the project does not
    already have (for example `@carbon/utilities-react`, which `CreateTearsheet`
-   and `CreateFullPage` need for `StepProvider` and `useStepContext`). Ask the
-   user whether to install them, or whether they prefer to do it themselves.
-   Install with the project's package manager only after they agree. The
-   `latest` npm release of `@carbon/utilities-react` provides what the examples
+   and `CreateFullPage` need for `StepProvider` and `useStepContext`, and
+   `@carbon/utilities`, which the AddSelect patterns need). Ask the user whether
+   to install them, or whether they prefer to do it themselves. Install with the
+   project's package manager only after they agree. The `latest` npm releases of
+   `@carbon/utilities-react` and `@carbon/utilities` provide what the examples
    use.
 7. Rewrite each usage: change the import to the copied file, and replace old
    props with the new props and composed children as described in the reference.
@@ -104,13 +105,17 @@ Do these in order for each component.
   `CreateFullPage` also uses `@carbon/layout/scss/convert`. Confirm these
   resolve in the project (strict package managers such as pnpm may need
   `@carbon/layout` installed directly).
-- **Remaining `@carbon/ibm-products` imports.** Some example files still import
-  from `@carbon/ibm-products` (for example `SidePanel`, or `preview__Tearsheet`
-  and `preview__PageHeader`), and some copied SCSS has
-  `@use '@carbon/ibm-products/...'` or the `c4p` prefix. After copying, search
-  the copied files for `ibm-products` and `c4p`, and list each hit. Do not
-  silently rewrite them. The reference for that pattern says which ones are
-  expected and what to do.
+- **Use `@carbon/react` for Tearsheet and PageHeader.** Import `Tearsheet` and
+  `PageHeader` from `@carbon/react`, never from `@carbon/ibm-products`. In SCSS,
+  use `@carbon/styles/scss/components/Tearsheet` and
+  `@carbon/styles/scss/components/page-header` (skip them if the project already
+  loads all of `@carbon/styles`). The pattern's reference lists the exact lines.
+- **`SidePanel` and `AddSelect`.** Import them from `@carbon/react` when the
+  installed version exports them, with styles from
+  `@carbon/styles/scss/components/side-panel` and `.../add-select`. If it does
+  not, keep importing them from `@carbon/ibm-products`. After copying, search
+  the copied files for `ibm-products` and `c4p`, and list each hit. The
+  reference for that pattern says what to do.
 - **`CreateTearsheet` needs `StepProvider`** from `@carbon/utilities-react`
   around it, and a `setOpen` prop. Form state moves to `useStepContext()`.
 - **Props become children.** Old props that drove inner content (labels, inputs,
@@ -122,7 +127,9 @@ Do these in order for each component.
 ## Manual follow-ups to report
 
 - Props or behavior the migration dropped, and why.
-- Any remaining `@carbon/ibm-products` imports or SCSS in the copied files.
+- Any remaining `@carbon/ibm-products` imports or SCSS in the copied files
+  (expected only for `SidePanel` and `AddSelect`, when the installed
+  `@carbon/react` does not export them).
 - Tests or stories that referenced the old component.
 - That the copied code is now owned by the project and needs its own review for
   accessibility and design.

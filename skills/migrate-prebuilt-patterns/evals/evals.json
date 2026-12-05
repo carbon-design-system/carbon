@@ -16,13 +16,13 @@
     {
       "id": 2,
       "prompt": "Replace CreateTearsheet from @carbon/ibm-products in src/TopicTearsheet.jsx. It uses disableSubmit on a step and onNext on a step.",
-      "expected_output": "Copies the three CreateTearsheet components and the SCSS, asks before installing @carbon/utilities-react, wraps usage in StepProvider, moves disableSubmit to handleNextDisabledState, and flags the remaining preview__Tearsheet dependency.",
+      "expected_output": "Copies the three CreateTearsheet components and the SCSS, asks before installing @carbon/utilities-react, wraps usage in StepProvider, moves disableSubmit to handleNextDisabledState, and imports Tearsheet from @carbon/react.",
       "expectations": [
         "Asks whether to install @carbon/utilities-react before installing it",
         "Wraps the usage in StepProvider and calls useStepContext below it",
         "Replaces step-level disableSubmit with handleNextDisabledState on CreateTearsheet",
         "Moves step-level onNext to onNext on CreateTearsheet",
-        "Tells the user @carbon/ibm-products must stay installed for Tearsheet"
+        "Imports Tearsheet from @carbon/react, not @carbon/ibm-products"
       ]
     },
     {

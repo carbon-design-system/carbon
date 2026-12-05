@@ -3,12 +3,12 @@
 Example folder: `CreateSidePanel`. Files and dependencies are in
 [inventory.md](inventory.md).
 
-**Expected remaining dependency.** `CreateSidePanel.tsx` imports `SidePanel`
-from `@carbon/ibm-products`, and `styles/_create-side-panel.scss` `@use`s
-`@carbon/ibm-products/scss/components/SidePanel`. `SidePanel` has no
-`@carbon/react` equivalent in v11, and this skill does not assume one in v12.
-Tell the user that `@carbon/ibm-products` must stay installed for `SidePanel`.
-Do not try to replace `SidePanel`.
+**Imports and styles.** Import `SidePanel` from `@carbon/react` when the
+installed version exports it, and in `styles/_create-side-panel.scss` use
+`@use '@carbon/styles/scss/components/side-panel'`. If the installed
+`@carbon/react` does not export `SidePanel`, keep `SidePanel` from
+`@carbon/ibm-products` and the `@carbon/ibm-products/scss/components/SidePanel`
+`@use`, and tell the user it must stay installed for this.
 
 ## Prop map
 

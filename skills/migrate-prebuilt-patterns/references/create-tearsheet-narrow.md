@@ -3,9 +3,12 @@
 Example folder: `CreateTearsheetNarrow`. Files and dependencies are in
 [inventory.md](inventory.md).
 
-The component imports `preview__Tearsheet` from `@carbon/ibm-products`. Flag it
-as an expected remaining dependency; keep `@carbon/ibm-products` installed.
-Import `styles/_create-tearsheet-narrow.scss` from the project's Sass entry.
+`Tearsheet` comes from `@carbon/react`, so the pattern needs no
+`@carbon/ibm-products` dependency. In `CreateTearsheetNarrow.tsx`, use
+`import { Tearsheet } from '@carbon/react'` (merge it into the existing
+`@carbon/react` import). Import `styles/_create-tearsheet-narrow.scss` from the
+project's Sass entry, and make sure the Tearsheet styles from `@carbon/styles`
+are loaded.
 
 ## Prop map
 

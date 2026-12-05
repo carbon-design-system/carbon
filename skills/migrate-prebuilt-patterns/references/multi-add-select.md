@@ -6,13 +6,23 @@ Example folder: `AddSelect`. Files and dependencies are in
 Copy `components/MultiAddSelect/MultiAddSelect.tsx` and the `.scss` beside it.
 The component imports `./MultiAddSelect.scss` itself.
 
-**Expected remaining dependency.** The component imports `preview__AddSelect`,
-`preview__Tearsheet`, `AddSelectData`, `AddSelectItem` and `NoDataEmptyState`
-from `@carbon/ibm-products`, and its SCSS targets the `c4p` class prefix.
-AddSelect is not exported from `@carbon/react`. Tell the user that
-`@carbon/ibm-products` must stay installed, and that its AddSelect, Tearsheet
-and EmptyStates styles are still needed (see `AddSelect/_story-styles.scss` in
-the Carbon repo for the `@use` lines). Do not try to replace them.
+**Imports.**
+
+- `Tearsheet`: import from `@carbon/react`.
+- `AddSelectData`, `AddSelectItem`: import from `@carbon/utilities`. Add it to
+  the extra dependencies.
+- `NoDataEmptyState`: use the copied `EmptyState` pattern instead (see
+  [empty-state.md](empty-state.md)).
+- `AddSelect`: import from `@carbon/react` when the installed version exports
+  it. If it does not, keep `preview__AddSelect as AddSelect` from
+  `@carbon/ibm-products`, and tell the user it must stay installed for this.
+
+**Styles.** In the SCSS, load `@carbon/styles/scss/components/add-select` and
+`@carbon/styles/scss/components/Tearsheet` instead of the `@carbon/ibm-products`
+styles (skip them if the project already loads all of `@carbon/styles`). When
+`AddSelect` comes from `@carbon/react`, delete the `$c4p-prefix` variable and
+the `.#{$c4p-prefix}--add-select__next-column` rule from the copied `.scss`,
+because that class only exists in `@carbon/ibm-products`.
 
 The folder `components/` also holds variants. Copy a variant only if the user's
 code matches it:

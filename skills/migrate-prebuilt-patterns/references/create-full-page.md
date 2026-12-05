@@ -4,12 +4,19 @@ Example folder: `CreateFullPage`. Files and dependencies are in
 [inventory.md](inventory.md).
 
 Import `index.scss` from the project's Sass entry. Delete its demo blocks
-(`.example-container` and `.create-full-page-stories__viewport*`); the viewport
-rules set `position: fixed` and `z-index: 9999`. `CreateFullPage.jsx` imports
-`preview__PageHeader` from `@carbon/ibm-products`, and `index.scss` `@use`s
-`@carbon/ibm-products/scss/components/PageHeader`. These are expected for now.
-Flag them. The example is JavaScript (`.jsx`); keep it as is, or convert it if
-the project is strict TypeScript and ask first.
+(`.example-container` and `.create-full-page-stories__viewport*`).
+
+`PageHeader` comes from `@carbon/react`, so the pattern needs no
+`@carbon/ibm-products` dependency:
+
+- In `CreateFullPage.jsx`, use `import { PageHeader } from '@carbon/react'`
+  (merge it into the existing `@carbon/react` import). The `PageHeader.Root`,
+  `.BreadcrumbBar`, `.BreadcrumbOverflow` and `.Content` usage stays as is.
+- In `index.scss`, use `@use '@carbon/styles/scss/components/page-header'`. Skip
+  it if the project already loads all of `@carbon/styles`.
+
+The example is JavaScript (`.jsx`); keep it as is, or convert it if the project
+is strict TypeScript and ask first.
 
 `CreateFullPage` wraps itself in `StepProvider`, so you do not add one.
 
