@@ -9,6 +9,7 @@ import cx from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
 import { Button, Link } from '@carbon/react';
+import '../styles/_empty-state.scss';
 
 const blockClass = 'cds--empty-state';
 
@@ -45,13 +46,15 @@ export const EmptyState = React.forwardRef(function EmptyState(
     <div {...rest} ref={ref} className={rootClasses}>
       {illustrationNode}
       <div className={`${blockClass}__content`}>
-        <p
-          className={cx(
-            `${blockClass}__heading`,
-            `${blockClass}__heading--${size}`
-          )}>
-          {title}
-        </p>
+        {title && (
+          <p
+            className={cx(
+              `${blockClass}__heading`,
+              `${blockClass}__heading--${size}`
+            )}>
+            {title}
+          </p>
+        )}
         {subtitle && (
           <p
             className={cx(`${blockClass}__subtitle`, {
@@ -62,7 +65,7 @@ export const EmptyState = React.forwardRef(function EmptyState(
         )}
         {action?.text && (
           <Button
-            {...action}
+            onClick={action.onClick}
             className={`${blockClass}__action`}
             kind="tertiary"
             size="sm">
@@ -70,7 +73,10 @@ export const EmptyState = React.forwardRef(function EmptyState(
           </Button>
         )}
         {link?.text && link?.href && (
-          <Link {...link} className={`${blockClass}__link`}>
+          <Link
+            href={link.href}
+            target={link.target}
+            className={`${blockClass}__link`}>
             {link.text}
           </Link>
         )}
