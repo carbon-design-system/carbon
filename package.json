@@ -32,7 +32,6 @@
     "@types/react": "~19.3.0",
     "@types/prop-types": "^15.7.14",
     "ast-types": "^0.16.0",
-    "node-sass": "^9.0.0",
     "react": "~19.3.0",
     "react-dom": "~19.3.0",
     "react-is": "~19.3.0",

@@ -236,21 +236,6 @@ export default defineConfig(
       // Pattern code (stories are linted)
       'packages/{react,web-components}/src/examples/**/!(*.stories).@(js|jsx|ts|tsx)',
 
-      // Components
-      'packages/components/demo/*.css',
-      'packages/components/demo/*.map',
-      'packages/components/demo/*.js',
-      'packages/components/demo/js/prism.js',
-      'packages/components/demo/hot',
-      '!packages/components/demo/index.js', // This negation might need manual handling
-      'packages/components/tests/a11y-results',
-      'packages/components/scripts',
-      'packages/components/scss',
-      'packages/components/html',
-      'packages/components/docs/js',
-      'packages/components/scss/globals/vendor/**',
-      'packages/components/src/globals/scss/vendor/**',
-
       // Upgrade
       '**/__testfixtures__/**',
 

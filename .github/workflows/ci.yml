@@ -111,8 +111,6 @@ jobs:
         run: |
           yarn lerna run build \
             --ignore @carbon/web-components \
-            --ignore carbon-components \
-            --ignore carbon-components-react \
             --ignore @carbon/icons-vue \
             --ignore @carbon/elements
       - name: Check generated styles
