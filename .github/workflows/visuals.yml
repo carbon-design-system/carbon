@@ -41,6 +41,7 @@ jobs:
 
       - name: Propose baselines for any change
         if: always()
+        shell: bash
         run: |
           yarn viewev baseline update --all
           yarn viewev baseline prune --yes
