@@ -22,6 +22,8 @@ jobs:
           cache-dependency-path: yarn.lock
 
       - name: Install dependencies
+        env:
+          YARN_ENABLE_HARDENED_MODE: 0
         run: yarn install --immutable
 
       - name: Build Carbon packages
