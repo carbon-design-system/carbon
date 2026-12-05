@@ -5,7 +5,7 @@ on:
     tags:
       # Push events to matching v*, i.e. v1.0, v20.15.10
       - 'v*'
-      # Ignore tags for v10, there is a separate v10-release.yml workflow for v10
+      # Ignore tags for v10, which is released by the workflows on the v10 branch
       - '!v10*'
 
 jobs:
