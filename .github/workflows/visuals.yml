@@ -8,12 +8,15 @@ permissions:
 jobs:
   visual:
     runs-on: ubuntu-latest
+    # The target-branch Yarn install runs inside Viewev and inherits this setting too.
+    env:
+      YARN_ENABLE_HARDENED_MODE: 0
     # Match the Playwright version pinned by Viewev.
     container: mcr.microsoft.com/playwright:v1.60.0-noble
     steps:
       - uses: actions/checkout@v4 # the pull request and target branch history
         with:
-          fetch-depth: 0 # Viewev reads approved baselines from the target branch's Git tree
+          fetch-depth: 0 # Viewev needs the target ref and merge base
 
       - name: Trust the checkout for Git commands
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -25,8 +28,6 @@ jobs:
           cache-dependency-path: yarn.lock
 
       - name: Install dependencies
-        env:
-          YARN_ENABLE_HARDENED_MODE: 0
         run: yarn install --immutable
 
       - name: Build Carbon packages
@@ -36,32 +37,12 @@ jobs:
         working-directory: packages/react
         run: yarn storybook:build
 
-      - name: Visual tests
-        run: yarn viewev test --proposed-dir .viewev/baselines
-
-      - name: Propose baselines for any change
-        if: always()
-        shell: bash
-        run: |
-          yarn viewev baseline update --all
-          yarn viewev baseline prune --yes
-          git add -A .viewev/baselines
-          git diff --cached --name-status -- .viewev/baselines > proposal.txt
-          mapfile -d '' -t changed_files < <(git diff --cached --name-only --diff-filter=AM -z -- .viewev/baselines)
-          if ((${#changed_files[@]})); then
-            tar -cf proposal.tar -- "${changed_files[@]}"
-          fi
+      # Viewev uses GITHUB_BASE_REF for the target and reference.build for its Storybook.
+      - name: Compare affected UI with the target branch
+        run: yarn viewev test
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: viewev-report
           path: .viewev/report
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: viewev-proposal
-          path: |
-            proposal.txt
-            proposal.tar
