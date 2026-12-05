@@ -9796,7 +9796,7 @@ __metadata:
     rimraf: "npm:^6.0.1"
     stylelint: "npm:^18.0.0"
     unrun: "npm:^0.3.1"
-    viewev: "npm:0.1.0-beta.2"
+    viewev: "npm:0.1.0-beta.3"
   languageName: unknown
   linkType: soft
 
@@ -21510,9 +21510,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"viewev@npm:0.1.0-beta.2":
-  version: 0.1.0-beta.2
-  resolution: "viewev@npm:0.1.0-beta.2"
+"viewev@npm:0.1.0-beta.3":
+  version: 0.1.0-beta.3
+  resolution: "viewev@npm:0.1.0-beta.3"
   dependencies:
     commander: "npm:^12.1.0"
     pixelmatch: "npm:^7.1.0"
@@ -21521,7 +21521,7 @@ __metadata:
     zod: "npm:^3.23.8"
   bin:
     viewev: dist/cli/bin.js
-  checksum: 10/b1264de3ae92f620b143a4385e515e3f762f9bf6ef3909ff6bec8c13c3f9187ef4fa402ec449511d3626437ef8c8ad61fe764c03da67d076f4dde97b43c25d4d
+  checksum: 10/40fc770b6e0653072200298e0b9aa567a3b6e97e3ab533cad5d396ae9ce3dc77441c6b7a758c11d8fa96359acd70ace0f9445d72e18fd0f62b3e04908dc4a176
   languageName: node
   linkType: hard
 

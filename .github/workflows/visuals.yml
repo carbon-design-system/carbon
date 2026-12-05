@@ -46,3 +46,15 @@ jobs:
         with:
           name: viewev-report
           path: .viewev/report
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Link the PR report page
+        if: always()
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PAGES_BASE_URL:
+            ${{ vars.VIEWEV_PAGES_URL || format('https://{0}.github.io/{1}',
+            github.repository_owner, github.event.repository.name) }}
+        run: |
+          echo "Viewev report: $PAGES_BASE_URL/pr/$PR_NUMBER/" >> "$GITHUB_STEP_SUMMARY"
