@@ -15,6 +15,9 @@ jobs:
         with:
           fetch-depth: 0 # Viewev reads approved baselines from the target branch's Git tree
 
+      - name: Trust the checkout for Git commands
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -39,7 +42,6 @@ jobs:
       - name: Propose baselines for any change
         if: always()
         run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           yarn viewev baseline update --all
           yarn viewev baseline prune --yes
           git add -A .viewev/baselines
