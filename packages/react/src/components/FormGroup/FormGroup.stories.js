@@ -8,6 +8,7 @@
 import React from 'react';
 import { FormGroup } from '../FormGroup';
 import Checkbox from '../Checkbox';
+import Button from '../Button';
 import { Stack } from '../Stack';
 
 import mdx from './FormGroup.mdx';
@@ -84,3 +85,12 @@ Default.args = {
   message: false,
   messageText: 'Form group message',
 };
+
+export const WithDetails = () => (
+  <FormGroup legendText="FormGroup Legend">
+    <details open>
+      <summary>Details</summary>
+      <Button size="sm">Button</Button>
+    </details>
+  </FormGroup>
+);
