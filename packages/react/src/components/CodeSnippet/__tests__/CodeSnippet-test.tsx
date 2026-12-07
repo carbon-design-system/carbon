@@ -366,14 +366,18 @@ describe('Show more button', () => {
 
     const textBox = screen.getByRole('textbox');
     const snippetContainer = textBox.parentElement;
+    const code = textBox.querySelector('code');
+    if (!snippetContainer || !code) {
+      throw new Error('Unable to find snippet container or code element.');
+    }
 
     Object.defineProperties(textBox, {
       offsetHeight: { configurable: true, value: 48 },
       clientHeight: { configurable: true, value: 33 },
     });
     jest
-      .spyOn(textBox.querySelector('code'), 'getBoundingClientRect')
-      .mockReturnValue({ height: 80 });
+      .spyOn(code, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 0, 0, 80));
 
     triggerResizeObserver();
 
