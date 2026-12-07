@@ -6,7 +6,7 @@
  */
 
 import { expect, fixture, html, nextFrame } from '@open-wc/testing';
-import { sendKeys } from '@web/test-runner-commands';
+import { resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
 import '@carbon/web-components/es/components/popover/index.js';
 import '@carbon/web-components/es/components/feature-flags/index.js';
 
@@ -331,6 +331,55 @@ describe('cds-popover-content', function () {
         c.includes('--popover--tab-tip__button')
       )
     ).to.be.false;
+  });
+
+  describe('tab tip trigger interaction styles', () => {
+    const center = (node) => {
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return [Math.round(x + width / 2), Math.round(y + height / 2)];
+    };
+
+    // define tokens for the test since the test page doesn't load themes
+    const renderTabTip = () =>
+      fixture(html`
+        <cds-popover
+          tabTip
+          style="--cds-layer-hover: rgb(1, 2, 3); --cds-focus: rgb(4, 5, 6)">
+          <button type="button">Test</button>
+          <cds-popover-content></cds-popover-content>
+        </cds-popover>
+      `);
+
+    afterEach(async () => {
+      await resetMouse();
+    });
+
+    it('applies the hover background to the slotted trigger', async () => {
+      const el = await renderTabTip();
+      await el.updateComplete;
+      const btn = el.querySelector('button');
+
+      await sendMouse({ type: 'move', position: center(btn) });
+
+      expect(getComputedStyle(btn).backgroundColor).to.equal('rgb(1, 2, 3)');
+    });
+
+    it('applies the focus outline to the slotted trigger', async () => {
+      const el = await renderTabTip();
+      await el.updateComplete;
+      const btn = el.querySelector('button');
+
+      // simulate user click; focus the trigger and give the page window focus
+      await sendMouse({ type: 'click', position: center(btn) });
+      expect(document.activeElement).to.equal(btn);
+
+      const { outlineColor, outlineStyle, outlineWidth, outlineOffset } =
+        getComputedStyle(btn);
+      expect(outlineColor).to.equal('rgb(4, 5, 6)');
+      expect(outlineStyle).to.equal('solid');
+      expect(outlineWidth).to.equal('2px');
+      expect(outlineOffset).to.equal('-2px');
+    });
   });
 });
 describe('cds-popover focusout/outsideclick', () => {
