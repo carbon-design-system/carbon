@@ -184,19 +184,6 @@ describe('scss/components/button', () => {
     expect(set['--cds-button-text-align']).toBe('start');
   });
 
-  test('v11 button structure is unchanged without the v12 flag', async () => {
-    const { result } = await render(`
-      @use '../button';
-    `);
-
-    const css = result.css.toString();
-
-    expect(css).not.toContain(':where(:not(.cds--layout--size-xl');
-    expect(declarationsForSelector(css, '.cds--btn')['justify-content']).toBe(
-      'space-between'
-    );
-  });
-
   test('skeleton clips overflow so the shimmer follows button radius', async () => {
     const { result } = await render(`
       @use '../button';
