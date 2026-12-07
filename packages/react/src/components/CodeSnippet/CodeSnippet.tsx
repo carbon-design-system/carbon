@@ -326,6 +326,7 @@ function CodeSnippet({
         className={`${prefix}--snippet-container`}
         aria-label={!isMulti ? label : undefined}
         aria-readonly={isSingle ? true : undefined}
+        // eslint-disable-next-line react/forbid-dom-props -- https://github.com/carbon-design-system/carbon/issues/20452
         style={{ ...containerStyle.style, ...scrollbarStyle }}>
         <pre
           role={isMulti ? 'textbox' : undefined}
