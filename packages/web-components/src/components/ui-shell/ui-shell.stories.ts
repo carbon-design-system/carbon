@@ -6,6 +6,7 @@
  */
 
 import { html } from 'lit';
+import { action } from 'storybook/actions';
 import { iconLoader } from '../../globals/internal/icon-loader';
 // Below path will be there when an application installs `@carbon/web-components` package.
 // In our dev env, we auto-generate the file and re-map below path to to point to the generated file.
@@ -20,7 +21,7 @@ import { SIDE_NAV_COLLAPSE_MODE, SIDE_NAV_USAGE_MODE } from './side-nav';
 import { classMap } from 'lit/directives/class-map.js';
 import './index';
 import '../skip-to-content';
-import '../modal/modal';
+import '../modal/index';
 import '../button/button';
 import styles from './ui-shell-story.scss?lit';
 import { prefix } from '../../globals/settings';
@@ -100,8 +101,10 @@ const StoryContent = ({ useResponsiveOffset = true }) => {
     [`${prefix}--col-lg-13`]: true,
     [`${prefix}--offset-lg-3`]: useResponsiveOffset,
   });
-  const toggleButton = () => {
-    document.querySelector('cds-modal')?.toggleAttribute('open');
+  const toggleButton = (event: Event) => {
+    (event.currentTarget as HTMLElement).parentElement
+      ?.querySelector('cds-modal')
+      ?.toggleAttribute('open');
   };
   return html`
     <style type="text/css">
@@ -316,6 +319,52 @@ export const FixedSideNavDivider = {
       ${StoryContent({ useResponsiveOffset: false })}
     `;
   },
+};
+
+export const FixedSideNavWMixedLinksAndButtons = {
+  name: 'Fixed Side Nav with Mixed Buttons and Links',
+  args: { ...sideNavArgs },
+  argTypes: { ...sideNavArgTypes },
+  render: ({ expanded, sideNavAriaLabel }) => html`
+    <style>
+      ${styles}
+    </style>
+    <cds-side-nav
+      is-not-child-of-header
+      aria-label="${sideNavAriaLabel}"
+      collapse-mode="${SIDE_NAV_COLLAPSE_MODE.FIXED}"
+      ?expanded="${expanded}">
+      <cds-side-nav-items>
+        <cds-side-nav-link href="${linksHref}"> Overview </cds-side-nav-link>
+        <cds-side-nav-link as="button" @click="${action('Open release notes')}">
+          Release notes
+        </cds-side-nav-link>
+        <cds-side-nav-menu title="Resources">
+          <cds-side-nav-menu-item href="${linksHref}">
+            Documentation
+          </cds-side-nav-menu-item>
+          <cds-side-nav-menu-item
+            as="button"
+            @click="${action('Open version details')}">
+            Version details
+          </cds-side-nav-menu-item>
+          <cds-side-nav-menu-item href="${linksHref}">
+            Support
+          </cds-side-nav-menu-item>
+        </cds-side-nav-menu>
+        <cds-side-nav-divider></cds-side-nav-divider>
+        <cds-side-nav-link active href="${linksHref}">
+          Settings
+        </cds-side-nav-link>
+        <cds-side-nav-link
+          as="button"
+          @click="${action('Open feedback modal')}">
+          Send feedback
+        </cds-side-nav-link>
+      </cds-side-nav-items>
+    </cds-side-nav>
+    ${StoryContent({ useResponsiveOffset: false })}
+  `,
 };
 
 export const FixedSideNavIcons = {
