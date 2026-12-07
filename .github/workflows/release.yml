@@ -30,7 +30,7 @@ jobs:
         run: yarn install --immutable --check-cache
 
       # For generating playwright json report for avt tests.
-      # Skipped for v12 tags, including alpha releases.
+      # Skipped for v12 tags, including beta releases.
       - name: Install browsers
         if: startsWith(github.ref_name, 'v12') == false
         run: yarn playwright install --with-deps
@@ -39,7 +39,7 @@ jobs:
         run: yarn build
 
       # Additional steps for generating playwright json report for avt tests.
-      # Skipped for v12 tags, including alpha releases.
+      # Skipped for v12 tags, including beta releases.
       - name: Build storybook
         if: startsWith(github.ref_name, 'v12') == false
         run: yarn workspace @carbon/react storybook:build
@@ -74,8 +74,8 @@ jobs:
 
       - name: Set dist-tag
         run: |
-          if [[ "${{ github.ref_name }}" == *"-alpha"* ]]; then
-            echo "DIST_TAG=v12-alpha" >> $GITHUB_ENV
+          if [[ "${{ github.ref_name }}" == *"-beta"* ]]; then
+            echo "DIST_TAG=v12-beta" >> $GITHUB_ENV
           elif [[ "${{ github.ref_name }}" == *"-rc"* ]]; then
             echo "DIST_TAG=next" >> $GITHUB_ENV
           else
@@ -89,7 +89,7 @@ jobs:
 
       - name: Create Release
         id: create_release
-        if: contains(github.ref_name, '-alpha') == false
+        if: contains(github.ref_name, '-beta') == false
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 #v9.0.0
         with:
           script: |
@@ -105,8 +105,8 @@ jobs:
   deploy-packages:
     needs: build
     runs-on: ubuntu-latest
-    # only trigger for stable releases, not release candidates or v12 alphas
-    if: contains(github.ref_name, '-rc') == false && contains(github.ref_name, '-alpha') == false
+    # only trigger for stable releases, not release candidates or v12 betas
+    if: contains(github.ref_name, '-rc') == false && contains(github.ref_name, '-beta') == false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -128,8 +128,8 @@ jobs:
 
   publish-web-components-cdn:
     needs: build
-    # skip for alpha tags
-    if: contains(github.ref_name, '-alpha') == false
+    # skip for beta tags
+    if: contains(github.ref_name, '-beta') == false
     permissions:
       contents: read
     uses: ./.github/workflows/publish-web-components-cdn.yml
@@ -137,7 +137,7 @@ jobs:
 
   deploy-v12-storybooks:
     needs: build
-    if: contains(github.ref_name, '-alpha') == true
+    if: contains(github.ref_name, '-beta') == true
     permissions:
       contents: read
     uses: ./.github/workflows/deploy-v12-storybooks.yml
