@@ -282,12 +282,16 @@ describe('cds-button', () => {
   });
 
   describe('Tooltip caret', () => {
-    it('renders the tooltip caret by default', async () => {
-      const el = await fixture(html`
-        <cds-button has-icon-only tooltip-text="tip">
-          <svg slot="icon"></svg>
-        </cds-button>
+    it('renders the tooltip caret without enable-v12-release', async () => {
+      // `enable-v12-release` is on globally on `next`, so opt out explicitly
+      const featureFlag = await fixture(html`
+        <feature-flags enable-v12-release="false">
+          <cds-button has-icon-only tooltip-text="tip">
+            <svg slot="icon"></svg>
+          </cds-button>
+        </feature-flags>
       `);
+      const el = featureFlag.querySelector('cds-button');
       await el.updateComplete;
 
       expect(
@@ -313,12 +317,16 @@ describe('cds-button', () => {
   });
 
   describe('Tooltip autoalign', () => {
-    it('does not auto-align the tooltip by default', async () => {
-      const el = await fixture(html`
-        <cds-button has-icon-only tooltip-text="tip">
-          <svg slot="icon"></svg>
-        </cds-button>
+    it('does not auto-align the tooltip without enable-v12-release', async () => {
+      // `enable-v12-release` is on globally on `next`, so opt out explicitly
+      const featureFlag = await fixture(html`
+        <feature-flags enable-v12-release="false">
+          <cds-button has-icon-only tooltip-text="tip">
+            <svg slot="icon"></svg>
+          </cds-button>
+        </feature-flags>
       `);
+      const el = featureFlag.querySelector('cds-button');
       await el.updateComplete;
 
       expect(el.autoalign).to.be.false;
@@ -368,17 +376,22 @@ describe('cds-button', () => {
   });
 
   describe('Tooltip popover RTL alignment', () => {
+    // These cover the CSS-positioned tooltip. `enable-v12-release` is on
+    // globally on `next` and turns on `autoalign`, so opt out explicitly
     const renderTooltip = async ({ dir, position, alignment = '' }) => {
-      const el = await fixture(html`
-        <cds-button
-          dir="${dir}"
-          has-icon-only
-          tooltip-text="tip"
-          tooltip-position="${position}"
-          tooltip-alignment="${alignment}">
-          <svg slot="icon" data-testid="svg"></svg>
-        </cds-button>
+      const featureFlag = await fixture(html`
+        <feature-flags enable-v12-release="false">
+          <cds-button
+            dir="${dir}"
+            has-icon-only
+            tooltip-text="tip"
+            tooltip-position="${position}"
+            tooltip-alignment="${alignment}">
+            <svg slot="icon" data-testid="svg"></svg>
+          </cds-button>
+        </feature-flags>
       `);
+      const el = featureFlag.querySelector('cds-button');
       el.openTooltip = true;
       await el.updateComplete;
       await new Promise((resolve) => requestAnimationFrame(resolve));

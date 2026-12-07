@@ -33,7 +33,7 @@ import {
   AddSelectItem,
 } from '@carbon/react';
 import { EmptyState } from '../../../EmptyState/components/EmptyState';
-import noDataIllustration from '../../../EmptyState/assets/no-data.svg';
+import noDataIllustration from '../../../EmptyState/assets/no-data-light.svg';
 import './MultiAddSelectWithDataTable.scss';
 
 const blockClass = `multi-add-select-data-table-pattern`;

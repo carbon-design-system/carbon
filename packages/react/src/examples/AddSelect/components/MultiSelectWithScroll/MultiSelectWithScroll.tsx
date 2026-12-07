@@ -25,7 +25,7 @@ import {
   AddSelectItem,
 } from '@carbon/react';
 import { EmptyState } from '../../../EmptyState/components/EmptyState';
-import noDataIllustration from '../../../EmptyState/assets/no-data.svg';
+import noDataIllustration from '../../../EmptyState/assets/no-data-light.svg';
 import './MultiSelectWithScroll.scss';
 
 const blockClass = `multi-select-with-scroll-pattern`;
