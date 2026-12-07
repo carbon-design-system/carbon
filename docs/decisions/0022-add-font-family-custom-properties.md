@@ -34,10 +34,9 @@ Font family does not take that shape. The `font-family()` function and mixin in
 `@carbon/type`, which `@carbon/styles` re-exports, return the full IBM Plex
 stack as a literal. Four type tokens include a font family: `code-01`,
 `code-02`, `quotation-01` and `quotation-02`. `type-style()` wraps the family of
-the two code tokens as `--cds-code-01-font-family` and
-`--cds-code-02-font-family`, but the fallback is still the literal stack. The
-quotation tokens can only be used with fluid output, which writes the family as
-a literal.
+all four in its own custom property, such as `--cds-code-01-font-family` and
+`--cds-quotation-01-font-family`, but the fallback is still the literal stack.
+With `$fluid: true`, the quotation tokens write the family as a literal instead.
 
 The literal stacks reach a lot of output: the `<body>` and `<code>` rules in the
 type reset, the `.cds--type-*` family classes, and component styles that set a
