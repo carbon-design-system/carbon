@@ -880,6 +880,44 @@ describe('NumberInput', () => {
         expect(onClick).toHaveBeenCalledTimes(2);
         expect(screen.getByLabelText('test-label')).toHaveValue(10);
       });
+      it('should step from 0 by the value of step', async () => {
+        render(
+          <NumberInput
+            label="test-label"
+            id="test"
+            defaultValue={0}
+            step={5}
+            translateWithId={translateWithId}
+          />
+        );
+
+        await userEvent.click(screen.getByLabelText('increment'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(5);
+        await userEvent.click(screen.getByLabelText('increment'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(10);
+        await userEvent.click(screen.getByLabelText('decrement'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(5);
+        await userEvent.click(screen.getByLabelText('decrement'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(0);
+        await userEvent.click(screen.getByLabelText('decrement'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(-5);
+      });
+
+      it('should begin incrementing from 1 when type="number" input is empty', async () => {
+        render(
+          <NumberInput
+            label="test-label"
+            id="test"
+            allowEmpty
+            defaultValue=""
+            step={5}
+            translateWithId={translateWithId}
+          />
+        );
+
+        await userEvent.click(screen.getByLabelText('increment'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(1);
+      });
 
       it('should set up and down arrows as disabled if `disabled` is true', () => {
         render(
