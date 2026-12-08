@@ -2573,7 +2573,7 @@ __metadata:
     "@npmcli/arborist": "npm:9.9.4"
     ajv: "npm:^8.20.0"
     ajv-formats: "npm:^3.0.1"
-    glob: "npm:^14.0.0"
+    glob: "npm:^15.0.0"
     npm-packlist: "npm:^11.0.0"
     prettier: "npm:^3.3.3"
     react: "npm:^19.2.3"
@@ -9773,7 +9773,7 @@ __metadata:
     cross-spawn: "npm:^8.0.0"
     doctoc: "npm:^2.0.0"
     fs-extra: "npm:^11.0.0"
-    glob: "npm:^14.0.0"
+    glob: "npm:^15.0.0"
     husky: "npm:^9.0.0"
     jest: "npm:^30.2.0"
     jest-junit: "npm:^17.0.0"
@@ -12570,7 +12570,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"glob@npm:^14.0.0, glob@npm:^14.0.3, glob@npm:^14.0.4, glob@npm:^14.0.5":
+"glob@npm:^14.0.3, glob@npm:^14.0.4, glob@npm:^14.0.5":
   version: 14.0.6
   resolution: "glob@npm:14.0.6"
   dependencies:
@@ -12578,6 +12578,16 @@ __metadata:
     minipass: "npm:^7.1.3"
     path-scurry: "npm:^3.0.0"
   checksum: 10/6674454c61d4146ce33c9bfa7980273c16f14893538805ca4c38ca4de7fc1823f01ea4db10da8db4e2d18391fa58c9ad6b72b59b0598ac60b8bce746429e84ea
+  languageName: node
+  linkType: hard
+
+"glob@npm:^15.0.0":
+  version: 15.0.2
+  resolution: "glob@npm:15.0.2"
+  dependencies:
+    minimatch: "npm:^11.0.10"
+    path-scurry: "npm:^4.1.0"
+  checksum: 10/e3ac893052a5814353cdd0df157b55007fba051a3f25f7fc5844739fc95574daa83d48ec9505821f70f012062eb59e274b03d5e61ae048424587bb386703395b
   languageName: node
   linkType: hard
 
@@ -15928,13 +15938,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^11.0.2, minimatch@npm:^11.0.5":
-  version: 11.0.9
-  resolution: "minimatch@npm:11.0.9"
+"minimatch@npm:^11.0.10, minimatch@npm:^11.0.2, minimatch@npm:^11.0.5":
+  version: 11.0.11
+  resolution: "minimatch@npm:11.0.11"
   dependencies:
     "@isaacs/nonrecursive-glob-match": "npm:^1.1.0"
     brace-expansion: "npm:^5.0.12"
-  checksum: 10/5a17bd87033371c50dbabead4b461d3a40ffedb496939a2da14f67f1381813db959ec0d32716cfe4eaa83f3ae945cdee2343398be20f7d195799d8b12981565d
+  checksum: 10/9858319e2b9e916005a35b332f833fcbcc5541b1b82b8fc97ac24119f16b3028121c5b8000a33bc3a606254ca7606885e16fff45e575eef6b6c7d2ad5f2b5a04
   languageName: node
   linkType: hard
 
@@ -17585,6 +17595,13 @@ __metadata:
     lru-cache: "npm:^11.0.0"
     minipass: "npm:^7.1.2"
   checksum: 10/2b70c2ddf6ee9d41e7d669d15be02d0e2526f37800f06764e772f65ea1a46e5127aa41fc9532d21f0e20b0c2e7c5a0f3ba00f6d7c2f4bf753eef04525663c09a
+  languageName: node
+  linkType: hard
+
+"path-scurry@npm:^4.1.0":
+  version: 4.1.1
+  resolution: "path-scurry@npm:4.1.1"
+  checksum: 10/83bbbc154fbc70dad12f72b0483dccd5a0bfa9080a2d343f732b8af963f2d95a75c4213879b5417387a8beb06c0d3213987aa656bfd532c6a4f9d9b1f2a75cfb
   languageName: node
   linkType: hard
 
