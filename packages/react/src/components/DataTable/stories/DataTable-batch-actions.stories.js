@@ -30,7 +30,7 @@ import DataTable, {
 } from '..';
 
 import { EmptyState } from '../../../examples/EmptyState/components/EmptyState';
-import notFoundIllustration from '../../../examples/EmptyState/assets/not-found.svg';
+import notFoundIllustration from '../../../examples/EmptyState/assets/not-found-light.svg';
 import {
   batchActionClick,
   dataTableArgs,

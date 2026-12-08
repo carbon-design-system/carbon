@@ -30,7 +30,7 @@ jobs:
         run: yarn install --immutable --check-cache
 
       # For generating playwright json report for avt tests.
-      # Skipped for v12 tags, including alpha releases.
+      # Skipped for v12 tags, including beta releases.
       - name: Install browsers
         if: startsWith(github.ref_name, 'v12') == false
         run: yarn playwright install --with-deps
@@ -39,7 +39,7 @@ jobs:
         run: yarn build
 
       # Additional steps for generating playwright json report for avt tests.
-      # Skipped for v12 tags, including alpha releases.
+      # Skipped for v12 tags, including beta releases.
       - name: Build storybook
         if: startsWith(github.ref_name, 'v12') == false
         run: yarn workspace @carbon/react storybook:build
@@ -56,7 +56,9 @@ jobs:
           URL: 'http://localhost:3000'
         timeout-minutes: 3
       - name: Run AVT
-        if: github.repository == 'carbon-design-system/carbon' && startsWith(github.ref_name, 'v12') == false
+        if:
+          github.repository == 'carbon-design-system/carbon' &&
+          startsWith(github.ref_name, 'v12') == false
         run: |
           yarn playwright test --project chromium --grep @avt
       - name: Stop storybook
@@ -74,8 +76,8 @@ jobs:
 
       - name: Set dist-tag
         run: |
-          if [[ "${{ github.ref_name }}" == *"-alpha"* ]]; then
-            echo "DIST_TAG=v12-alpha" >> $GITHUB_ENV
+          if [[ "${{ github.ref_name }}" == *"-beta"* ]]; then
+            echo "DIST_TAG=v12-beta" >> $GITHUB_ENV
           elif [[ "${{ github.ref_name }}" == *"-rc"* ]]; then
             echo "DIST_TAG=next" >> $GITHUB_ENV
           else
@@ -89,7 +91,7 @@ jobs:
 
       - name: Create Release
         id: create_release
-        if: contains(github.ref_name, '-alpha') == false
+        if: contains(github.ref_name, '-beta') == false
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 #v9.0.0
         with:
           script: |
@@ -105,8 +107,10 @@ jobs:
   deploy-packages:
     needs: build
     runs-on: ubuntu-latest
-    # only trigger for stable releases, not release candidates or v12 alphas
-    if: contains(github.ref_name, '-rc') == false && contains(github.ref_name, '-alpha') == false
+    # only trigger for stable releases, not release candidates or v12 betas
+    if:
+      contains(github.ref_name, '-rc') == false && contains(github.ref_name,
+      '-beta') == false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -128,8 +132,8 @@ jobs:
 
   publish-web-components-cdn:
     needs: build
-    # skip for alpha tags
-    if: contains(github.ref_name, '-alpha') == false
+    # skip for beta tags
+    if: contains(github.ref_name, '-beta') == false
     permissions:
       contents: read
     uses: ./.github/workflows/publish-web-components-cdn.yml
@@ -137,8 +141,33 @@ jobs:
 
   deploy-v12-storybooks:
     needs: build
-    if: contains(github.ref_name, '-alpha') == true
+    if: contains(github.ref_name, '-beta') == true
     permissions:
       contents: read
     uses: ./.github/workflows/deploy-v12-storybooks.yml
     secrets: inherit
+
+  notify-carbon-next-test:
+    needs: build
+    # v12 betas only, which are the releases carbon-next-test tests
+    if: contains(github.ref_name, '-beta') == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Generate token for carbon-next-test
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          repositories: carbon-next-test
+          permission-contents: write
+      - name: Send carbon-published
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          REF: ${{ github.ref_name }}
+        run: |
+          gh api repos/carbon-design-system/carbon-next-test/dispatches \
+            -f event_type=carbon-published \
+            -f "client_payload[ref]=$REF"

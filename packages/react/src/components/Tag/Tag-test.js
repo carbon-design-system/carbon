@@ -106,6 +106,14 @@ describe('Tag', () => {
     expect(screen.getByTestId('test')).toBeInTheDocument();
   });
 
+  it('should not render the type name when there are no children', () => {
+    const { container } = render(<Tag type="red" />);
+    const label = container.querySelector(`.${prefix}--tag__label`);
+
+    expect(label).toHaveTextContent('');
+    expect(label).toHaveAttribute('title', '');
+  });
+
   it('should respect decorator prop', () => {
     render(<Tag type="red" decorator={<AILabel aiText="AI" />} />);
     expect(screen.getByText('AI')).toBeInTheDocument();
