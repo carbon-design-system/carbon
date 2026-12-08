@@ -1,0 +1,383 @@
+name: Viewev report Pages
+
+on:
+  workflow_run:
+    workflows: [Visual tests]
+    types: [completed]
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group:
+    viewev-pages-${{ github.event.pull_request.number ||
+    github.event.workflow_run.pull_requests[0].number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  publish-report:
+    if:
+      github.event_name == 'workflow_run' && github.event.workflow_run.event ==
+      'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Find the pull request
+        id: pr
+        uses: actions/github-script@v7
+        with:
+          script: |
+            let pullRequest = context.payload.workflow_run.pull_requests?.[0];
+            if (!pullRequest) {
+              const associated = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                commit_sha: context.payload.workflow_run.head_sha,
+              });
+              pullRequest = associated.data.find((item) => item.state === 'open');
+            }
+            if (!pullRequest && context.payload.workflow_run.head_sha) {
+              const openPulls = await github.paginate(github.rest.pulls.list, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: 'open',
+                per_page: 100,
+              });
+              pullRequest = openPulls.find(
+                (item) => item.head?.sha === context.payload.workflow_run.head_sha,
+              );
+            }
+            if (!pullRequest) {
+              core.notice('No open pull request is associated with this visual test run.');
+              core.setOutput('number', '');
+              return;
+            }
+            const current = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pullRequest.number,
+            });
+            const testedHead = context.payload.workflow_run.head_sha || pullRequest.head?.sha;
+            if (current.data.state !== 'open' || (testedHead && testedHead !== current.data.head.sha)) {
+              core.notice('This report belongs to a closed or superseded pull request revision.');
+              core.setOutput('number', '');
+              return;
+            }
+            core.setOutput('number', String(pullRequest.number));
+            core.setOutput('head_sha', testedHead || current.data.head.sha);
+
+      - name: Download the report artifact
+        id: download
+        if: steps.pr.outputs.number != ''
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: viewev-report
+          path: ${{ runner.temp }}/viewev-report
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check out the trusted Viewev renderer
+        if: steps.download.outcome == 'success'
+        uses: actions/checkout@v4
+        with:
+          repository: viewev/viewev
+          ref: ${{ vars.VIEWEV_REPORT_REF || 'main' }}
+          path: .viewev-source
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: steps.download.outcome == 'success'
+        with:
+          node-version: 22
+
+      - name: Build the trusted report renderer
+        if: steps.download.outcome == 'success'
+        run: |
+          npm ci
+          npm run build
+        working-directory: .viewev-source
+
+      - name: Prepare the Pages worktree
+        if: steps.download.outcome == 'success'
+        env:
+          PAGES_DIR: ${{ runner.temp }}/viewev-pages
+        run: |
+          git fetch origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages || true
+          if git show-ref --verify --quiet refs/remotes/origin/gh-pages; then
+            git worktree add -b gh-pages "$PAGES_DIR" origin/gh-pages
+          else
+            git worktree add --detach "$PAGES_DIR" HEAD
+            git -C "$PAGES_DIR" switch --orphan gh-pages
+            git -C "$PAGES_DIR" rm -r -f . >/dev/null 2>&1 || true
+            git -C "$PAGES_DIR" clean -fdx
+          fi
+          git -C "$PAGES_DIR" config user.name "github-actions[bot]"
+          git -C "$PAGES_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Render and publish the report
+        id: publish
+        if: steps.download.outcome == 'success'
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          PAGES_DIR: ${{ runner.temp }}/viewev-pages
+          REPORT_DIR: ${{ runner.temp }}/viewev-report
+          COMMENT_FILE: ${{ runner.temp }}/viewev-comment.md
+          PAGES_BASE_URL:
+            ${{ vars.VIEWEV_PAGES_URL || format('https://{0}.github.io/{1}',
+            github.repository_owner, github.event.repository.name) }}
+        run: |
+          case "$PR_NUMBER" in ''|*[!0-9]*) echo "Invalid pull request number" >&2; exit 1 ;; esac
+          test -f "$REPORT_DIR/results.json"
+          PAGES_BASE_URL="${PAGES_BASE_URL%/}"
+          REPORT_URL="$PAGES_BASE_URL/pr/$PR_NUMBER/"
+          rm -rf -- "$PAGES_DIR/pr/$PR_NUMBER"
+          node "$GITHUB_WORKSPACE/.viewev-source/dist/cli/bin.js" report \
+            --from "$REPORT_DIR" \
+            --to "$PAGES_DIR/pr/$PR_NUMBER" \
+            --url "$REPORT_URL" \
+            --github-summary "$COMMENT_FILE"
+          touch "$PAGES_DIR/.nojekyll"
+          git -C "$PAGES_DIR" add -f -- .nojekyll "pr/$PR_NUMBER"
+          if ! git -C "$PAGES_DIR" diff --cached --quiet; then
+            git -C "$PAGES_DIR" commit -m "Update Viewev report for PR #$PR_NUMBER"
+            for attempt in 1 2 3 4 5; do
+              if git -C "$PAGES_DIR" push origin HEAD:gh-pages; then
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then exit 1; fi
+              git fetch origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages
+              git -C "$PAGES_DIR" merge --no-edit --allow-unrelated-histories origin/gh-pages
+            done
+          fi
+          cat "$COMMENT_FILE" >> "$GITHUB_STEP_SUMMARY"
+          echo "report_url=$REPORT_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Comment on pull request
+        if: steps.publish.outcome == 'success'
+        uses: actions/github-script@v7
+        env:
+          REPORT_DIR: ${{ runner.temp }}/viewev-report
+          REPORT_URL: ${{ steps.publish.outputs.report_url }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const marker = '<!-- viewev-report-comment -->';
+            const results = JSON.parse(
+              fs.readFileSync(path.join(process.env.REPORT_DIR, 'results.json'), 'utf8'),
+            );
+            const { summary, reference, selection } = results;
+            const failed =
+              summary.errors > 0 ||
+              summary.regressions > 0 ||
+              summary.missingBaselines > 0 ||
+              summary.obsolete > 0;
+            const headline = failed
+              ? '❌ **Visual tests failed**'
+              : summary.changed > 0 || summary.removed > 0
+                ? '🔵 **Visual changes need review**'
+                : '✅ **No visual changes**';
+            const reportUrl = process.env.REPORT_URL.replace(/\(/g, '%28').replace(/\)/g, '%29');
+            const sanitize = (text) => String(text).replace(/[\r\n`]/g, ' ');
+            const metaLines = [];
+            if (reference) {
+              metaLines.push(
+                `- **Target:** \`${sanitize(reference.ref)}\` (\`${sanitize(reference.commit).slice(0, 12)}\`)`,
+              );
+            }
+            if (selection?.mode === 'impact') {
+              metaLines.push(
+                `- **Scope:** ${selection.selected} of ${selection.total} scenarios tested`,
+              );
+            } else {
+              metaLines.push(`- **Scope:** ${summary.total} scenarios tested`);
+            }
+            const tableLines = reference
+              ? [
+                  '| Passed | Regressions | New scenarios | Errors | Removed |',
+                  '| ---: | ---: | ---: | ---: | ---: |',
+                  `| ${summary.passed} | ${summary.regressions} | ${summary.missingBaselines} | ${summary.errors} | ${summary.obsolete} |`,
+                ]
+              : [
+                  '| Passed | Regressions | Changed | Missing baseline | Errors | Obsolete |',
+                  '| ---: | ---: | ---: | ---: | ---: | ---: |',
+                  `| ${summary.passed} | ${summary.regressions} | ${summary.changed} | ${summary.missingBaselines} | ${summary.errors} | ${summary.obsolete} |`,
+                ];
+            const body = [
+              marker,
+              '## Viewev visual tests',
+              '',
+              headline,
+              '',
+              `**[Open visual report](${reportUrl})**`,
+              '',
+              ...metaLines,
+              '',
+              ...tableLines,
+            ].join('\n');
+            const issueNumber = Number(process.env.PR_NUMBER);
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber,
+              per_page: 100,
+            });
+            const existing = comments.find(
+              (comment) =>
+                comment.user?.login === 'github-actions[bot]' &&
+                comment.body?.includes(marker),
+            );
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNumber,
+                body,
+              });
+            }
+
+      - name: Set commit status
+        if: steps.publish.outcome == 'success'
+        uses: actions/github-script@v7
+        env:
+          REPORT_DIR: ${{ runner.temp }}/viewev-report
+          REPORT_URL: ${{ steps.publish.outputs.report_url }}
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const results = JSON.parse(
+              fs.readFileSync(path.join(process.env.REPORT_DIR, 'results.json'), 'utf8'),
+            );
+            const { summary } = results;
+            const parts = [];
+            if (summary.regressions > 0) {
+              parts.push(`${summary.regressions} regression${summary.regressions === 1 ? '' : 's'}`);
+            }
+            if (summary.errors > 0) {
+              parts.push(`${summary.errors} error${summary.errors === 1 ? '' : 's'}`);
+            }
+            if (summary.missingBaselines > 0) {
+              parts.push(`${summary.missingBaselines} new`);
+            }
+            if (summary.obsolete > 0) {
+              parts.push(`${summary.obsolete} removed`);
+            }
+            let description;
+            if (parts.length > 0) {
+              description = `${parts.join(', ')} — open report`;
+            } else if (summary.changed > 0) {
+              description = `${summary.changed} visual change${summary.changed === 1 ? '' : 's'} need review`;
+            } else {
+              description = `No visual changes (${summary.total} scenarios)`;
+            }
+            await github.rest.repos.createCommitStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              sha: process.env.HEAD_SHA,
+              state: 'success',
+              context: 'viewev/report',
+              description: description.slice(0, 140),
+              target_url: process.env.REPORT_URL,
+            });
+
+  remove-report:
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Remove the closed pull request report
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PAGES_DIR: ${{ runner.temp }}/viewev-pages
+        run: |
+          case "$PR_NUMBER" in ''|*[!0-9]*) echo "Invalid pull request number" >&2; exit 1 ;; esac
+          if ! git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            echo "No Pages report branch exists yet."
+            exit 0
+          fi
+          git fetch origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages
+          git worktree add -b gh-pages "$PAGES_DIR" origin/gh-pages
+          git -C "$PAGES_DIR" config user.name "github-actions[bot]"
+          git -C "$PAGES_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ ! -d "$PAGES_DIR/pr/$PR_NUMBER" ]; then
+            echo "No report directory exists for PR #$PR_NUMBER."
+            exit 0
+          fi
+          rm -rf -- "$PAGES_DIR/pr/$PR_NUMBER"
+          git -C "$PAGES_DIR" add -A -- "pr/$PR_NUMBER"
+          if ! git -C "$PAGES_DIR" diff --cached --quiet; then
+            git -C "$PAGES_DIR" commit -m "Remove Viewev report for PR #$PR_NUMBER"
+            for attempt in 1 2 3 4 5; do
+              if git -C "$PAGES_DIR" push origin HEAD:gh-pages; then
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then exit 1; fi
+              git fetch origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages
+              git -C "$PAGES_DIR" merge --no-edit origin/gh-pages
+            done
+          fi
+
+      - name: Update pull request comment
+        continue-on-error: true
+        uses: actions/github-script@v7
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        with:
+          script: |
+            const marker = '<!-- viewev-report-comment -->';
+            const issueNumber = Number(process.env.PR_NUMBER);
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber,
+              per_page: 100,
+            });
+            const existing = comments.find(
+              (comment) =>
+                comment.user?.login === 'github-actions[bot]' &&
+                comment.body?.includes(marker),
+            );
+            if (!existing) return;
+            const retiredNote = '_Hosted report removed when this pull request closed._';
+            const updatedBody = existing.body
+              .replace(/\*\*\[Open visual report\]\([^)]+\)\*\*\n?/, `${retiredNote}\n`)
+              .replace(
+                /\[Open the visual report\]\([^)]+\) for expected, actual and difference images\./,
+                retiredNote,
+              );
+            if (updatedBody !== existing.body) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body: updatedBody,
+              });
+            }
