@@ -5,9 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import React, { forwardRef, ReactNode } from 'react';
+import React, { forwardRef, ReactNode, useRef } from 'react';
 import cx from 'classnames';
 import { usePrefix } from '../../internal/usePrefix';
+import useIsomorphicEffect from '../../internal/useIsomorphicEffect';
 
 const componentName = 'CardTitle';
 
@@ -46,9 +47,6 @@ export interface CardTitleProps extends React.HTMLAttributes<HTMLDivElement> {
 
   /**
    * Icon, avatar, or image rendered to the left of the title text block.
-   * Uses the same `__title-media` slot as the standalone `Card.TitleMedia`
-   * component, but accepted as a prop so `CardTitle` can manage its own
-   * internal flex layout without needing to be a multi-column grid child.
    */
   titleMedia?: ReactNode;
 
@@ -140,25 +138,61 @@ export const CardTitle = forwardRef<HTMLDivElement, CardTitleProps>(
       [`${blockClass}__title-text-row--with-start-icon`]: titleStart,
     });
 
-    // Dynamic values passed as CSS custom properties so SCSS rules can read
-    // them via var(). Avoids encoding presentation logic in inline styles.
-    const titleVars =
-      titleTruncate !== false
-        ? {
-            [`--${prefix}--card--title-max-width`]: maxWidth,
-            ...(isTitleMulti && {
-              [`--${prefix}--card--title-line-clamp`]: titleTruncate,
-            }),
-          }
-        : undefined;
+    const labelRef = useRef<HTMLDivElement>(null);
+    const titleRef = useRef<HTMLHeadingElement>(null);
+    const descriptionRef = useRef<HTMLDivElement>(null);
 
-    const labelVars = isLabelMulti
-      ? { [`--${prefix}--card--label-line-clamp`]: labelTruncate }
-      : undefined;
+    // Dynamic values are set as CSS custom properties through the CSSOM so SCSS
+    // rules can read them via var() without using inline `style` props, which
+    // are blocked by a strict Content Security Policy.
+    useIsomorphicEffect(() => {
+      const el = titleRef.current;
+      if (!el) {
+        return;
+      }
+      const maxWidthVar = `--${prefix}--card--title-max-width`;
+      const lineClampVar = `--${prefix}--card--title-line-clamp`;
 
-    const descVars = isDescMulti
-      ? { [`--${prefix}--card--description-line-clamp`]: descriptionTruncate }
-      : undefined;
+      if (titleTruncate !== false) {
+        el.style.setProperty(maxWidthVar, maxWidth);
+      } else {
+        el.style.removeProperty(maxWidthVar);
+      }
+
+      if (typeof titleTruncate === 'number') {
+        el.style.setProperty(lineClampVar, String(titleTruncate));
+      } else {
+        el.style.removeProperty(lineClampVar);
+      }
+    }, [prefix, titleTruncate, maxWidth]);
+
+    useIsomorphicEffect(() => {
+      const el = labelRef.current;
+      if (!el) {
+        return;
+      }
+      const lineClampVar = `--${prefix}--card--label-line-clamp`;
+
+      if (typeof labelTruncate === 'number') {
+        el.style.setProperty(lineClampVar, String(labelTruncate));
+      } else {
+        el.style.removeProperty(lineClampVar);
+      }
+    }, [prefix, labelTruncate, label]);
+
+    useIsomorphicEffect(() => {
+      const el = descriptionRef.current;
+      if (!el) {
+        return;
+      }
+      const lineClampVar = `--${prefix}--card--description-line-clamp`;
+
+      if (typeof descriptionTruncate === 'number') {
+        el.style.setProperty(lineClampVar, String(descriptionTruncate));
+      } else {
+        el.style.removeProperty(lineClampVar);
+      }
+    }, [prefix, descriptionTruncate, description]);
 
     return (
       <div {...rest} ref={ref} className={containerClasses}>
@@ -168,17 +202,15 @@ export const CardTitle = forwardRef<HTMLDivElement, CardTitleProps>(
         <div className={`${blockClass}__title-text`}>
           {label && (
             <div
+              ref={labelRef}
               className={cx(`${blockClass}__label`, {
                 [`${blockClass}__label--truncate`]: labelTruncate === true,
                 [`${blockClass}__label--truncate-multi`]: isLabelMulti,
-              })}
-              style={labelVars as React.CSSProperties}>
+              })}>
               {label}
             </div>
           )}
-          <HeadingComponent
-            className={textRowClasses}
-            style={titleVars as React.CSSProperties}>
+          <HeadingComponent ref={titleRef} className={textRowClasses}>
             {titleStart && (
               <span className={`${blockClass}__title-start-icon`}>
                 {titleStart}
@@ -193,12 +225,12 @@ export const CardTitle = forwardRef<HTMLDivElement, CardTitleProps>(
           </HeadingComponent>
           {description && (
             <div
+              ref={descriptionRef}
               className={cx(`${blockClass}__description`, {
                 [`${blockClass}__description--truncate`]:
                   descriptionTruncate === true,
                 [`${blockClass}__description--truncate-multi`]: isDescMulti,
-              })}
-              style={descVars as React.CSSProperties}>
+              })}>
               {description}
             </div>
           )}

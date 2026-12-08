@@ -218,9 +218,7 @@ export const CardActions = ({
         data-offset
         data-hidden
         data-floating-menu-container
-        style={{
-          position: 'relative',
-        }}>
+        className={`${blockClass}__actions-overflow`}>
         <OverflowMenu size="sm" label={overflowMenuLabel}>
           {hiddenItems.map((item) => (
             <MenuItem

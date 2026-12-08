@@ -59,17 +59,15 @@ function Example() {
 
 ## Subcomponents
 
-| Subcomponent      | Alias              | Purpose                                                                           |
-| ----------------- | ------------------ | --------------------------------------------------------------------------------- |
-| `CardHeader`      | `Card.Header`      | Contains title, media, and actions                                                |
-| `CardBody`        | `Card.Body`        | Primary content area                                                              |
-| `CardFooter`      | `Card.Footer`      | Bottom action bar                                                                 |
-| `CardMedia`       | `Card.Media`       | Image/video slot (aspect ratio wrapper)                                           |
-| `CardHeaderMedia` | `Card.HeaderMedia` | Icon/image slot spanning the full header width above the title                    |
-| `CardTitleMedia`  | `Card.TitleMedia`  | Media slot to the left of the title                                               |
-| `CardTitle`       | `Card.Title`       | Primary heading text; accepts `as`, `label`, and `description` props for sub-text |
-| `CardActions`     | `Card.Actions`     | Action button group in the header                                                 |
-| `CardAction`      | `Card.Action`      | Individual action wrapper (footer or header)                                      |
+| Subcomponent  | Alias          | Purpose                                                                    |
+| ------------- | -------------- | -------------------------------------------------------------------------- |
+| `CardHeader`  | `Card.Header`  | Contains title, media, and actions                                         |
+| `CardBody`    | `Card.Body`    | Primary content area                                                       |
+| `CardFooter`  | `Card.Footer`  | Bottom action bar                                                          |
+| `CardMedia`   | `Card.Media`   | Image/video slot (aspect ratio wrapper)                                    |
+| `CardTitle`   | `Card.Title`   | Primary heading text; accepts `label` and `description` props for sub-text |
+| `CardActions` | `Card.Actions` | Action button group in the header                                          |
+| `CardAction`  | `Card.Action`  | Individual action wrapper (footer or header)                               |
 
 ## Density
 
@@ -188,6 +186,20 @@ Pass `horizontal` to the `Card` to render media and content side-by-side.
 `Card.Media` must be a direct child of `Card` (not nested in `Card.Header`). Use
 `mediaWidth` on `Card.Media` to control the media column width (default:
 `33.33%`).
+
+`mediaWidth` is applied after the component mounts, so in a server-rendered app
+the media column is first painted at the default width and then updates after
+hydration. To avoid that shift, set the `--cds--card--media-width` custom
+property in your own CSS instead, which is included in the server-rendered
+output and is compatible with a strict Content Security Policy:
+
+```scss
+.my-card-media {
+  --cds--card--media-width: 50%;
+}
+```
+
+Then pass the class to the media: `<Card.Media className="my-card-media" />`.
 
 <Canvas of={CardStories.WithHorizontalMedia} />
 

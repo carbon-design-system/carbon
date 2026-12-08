@@ -555,6 +555,12 @@
     max-inline-size: 100%;
   }
 
+  // Overflow menu wrapper (the `data-floating-menu-container`). It must be a
+  // positioned element so OverflowMenu places its menu relative to it.
+  .#{$prefix}--card__actions-overflow {
+    position: relative;
+  }
+
   // createOverflowHandler marks overflowed items with [data-hidden].
   // Hide them so only the overflow menu button remains visible.
   .#{$prefix}--card__actions [data-hidden]:not([data-fixed]) {

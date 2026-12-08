@@ -5,7 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-/* eslint-disable react/prop-types */
 import React, { useEffect, useRef, useState } from 'react';
 import {
   StepGroup,
@@ -144,6 +143,7 @@ function Step3() {
           role="status"
           aria-live="polite"
           aria-atomic="true"
+          // eslint-disable-next-line react/forbid-dom-props -- https://github.com/carbon-design-system/carbon/issues/20452
           style={{
             position: 'absolute',
             left: '-10000px',
@@ -290,11 +290,13 @@ function TearsheetWithStepsInner({
       <Tearsheet.Body>
         <Tearsheet.MainContent>
           {progressIndicator === 'vertical' && (
-            <div className="influencerPanelTrigger">
+            <div className="panelTriggers">
               <Button
                 ref={influencerPanelTriggerRef}
+                wrapperClasses="influencerPanelTrigger"
                 kind="ghost"
-                label="Open influencer panel"
+                iconDescription="Open influencer panel"
+                hasIconOnly
                 renderIcon={() => <RightPanelClose />}
                 aria-expanded={influencerPanelOpen}
                 aria-controls="influencer-panel"
@@ -307,6 +309,7 @@ function TearsheetWithStepsInner({
               role="status"
               aria-live="polite"
               aria-atomic="true"
+              // eslint-disable-next-line react/forbid-dom-props -- https://github.com/carbon-design-system/carbon/issues/20452
               style={{
                 position: 'absolute',
                 left: '-10000px',
