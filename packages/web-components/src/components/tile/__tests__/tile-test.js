@@ -622,7 +622,10 @@ describe('cds-radio-tile', () => {
     const el = container.querySelector('cds-radio-tile');
     await el.updateComplete;
 
-    el.shadowRoot.querySelector('input[type="radio"]').focus();
+    const input = el.shadowRoot.querySelector('input[type="radio"]');
+    input.focus();
+    // `focus` doesn't fire when the page lacks focus (e.g. after an earlier test file Tabs out)
+    input.dispatchEvent(new FocusEvent('focus'));
     await new Promise((resolve) => setTimeout(resolve));
 
     const label = el.shadowRoot.querySelector('label').getBoundingClientRect();
