@@ -332,15 +332,13 @@
   }
 
   .#{$prefix}--dialog-footer {
+    @include button.radius($border-radius-00);
+
     display: flex;
     align-items: center;
     justify-content: flex-end;
     block-size: $spacing-10;
     grid-area: footer;
-
-    @if enabled('enable-v12-release') {
-      @include button.radius($border-radius-00);
-    }
   }
 
   .#{$prefix}--dialog-footer .#{$prefix}--btn {
@@ -393,6 +391,8 @@
       linear-gradient(to top, $layer 0, $spacing-01, transparent $spacing-01);
   }
   .#{$prefix}--dialog__close {
+    @include button.radius($border-radius-00);
+
     padding: convert.to-rem(12px);
     border: 2px solid transparent;
     background-color: transparent;
@@ -400,10 +400,6 @@
     cursor: pointer;
     inline-size: 3rem;
     transition: background-color $duration-fast-02 motion(standard, productive);
-
-    @if enabled('enable-v12-release') {
-      @include button.radius($border-radius-00);
-    }
 
     @media (any-hover: hover) {
       &:hover {

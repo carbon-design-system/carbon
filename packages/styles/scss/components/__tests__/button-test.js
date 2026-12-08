@@ -101,11 +101,6 @@ describe('scss/components/button', () => {
 
   test('button radius falls back to border-radius-max', async () => {
     const { result } = await render(`
-      @use '../../feature-flags' with (
-        $feature-flags: (
-          'enable-v12-release': true,
-        )
-      );
       @use '../button';
     `);
 

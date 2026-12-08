@@ -11,7 +11,6 @@
 
 @use '../../border-radius' as *;
 @use '../../config' as *;
-@use '../../feature-flags' as *;
 @use '../../theme' as *;
 @use '../../type';
 @use '../../spacing' as *;
@@ -23,13 +22,11 @@
 /// @group action-set
 @mixin action-set {
   .#{$prefix}--action-set {
+    @include button.radius($border-radius-00);
+
     align-items: stretch;
     justify-content: flex-end;
     background-color: $layer-01;
-
-    @if enabled('enable-v12-release') {
-      @include button.radius($border-radius-00);
-    }
   }
 
   .#{$prefix}--action-set .#{$prefix}--action-set__action-button {

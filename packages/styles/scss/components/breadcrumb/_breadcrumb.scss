@@ -9,7 +9,6 @@
 @use '../overflow-menu';
 @use '../../border-radius' as *;
 @use '../../config' as *;
-@use '../../feature-flags' as *;
 @use '../../breakpoint' as *;
 @use '../../motion' as *;
 @use '../../spacing' as *;
@@ -107,13 +106,11 @@
 
   // Overflow Menu overrides
   .#{$prefix}--breadcrumb-item .#{$prefix}--overflow-menu {
+    @include button.radius($border-radius-00);
+
     position: relative;
     block-size: convert.to-rem(18px);
     inline-size: $spacing-05;
-
-    @if enabled('enable-v12-release') {
-      @include button.radius($border-radius-00);
-    }
 
     &:focus {
       border: none;

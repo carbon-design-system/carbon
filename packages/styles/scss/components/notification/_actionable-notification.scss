@@ -10,7 +10,6 @@
 @use '../../breakpoint' as *;
 @use '../../colors' as *;
 @use '../../config' as *;
-@use '../../feature-flags' as *;
 @use '../../motion' as *;
 @use '../../spacing' as *;
 @use '../../theme' as *;
@@ -28,17 +27,14 @@
 /// @group notification
 @mixin actionable-notification-base {
   @include reset;
+  @include button.radius($border-radius-00);
 
   position: relative;
   display: flex;
   flex-wrap: wrap;
+  border-radius: $border-radius-08;
   block-size: auto;
   color: $text-inverse;
-
-  @if enabled('enable-v12-release') {
-    border-radius: $border-radius-08;
-  }
-
   inline-size: 100%;
   max-inline-size: convert.to-rem(288px);
   min-block-size: convert.to-rem(48px);
@@ -56,20 +52,13 @@
   @include breakpoint(max) {
     max-inline-size: convert.to-rem(832px);
   }
-
-  @if enabled('enable-v12-release') {
-    @include button.radius($border-radius-00);
-  }
 }
 /// Actionable notification toast variant base styles
 /// @access public
 /// @group notification
 @mixin actionable-notification-toast-base {
-  @if enabled('enable-v12-release') {
-    border-radius: $border-radius-08;
-  }
-
   flex-wrap: wrap;
+  border-radius: $border-radius-08;
   box-shadow: 0 2px 6px 0 rgb(0 0 0 / 20%);
   max-inline-size: convert.to-rem(288px);
   min-inline-size: convert.to-rem(288px);
@@ -201,16 +190,14 @@
   border-width: 1px 1px 1px 0;
   border-style: solid;
   block-size: 100%;
+  border-end-end-radius: $border-radius-04;
+  border-start-end-radius: $border-radius-04;
   content: '';
   filter: opacity(0.4);
   inline-size: 100%;
   inset-block-start: 0;
   inset-inline-start: 0;
   pointer-events: none;
-  @if enabled('enable-v12-release') {
-    border-end-end-radius: $border-radius-04;
-    border-start-end-radius: $border-radius-04;
-  }
 }
 
 /// Actionable notification styles
@@ -225,10 +212,8 @@
     @include actionable-notification-toast-base;
   }
 
-  @if enabled('enable-v12-release') {
-    .#{$prefix}--actionable-notification--callout {
-      border-radius: $border-radius-04;
-    }
+  .#{$prefix}--actionable-notification--callout {
+    border-radius: $border-radius-04;
   }
 
   .#{$prefix}--actionable-notification:not(
@@ -462,6 +447,7 @@
 
   /* Tertiary action button when not inline (toast) */
   .#{$prefix}--actionable-notification__action-button.#{$prefix}--btn--tertiary {
+    border-radius: $border-radius-max;
     margin-block-end: $spacing-05;
     // Button should be left aligned with text.
     // 20px is the width of the notification icon
@@ -470,9 +456,6 @@
       #{$spacing-07} + #{convert.to-rem(20px)} - #{convert.to-rem(2px)}
     );
     padding-inline: $spacing-05;
-    @if enabled('enable-v12-release') {
-      border-radius: $border-radius-max;
-    }
   }
 
   // Tertiary button styles by default use mostly "inverse" tokens. Since the non-low-contrast notification
@@ -577,25 +560,15 @@
     justify-content: center;
     padding: 0;
     border: none;
+    border-radius: $border-radius-max;
     background: transparent;
-    block-size: convert.to-rem(48px);
+    block-size: convert.to-rem(32px);
     cursor: pointer;
-    inline-size: convert.to-rem(48px);
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    max-inline-size: convert.to-rem(48px);
-    min-inline-size: convert.to-rem(48px);
-
-    @if enabled('enable-v12-release') {
-      border-radius: $border-radius-max;
-      block-size: convert.to-rem(32px);
-      inline-size: convert.to-rem(32px);
-      inset-block-start: $spacing-03;
-      inset-inline-end: $spacing-03;
-      max-inline-size: convert.to-rem(32px);
-      min-inline-size: convert.to-rem(32px);
-    }
-
+    inline-size: convert.to-rem(32px);
+    inset-block-start: $spacing-03;
+    inset-inline-end: $spacing-03;
+    max-inline-size: convert.to-rem(32px);
+    min-inline-size: convert.to-rem(32px);
     transition:
       outline $duration-fast-02 motion(standard, productive),
       background-color $duration-fast-02 motion(standard, productive);

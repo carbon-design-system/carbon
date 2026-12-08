@@ -1,5 +1,5 @@
 //
-// Copyright IBM Corp. 2016, 2023
+// Copyright IBM Corp. 2016, 2026
 //
 // This source code is licensed under the Apache-2.0 license found in the
 // LICENSE file in the root directory of this source tree.
@@ -11,7 +11,6 @@
 @use '../../breakpoint' as *;
 @use '../../colors' as *;
 @use '../../config' as *;
-@use '../../feature-flags' as *;
 @use '../../motion' as *;
 @use '../../spacing' as *;
 @use '../../theme' as *;
@@ -29,12 +28,8 @@
   @include reset;
 
   display: flex;
+  border-radius: $border-radius-08;
   block-size: auto;
-
-  @if enabled('enable-v12-release') {
-    border-radius: $border-radius-08;
-  }
-
   box-shadow: 0 2px 6px 0 rgb(0, 0, 0, 0.2);
   color: $text-inverse;
   inline-size: convert.to-rem(288px);
@@ -248,24 +243,16 @@
     justify-content: center;
     padding: 0;
     border: none;
+    border-radius: $border-radius-max;
     background-color: transparent;
-    block-size: convert.to-rem(48px);
+    block-size: convert.to-rem(32px);
     cursor: pointer;
-    inline-size: convert.to-rem(48px);
+    inline-size: convert.to-rem(32px);
+    margin-block-start: $spacing-03;
+    margin-inline-end: $spacing-03;
     margin-inline-start: auto;
-    min-block-size: convert.to-rem(48px);
-    min-inline-size: convert.to-rem(48px);
-
-    @if enabled('enable-v12-release') {
-      border-radius: $border-radius-max;
-      block-size: convert.to-rem(32px);
-      inline-size: convert.to-rem(32px);
-      margin-block-start: $spacing-03;
-      margin-inline-end: $spacing-03;
-      min-block-size: convert.to-rem(32px);
-      min-inline-size: convert.to-rem(32px);
-    }
-
+    min-block-size: convert.to-rem(32px);
+    min-inline-size: convert.to-rem(32px);
     transition:
       outline $transition-base,
       background-color $transition-base;

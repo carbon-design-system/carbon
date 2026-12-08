@@ -11,7 +11,6 @@
 @use '../../../border-radius' as *;
 @use '../../../breakpoint' as *;
 @use '../../../config' as *;
-@use '../../../feature-flags' as *;
 @use '../../../layer' as *;
 @use '../../../motion' as *;
 @use '../../../spacing' as *;
@@ -29,6 +28,7 @@
 @mixin header {
   .#{$prefix}--header {
     @include component-reset.reset;
+    @include button.radius($border-radius-00);
 
     position: fixed;
     z-index: z('header');
@@ -39,10 +39,6 @@
     border-block-end: 1px solid $border-subtle;
     inset-block-start: 0;
     inset-inline: 0;
-
-    @if enabled('enable-v12-release') {
-      @include button.radius($border-radius-00);
-    }
   }
 
   .#{$prefix}--header__action {

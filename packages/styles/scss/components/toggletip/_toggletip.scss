@@ -8,7 +8,6 @@
 @use '../button';
 @use '../../border-radius' as *;
 @use '../../config' as *;
-@use '../../feature-flags' as *;
 @use '../../spacing';
 @use '../../theme';
 @use '../../type';
@@ -55,22 +54,11 @@
   }
 
   .#{$prefix}--toggletip {
-    @if enabled('enable-v12-release') {
-      @include custom-property.declaration(
-        'popover-offset',
-        convert.to-rem(4px)
-      );
-      @include custom-property.declaration(
-        'popover-border-radius',
-        $border-radius-04
-      );
-    } @else {
-      @include custom-property.declaration(
-        'popover-offset',
-        convert.to-rem(13px)
-      );
-      @include custom-property.declaration('popover-border-radius', 2px);
-    }
+    @include custom-property.declaration('popover-offset', convert.to-rem(4px));
+    @include custom-property.declaration(
+      'popover-border-radius',
+      $border-radius-04
+    );
   }
 
   .#{$prefix}--toggletip-content {

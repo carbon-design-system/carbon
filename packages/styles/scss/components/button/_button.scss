@@ -13,7 +13,6 @@
 @use '../tooltip';
 @use '../../border-radius' as *;
 @use '../../config' as *;
-@use '../../feature-flags' as *;
 @use '../../spacing' as *;
 @use '../../theme' as *;
 @use '../../type' as *;
@@ -464,11 +463,9 @@
 
   // button set styles
   .#{$prefix}--btn-set {
-    display: flex;
+    @include button-radius.radius($border-radius-00);
 
-    @if enabled('enable-v12-release') {
-      @include button-radius.radius($border-radius-00);
-    }
+    display: flex;
   }
 
   .#{$prefix}--btn-set--stacked {

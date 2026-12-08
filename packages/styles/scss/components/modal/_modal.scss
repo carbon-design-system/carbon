@@ -83,6 +83,7 @@
     position: fixed;
     display: grid;
     border: 1px solid $border-subtle-01;
+    border-radius: $border-radius-08;
     background-color: $layer;
     grid-template-columns: 100%;
     grid-template-rows: auto 1fr auto;
@@ -93,10 +94,6 @@
     outline: 3px solid transparent;
     outline-offset: -3px;
     transform-origin: top center;
-
-    @if enabled('enable-v12-release') {
-      border-radius: $border-radius-08;
-    }
 
     @include breakpoint(md) {
       position: relative;
@@ -169,25 +166,17 @@
 
   // Space reserved at the end of the header for the absolutely positioned
   // close button, also used as the end offset of the AI label and decorator.
-  // In v12: inset (16px) + md size (40px) + gap (8px)
-  $header-padding-end: $spacing-09;
-
-  @if enabled('enable-v12-release') {
-    $header-padding-end: $close-button-inset + $close-button-size + $spacing-03;
-  }
+  // inset (16px) + md size (40px) + gap (8px)
+  $header-padding-end: $close-button-inset + $close-button-size + $spacing-03;
 
   .#{$prefix}--modal-header {
     grid-column: 1/-1;
     grid-row: 1/1;
-    margin-block-end: $spacing-03;
+    margin-block-end: $spacing-05;
     max-block-size: 50vh;
     overflow-y: auto;
     padding-block-start: $spacing-05;
     padding-inline: $spacing-05 $header-padding-end;
-
-    @if enabled('enable-v12-release') {
-      margin-block-end: $spacing-05;
-    }
   }
 
   .#{$prefix}--modal-header__label {
@@ -326,29 +315,25 @@
   // Modal footer
   // -----------------------------
   .#{$prefix}--modal-footer {
+    @include button.radius($border-radius-00);
+
     display: flex;
     justify-content: flex-end;
     block-size: convert.to-rem(64px);
     grid-column: 1/-1;
     grid-row: -1/-1;
     margin-block-start: auto;
-
-    @if enabled('enable-v12-release') {
-      @include button.radius($border-radius-00);
-    }
   }
 
   // Round the outer footer corners so buttons follow the container radius
   // (container radius minus its 1px border)
   //todo:  this can be revisited when we do design intent for modal footer
-  @if enabled('enable-v12-release') {
-    .#{$prefix}--modal-footer .#{$prefix}--btn:first-child {
-      @include button.radius($es: calc(#{$border-radius-08} - 1px));
-    }
+  .#{$prefix}--modal-footer .#{$prefix}--btn:first-child {
+    @include button.radius($es: calc(#{$border-radius-08} - 1px));
+  }
 
-    .#{$prefix}--modal-footer .#{$prefix}--btn:last-child {
-      @include button.radius($ee: calc(#{$border-radius-08} - 1px));
-    }
+  .#{$prefix}--modal-footer .#{$prefix}--btn:last-child {
+    @include button.radius($ee: calc(#{$border-radius-08} - 1px));
   }
 
   .#{$prefix}--modal-footer .#{$prefix}--btn {
@@ -374,29 +359,18 @@
 
   .#{$prefix}--modal-close-button {
     position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-
-    @if enabled('enable-v12-release') {
-      inset-block-start: $close-button-inset;
-      inset-inline-end: $close-button-inset;
-    }
+    inset-block-start: $close-button-inset;
+    inset-inline-end: $close-button-inset;
   }
 
   .#{$prefix}--modal-close {
-    padding: convert.to-rem(12px);
+    padding: 0;
     border: 2px solid transparent;
     background-color: transparent;
-    block-size: 3rem;
+    block-size: $spacing-08;
     cursor: pointer;
-    inline-size: 3rem;
+    inline-size: $spacing-08;
     transition: background-color $duration-fast-02 motion(standard, productive);
-
-    @if enabled('enable-v12-release') {
-      padding: 0;
-      block-size: $spacing-08;
-      inline-size: $spacing-08;
-    }
 
     @media (any-hover: hover) {
       &:hover {
@@ -513,17 +487,14 @@
     .#{$prefix}--modal-container-body
     > .#{$prefix}--slug {
     position: absolute;
-    inset-block-start: convert.to-rem(10px);
-    inset-inline-end: $header-padding-end;
 
     // 20px from the top; the end offset (above) leaves 8px before the 40px
     // (md) close button in v12
-    @if enabled('enable-v12-release') {
-      inset-block-start: custom-property.get-var(
-        'modal-decorator-offset',
-        convert.to-rem(20px)
-      );
-    }
+    inset-block-start: custom-property.get-var(
+      'modal-decorator-offset',
+      convert.to-rem(20px)
+    );
+    inset-inline-end: $header-padding-end;
   }
 
   .#{$prefix}--modal-header
@@ -535,24 +506,18 @@
   // Custom decorators have an unknown height, so in v12 their center line is
   // placed on the center of the md (40px) close button: offset + half the
   // close button size, then shifted up by half of their own height
-  @if enabled('enable-v12-release') {
-    .#{$prefix}--modal-header
-      > .#{$prefix}--modal--inner__decorator:not(:has(.#{$prefix}--ai-label))
-      > *,
-    .#{$prefix}--modal--decorator
-      .#{$prefix}--modal-container-body
-      > .#{$prefix}--modal--inner__decorator:not(:has(.#{$prefix}--ai-label))
-      > * {
-      inset-block-start: calc(
-        #{custom-property.get-var(
-            'modal-decorator-offset',
-            $close-button-inset
-          )} +
-          #{$close-button-size *
-          0.5}
-      );
-      transform: translateY(-50%);
-    }
+  .#{$prefix}--modal-header
+    > .#{$prefix}--modal--inner__decorator:not(:has(.#{$prefix}--ai-label))
+    > *,
+  .#{$prefix}--modal--decorator
+    .#{$prefix}--modal-container-body
+    > .#{$prefix}--modal--inner__decorator:not(:has(.#{$prefix}--ai-label))
+    > * {
+    inset-block-start: calc(
+      #{custom-property.get-var('modal-decorator-offset', $close-button-inset)} +
+        #{$close-button-size * 0.5}
+    );
+    transform: translateY(-50%);
   }
 
   .#{$prefix}--modal-header
@@ -570,23 +535,17 @@
   // close button, while the 16px icon sits 8px inside that box. The two 8px
   // shifts cancel, so the icon keeps the same `inset-inline-end` (64px) as the
   // plain AI label and no extra inline offset is needed.
-  @if enabled('enable-v12-release') {
-    .#{$prefix}--modal-header
-      > .#{$prefix}--modal--inner__decorator:has(.#{$prefix}--ai-label--revert)
-      > *,
-    .#{$prefix}--modal--decorator
-      .#{$prefix}--modal-container-body
-      > .#{$prefix}--modal--inner__decorator:has(.#{$prefix}--ai-label--revert)
-      > * {
-      inset-block-start: calc(
-        #{custom-property.get-var(
-            'modal-decorator-offset',
-            $close-button-inset
-          )} +
-          #{$close-button-size *
-          0.5}
-      );
-    }
+  .#{$prefix}--modal-header
+    > .#{$prefix}--modal--inner__decorator:has(.#{$prefix}--ai-label--revert)
+    > *,
+  .#{$prefix}--modal--decorator
+    .#{$prefix}--modal-container-body
+    > .#{$prefix}--modal--inner__decorator:has(.#{$prefix}--ai-label--revert)
+    > * {
+    inset-block-start: calc(
+      #{custom-property.get-var('modal-decorator-offset', $close-button-inset)} +
+        #{$close-button-size * 0.5}
+    );
   }
 
   .#{$prefix}--modal--decorator

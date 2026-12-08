@@ -13,7 +13,6 @@
 @use '../../spacing' as *;
 @use '../../theme' as *;
 @use '../../border-radius' as *;
-@use '../../feature-flags' as *;
 @use '../../utilities/ai-gradient' as *;
 @use '../../utilities/convert';
 @use '../../utilities/focus-outline' as *;
@@ -22,27 +21,23 @@
 @mixin fluid-number-input {
   .#{$prefix}--number-input--fluid {
     position: relative;
-    background: $field;
+    border: 1px solid transparent;
+    border-radius: $border-radius-04;
+    background:
+      linear-gradient($field, $field) padding-box,
+      linear-gradient(
+          to bottom,
+          $border-subtle calc(100% - 4px),
+          $border-strong 100%
+        )
+        border-box;
     block-size: 100%;
 
-    @if enabled('enable-v12-release') {
-      border: 1px solid transparent;
-      border-radius: $border-radius-04;
-      background:
-        linear-gradient($field, $field) padding-box,
-        linear-gradient(
-            to bottom,
-            $border-subtle calc(100% - 4px),
-            $border-strong 100%
-          )
-          border-box;
-
-      &:has(.#{$prefix}--number--readonly),
-      &.#{$prefix}--number-input--fluid--readonly {
-        border-radius: $border-radius-00;
-        background: transparent;
-        border-block-end-color: $border-subtle;
-      }
+    &:has(.#{$prefix}--number--readonly),
+    &.#{$prefix}--number-input--fluid--readonly {
+      border-radius: $border-radius-00;
+      background: transparent;
+      border-block-end-color: $border-subtle;
     }
   }
 
@@ -77,12 +72,8 @@
   }
 
   .#{$prefix}--number-input--fluid .#{$prefix}--number__input-wrapper {
-    position: initial;
-
-    @if enabled('enable-v12-release') {
-      // Match default NumberInput: steppers are positioned against the field.
-      position: relative;
-    }
+    // Match default NumberInput: steppers are positioned against the field.
+    position: relative;
   }
 
   .#{$prefix}--number-input--fluid input[type='number'],
@@ -105,11 +96,9 @@
     .#{$prefix}--number
     .#{$prefix}--number__input-wrapper
     input[type='text'] {
-    @if enabled('enable-v12-release') {
-      border: none;
-      border-radius: $border-radius-00;
-      background: transparent;
-    }
+    border: none;
+    border-radius: $border-radius-00;
+    background: transparent;
   }
 
   .#{$prefix}--number-input--fluid
@@ -124,19 +113,13 @@
   .#{$prefix}--number-input--fluid .#{$prefix}--number__controls {
     z-index: 1;
 
-    @if enabled('enable-v12-release') {
-      // Same md stepper size as default NumberInput. Sit 1px past the
-      // input-wrapper so they meet the field's 1px border.
-      block-size: convert.to-rem(40px);
-      inset-block-end: convert.to-rem(-1px);
-      inset-block-start: auto;
-      inset-inline-end: convert.to-rem(-1px);
-      transform: none;
-    } @else {
-      block-size: convert.to-rem(40px);
-      inset-block-start: convert.to-rem(23px);
-      transform: translate(0);
-    }
+    // Same md stepper size as default NumberInput. Sit 1px past the
+    // input-wrapper so they meet the field's 1px border.
+    block-size: convert.to-rem(40px);
+    inset-block-end: convert.to-rem(-1px);
+    inset-block-start: auto;
+    inset-inline-end: convert.to-rem(-1px);
+    transform: none;
   }
 
   .#{$prefix}--number-input--fluid .#{$prefix}--number__control-btn {
@@ -160,34 +143,12 @@
     input[type='text']:focus
     ~ .#{$prefix}--number__controls
     .#{$prefix}--number__control-btn {
-    @if enabled('enable-v12-release') {
-      // Default NumberInput paints `border-width: 2px 0` in `$focus` so the
-      // steppers continue the input's focus ring. Fluid draws that ring on
-      // the wrapper; the 2px transparent gap lets the ring show through as
-      // a blue line on the button.
-      border: none;
-      box-shadow: none;
-    } @else {
-      border-block-end-color: $focus;
-      box-shadow: inset 0 -1px $focus;
-    }
-  }
-
-  .#{$prefix}--number-input--fluid
-    .#{$prefix}--number
-    input[type='number']:focus
-    ~ .#{$prefix}--number__controls
-    .#{$prefix}--number__control-btn:last-of-type,
-  .#{$prefix}--number-input--fluid
-    .#{$prefix}--number
-    input[type='text']:focus
-    ~ .#{$prefix}--number__controls
-    .#{$prefix}--number__control-btn:last-of-type {
-    @if not enabled('enable-v12-release') {
-      box-shadow:
-        inset 0 -1px $focus,
-        inset -2px 0 $focus;
-    }
+    // Default NumberInput paints `border-width: 2px 0` in `$focus` so the
+    // steppers continue the input's focus ring. Fluid draws that ring on
+    // the wrapper; the 2px transparent gap lets the ring show through as
+    // a blue line on the button.
+    border: none;
+    box-shadow: none;
   }
 
   .#{$prefix}--number-input--fluid
@@ -200,9 +161,7 @@
     input[type='text']:focus
     ~ .#{$prefix}--number__controls
     .#{$prefix}--number__control-btn:last-of-type:hover {
-    @if enabled('enable-v12-release') {
-      box-shadow: none;
-    }
+    box-shadow: none;
   }
 
   .#{$prefix}--number-input--fluid
@@ -227,42 +186,6 @@
     box-shadow: none;
   }
 
-  .#{$prefix}--number-input--fluid
-    .#{$prefix}--number__input-wrapper--warning
-    input[type='number']:focus
-    ~ .#{$prefix}--number__controls
-    .#{$prefix}--number__control-btn:last-of-type,
-  .#{$prefix}--number-input--fluid--invalid
-    input[type='number'][data-invalid]:focus
-    ~ .#{$prefix}--number__controls
-    .#{$prefix}--number__control-btn:last-of-type,
-  .#{$prefix}--number-input--fluid
-    .#{$prefix}--number__input-wrapper--warning
-    input[type='text']:focus
-    ~ .#{$prefix}--number__controls
-    .#{$prefix}--number__control-btn:last-of-type,
-  .#{$prefix}--number-input--fluid--invalid
-    input[type='text'][data-invalid]:focus
-    ~ .#{$prefix}--number__controls
-    .#{$prefix}--number__control-btn:last-of-type {
-    @if not enabled('enable-v12-release') {
-      box-shadow: inset -2px 0 $focus;
-    }
-  }
-
-  .#{$prefix}--number-input--fluid--invalid
-    input[type='number'][data-invalid]:not(:focus)
-    ~ .#{$prefix}--number__controls
-    .#{$prefix}--number__control-btn:last-of-type:hover,
-  .#{$prefix}--number-input--fluid--invalid
-    input[type='text'][data-invalid]:not(:focus)
-    ~ .#{$prefix}--number__controls
-    .#{$prefix}--number__control-btn:last-of-type:hover {
-    @if not enabled('enable-v12-release') {
-      box-shadow: inset -2px 0 $support-error;
-    }
-  }
-
   .#{$prefix}--number-input--fluid--invalid
     input[type='number'][data-invalid]:not(:focus)
     ~ .#{$prefix}--number__controls
@@ -275,16 +198,10 @@
   }
 
   .#{$prefix}--number-input--fluid.#{$prefix}--number-input--fluid--focus {
-    @if enabled('enable-v12-release') {
-      @include focus-outline('outline');
+    @include focus-outline('outline');
 
-      .#{$prefix}--number {
-        outline: none;
-      }
-    } @else {
-      .#{$prefix}--number {
-        @include focus-outline('outline');
-      }
+    .#{$prefix}--number {
+      outline: none;
     }
   }
 
@@ -306,10 +223,6 @@
     input[type='text']:focus
     ~ .#{$prefix}--number__controls
     .#{$prefix}--number__control-btn:hover {
-    @if not enabled('enable-v12-release') {
-      border-block-end: 1px solid $focus;
-    }
-
     outline: none;
   }
 
@@ -392,16 +305,10 @@
   .#{$prefix}--number-input--fluid.#{$prefix}--number-input--fluid--invalid:not(
       .#{$prefix}--number-input--fluid--focus
     ) {
-    @if enabled('enable-v12-release') {
-      @include focus-outline('invalid');
+    @include focus-outline('invalid');
 
-      .#{$prefix}--number {
-        outline: none;
-      }
-    } @else {
-      .#{$prefix}--number {
-        @include focus-outline('invalid');
-      }
+    .#{$prefix}--number {
+      outline: none;
     }
   }
 
@@ -466,48 +373,17 @@
     border-block-end: none;
   }
 
-  .#{$prefix}--number-input--fluid--invalid
-    .#{$prefix}--number
-    input[type='number'][data-invalid]
-    ~ .#{$prefix}--number__controls
-    .#{$prefix}--number__control-btn,
-  .#{$prefix}--number-input--fluid
-    .#{$prefix}--number
-    input[type='number']
-    ~ .#{$prefix}--number__controls
-    .#{$prefix}--number__control-btn,
-  .#{$prefix}--number-input--fluid--invalid
-    .#{$prefix}--number
-    input[type='text'][data-invalid]
-    ~ .#{$prefix}--number__controls
-    .#{$prefix}--number__control-btn,
-  .#{$prefix}--number-input--fluid
-    .#{$prefix}--number
-    input[type='text']
-    ~ .#{$prefix}--number__controls
-    .#{$prefix}--number__control-btn {
-    @if not enabled('enable-v12-release') {
-      border: 0;
-    }
-  }
-
   // Disabled states
   .#{$prefix}--number-input--fluid--disabled:not(
       .#{$prefix}--number-input--fluid--invalid
     ) {
-    @if enabled('enable-v12-release') {
-      border: 1px solid transparent;
-      border-radius: $border-radius-04;
-      background: $field;
+    border: 1px solid transparent;
+    border-radius: $border-radius-04;
+    background: $field;
 
-      input[type='number']:disabled,
-      input[type='text']:disabled {
-        background: transparent;
-      }
-    } @else {
-      .#{$prefix}--number {
-        border-block-end: 1px solid $border-subtle;
-      }
+    input[type='number']:disabled,
+    input[type='text']:disabled {
+      background: transparent;
     }
   }
 
@@ -592,40 +468,36 @@
     ) {
     @include ai-gradient;
 
-    @if enabled('enable-v12-release') {
-      background: none;
-      border-block-end-color: transparent;
-    }
+    background: none;
+    border-block-end-color: transparent;
   }
 
-  @if enabled('enable-v12-release') {
-    .#{$prefix}--number-input--fluid:has(
-        .#{$prefix}--number__input-wrapper--decorator .#{$prefix}--ai-label
-      ):not(:has(.#{$prefix}--ai-label--revert)),
-    .#{$prefix}--number-input--fluid:has(
-        .#{$prefix}--number__input-wrapper--slug .#{$prefix}--ai-label
-      ):not(:has(.#{$prefix}--ai-label--revert)),
-    .#{$prefix}--number-input--fluid:has(
-        .#{$prefix}--number__input-wrapper--slug .#{$prefix}--slug
-      ):not(:has(.#{$prefix}--slug--revert)) {
-      background:
-        linear-gradient(
-            0deg,
-            $ai-aura-start-sm 0%,
-            15%,
-            $ai-aura-end 50%,
-            transparent 100%
-          )
-          padding-box,
-        linear-gradient($field, $field) padding-box,
-        linear-gradient(
-            to bottom,
-            $ai-border-start calc(100% - 4px),
-            $ai-border-strong 100%
-          )
-          border-box;
-      border-block-end-color: transparent;
-    }
+  .#{$prefix}--number-input--fluid:has(
+      .#{$prefix}--number__input-wrapper--decorator .#{$prefix}--ai-label
+    ):not(:has(.#{$prefix}--ai-label--revert)),
+  .#{$prefix}--number-input--fluid:has(
+      .#{$prefix}--number__input-wrapper--slug .#{$prefix}--ai-label
+    ):not(:has(.#{$prefix}--ai-label--revert)),
+  .#{$prefix}--number-input--fluid:has(
+      .#{$prefix}--number__input-wrapper--slug .#{$prefix}--slug
+    ):not(:has(.#{$prefix}--slug--revert)) {
+    background:
+      linear-gradient(
+          0deg,
+          $ai-aura-start-sm 0%,
+          15%,
+          $ai-aura-end 50%,
+          transparent 100%
+        )
+        padding-box,
+      linear-gradient($field, $field) padding-box,
+      linear-gradient(
+          to bottom,
+          $ai-border-start calc(100% - 4px),
+          $ai-border-strong 100%
+        )
+        border-box;
+    border-block-end-color: transparent;
   }
 
   .#{$prefix}--number-input--fluid
