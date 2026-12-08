@@ -1,7 +1,7 @@
 {
   "name": "@carbon/styles",
   "description": "Styles for the Carbon Design System",
-  "version": "2.0.0-alpha.20",
+  "version": "2.0.0-alpha.21",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -40,13 +40,13 @@
     }
   },
   "dependencies": {
-    "@carbon/colors": "^12.0.0-alpha.8",
+    "@carbon/colors": "^12.0.0-alpha.9",
     "@carbon/feature-flags": "^2.0.0-alpha.3",
-    "@carbon/grid": "^12.0.0-alpha.9",
-    "@carbon/layout": "^12.0.0-alpha.9",
-    "@carbon/motion": "^12.0.0-alpha.11",
-    "@carbon/themes": "^12.0.0-alpha.11",
-    "@carbon/type": "^12.0.0-alpha.9",
+    "@carbon/grid": "^12.0.0-alpha.10",
+    "@carbon/layout": "^12.0.0-alpha.10",
+    "@carbon/motion": "^12.0.0-alpha.12",
+    "@carbon/themes": "^12.0.0-alpha.12",
+    "@carbon/type": "^12.0.0-alpha.10",
     "@ibm/plex": "6.4.1",
     "@ibm/plex-mono": "2.5.0",
     "@ibm/plex-sans": "2.0.0",
