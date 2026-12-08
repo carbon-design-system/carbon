@@ -608,4 +608,26 @@ describe('cds-radio-tile', () => {
     const radioInput = el.shadowRoot.querySelector('input[type="radio"]');
     expect(radioInput.checked).to.be.true;
   });
+
+  it('should scroll the visible tile into view when the input receives focus', async () => {
+    const container = await fixture(html`
+      <div style="block-size: 100px; overflow: auto;">
+        <div style="block-size: 400px;"></div>
+        <cds-radio-tile name="test-radio" value="option1" selected>
+          Option 1
+        </cds-radio-tile>
+        <div style="block-size: 400px;"></div>
+      </div>
+    `);
+    const el = container.querySelector('cds-radio-tile');
+    await el.updateComplete;
+
+    el.shadowRoot.querySelector('input[type="radio"]').focus();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    const label = el.shadowRoot.querySelector('label').getBoundingClientRect();
+    const viewport = container.getBoundingClientRect();
+    expect(label.top).to.be.at.least(viewport.top);
+    expect(label.bottom).to.be.at.most(viewport.bottom);
+  });
 });
