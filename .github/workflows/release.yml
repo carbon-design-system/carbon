@@ -56,7 +56,9 @@ jobs:
           URL: 'http://localhost:3000'
         timeout-minutes: 3
       - name: Run AVT
-        if: github.repository == 'carbon-design-system/carbon' && startsWith(github.ref_name, 'v12') == false
+        if:
+          github.repository == 'carbon-design-system/carbon' &&
+          startsWith(github.ref_name, 'v12') == false
         run: |
           yarn playwright test --project chromium --grep @avt
       - name: Stop storybook
@@ -106,7 +108,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     # only trigger for stable releases, not release candidates or v12 betas
-    if: contains(github.ref_name, '-rc') == false && contains(github.ref_name, '-beta') == false
+    if:
+      contains(github.ref_name, '-rc') == false && contains(github.ref_name,
+      '-beta') == false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -142,3 +146,28 @@ jobs:
       contents: read
     uses: ./.github/workflows/deploy-v12-storybooks.yml
     secrets: inherit
+
+  notify-carbon-next-test:
+    needs: build
+    # v12 betas only, which are the releases carbon-next-test tests
+    if: contains(github.ref_name, '-beta') == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Generate token for carbon-next-test
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          repositories: carbon-next-test
+          permission-contents: write
+      - name: Send carbon-published
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          REF: ${{ github.ref_name }}
+        run: |
+          gh api repos/carbon-design-system/carbon-next-test/dispatches \
+            -f event_type=carbon-published \
+            -f "client_payload[ref]=$REF"
