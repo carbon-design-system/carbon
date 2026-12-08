@@ -398,4 +398,47 @@ describe('cds-tabs', function () {
     // The tab immediately following the selected tab should hide its divider.
     expect(tabs[1].hasAttribute('hide-divider')).to.be.true;
   });
+
+  it('should not retain focus on aria-hidden overflow scroll buttons', async () => {
+    const host = await fixture(html`
+      <div style="width: 320px">
+        <cds-tabs>
+          ${Array.from(
+            { length: 10 },
+            (_, i) => html`
+              <cds-tab value=${`tab-${i}`}>Tab number ${i}</cds-tab>
+            `
+          )}
+        </cds-tabs>
+      </div>
+    `);
+    const el = host.firstElementChild;
+    await el.updateComplete;
+    const previous = el.shadowRoot.querySelector('[part="prev-button"]');
+    const next = el.shadowRoot.querySelector('[part="next-button"]');
+    const hidden = (button) => getComputedStyle(button).display === 'none';
+
+    await waitUntil(() => hidden(previous) && !hidden(next));
+    await el.updateComplete;
+    expect(previous.hasAttribute('inert')).to.be.true;
+    expect(next.hasAttribute('inert')).to.be.false;
+
+    const mousedown = new MouseEvent('mousedown', {
+      bubbles: true,
+      cancelable: true,
+    });
+    next.dispatchEvent(mousedown);
+    expect(mousedown.defaultPrevented).to.be.true;
+
+    next.focus();
+    next.click();
+    await el.updateComplete;
+    expect(el.shadowRoot.activeElement).to.not.equal(next);
+
+    host.style.width = '2000px';
+    await waitUntil(() => hidden(next));
+    await el.updateComplete;
+    expect(next.hasAttribute('inert')).to.be.true;
+    expect(el.shadowRoot.activeElement).to.not.equal(next);
+  });
 });
