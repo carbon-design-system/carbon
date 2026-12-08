@@ -10,7 +10,7 @@ import { resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
 import '@carbon/web-components/es/components/popover/index.js';
 import '@carbon/web-components/es/components/feature-flags/index.js';
 
-describe('cds-popover', function () {
+describe('cds-popover', () => {
   it('should support a custom class', async () => {
     const el = await fixture(
       html`<cds-popover class="test-class"></cds-popover>`
@@ -47,7 +47,7 @@ describe('cds-popover', function () {
     }
   });
 });
-describe('cds-popover-content', function () {
+describe('cds-popover-content', () => {
   it('should support a custom class', async () => {
     const el = await fixture(
       html`<cds-popover-content class="test-class"></cds-popover-content>`

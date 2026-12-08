@@ -51,7 +51,6 @@ describe('RadioTile', () => {
         </RadioTile>
       );
 
-      // eslint-disable-next-line testing-library/no-node-access
       expect(document.querySelector('.cds--tile')).toHaveAttribute(
         'data-testid',
         'test-id'

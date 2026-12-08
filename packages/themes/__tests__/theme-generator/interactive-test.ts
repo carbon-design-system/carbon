@@ -7,7 +7,11 @@
 
 import { generateTheme } from '../../src/theme-generator/generate-theme';
 import { validateTheme } from '../../src/theme-generator/validate-theme';
-import { defaultSpecification } from '../../src/theme-generator/specification';
+import {
+  defaultSpecification,
+  type InteractiveStateModeSpec,
+  type ThemeSpecification,
+} from '../../src/theme-generator/specification';
 
 describe('generateTheme — interactive tokens', () => {
   const MODES = ['light', 'dark'] as const;
@@ -184,7 +188,7 @@ describe('validateTheme — interactive tokens', () => {
   it('reports an error when an opacity-state token is missing alpha', () => {
     const theme = generateTheme('light');
     const { alpha: _removed, ...withoutAlpha } = theme.interactive.disabled;
-    theme.interactive = { ...theme.interactive, disabled: withoutAlpha as any };
+    theme.interactive = { ...theme.interactive, disabled: withoutAlpha };
 
     const result = validateTheme(theme);
     expect(result.valid).toBe(false);
@@ -215,7 +219,7 @@ describe('validateTheme — interactive tokens', () => {
     const theme = generateTheme('light');
     theme.interactive = {
       ...theme.interactive,
-      hover: { ...theme.interactive.hover, source: { type: 'fixed' } as any },
+      hover: { ...theme.interactive.hover, source: { type: 'fixed' } },
     };
 
     expect(() => validateTheme(theme)).toThrow(/unexpected source type/);
@@ -229,8 +233,8 @@ describe('generateTheme — mergeSpecification (override semantics)', () => {
       light: {
         interactive: {
           hover: { type: 'lightness-delta', status: 'confirmed', delta: -0.05 },
-        },
-      } as any,
+        } as InteractiveStateModeSpec,
+      } as ThemeSpecification['light'],
     });
 
     // hover should be changed

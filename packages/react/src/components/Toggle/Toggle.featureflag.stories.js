@@ -26,7 +26,7 @@ export default {
 
 const previewClassname = 'v12-toggle';
 
-export const _Toggle = (args) => {
+export const _Toggle = function ToggleStory(args) {
   const { toggled: toggledArg } = args;
   const [toggled, setToggled] = useState(toggledArg);
 

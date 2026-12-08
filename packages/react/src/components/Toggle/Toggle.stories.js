@@ -150,7 +150,7 @@ export const WithAccessibleLabels = () => {
   );
 };
 
-export const Skeleton = (args) => {
+export const Skeleton = () => {
   return (
     <div>
       <ToggleSkeleton />

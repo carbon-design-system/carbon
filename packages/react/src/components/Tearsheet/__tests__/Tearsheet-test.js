@@ -312,12 +312,16 @@ describe(Tearsheet.displayName, () => {
     await act(async () => {
       mockOverflowOnChange?.(
         [
-          <Tearsheet.HeaderActionItem overflowItemLabel="Action 1">
+          <Tearsheet.HeaderActionItem
+            key="action-1"
+            overflowItemLabel="Action 1">
             <Button kind="tertiary" size="sm">
               Action 1
             </Button>
           </Tearsheet.HeaderActionItem>,
-          <Tearsheet.HeaderActionItem overflowItemLabel="Action 2">
+          <Tearsheet.HeaderActionItem
+            key="action-2"
+            overflowItemLabel="Action 2">
             <Button kind="tertiary" size="sm">
               Action 2
             </Button>
@@ -360,14 +364,18 @@ describe(Tearsheet.displayName, () => {
     await act(async () => {
       mockOverflowOnChange?.(
         [
-          <Tearsheet.HeaderActionItem overflowItemLabel="Action 1">
+          <Tearsheet.HeaderActionItem
+            key="action-1"
+            overflowItemLabel="Action 1">
             <Button kind="tertiary" size="sm">
               Action 1
             </Button>
           </Tearsheet.HeaderActionItem>,
         ],
         [
-          <Tearsheet.HeaderActionItem overflowItemLabel="Action 2">
+          <Tearsheet.HeaderActionItem
+            key="action-2"
+            overflowItemLabel="Action 2">
             <Button kind="tertiary" size="sm">
               Action 2
             </Button>

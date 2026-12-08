@@ -5,10 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { expect, fixture, html, oneEvent } from '@open-wc/testing';
+import { expect, fixture, html } from '@open-wc/testing';
 import '@carbon/web-components/es/components/layout/index.js';
-
-const prefix = 'cds';
 
 describe('cds-layout', () => {
   it('should apply the correct size attribute for Layout', async () => {

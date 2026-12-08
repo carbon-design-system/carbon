@@ -7,8 +7,7 @@
 
 import React from 'react';
 import TextInputSkeleton from '../TextInput.Skeleton';
-import userEvent from '@testing-library/user-event';
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 
 const prefix = 'cds';
 
