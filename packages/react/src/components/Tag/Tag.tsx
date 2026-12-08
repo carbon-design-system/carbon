@@ -210,9 +210,6 @@ const TagBase = React.forwardRef<
         other.onClick && !isInteractiveTag && isEllipsisApplied,
     });
 
-    const typeText =
-      type !== undefined && type in Object.keys(TYPES) ? TYPES[type] : '';
-
     const handleClose = (event: React.MouseEvent<HTMLButtonElement>) => {
       if (onClose) {
         event.stopPropagation();
@@ -247,7 +244,7 @@ const TagBase = React.forwardRef<
           <Text
             title={typeof children === 'string' ? children : undefined}
             className={`${prefix}--tag__label`}>
-            {children !== null && children !== undefined ? children : typeText}
+            {children ?? ''}
           </Text>
           {normalizedDecorator}
           <button
@@ -295,35 +292,19 @@ const TagBase = React.forwardRef<
           <DefinitionTooltip
             openOnHover={false}
             tabIndex={tabIndex}
-            definition={
-              children !== null && children !== undefined ? children : typeText
-            }
+            definition={children ?? ''}
             className={`${prefix}--definition--tooltip--tag`}>
             <Text
-              title={
-                children !== null &&
-                children !== undefined &&
-                typeof children === 'string'
-                  ? children
-                  : typeText
-              }
+              title={typeof children === 'string' ? children : ''}
               className={labelClasses}>
-              {children !== null && children !== undefined
-                ? children
-                : typeText}
+              {children ?? ''}
             </Text>
           </DefinitionTooltip>
         ) : (
           <Text
-            title={
-              children !== null &&
-              children !== undefined &&
-              typeof children === 'string'
-                ? children
-                : typeText
-            }
+            title={typeof children === 'string' ? children : ''}
             className={labelClasses}>
-            {children !== null && children !== undefined ? children : typeText}
+            {children ?? ''}
           </Text>
         )}
         {slug ? (
