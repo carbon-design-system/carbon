@@ -5,11 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import {
-  RadioButtonChecked,
-  RadioButton,
-  CheckmarkFilled,
-} from '@carbon/icons-react';
+import { RadioButtonChecked, RadioButton } from '@carbon/icons-react';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import React, { cloneElement, useRef } from 'react';
@@ -19,7 +15,6 @@ import { usePrefix } from '../../internal/usePrefix';
 import { deprecate } from '../../prop-types/deprecate';
 import { noopFn } from '../../internal/noopFn';
 import { Text } from '../Text';
-import { useFeatureFlag } from '../FeatureFlags';
 import { AILabel } from '../AILabel';
 import { isComponentElement } from '../../internal';
 import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
@@ -157,18 +152,6 @@ const RadioTile = React.forwardRef(
       'aria-labelledby': ariaLabelledBy,
       ...labelProps
     } = rest;
-    const v12TileRadioIcons = useFeatureFlag('enable-v12-tile-radio-icons');
-    function icon() {
-      if (v12TileRadioIcons) {
-        if (checked) {
-          return <RadioButtonChecked />;
-        } else {
-          return <RadioButton />;
-        }
-      } else {
-        return <CheckmarkFilled />;
-      }
-    }
 
     function handleOnChange(
       evt:
@@ -227,7 +210,9 @@ const RadioTile = React.forwardRef(
           htmlFor={inputId}
           className={className}
           ref={labelRef}>
-          <span className={`${prefix}--tile__checkmark`}>{icon()}</span>
+          <span className={`${prefix}--tile__checkmark`}>
+            {checked ? <RadioButtonChecked /> : <RadioButton />}
+          </span>
           <Text className={`${prefix}--tile-content`}>{children}</Text>
         </label>
         {slug ? (
