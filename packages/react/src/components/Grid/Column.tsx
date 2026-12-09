@@ -5,7 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { enabled } from '@carbon/feature-flags';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import React, { type ReactElement } from 'react';
@@ -148,26 +147,17 @@ const Column = React.forwardRef<
 
 const percentSpanType = PropTypes.oneOf(['25%', '50%', '75%', '100%']);
 
-const spanPropType = enabled('enable-css-grid')
-  ? PropTypes.oneOfType([
-      PropTypes.bool,
-      PropTypes.number,
-      PropTypes.shape({
-        span: PropTypes.oneOfType([PropTypes.number, percentSpanType]),
-        offset: PropTypes.number,
-        start: PropTypes.number,
-        end: PropTypes.number,
-      }),
-      percentSpanType,
-    ])
-  : PropTypes.oneOfType([
-      PropTypes.bool,
-      PropTypes.number,
-      PropTypes.shape({
-        span: PropTypes.number,
-        offset: PropTypes.number,
-      }),
-    ]);
+const spanPropType = PropTypes.oneOfType([
+  PropTypes.bool,
+  PropTypes.number,
+  PropTypes.shape({
+    span: PropTypes.oneOfType([PropTypes.number, percentSpanType]),
+    offset: PropTypes.number,
+    start: PropTypes.number,
+    end: PropTypes.number,
+  }),
+  percentSpanType,
+]);
 
 Column.displayName = 'Column';
 

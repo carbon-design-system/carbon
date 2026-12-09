@@ -91,6 +91,43 @@ describe('Grid', () => {
     cleanup();
   });
 
+  it('should use CSS Grid for the grid and columns when the flag is disabled', () => {
+    const { disable } = require('@carbon/feature-flags');
+    const Column = require('../Column').default;
+    disable('enable-css-grid');
+
+    const { container } = render(
+      <Grid>
+        <Column data-testid="column" lg={4} />
+      </Grid>
+    );
+
+    expect(container.firstChild).toHaveClass('cds--css-grid');
+    expect(screen.getByTestId('column')).toHaveClass(
+      'cds--css-grid-column',
+      'cds--lg:col-span-4'
+    );
+  });
+
+  it('should use CSS Grid when the flag is disabled in a FeatureFlags scope', () => {
+    const { FeatureFlags } = require('../../FeatureFlags');
+    const Column = require('../Column').default;
+
+    const { container } = render(
+      <FeatureFlags flags={{ 'enable-css-grid': false }}>
+        <Grid>
+          <Column data-testid="column" lg={4} />
+        </Grid>
+      </FeatureFlags>
+    );
+
+    expect(container.firstChild).toHaveClass('cds--css-grid');
+    expect(screen.getByTestId('column')).toHaveClass(
+      'cds--css-grid-column',
+      'cds--lg:col-span-4'
+    );
+  });
+
   it('should support a custom element as the root node', () => {
     const { container } = render(<Grid as="section" />);
     expect(container.firstChild.tagName).toBe('SECTION');
