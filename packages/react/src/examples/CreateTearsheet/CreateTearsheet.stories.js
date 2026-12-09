@@ -79,7 +79,7 @@ const createTearsheetProps = {
   label: '',
 };
 
-export const multiStepTearsheet = (args) => {
+export const multiStepTearsheet = function MultiStepTearsheet(args) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -97,7 +97,7 @@ multiStepTearsheet.args = {
   ...createTearsheetProps,
 };
 
-export const withIntroStep = (args) => {
+export const withIntroStep = function WithIntroStep(args) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -115,7 +115,7 @@ withIntroStep.args = {
   ...createTearsheetProps,
 };
 
-export const withErrorState = (args) => {
+export const withErrorState = function WithErrorState(args) {
   const [open, setOpen] = useState(false);
 
   return (

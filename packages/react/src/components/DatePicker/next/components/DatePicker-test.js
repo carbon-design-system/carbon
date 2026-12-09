@@ -237,7 +237,6 @@ describe('DatePicker v12 focus restoration', () => {
     // to the sentinel that is now tabbable.
     await user.tab();
 
-    // eslint-disable-next-line testing-library/no-node-access
     const sentinel = container.querySelector('span[aria-hidden="true"]');
     expect(sentinel).toBeTruthy();
     // At this point the sentinel should have been activated by the keydown handler.
@@ -276,7 +275,6 @@ describe('DatePicker v12 focus restoration', () => {
 
     // The sentinel is always in the DOM (even when calendar is closed).
     // It should be aria-hidden and have tabIndex -1 by default.
-    // eslint-disable-next-line testing-library/no-node-access
     const sentinel = container.querySelector(
       'span[aria-hidden="true"][tabindex="-1"]'
     );

@@ -186,7 +186,7 @@ export const AILabelWithSelection = (args) => (
           </TableHead>
           <TableBody>
             {rows.map((row, i) => (
-              <TableRow {...getRowProps({ row })}>
+              <TableRow key={row.id} {...getRowProps({ row })}>
                 {i === 3 || i === 4 || i === 1 ? (
                   <TableDecoratorRow decorator={aiLabel} />
                 ) : (
@@ -194,7 +194,7 @@ export const AILabelWithSelection = (args) => (
                 )}
                 <TableSelectRow {...getSelectionProps({ row })} />
                 {row.cells.map((cell) => (
-                  <TableCell {...getCellProps({ cell })}>
+                  <TableCell key={cell.id} {...getCellProps({ cell })}>
                     {cell.value}
                   </TableCell>
                 ))}
@@ -237,7 +237,7 @@ export const AILabelWithRadioSelection = (args) => (
           </TableHead>
           <TableBody>
             {rows.map((row, i) => (
-              <TableRow {...getRowProps({ row })}>
+              <TableRow key={row.id} {...getRowProps({ row })}>
                 {i === 3 || i === 4 || i === 1 ? (
                   <TableDecoratorRow decorator={aiLabel} />
                 ) : (
@@ -245,7 +245,7 @@ export const AILabelWithRadioSelection = (args) => (
                 )}
                 <TableSelectRow {...getSelectionProps({ row })} />
                 {row.cells.map((cell) => (
-                  <TableCell {...getCellProps({ cell })}>
+                  <TableCell key={cell.id} {...getCellProps({ cell })}>
                     {cell.value}
                   </TableCell>
                 ))}
@@ -308,7 +308,7 @@ export const AILabelWithSelectionAndExpansion = (args) => (
                   )}
                   <TableSelectRow {...getSelectionProps({ row })} />
                   {row.cells.map((cell) => (
-                    <TableCell {...getCellProps({ cell })}>
+                    <TableCell key={cell.id} {...getCellProps({ cell })}>
                       {cell.value}
                     </TableCell>
                   ))}
@@ -375,7 +375,7 @@ export const AILabelWithExpansion = (args) => (
                     <TableDecoratorRow decorator={null} />
                   )}
                   {row.cells.map((cell) => (
-                    <TableCell {...getCellProps({ cell })}>
+                    <TableCell key={cell.id} {...getCellProps({ cell })}>
                       {cell.value}
                     </TableCell>
                   ))}
@@ -448,7 +448,7 @@ export const ColumnAILabelWithSelectionAndExpansion = (args) => (
                     <TableSelectRow {...getSelectionProps({ row })} />
                     {row.cells.map((cell) => {
                       return (
-                        <TableCell {...getCellProps({ cell })}>
+                        <TableCell key={cell.id} {...getCellProps({ cell })}>
                           {cell.value}
                         </TableCell>
                       );
@@ -503,9 +503,9 @@ export const ColumnAILabelSort = (args) => (
           </TableHead>
           <TableBody>
             {rows.map((row) => (
-              <TableRow {...getRowProps({ row })}>
+              <TableRow key={row.id} {...getRowProps({ row })}>
                 {row.cells.map((cell) => (
-                  <TableCell {...getCellProps({ cell })}>
+                  <TableCell key={cell.id} {...getCellProps({ cell })}>
                     {cell.value}
                   </TableCell>
                 ))}
@@ -554,9 +554,9 @@ export const FullTableAI = (args) => (
           </TableHead>
           <TableBody>
             {rows.map((row) => (
-              <TableRow {...getRowProps({ row })}>
+              <TableRow key={row.id} {...getRowProps({ row })}>
                 {row.cells.map((cell) => (
-                  <TableCell {...getCellProps({ cell })}>
+                  <TableCell key={cell.id} {...getCellProps({ cell })}>
                     {cell.value}
                   </TableCell>
                 ))}

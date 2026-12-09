@@ -105,9 +105,7 @@ describe('IconSwitch', () => {
           <Workspace />
         </IconSwitch>
       );
-      /* eslint-disable-next-line testing-library/no-node-access --
-       * Alignment is on the Popover wrapper.
-       */
+      // Alignment is on the Popover wrapper.
       expect(container.firstChild).toHaveClass(`${prefix}--popover--bottom`);
     });
   });
