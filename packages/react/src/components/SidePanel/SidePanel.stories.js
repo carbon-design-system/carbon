@@ -200,7 +200,6 @@ const renderDataTable = () => (
   />
 );
 
-// eslint-disable-next-line react/prop-types
 const ChildrenContent = () => {
   const [notesValue, setNotesValue] = useState('');
   return (
@@ -265,7 +264,6 @@ const ChildrenContent = () => {
   );
 };
 
-// eslint-disable-next-line react/prop-types
 const ChildrenContentWithSteps = ({ currentStep, setCurrentStep }) => (
   <>
     {currentStep === 0 && (
@@ -377,7 +375,6 @@ export default {
 // Templates
 // ---------------------------------------------------------------------------
 
-// eslint-disable-next-line react/prop-types
 const SlideOverTemplate = (
   { actions, aiLabel, slug, decorator, actionToolbarButtons, ...args },
   context
@@ -408,7 +405,6 @@ const SlideOverTemplate = (
   );
 };
 
-// eslint-disable-next-line react/prop-types
 const StepTemplate = (
   { actions, aiLabel, slug, decorator, actionToolbarButtons, ...args },
   context
@@ -445,7 +441,6 @@ const StepTemplate = (
   );
 };
 
-// eslint-disable-next-line react/prop-types
 const SlideInTemplate = (
   { actions, aiLabel, slug, decorator, actionToolbarButtons, ...args },
   context

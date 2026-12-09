@@ -21,10 +21,6 @@ import DataTable, {
   TableToolbarSearch,
   TableToolbarMenu,
   TableToolbarAction,
-  TableBatchActions,
-  TableBatchAction,
-  TableSelectAll,
-  TableSelectRow,
 } from '..';
 import { EmptyState } from '../../../examples/EmptyState/components/EmptyState';
 import notFoundIllustration from '../../../examples/EmptyState/assets/not-found-light.svg';
@@ -32,7 +28,6 @@ import { dataTableArgs, dataTableArgTypes, rows, headers } from './shared';
 import mdx from '../DataTable.mdx';
 import TableToolbarFilter from './examples/TableToolbarFilter';
 import './datatable-story.scss';
-import { Add, Download, Save, TrashCan } from '@carbon/icons-react';
 
 export default {
   title: 'Components/DataTable/Filtering',
@@ -160,9 +155,9 @@ export const Default = (args) => {
                 {showEmptyState
                   ? null
                   : tableRows.map((row) => (
-                      <TableRow {...getRowProps({ row })}>
+                      <TableRow key={row.id} {...getRowProps({ row })}>
                         {row.cells.map((cell) => (
-                          <TableCell {...getCellProps({ cell })}>
+                          <TableCell key={cell.id} {...getCellProps({ cell })}>
                             {cell.value}
                           </TableCell>
                         ))}

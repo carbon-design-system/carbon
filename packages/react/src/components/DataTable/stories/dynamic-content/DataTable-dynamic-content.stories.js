@@ -263,7 +263,9 @@ class DynamicRows extends React.Component {
                           <TableExpandRow {...getRowProps({ row })}>
                             <TableSelectRow {...getSelectionProps({ row })} />
                             {row.cells.map((cell) => (
-                              <TableCell {...getCellProps({ cell })}>
+                              <TableCell
+                                key={cell.id}
+                                {...getCellProps({ cell })}>
                                 {cell.value}
                               </TableCell>
                             ))}

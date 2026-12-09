@@ -38,7 +38,7 @@ const setInputValue = async (el, value) => {
   await waitForUpdates(el);
 };
 
-describe('cds-combo-box', function () {
+describe('cds-combo-box', () => {
   it('should render title text', async () => {
     const el = await fixture(comboBox());
     const titleText = el.shadowRoot.querySelector('.cds--label');

@@ -27,7 +27,6 @@ import {
 import Dropdown from '..';
 import DropdownSkeleton from '../Dropdown.Skeleton';
 import { AILabel } from '../../AILabel';
-import { FeatureFlags } from '../../FeatureFlags';
 
 const prefix = 'cds';
 
@@ -108,7 +107,6 @@ describe('Dropdown', () => {
     await waitForPosition();
     // custom element should be rendered for the selected item
     expect(
-      // eslint-disable-next-line testing-library/no-node-access
       document.querySelector('#a-custom-element-for-selected-item')
     ).toBeInTheDocument();
     // the title should use the normal itemToString method
@@ -724,7 +722,6 @@ describe('DropdownSkeleton', () => {
     it('Has the expected classes', () => {
       render(<DropdownSkeleton size="sm" />);
 
-      // eslint-disable-next-line testing-library/no-node-access
       expect(
         document.querySelector(`.${prefix}--skeleton`)
       ).toBeInTheDocument();

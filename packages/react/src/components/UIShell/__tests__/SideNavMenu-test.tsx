@@ -63,7 +63,7 @@ describe('SideNavMenu', () => {
 
   it('should toggle the menu on click', async () => {
     render(
-      <SideNavMenu title="test-title" tabIndex={1}>
+      <SideNavMenu title="test-title" tabIndex={0}>
         <SideNavMenuItem>a</SideNavMenuItem>
         <SideNavMenuItem>b</SideNavMenuItem>
         <SideNavMenuItem>c</SideNavMenuItem>
