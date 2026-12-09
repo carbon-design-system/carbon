@@ -169,6 +169,75 @@ test.describe('@avt Modal', () => {
     await expect(combobox).toHaveValue('Edi');
   });
 
+  test('@avt Escape closes the Dropdown menu before closing the modal', async ({
+    page,
+  }) => {
+    await visitStory(page, {
+      component: 'Modal',
+      id: 'components-modal--default',
+    });
+
+    const dialog = page.getByRole('dialog');
+    const dropdown = dialog.getByRole('combobox', { name: /^TLS/ });
+
+    await dropdown.press('ArrowDown');
+    await expect(dropdown).toHaveAttribute('aria-expanded', 'true');
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeVisible();
+    await expect(dropdown).toHaveAttribute('aria-expanded', 'false');
+    await expect(dropdown).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  });
+
+  for (const [component, label] of [
+    ['MultiSelect', /^Permissions/],
+    ['FilterableMultiSelect', /^Filterable permissions/],
+  ]) {
+    test(`@avt Escape closes the ${component} menu before closing the modal`, async ({
+      page,
+    }) => {
+      await visitStory(page, {
+        component: 'Modal',
+        id: 'components-modal--with-multi-selects',
+      });
+
+      const dialog = page.getByRole('dialog');
+      const combobox = dialog.getByRole('combobox', { name: label });
+      const clearSelection = dialog.getByRole('button', {
+        name: 'Clear selected item',
+      });
+
+      await combobox.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(
+        dialog.getByRole('option', { selected: true })
+      ).toBeVisible();
+      await expect(combobox).toHaveAttribute('aria-expanded', 'true');
+
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeVisible();
+      await expect(combobox).toHaveAttribute('aria-expanded', 'false');
+      await expect(combobox).toBeFocused();
+      await expect(clearSelection).toBeVisible();
+
+      // The combobox handles Escape to clear selections. The clear button lets
+      // the shared ListBox pass an unhandled Escape to the modal.
+      await clearSelection.focus();
+      await expect(clearSelection).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+
+      await page.getByRole('button', { name: 'Launch modal' }).click();
+      await expect(clearSelection).toBeVisible();
+      await combobox.press('Escape');
+      await expect(clearSelection).toBeHidden();
+      await expect(dialog).toBeVisible();
+    });
+  }
+
   test('@avt-keyboard-nav should only scrollIntoView interactive elements if necessary', async ({
     page,
   }) => {

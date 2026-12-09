@@ -11,7 +11,7 @@ import { action } from 'storybook/actions';
 import Modal from './Modal';
 import Button from '../Button';
 import Select from '../Select';
-import { MultiSelect } from '../MultiSelect';
+import { FilterableMultiSelect, MultiSelect } from '../MultiSelect';
 import Dropdown from '../Dropdown';
 import SelectItem from '../SelectItem';
 import TextInput from '../TextInput';
@@ -639,3 +639,34 @@ export const withAILabel = {
   },
 };
 withAILabel.parameters = { ...sharedParameters };
+
+export const WithMultiSelects = () => {
+  const [open, setOpen] = useState(true);
+  const items = ['Viewer', 'Editor', 'Manager'];
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Launch modal</Button>
+      <Modal
+        modalHeading="Set permissions"
+        passiveModal
+        open={open}
+        onRequestClose={() => setOpen(false)}>
+        <MultiSelect
+          id="modal-multiselect"
+          titleText="Permissions"
+          label="Choose permissions"
+          items={items}
+        />
+        <FilterableMultiSelect
+          id="modal-filterable-multiselect"
+          titleText="Filterable permissions"
+          placeholder="Filter permissions"
+          items={items}
+        />
+      </Modal>
+    </>
+  );
+};
+
+WithMultiSelects.tags = ['!dev', '!autodocs'];
