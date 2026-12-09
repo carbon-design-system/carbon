@@ -613,13 +613,14 @@ export const WithToolbarActions = (args: SidePanelProps) => {
       <SidePanel
         {...args}
         open={open}
-        size="md"
         launcherButtonRef={triggerRef}
         onRequestClose={() => setOpen(false)}>
         <SidePanel.Header>
           <SidePanel.HeaderContent {...defaultHeaderContent} />
           <SidePanel.Toolbar>
-            <SidePanel.HeaderActions overflowWidth="40%">
+            <SidePanel.HeaderActions
+              overflowWidth="80%"
+              overflowMenuProps={{ label: 'More actions' }}>
               {['Filter', 'Sort'].map((label) => (
                 <SidePanel.HeaderActionItem
                   key={label}
@@ -630,11 +631,7 @@ export const WithToolbarActions = (args: SidePanelProps) => {
                   </Button>
                 </SidePanel.HeaderActionItem>
               ))}
-            </SidePanel.HeaderActions>
-            <SidePanel.HeaderActions
-              overflowWidth="40%"
-              overflowMenuProps={{ label: 'More actions' }}>
-              {renderHeaderActionItems(5)}
+              {renderHeaderActionItems(3)}
             </SidePanel.HeaderActions>
           </SidePanel.Toolbar>
         </SidePanel.Header>

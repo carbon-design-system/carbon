@@ -42,41 +42,45 @@ const SidePanelHeaderContent = forwardRef<
           [`${blockClass}__header-content--with-actions`]: !!headerActions,
           [`${blockClass}__header-content--with-media`]: !!titleMedia,
         })}>
-        {titleMedia && (
-          <div className={`${blockClass}__title-media`}>{titleMedia}</div>
-        )}
-        {label && <div className={`${blockClass}__header-label`}>{label}</div>}
-        {/* The row is always rendered so the header height is preserved when
-            there is no title. */}
-        <div className={`${blockClass}__title-row`}>
-          {title && (
-            <Heading className={`${blockClass}__header-title`} id={titleId}>
-              {titleStart && (
-                <span className={`${blockClass}__title-start`}>
-                  {titleStart}
-                </span>
+        <div className={`${blockClass}__header-content-top`}>
+          <div className={`${blockClass}__header-text-container`}>
+            {titleMedia && (
+              <div className={`${blockClass}__title-media`}>{titleMedia}</div>
+            )}
+            {label && (
+              <div className={`${blockClass}__header-label`}>{label}</div>
+            )}
+            <div className={`${blockClass}__title-row`}>
+              {title && (
+                <Heading className={`${blockClass}__header-title`} id={titleId}>
+                  {titleStart && (
+                    <span className={`${blockClass}__title-start`}>
+                      {titleStart}
+                    </span>
+                  )}
+                  {typeof title === 'string' ? (
+                    <TruncatedText
+                      id={`${titleId}-truncated`}
+                      className={`${blockClass}__title`}
+                      align="bottom"
+                      autoAlign
+                      value={title}
+                      lines={2}
+                    />
+                  ) : (
+                    <span className={`${blockClass}__title`}>{title}</span>
+                  )}
+                  {titleEnd && (
+                    <span className={`${blockClass}__title-end`}>
+                      {titleEnd}
+                    </span>
+                  )}
+                </Heading>
               )}
-              {typeof title === 'string' ? (
-                <TruncatedText
-                  id={`${titleId}-truncated`}
-                  className={`${blockClass}__title`}
-                  align="bottom"
-                  autoAlign
-                  value={title}
-                  lines={2}
-                />
-              ) : (
-                <span className={`${blockClass}__title`}>{title}</span>
-              )}
-              {titleEnd && (
-                <span className={`${blockClass}__title-end`}>{titleEnd}</span>
-              )}
-            </Heading>
-          )}
+            </div>
+          </div>
+          {headerActions}
         </div>
-        {/* A direct child of the header content grid, so the actions sit in the
-            second column, level with the close button. */}
-        {headerActions}
         {description && (
           <div className={`${blockClass}__header-description`}>
             {description}

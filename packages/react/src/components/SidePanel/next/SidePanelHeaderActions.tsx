@@ -9,7 +9,6 @@ import React, {
   Children,
   forwardRef,
   isValidElement,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -19,12 +18,13 @@ import React, {
   type ReactElement,
 } from 'react';
 import cx from 'classnames';
-import { createOverflowHandler, getSize } from '@carbon/utilities';
+import { createOverflowHandler } from '@carbon/utilities';
 import { MenuItem } from '../../Menu';
 import { MenuButton } from '../../MenuButton';
 import { OverflowMenu } from '../../OverflowMenu/next';
-import { useMergedRefs } from '../../../internal/useMergedRefs';
+import useIsomorphicEffect from '../../../internal/useIsomorphicEffect';
 import { usePrefix } from '../../../internal/usePrefix';
+import { isComponentElement } from '../../../internal/utils';
 import type {
   SidePanelHeaderActionItemProps,
   SidePanelHeaderActionsProps,
@@ -97,16 +97,13 @@ export const SidePanelHeaderActions = forwardRef<
     const prefix = usePrefix();
     const blockClass = `${prefix}--side-panel__next`;
     const containerRef = useRef<HTMLDivElement>(null);
-    const mergedRef = useMergedRefs([ref, containerRef]);
-    const [hiddenIds, setHiddenIds] = useState<string[]>([]);
+    const offsetRef = useRef<HTMLSpanElement>(null);
+    const [hiddenItems, setHiddenItems] = useState<OverflowItem[]>([]);
 
     const items = useMemo(() => {
       const result: OverflowItem[] = [];
       Children.forEach(children, (child) => {
-        if (
-          !isValidElement<SidePanelHeaderActionItemProps>(child) ||
-          child.type !== SidePanelHeaderActionItem
-        ) {
+        if (!isComponentElement(child, SidePanelHeaderActionItem)) {
           return;
         }
         const control = isValidElement<ActionControlProps>(child.props.children)
@@ -123,98 +120,60 @@ export const SidePanelHeaderActions = forwardRef<
       return result;
     }, [children]);
 
-    // Only re-create the overflow handler when the set of items changes.
-    const itemIds = items.map(({ id }) => id).join('|');
-
-    useEffect(() => {
-      const container = containerRef.current;
-      if (!container || !itemIds) {
+    useIsomorphicEffect(() => {
+      if (!containerRef.current || items.length === 0) {
         return;
       }
 
-      // In the header, the grid that sizes the actions column is the parent,
-      // so the sizes are published there. Elsewhere, such as a toolbar, the
-      // actions size themselves.
-      const parent = container.parentElement;
-      const target = parent?.classList.contains(`${blockClass}__header-content`)
-        ? parent
-        : container;
-      const gap = parseFloat(getComputedStyle(container).columnGap || '0') || 0;
-      const sizeProperty = `--${blockClass}--header-actions-inline-size`;
-      const maxSizeProperty = `--${blockClass}--header-actions-max-inline-size`;
-      let active = true;
-
-      if (overflowWidth !== undefined) {
-        target.style.setProperty(
-          maxSizeProperty,
-          typeof overflowWidth === 'number'
-            ? `${overflowWidth}px`
-            : overflowWidth
-        );
-      }
-
-      // Publish the width needed to show every action. The slot sizes itself
-      // to this value, capped at `overflowWidth` in CSS. It is measured from
-      // all items, including folded ones, so it never depends on the current
-      // overflow state.
-      const itemElements = Array.from(container.children).filter(
-        (el): el is HTMLElement =>
-          el instanceof HTMLElement && !el.hasAttribute('data-offset')
-      );
-      const publishNaturalSize = () => {
-        if (!active) {
-          return;
-        }
-        const natural = itemElements.reduce(
-          (sum, el) => sum + getSize(el, 'width', gap),
-          -gap
-        );
-        target.style.setProperty(sizeProperty, `${Math.ceil(natural)}px`);
-      };
-      publishNaturalSize();
-      document.fonts?.ready?.then(publishNaturalSize);
-
       const handler = createOverflowHandler({
-        container,
-        gap,
-        // `clientWidth` is rounded to an integer while item widths can be
-        // fractional. Allow 1px of tolerance so an item that exactly fills
-        // the slot is not flipped in and out every frame.
-        offsetValue: -1,
-        onChange: (_visible, hidden) => {
-          setHiddenIds(
-            hidden.map((el) => el.dataset.id).filter((id): id is string => !!id)
-          );
+        container: containerRef.current,
+        gap: parseFloat(getComputedStyle(containerRef.current).columnGap) || 0,
+        onChange: (visible) => {
+          setHiddenItems(items.slice(visible.length));
         },
       });
 
       return () => {
-        active = false;
-        handler.disconnect();
-        target.style.removeProperty(sizeProperty);
-        target.style.removeProperty(maxSizeProperty);
+        handler?.disconnect();
       };
-    }, [itemIds, blockClass, overflowWidth]);
+    }, [containerRef.current, items]);
 
-    const menuItems = items
-      .filter(({ id }) => hiddenIds.includes(id))
-      .map((item) => (
-        <MenuItem
-          key={item.id}
-          label={item.label}
-          disabled={item.disabled}
-          renderIcon={item.renderIcon}
-          onClick={item.onClick}
-        />
-      ));
+    const menuItems = hiddenItems.map((item) => (
+      <MenuItem
+        key={item.id}
+        label={item.label}
+        disabled={item.disabled}
+        renderIcon={item.renderIcon}
+        onClick={item.onClick}
+      />
+    ));
 
     return (
       <div
-        ref={mergedRef}
+        ref={(node) => {
+          containerRef.current = node;
+          if (typeof ref === 'function') {
+            ref(node);
+          } else if (ref) {
+            ref.current = node;
+          }
+        }}
+        // eslint-disable-next-line react/forbid-dom-props -- https://github.com/carbon-design-system/carbon/issues/20452
+        style={
+          overflowWidth !== undefined
+            ? {
+                maxWidth:
+                  typeof overflowWidth === 'number'
+                    ? `${overflowWidth}px`
+                    : overflowWidth,
+              }
+            : undefined
+        }
         className={cx(`${blockClass}__header-actions`, className)}>
         {children}
         {items.length > 0 && (
-          <div
+          <span
+            ref={offsetRef}
             data-offset
             data-hidden
             data-floating-menu-container
@@ -236,7 +195,7 @@ export const SidePanelHeaderActions = forwardRef<
                 {menuItems}
               </OverflowMenu>
             )}
-          </div>
+          </span>
         )}
       </div>
     );
