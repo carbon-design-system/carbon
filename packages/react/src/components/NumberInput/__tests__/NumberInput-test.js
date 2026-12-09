@@ -82,7 +82,6 @@ describe('NumberInput', () => {
       const { container } = render(
         <NumberInput id="number-input" label="Label" size="xs" />
       );
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const number = container.querySelector('.cds--number');
 
       expect(number).toHaveClass('cds--number--xs'); // TODO: V12 - Remove this check
@@ -93,7 +92,6 @@ describe('NumberInput', () => {
       const { container } = render(
         <NumberInput id="number-input" label="Label" />
       );
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const number = container.querySelector('.cds--number');
 
       expect(
@@ -885,6 +883,44 @@ describe('NumberInput', () => {
         await userEvent.click(screen.getByLabelText('decrement'));
         expect(onClick).toHaveBeenCalledTimes(2);
         expect(screen.getByLabelText('test-label')).toHaveValue(10);
+      });
+      it('should step from 0 by the value of step', async () => {
+        render(
+          <NumberInput
+            label="test-label"
+            id="test"
+            defaultValue={0}
+            step={5}
+            translateWithId={translateWithId}
+          />
+        );
+
+        await userEvent.click(screen.getByLabelText('increment'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(5);
+        await userEvent.click(screen.getByLabelText('increment'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(10);
+        await userEvent.click(screen.getByLabelText('decrement'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(5);
+        await userEvent.click(screen.getByLabelText('decrement'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(0);
+        await userEvent.click(screen.getByLabelText('decrement'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(-5);
+      });
+
+      it('should begin incrementing from 1 when type="number" input is empty', async () => {
+        render(
+          <NumberInput
+            label="test-label"
+            id="test"
+            allowEmpty
+            defaultValue=""
+            step={5}
+            translateWithId={translateWithId}
+          />
+        );
+
+        await userEvent.click(screen.getByLabelText('increment'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(1);
       });
 
       it('should set up and down arrows as disabled if `disabled` is true', () => {

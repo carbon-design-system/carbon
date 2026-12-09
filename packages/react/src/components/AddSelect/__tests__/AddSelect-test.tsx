@@ -643,7 +643,7 @@ describe('AddSelect.Row', () => {
 
   it('calls onNavigate with itemId, title, and parentId when the nav indicator is clicked', () => {
     const onNavigate = jest.fn();
-    const { container } = render(
+    render(
       <AddSelect>
         <AddSelect.Body hideSearch>
           <AddSelect.Column hideSearch onNavigate={onNavigate}>
@@ -1004,7 +1004,7 @@ describe('AddSelect.Column', () => {
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
-  it('gives each Select All checkbox a unique DOM id (useId, not select-all-${title})', () => {
+  it('gives each Select All checkbox a unique DOM id (useId, not select-all-<title>)', () => {
     // Two columns with the same title must not share a DOM id —
     // the old `select-all-${title}` scheme broke the <label for> association.
     const { container } = render(
@@ -1093,7 +1093,7 @@ describe('AddSelect.Column', () => {
 
   it('wires column-level onNavigate through context so child rows can call it', () => {
     const onNavigate = jest.fn();
-    const { container } = render(
+    render(
       <AddSelect>
         <AddSelect.Body hideSearch>
           <AddSelect.Column hideSearch onNavigate={onNavigate}>

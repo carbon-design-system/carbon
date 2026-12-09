@@ -13,7 +13,6 @@ import React, {
   type RefCallback,
 } from 'react';
 import { Popover, PopoverContent } from '../../Popover';
-import { ClassPrefix } from '../../ClassPrefix';
 import userEvent from '@testing-library/user-event';
 import RadioButton from '../../RadioButton';
 import RadioButtonGroup from '../../RadioButtonGroup';
@@ -481,6 +480,7 @@ describe('Popover', () => {
   it('should NOT call onRequestClose when clicking inside the popover content with a popover inside an interactive element', async () => {
     const onRequestClose = jest.fn();
     render(
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the test needs a focusable ancestor
       <div tabIndex={0}>
         <Popover open onRequestClose={onRequestClose}>
           <button type="button">Settings</button>

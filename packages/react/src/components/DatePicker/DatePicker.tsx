@@ -1039,14 +1039,11 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     }
   }, [value, prefix, startInputField, isFluid]);
 
-  let fluidError;
-
   return (
     <div className={wrapperClasses} ref={ref} {...rest}>
       <div className={datePickerClasses} ref={wrapperRef}>
         {childrenWithProps}
       </div>
-      {fluidError}
     </div>
   );
 });

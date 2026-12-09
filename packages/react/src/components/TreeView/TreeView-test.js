@@ -201,7 +201,6 @@ describe('TreeView', () => {
       );
 
       const nodeParent = screen.getByTestId('Node 1');
-      // eslint-disable-next-line testing-library/no-node-access
       const nodeChild = nodeParent?.querySelector('div > span');
 
       expect(nodeChild).toHaveClass(`${prefix}--tree-parent-node__toggle`);
@@ -504,7 +503,6 @@ describe('TreeView', () => {
 
     const node1 = screen.getByTestId('Node 1');
     const node2 = screen.getByTestId('Node 2');
-    const node3 = screen.getByTestId('Node 3');
 
     await user.click(node2);
     expect(node2).toHaveFocus();
