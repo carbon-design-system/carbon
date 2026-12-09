@@ -19690,7 +19690,7 @@ __metadata:
     stylelint-order: "npm:^9.0.0"
     stylelint-prettier: "npm:^5.0.0"
     stylelint-scss: "npm:^7.0.0"
-    stylelint-use-logical: "npm:^2.1.0"
+    stylelint-use-logical: "npm:^3.0.0"
   peerDependencies:
     stylelint: ^18.0.0
   languageName: unknown
@@ -19841,12 +19841,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"stylelint-use-logical@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "stylelint-use-logical@npm:2.1.0"
+"stylelint-use-logical@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "stylelint-use-logical@npm:3.0.0"
   peerDependencies:
-    stylelint: ">= 11 < 16"
-  checksum: 10/91109a2d65ba801354cae79045f73e09365a20d547fe2e75db8a0c3f3e66a5d0ea3feb6033431be2cfa9f6f31cdc5bee1ce99786b3be974f21b2a187a7fd154e
+    stylelint: "> 18"
+  checksum: 10/d66a1c5572707b93f128e8d58c043f4791df262ccea3a847579189068fd461d372cb59e319fe4fabaa5f14743f74e7ac8201fd258e64af0f06ba7ae39e28ab96
   languageName: node
   linkType: hard
 
