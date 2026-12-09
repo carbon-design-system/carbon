@@ -215,6 +215,39 @@ export const upgrades = [
         },
       },
       {
+        name: 'wc-carbon-element-to-lit',
+        description:
+          'Replace the deprecated @carbon/web-components carbonElement decorator with Lit customElement, ahead of its removal in v3',
+        migrate: async (options) => {
+          const transform = path.join(
+            TRANSFORM_DIR,
+            'wc-carbon-element-to-lit.js'
+          );
+          const paths =
+            Array.isArray(options.paths) && options.paths.length > 0
+              ? options.paths
+              : await glob(['**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx'], {
+                  cwd: options.workspaceDir,
+                  ignore: [
+                    '**/es/**',
+                    '**/lib/**',
+                    '**/umd/**',
+                    '**/node_modules/**',
+                    '**/storybook-static/**',
+                  ],
+                });
+
+          await runCodemod(options, {
+            dry: !options.write,
+            transform,
+            paths,
+            // only code files, so a directory path skips assets and JSON
+            extensions: 'js,jsx,ts,tsx',
+            verbose: options.verbose,
+          });
+        },
+      },
+      {
         name: 'icons-react-size-prop',
         description: 'Update imports and size usage for @carbon/icons-react',
         migrate: async (options) => {

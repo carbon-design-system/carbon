@@ -14,9 +14,6 @@ import {
 } from '@open-wc/testing';
 import '@carbon/web-components/es/components/notification-panel/index.js';
 import { prefix } from '@carbon/web-components/es/globals/settings.js';
-import CDSNotificationPanel from '@carbon/web-components/es/components/notification-panel/notification-panel.js';
-import CDSNotification from '@carbon/web-components/es/components/notification-panel/notification.js';
-import CDSNotificationFooter from '@carbon/web-components/es/components/notification-panel/notification-footer.js';
 
 const blockClass = `${prefix}--notifications-panel`;
 const blockClassNotification = `${prefix}--notifications-panel__notification`;

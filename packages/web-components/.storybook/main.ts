@@ -7,14 +7,22 @@
 
 import type { StorybookConfig } from '@storybook/web-components-vite';
 
+import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mergeConfig } from 'vite';
 import { litStyleLoader, litTemplateLoader } from '@mordech/vite-lit-loader';
 import glob from 'fast-glob';
 import remarkGfm from 'remark-gfm';
 import { getIbmAnalyticsHeads } from '../../../tasks/storybook-ibm-analytics.mjs';
+import { storybookStackBlitz } from '../../../tasks/storybook-stackblitz/vite-plugin.mjs';
+import { webComponentsStackBlitz } from '../../../tasks/storybook-stackblitz/web-components.mjs';
 
 const configDir = fileURLToPath(new URL('.', import.meta.url));
+
+// resolve SB from this workspace rather than hoisted root
+function getAbsolutePath(value: string): string {
+  return dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)));
+}
 const { managerAnalyticsHead, previewAnalyticsHead } = getIbmAnalyticsHeads(
   'CarbonWebComponentsStorybook'
 );
@@ -56,13 +64,18 @@ const config: StorybookConfig = {
     interactions: false, // disable Interactions tab
   },
   framework: {
-    name: '@storybook/web-components-vite',
+    name: getAbsolutePath('@storybook/web-components-vite'),
     options: {},
   },
   async viteFinal(config) {
     // Merge custom configuration into the default config
     return mergeConfig(config, {
-      plugins: [litStyleLoader(), litTemplateLoader()],
+      plugins: [
+        litStyleLoader(),
+        litTemplateLoader(),
+        // "Open in StackBlitz" docs action, generated from each story
+        storybookStackBlitz(webComponentsStackBlitz),
+      ],
       optimizeDeps: {
         include: ['@storybook/web-components-vite'],
         exclude: ['lit', 'lit-html'],

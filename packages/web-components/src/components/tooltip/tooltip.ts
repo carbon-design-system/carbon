@@ -165,13 +165,44 @@ class CDSTooltip extends HostListenerMixin(CDSPopover) {
     if (event.key === 'Tab') {
       this.lastInteractionWasKeyboard = true;
     }
-    if (event.key === ' ' || event.key === 'Enter' || event.key === 'Escape') {
+    // This handler also runs on `window` in the capture phase. Escape is only
+    // handled on the host here, for Escape from inside the tooltip: stopping
+    // it keeps an ancestor (e.g. a popover) open. Escape from elsewhere is
+    // handled last, by `_handleWindowEscape`.
+    if (event.key === 'Escape' && event.currentTarget === this) {
+      this._dismiss(event);
+    }
+    if (event.key === ' ' || event.key === 'Enter') {
       this.lastInteractionWasKeyboard = true;
       if (this.closeOnActivation) {
         this._handleHoverOut();
       }
     }
   };
+
+  /**
+   * Handles Escape pressed outside the tooltip (e.g. while it is open on
+   * hover). It runs in the bubble phase on `window`, so the focused element,
+   * a modal or a menu handles the key first and can still stop it.
+   */
+  private _handleWindowEscape = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && !event.composedPath().includes(this)) {
+      this._dismiss();
+    }
+  };
+
+  /**
+   * Closes the tooltip and cancels a pending opening. With an event, stops it
+   * when the tooltip was open, so Escape dismisses only the tooltip.
+   */
+  private _dismiss(event?: KeyboardEvent) {
+    this.lastInteractionWasKeyboard = true;
+    window.clearTimeout(this.timeoutId);
+    if (this.open) {
+      event?.stopPropagation();
+    }
+    this.open = false;
+  }
 
   /**
    * Handles `slotchange` event.
@@ -211,6 +242,7 @@ class CDSTooltip extends HostListenerMixin(CDSPopover) {
       this.attachShadow({ mode: 'open' });
     }
     window.addEventListener('keydown', this._handleKeydown, true);
+    window.addEventListener('keydown', this._handleWindowEscape);
     super.connectedCallback();
 
     adoptStyles(this.renderRoot as ShadowRoot, [popoverStyles, styles]);
@@ -218,6 +250,7 @@ class CDSTooltip extends HostListenerMixin(CDSPopover) {
 
   disconnectedCallback() {
     window.removeEventListener('keydown', this._handleKeydown, true);
+    window.removeEventListener('keydown', this._handleWindowEscape);
     super.disconnectedCallback();
   }
 

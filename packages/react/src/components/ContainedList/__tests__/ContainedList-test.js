@@ -43,7 +43,6 @@ function TestComponent({ list, item }) {
 }
 
 beforeEach(() => {
-  // eslint-disable-next-line testing-library/no-render-in-lifecycle
   jest.mock('../../../internal/deprecateFieldOnObject');
   wrapper = render(<TestComponent />);
 });
@@ -112,7 +111,6 @@ describe('ContainedList', () => {
     );
 
     expect(screen.getByTestId('test-id')).toBeInTheDocument();
-    // eslint-disable-next-line testing-library/no-node-access
     expect(screen.getByRole('search').parentElement).toHaveClass(
       `${prefix}--contained-list__action`
     );
@@ -231,12 +229,10 @@ describe('ContainedListItem', () => {
     wrapper.rerender(
       <TestComponent item={{ action: <div data-testid="action" /> }} />
     );
-    // eslint-disable-next-line testing-library/no-node-access
     const contentEl = wrapper.container.querySelector(
       `.${prefix}--contained-list-item__content`
     );
 
-    // eslint-disable-next-line testing-library/no-node-access
     expect(contentEl.nextSibling.firstChild.dataset['testid']).toBe('action');
   });
 
@@ -250,7 +246,6 @@ describe('ContainedListItem', () => {
 
   describe('interactive', () => {
     beforeEach(() => {
-      // eslint-disable-next-line testing-library/no-render-in-lifecycle
       wrapper.rerender(<TestComponent item={{ onClick: () => {} }} />);
     });
 

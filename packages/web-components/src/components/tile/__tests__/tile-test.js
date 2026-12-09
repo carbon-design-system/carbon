@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2025
+ * Copyright IBM Corp. 2025, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
@@ -7,7 +7,7 @@
 import { expect, fixture, html, oneEvent } from '@open-wc/testing';
 import '@carbon/web-components/es/components/tile/index.js';
 
-describe('cds-tile', function () {
+describe('cds-tile', () => {
   const tile = html`<cds-tile>Default tile</cds-tile>`;
 
   it('should render', async () => {
@@ -533,6 +533,33 @@ describe('cds-expandable-tile', () => {
 });
 
 describe('cds-radio-tile', () => {
+  it('should keep an unlabeled icon decorative', async () => {
+    const el = await fixture(html`
+      <cds-radio-tile name="options" value="a">Option A</cds-radio-tile>
+    `);
+    const icon = el.shadowRoot.querySelector('svg');
+
+    expect(icon.getAttribute('aria-hidden')).to.equal('true');
+    expect(icon.getAttribute('aria-label') ?? '').to.equal('');
+  });
+
+  it('should keep the icon decorative when checkmark-label is supplied', async () => {
+    const el = await fixture(html`
+      <cds-radio-tile
+        name="options"
+        value="a"
+        checkmark-label="Selected option"
+        selected>
+        Option A
+      </cds-radio-tile>
+    `);
+    const icon = el.shadowRoot.querySelector('svg');
+
+    expect(icon.getAttribute('aria-hidden')).to.equal('true');
+    expect(icon.hasAttribute('aria-label')).to.be.false;
+    expect(icon.getAttribute('title')).to.equal('Selected option');
+  });
+
   it('should render as radio input', async () => {
     const el = await fixture(html`
       <cds-radio-tile name="test-radio" value="option1">
@@ -572,5 +599,30 @@ describe('cds-radio-tile', () => {
     expect(el.selected).to.be.true;
     const radioInput = el.shadowRoot.querySelector('input[type="radio"]');
     expect(radioInput.checked).to.be.true;
+  });
+
+  it('should scroll the visible tile into view when the input receives focus', async () => {
+    const container = await fixture(html`
+      <div style="block-size: 100px; overflow: auto;">
+        <div style="block-size: 400px;"></div>
+        <cds-radio-tile name="test-radio" value="option1" selected>
+          Option 1
+        </cds-radio-tile>
+        <div style="block-size: 400px;"></div>
+      </div>
+    `);
+    const el = container.querySelector('cds-radio-tile');
+    await el.updateComplete;
+
+    const input = el.shadowRoot.querySelector('input[type="radio"]');
+    input.focus();
+    // `focus` doesn't fire when the page lacks focus (e.g. after an earlier test file Tabs out)
+    input.dispatchEvent(new FocusEvent('focus'));
+    await new Promise((resolve) => setTimeout(resolve));
+
+    const label = el.shadowRoot.querySelector('label').getBoundingClientRect();
+    const viewport = container.getBoundingClientRect();
+    expect(label.top).to.be.at.least(viewport.top);
+    expect(label.bottom).to.be.at.most(viewport.bottom);
   });
 });

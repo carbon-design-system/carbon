@@ -182,7 +182,6 @@ describe('Checkbox', () => {
       />
     );
 
-    // eslint-disable-next-line testing-library/no-node-access, testing-library/no-container
     const invalidIcon = container.querySelector(
       `svg.${prefix}--checkbox__invalid-icon`
     );
@@ -205,7 +204,6 @@ describe('Checkbox', () => {
       />
     );
 
-    // eslint-disable-next-line testing-library/no-node-access, testing-library/no-container
     const invalidIcon = container.querySelector(
       `svg.${prefix}--checkbox__invalid-icon`
     );
@@ -218,7 +216,7 @@ describe('Checkbox', () => {
   });
 
   it('should remain disabled when readOnly and disabled are both true', () => {
-    render(
+    const { container } = render(
       <Checkbox
         defaultChecked
         labelText="Checkbox label"
@@ -228,7 +226,12 @@ describe('Checkbox', () => {
       />
     );
 
-    expect(screen.getByRole('checkbox')).toBeDisabled();
+    const checkbox = screen.getByRole('checkbox');
+    expect(checkbox).toBeDisabled();
+    expect(checkbox).not.toHaveAttribute('aria-readonly');
+    expect(container.firstChild).not.toHaveClass(
+      `${prefix}--checkbox-wrapper--readonly`
+    );
   });
 
   it('should display helperText when invalid is true but disabled', () => {
@@ -271,7 +274,6 @@ describe('Checkbox', () => {
       />
     );
 
-    // eslint-disable-next-line testing-library/no-node-access, testing-library/no-container
     const warnIcon = container.querySelector(
       `svg.${prefix}--checkbox__invalid-icon--warning`
     );
@@ -293,7 +295,6 @@ describe('Checkbox', () => {
       />
     );
 
-    // eslint-disable-next-line testing-library/no-node-access, testing-library/no-container
     const warnIcon = container.querySelector(
       `svg.${prefix}--checkbox__invalid-icon--warning`
     );
@@ -315,7 +316,6 @@ describe('Checkbox', () => {
       />
     );
 
-    // eslint-disable-next-line testing-library/no-node-access, testing-library/no-container
     const warnIcon = container.querySelector(
       `svg.${prefix}--checkbox__invalid-icon--warning`
     );

@@ -1,4 +1,4 @@
-import { Story, Controls, Source, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { Controls, Source, Canvas, Meta } from '@storybook/addon-docs/blocks';
 import * as CoachmarkOverlayElementsStories from './CoachmarkOverlayElements.stories';
 
 
@@ -34,11 +34,13 @@ To build this pattern, we recommend including the following components:
 - [Carousel utility](https://github.com/carbon-design-system/carbon/blob/main/packages/utilities/src/carousel/README.md)
 
 ```jsx
-import { Button, Theme, Link as CarbonLink } from '@carbon/react';
 import {
-  preview__CoachmarkBeacon as CoachmarkBeacon,
-  preview__Coachmark as Coachmark,
-} from '@carbon/ibm-products';
+  Button,
+  Theme,
+  Link as CarbonLink,
+  CoachmarkBeacon,
+  Coachmark,
+} from '@carbon/react';
 import { InitCarousel, initCarousel } from '@carbon/utilities';
 ```
 
@@ -50,16 +52,6 @@ explain, educate, and cultivate novice users into high-functioning power users.
 
 ## Example usage
 
-> 💡 Check our
-> [Stackblitz](https://stackblitz.com/github/carbon-design-system/carbon/tree/main/packages/react/src/examples/Coachmark/CoachmarkOverlayElements/example)
-> example implementation.
-
-[![Edit react-patterns](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/carbon-design-system/carbon/tree/main/packages/react/src/examples/Coachmark/CoachmarkOverlayElements/example)
-
 {/* TODO: One example per designed use case. */}
 
-<Canvas className="coachmarkExample" withSource="none">
-  <div className="CoachmarkBaseExampleUsage">
-    <Story of={CoachmarkOverlayElementsStories.CoachmarkOverlay} />
-  </div>
-</Canvas>
+<Canvas of={CoachmarkOverlayElementsStories.CoachmarkOverlay} className="coachmarkExample" sourceState="none" />

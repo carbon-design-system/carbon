@@ -8,7 +8,7 @@
 import React from 'react';
 import './_story-styles.scss';
 import DocsPage from './CoachmarkStacked.mdx';
-import { CoachmarkStackedExample } from './example/components/CoachmarkStackedExample';
+import { CoachmarkStackedExample } from './components/CoachmarkStackedExample';
 
 export default {
   title: 'Examples/Coachmark/Coachmark Stacked',
@@ -22,7 +22,7 @@ export default {
 };
 
 const CoachmarkStackedPattern = (args) => {
-  return <CoachmarkStackedExample {...args} prefix='c4p' />;
+  return <CoachmarkStackedExample {...args} prefix='cds' />;
 };
 
 export const CoachmarkStack = CoachmarkStackedPattern.bind({});

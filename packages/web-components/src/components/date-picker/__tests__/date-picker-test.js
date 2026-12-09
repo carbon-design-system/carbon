@@ -111,9 +111,42 @@ describe('cds-date-picker', () => {
       );
       expect(warnIcon).not.to.exist;
     });
+
+    it('should prioritize disabled over readOnly when both are true', async () => {
+      const el = await fixture(html`
+        <cds-date-picker-input
+          disabled
+          readonly
+          label-text="Date Input"
+          placeholder="mm/dd/yyyy">
+        </cds-date-picker-input>
+      `);
+      await el.updateComplete;
+
+      const shadowRoot = el.shadowRoot;
+      const input = shadowRoot?.querySelector('input');
+
+      expect(input?.hasAttribute('disabled')).to.be.true;
+      expect(input?.hasAttribute('readonly')).to.be.false;
+      expect(input?.disabled).to.be.true;
+      expect(input?.readOnly).to.be.false;
+    });
   });
 
   describe('Date Picker Functionality', () => {
+    it('should keep the calendar icon decorative', async () => {
+      const el = await fixture(html`
+        <cds-date-picker-input
+          kind="single"
+          label-text="Date"></cds-date-picker-input>
+      `);
+      const icon = el.shadowRoot.querySelector('.cds--date-picker__icon');
+
+      expect(icon.getAttribute('aria-hidden')).to.equal('true');
+      expect(icon.hasAttribute('aria-label')).to.be.false;
+      expect(icon.getAttribute('title')).to.equal('Open calendar');
+    });
+
     it('should render date picker with calendar', async () => {
       const el = await fixture(html`
         <cds-date-picker>

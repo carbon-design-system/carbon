@@ -1,7 +1,7 @@
 {
   "name": "@carbon/upgrade",
   "description": "A tool for upgrading Carbon versions",
-  "version": "11.46.1-alpha.0",
+  "version": "11.46.1-alpha.2",
   "license": "Apache-2.0",
   "bin": {
     "carbon-upgrade": "./bin/carbon-upgrade.js"
@@ -12,6 +12,9 @@
     "directory": "packages/upgrade"
   },
   "bugs": "https://github.com/carbon-design-system/carbon/issues",
+  "engines": {
+    "node": ">=22"
+  },
   "files": [
     "bin",
     "cli.js",
@@ -54,7 +57,7 @@
     "rimraf": "^6.0.1",
     "semver": "^7.7.2",
     "tsdown": "^0.23.0",
-    "yargs": "^17.0.1"
+    "yargs": "^18.0.0"
   },
   "dependencies": {
     "@ibm/telemetry-js": "^1.5.0",

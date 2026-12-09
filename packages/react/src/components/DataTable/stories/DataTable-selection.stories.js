@@ -87,6 +87,7 @@ export const Default = (args) => (
           <TableBody>
             {rows.map((row) => (
               <TableRow
+                key={row.id}
                 {...getRowProps({ row })}
                 onClick={(evt) => {
                   action('TableRow onClick')(evt);
@@ -96,7 +97,7 @@ export const Default = (args) => (
                   onChange={action('TableSelectRow - onChange')}
                 />
                 {row.cells.map((cell) => (
-                  <TableCell {...getCellProps({ cell })}>
+                  <TableCell key={cell.id} {...getCellProps({ cell })}>
                     {cell.value}
                   </TableCell>
                 ))}
@@ -138,10 +139,10 @@ export const WithRadioSelection = (args) => (
           </TableHead>
           <TableBody>
             {rows.map((row) => (
-              <TableRow {...getRowProps({ row })}>
+              <TableRow key={row.id} {...getRowProps({ row })}>
                 <TableSelectRow {...getSelectionProps({ row })} />
                 {row.cells.map((cell) => (
-                  <TableCell {...getCellProps({ cell })}>
+                  <TableCell key={cell.id} {...getCellProps({ cell })}>
                     {cell.value}
                   </TableCell>
                 ))}
@@ -188,10 +189,10 @@ export const WithSelectionAndSorting = (args) => (
           </TableHead>
           <TableBody>
             {rows.map((row) => (
-              <TableRow {...getRowProps({ row })}>
+              <TableRow key={row.id} {...getRowProps({ row })}>
                 <TableSelectRow {...getSelectionProps({ row })} />
                 {row.cells.map((cell) => (
-                  <TableCell {...getCellProps({ cell })}>
+                  <TableCell key={cell.id} {...getCellProps({ cell })}>
                     {cell.value}
                   </TableCell>
                 ))}

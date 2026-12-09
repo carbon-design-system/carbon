@@ -7,7 +7,7 @@
 import { expect, fixture, html } from '@open-wc/testing';
 import '@carbon/web-components/es/components/list/index.js';
 
-describe('cds-ordered-list', function () {
+describe('cds-ordered-list', () => {
   describe('Renders as expected', () => {
     it('should be an ol element', async () => {
       const list = html` <cds-ordered-list>

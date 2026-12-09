@@ -11,9 +11,7 @@ import CDSCardHeader from './card-header';
 import CDSCardBody from './card-body';
 import CDSCardFooter from './card-footer';
 import CDSCardMedia from './card-media';
-import CDSCardHeaderMedia from './card-header-media';
 import CDSCardTitle from './card-title';
-import CDSCardTitleMedia from './card-title-media';
 import CDSCardActions from './card-actions';
 import CDSCardAction from './card-action';
 
@@ -23,9 +21,7 @@ export {
   CDSCardBody,
   CDSCardFooter,
   CDSCardMedia,
-  CDSCardHeaderMedia,
   CDSCardTitle,
-  CDSCardTitleMedia,
   CDSCardActions,
   CDSCardAction,
 };
@@ -35,8 +31,6 @@ defineCustomElement(CDSCardHeader);
 defineCustomElement(CDSCardBody);
 defineCustomElement(CDSCardFooter);
 defineCustomElement(CDSCardMedia);
-defineCustomElement(CDSCardHeaderMedia);
 defineCustomElement(CDSCardTitle);
-defineCustomElement(CDSCardTitleMedia);
 defineCustomElement(CDSCardActions);
 defineCustomElement(CDSCardAction);
