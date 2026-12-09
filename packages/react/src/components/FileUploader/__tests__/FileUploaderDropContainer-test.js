@@ -153,9 +153,6 @@ describe('FileUploaderDropContainer', () => {
 
     // Use a direct approach similar to your original uploadFiles function
     await act(async () => {
-      const dataTransfer = {
-        files,
-      };
       fireEvent.change(input, { target: { files } });
     });
 
@@ -371,10 +368,9 @@ describe('FileUploaderDropContainer', () => {
 
   it('should handle the case when no files are added', () => {
     const onAddFiles = jest.fn();
-    const { container } = render(
+    render(
       <FileUploaderDropContainer onAddFiles={onAddFiles} {...requiredProps} />
     );
-    const input = container.querySelector('input');
 
     expect(onAddFiles).not.toHaveBeenCalled();
   });

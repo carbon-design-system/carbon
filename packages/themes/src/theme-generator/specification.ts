@@ -180,6 +180,37 @@ export interface ThemeSpecification {
 }
 
 /**
+ * Overrides for one mode, matching how `generateTheme()` merges them: mode
+ * fields are optional, and `support` and `interactive` merge per key, so each
+ * entry you pass replaces that support color or interactive state whole.
+ */
+export type ThemeModeSpecificationOverrides = Partial<
+  Omit<ThemeModeSpecification, 'support' | 'interactive'>
+> & {
+  support?: Partial<SupportSpecification>;
+  interactive?: Partial<InteractiveStateModeSpec>;
+};
+
+/**
+ * Overrides accepted by `generateTheme()`. Grouped fields (`neutral`, `brand`,
+ * `textOnColor`, `contrastTargets`) merge per field, and `light` / `dark`
+ * merge as described on `ThemeModeSpecificationOverrides`.
+ */
+export type ThemeSpecificationOverrides = Partial<
+  Omit<
+    ThemeSpecification,
+    'neutral' | 'brand' | 'textOnColor' | 'contrastTargets' | 'light' | 'dark'
+  >
+> & {
+  neutral?: Partial<ThemeSpecification['neutral']>;
+  brand?: Partial<ThemeSpecification['brand']>;
+  textOnColor?: Partial<ThemeSpecification['textOnColor']>;
+  contrastTargets?: Partial<ThemeSpecification['contrastTargets']>;
+  light?: ThemeModeSpecificationOverrides;
+  dark?: ThemeModeSpecificationOverrides;
+};
+
+/**
  * Minimum WCAG contrast for `text-placeholder-*` against every `field-*`
  * background. Deliberately NOT part of `contrastTargets`: it is an
  * accessibility floor that a configured generation target cannot lower, in

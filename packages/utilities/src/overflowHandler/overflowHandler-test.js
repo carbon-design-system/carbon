@@ -577,9 +577,7 @@ describe('createOverflowHandler', () => {
       setContainerDimension(container, 'width', 80);
 
       // Spy on rAF so we can capture the id it returns.
-      const rafSpy = jest
-        .spyOn(global, 'requestAnimationFrame')
-        .mockImplementation(() => 42); // return a stable fake id
+      jest.spyOn(global, 'requestAnimationFrame').mockImplementation(() => 42); // return a stable fake id
 
       handler = createOverflowHandler({ container, onChange: mockOnChange });
       handler.disconnect();

@@ -20,25 +20,6 @@ const prefix = 'cds';
 const blockClass = `${prefix}--page-header`;
 
 /**
- * Replace window.IntersectionObserver with a stub that captures callbacks.
- * Returns { restore, callbacks } — call restore() after the test.
- */
-function stubIntersectionObserver() {
-  const callbacks = [];
-  const OriginalIO = window.IntersectionObserver;
-  window.IntersectionObserver = function (cb) {
-    callbacks.push(cb);
-    return { disconnect() {}, observe() {}, unobserve() {} };
-  };
-  return {
-    callbacks,
-    restore() {
-      window.IntersectionObserver = OriginalIO;
-    },
-  };
-}
-
-/**
  * Replace window.ResizeObserver with a no-op stub so that asynchronous
  * ResizeObserver callbacks cannot race with direct `pageHeader.context`
  * mutations made inside unit tests.

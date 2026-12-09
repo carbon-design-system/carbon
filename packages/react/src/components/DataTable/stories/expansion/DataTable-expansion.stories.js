@@ -90,7 +90,7 @@ export const Default = (args) => (
                   {...getRowProps({ row })}
                   onClick={action('onClick')}>
                   {row.cells.map((cell) => (
-                    <TableCell {...getCellProps({ cell })}>
+                    <TableCell key={cell.id} {...getCellProps({ cell })}>
                       {cell.value}
                     </TableCell>
                   ))}
@@ -162,7 +162,7 @@ export const BatchExpansion = (args) => (
               <React.Fragment key={row.id}>
                 <TableExpandRow {...getRowProps({ row })}>
                   {row.cells.map((cell) => (
-                    <TableCell {...getCellProps({ cell })}>
+                    <TableCell key={cell.id} {...getCellProps({ cell })}>
                       {cell.value}
                     </TableCell>
                   ))}
@@ -224,7 +224,7 @@ export const BatchExpansionMultipleTables = (args) => (
                 <React.Fragment key={row.id}>
                   <TableExpandRow {...getRowProps({ row })}>
                     {row.cells.map((cell) => (
-                      <TableCell {...getCellProps({ cell })}>
+                      <TableCell key={cell.id} {...getCellProps({ cell })}>
                         {cell.value}
                       </TableCell>
                     ))}
@@ -282,7 +282,7 @@ export const BatchExpansionMultipleTables = (args) => (
                 <React.Fragment key={row.id}>
                   <TableExpandRow {...getRowProps({ row })}>
                     {row.cells.map((cell) => (
-                      <TableCell {...getCellProps({ cell })}>
+                      <TableCell key={cell.id} {...getCellProps({ cell })}>
                         {cell.value}
                       </TableCell>
                     ))}
