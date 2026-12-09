@@ -222,6 +222,7 @@ const TearsheetInternal: React.ForwardRefExoticComponent<
     const isSm = useMatchMedia(smMediaQuery) || variant === 'narrow';
     const [fullyCollapsed, setFullyCollapsed] = useState(false);
     const [disableHeaderCollapse, setDisableHeaderCollapse] = useState(false);
+    const [hasOpenPanel, setHasOpenPanel] = useState(false);
 
     const arr = React.Children.toArray(children) as React.ReactElement[];
     const header = arr.find(
@@ -412,6 +413,8 @@ const TearsheetInternal: React.ForwardRefExoticComponent<
           isSm,
           decorator,
           titleId: titleId.current,
+          hasOpenPanel,
+          setHasOpenPanel,
         }}>
         <FeatureFlags enable-focus-wrap-without-sentinels>
           <ComposedModal

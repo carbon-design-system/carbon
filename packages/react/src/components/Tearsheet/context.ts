@@ -27,6 +27,8 @@ interface TearsheetContextType {
   closeIconDescription?: string;
   hideCloseButton?: boolean;
   titleId?: string;
+  hasOpenPanel?: boolean;
+  setHasOpenPanel?: (open: boolean) => void;
 }
 export const TearsheetContext = createContext<TearsheetContextType>({
   fullyCollapsed: false,
@@ -36,4 +38,5 @@ export const TearsheetContext = createContext<TearsheetContextType>({
   decorator: undefined,
   closeIconDescription: undefined,
   hideCloseButton: false,
+  hasOpenPanel: false,
 });

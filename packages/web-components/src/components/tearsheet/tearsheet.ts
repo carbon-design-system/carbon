@@ -219,7 +219,17 @@ class CDSTearsheet extends HostListenerMixin(LitElement) {
       `${prefix}-tearsheet-header-collapse-change`,
       this.handleHeaderCollapseChange as EventListener
     );
+
+    // Listen for mobile panel open/close
+    this.addEventListener(
+      `${prefix}-tearsheet-panel-toggle`,
+      this.handlePanelToggle as EventListener
+    );
   }
+
+  private handlePanelToggle = (event: CustomEvent<{ open: boolean }>) => {
+    this._updateState({ hasOpenPanel: event.detail?.open ?? false });
+  };
 
   protected override firstUpdated(): void {
     this.updateCSSCustomProperties();

@@ -124,3 +124,23 @@ describe('cds-tearsheet-stack', () => {
     expect(el.tagName.toLowerCase()).to.equal('cds-tearsheet-stack');
   });
 });
+
+describe('cds-tearsheet-influencer', () => {
+  it('renders', async () => {
+    const el = await fixture(
+      html`<cds-tearsheet-influencer></cds-tearsheet-influencer>`
+    );
+    expect(el).to.exist;
+    expect(el.tagName.toLowerCase()).to.equal('cds-tearsheet-influencer');
+  });
+});
+
+describe('cds-tearsheet-summary-content', () => {
+  it('renders', async () => {
+    const el = await fixture(
+      html`<cds-tearsheet-summary-content></cds-tearsheet-summary-content>`
+    );
+    expect(el).to.exist;
+    expect(el.tagName.toLowerCase()).to.equal('cds-tearsheet-summary-content');
+  });
+});

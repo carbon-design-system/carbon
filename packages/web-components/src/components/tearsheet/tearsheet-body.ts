@@ -95,7 +95,8 @@ class CDSTearsheetBody extends HostListenerMixin(LitElement) {
   }
 
   render() {
-    const { hasAILabel } = this._tearsheetCtx?.state ?? defaultTearsheetState;
+    const { hasAILabel, hasOpenPanel } =
+      this._tearsheetCtx?.state ?? defaultTearsheetState;
 
     const mainContentClasses = classMap({
       [`${blockClass}__main-content`]: true,
@@ -105,7 +106,11 @@ class CDSTearsheetBody extends HostListenerMixin(LitElement) {
     });
 
     return html`
-      <cds-layer class="${mainContentClasses}" ?with-background="${true}">
+      <cds-layer
+        class="${mainContentClasses}"
+        ?with-background="${true}"
+        ?inert="${hasOpenPanel}"
+        aria-hidden="${hasOpenPanel ? 'true' : undefined}">
         <slot name="main-content"></slot>
       </cds-layer>
       <slot
