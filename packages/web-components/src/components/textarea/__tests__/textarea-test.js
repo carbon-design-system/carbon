@@ -82,6 +82,56 @@ describe('cds-textarea', () => {
     expect(el.hasAttribute('warn')).to.be.true;
   });
 
+  for (const state of ['readonly', 'disabled']) {
+    it(`should not show invalid state when ${state}`, async () => {
+      const el = await fixture(html`
+        <cds-textarea
+          helper-text="Help"
+          invalid
+          invalid-text="Error occurred"></cds-textarea>
+      `);
+      el.setAttribute(state, '');
+      await el.updateComplete;
+
+      const { shadowRoot } = el;
+      const textarea = shadowRoot.querySelector('textarea');
+      expect(textarea.classList.contains('cds--text-area--invalid')).to.be
+        .false;
+      expect(textarea.hasAttribute('data-invalid')).to.be.false;
+      expect(shadowRoot.querySelector('.cds--text-area__invalid-icon')).to.not
+        .exist;
+      expect(shadowRoot.querySelector('.cds--form-requirement').hidden).to.be
+        .true;
+      expect(textarea.getAttribute('aria-describedby')).to.equal(
+        shadowRoot.querySelector('.cds--form__helper-text').id
+      );
+    });
+
+    it(`should not show warn state when ${state}`, async () => {
+      const el = await fixture(html`
+        <cds-textarea
+          helper-text="Help"
+          warn
+          warn-text="This is a warning"></cds-textarea>
+      `);
+      el.setAttribute(state, '');
+      await el.updateComplete;
+
+      const { shadowRoot } = el;
+      const textarea = shadowRoot.querySelector('textarea');
+      expect(textarea.classList.contains('cds--text-area--warn')).to.be.false;
+      expect(
+        shadowRoot
+          .querySelector('.cds--text-area__wrapper')
+          .classList.contains('cds--text-area__wrapper--warn')
+      ).to.be.false;
+      expect(shadowRoot.querySelector('.cds--text-area__invalid-icon')).to.not
+        .exist;
+      expect(shadowRoot.querySelector('.cds--form-requirement').hidden).to.be
+        .true;
+    });
+  }
+
   it('should point aria-describedby at the helper or error text', async () => {
     const el = await fixture(html`
       <div>

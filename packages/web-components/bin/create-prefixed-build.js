@@ -10,7 +10,7 @@
  * Generates a copy of `@carbon/web-components` with every `cds-*` element name
  * re-prefixed to a custom prefix (e.g. `foo-button`). This is a build-time
  * rename — no polyfill, no runtime, no load-order constraints — it replaces the
- * pre-built `es-custom` artifacts (composites included) and lets users choose
+ * removed `es-custom` build (composites included) and lets users choose
  * a unique prefix to avoid collisions with other Carbon elements on the page.
  *
  * Shared design tokens (`--cds` CSS custom properties) are intentionally

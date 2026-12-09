@@ -17,14 +17,15 @@ import React, {
 } from 'react';
 import PropTypes from 'prop-types';
 import cx from 'classnames';
-import { ToastNotification } from '@carbon/react';
 import {
-  preview__AddSelect as AddSelect,
-  preview__Tearsheet as Tearsheet,
+  ToastNotification,
+  AddSelect,
+  Tearsheet,
   AddSelectData,
   AddSelectItem,
-  NoDataEmptyState,
-} from '@carbon/ibm-products';
+} from '@carbon/react';
+import { EmptyState } from '../../../EmptyState/components/EmptyState';
+import noDataIllustration from '../../../EmptyState/assets/no-data-light.svg';
 import './MultiSelectWithScroll.scss';
 
 const blockClass = `multi-select-with-scroll-pattern`;
@@ -465,8 +466,8 @@ export const MultiSelectWithScroll = forwardRef<
                       <div
                         style={{ marginBlockStart: '3rem', padding: '1rem' }}
                       >
-                        <NoDataEmptyState
-                          illustrationTheme="light"
+                        <EmptyState
+                          illustration={noDataIllustration}
                           size="sm"
                           title={noSelectionTitle}
                           subtitle={noSelectionDescription}
