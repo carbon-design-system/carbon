@@ -6,7 +6,7 @@
  */
 
 import { expect, fixture, html, oneEvent, waitUntil } from '@open-wc/testing';
-import { sendKeys } from '@web/test-runner-commands';
+import { sendKeys, sendMouse } from '@web/test-runner-commands';
 import '@carbon/web-components/es/components/tabs/index.js';
 
 describe('cds-tabs', () => {
@@ -414,6 +414,9 @@ describe('cds-tabs', () => {
     `);
     const el = host.firstElementChild;
     await el.updateComplete;
+    const container = el.shadowRoot.querySelector(
+      '.cds--tabs-nav-content-container'
+    );
     const previous = el.shadowRoot.querySelector('[part="prev-button"]');
     const next = el.shadowRoot.querySelector('[part="next-button"]');
     const hidden = (button) => getComputedStyle(button).display === 'none';
@@ -423,18 +426,30 @@ describe('cds-tabs', () => {
     expect(previous.hasAttribute('inert')).to.be.true;
     expect(next.hasAttribute('inert')).to.be.false;
 
-    const mousedown = new MouseEvent('mousedown', {
-      bubbles: true,
-      cancelable: true,
+    // Real mouse click should scroll without moving focus to the button.
+    const nextRect = next.getBoundingClientRect();
+    await sendMouse({
+      type: 'click',
+      position: [
+        Math.round(nextRect.left + nextRect.width / 2),
+        Math.round(nextRect.top + nextRect.height / 2),
+      ],
     });
-    next.dispatchEvent(mousedown);
-    expect(mousedown.defaultPrevented).to.be.true;
+    await el.updateComplete;
+    expect(container.scrollLeft).to.be.greaterThan(0);
+    expect(el.shadowRoot.activeElement).to.not.equal(next);
 
+    // Programmatic focus followed by click should blur the button.
     next.focus();
+    expect(el.shadowRoot.activeElement).to.equal(next);
     next.click();
     await el.updateComplete;
     expect(el.shadowRoot.activeElement).to.not.equal(next);
 
+    // Programmatic focus without clicking should be cleared when the button
+    // becomes hidden and inert.
+    next.focus();
+    expect(el.shadowRoot.activeElement).to.equal(next);
     host.style.width = '2000px';
     await waitUntil(() => hidden(next));
     await el.updateComplete;
