@@ -198,9 +198,26 @@ export const SidePanelHeaderActions = forwardRef<
         },
       });
 
+      // `onChange` only fires when the set of folded actions changes. A resize,
+      // such as switching the panel size, can change the free space without
+      // that, so refresh it here. It is created after the overflow handler, so
+      // its frame runs after the handler has updated `data-hidden`.
+      let frame: number | undefined;
+      const resizeObserver = new ResizeObserver(() => {
+        if (frame !== undefined) {
+          cancelAnimationFrame(frame);
+        }
+        frame = requestAnimationFrame(publishFreeSpace);
+      });
+      resizeObserver.observe(container);
+
       return () => {
         active = false;
         handler?.disconnect();
+        resizeObserver.disconnect();
+        if (frame !== undefined) {
+          cancelAnimationFrame(frame);
+        }
         container.style.removeProperty(`--${blockClass}--actions-inline-size`);
         container.style.removeProperty(`--${blockClass}--actions-free-space`);
       };
@@ -239,7 +256,7 @@ export const SidePanelHeaderActions = forwardRef<
             data-hidden
             data-floating-menu-container
             className={`${blockClass}__header-actions-overflow`}>
-            {overflowTrigger === 'icon' ? (
+            {overflowTrigger === 'button' ? (
               <MenuButton
                 kind="ghost"
                 size="md"

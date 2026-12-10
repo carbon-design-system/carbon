@@ -619,7 +619,6 @@ export const WithToolbarActions = (args: SidePanelProps) => {
           <SidePanel.HeaderContent {...defaultHeaderContent} />
           <SidePanel.Toolbar>
             <SidePanel.HeaderActions
-              overflowWidth="80%"
               overflowMenuProps={{ label: 'More actions' }}>
               {['Filter', 'Sort'].map((label) => (
                 <SidePanel.HeaderActionItem
