@@ -18,7 +18,7 @@ import React, {
   type ReactElement,
 } from 'react';
 import cx from 'classnames';
-import { createOverflowHandler } from '@carbon/utilities';
+import { createOverflowHandler, getSize } from '@carbon/utilities';
 import { MenuItem } from '../../Menu';
 import { MenuButton } from '../../MenuButton';
 import { OverflowMenu } from '../../OverflowMenu/next';
@@ -121,22 +121,89 @@ export const SidePanelHeaderActions = forwardRef<
     }, [children]);
 
     useIsomorphicEffect(() => {
-      if (!containerRef.current || items.length === 0) {
+      const container = containerRef.current;
+      if (!container || items.length === 0) {
         return;
       }
 
+      // The gap is a `gap` in the header and margins in a toolbar, so read it.
+      const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
+
+      // Publish the width needed to show every action. The container sizes
+      // itself to this value (capped in CSS), so the title can use whatever the
+      // actions don't need. It is measured from all items, including folded
+      // ones, so it never depends on the current overflow state.
+      const itemElements = Array.from(container.children).filter(
+        (el): el is HTMLElement =>
+          el instanceof HTMLElement && !el.hasAttribute('data-offset')
+      );
+      const publishNaturalSize = () => {
+        const natural = itemElements.reduce(
+          (sum, el) => sum + getSize(el, 'width', gap),
+          -gap
+        );
+        container.style.setProperty(
+          `--${blockClass}--actions-inline-size`,
+          `${Math.ceil(natural)}px`
+        );
+      };
+      publishNaturalSize();
+      document.fonts?.ready?.then(publishNaturalSize);
+
+      // The container keeps its width so the overflow handler can measure it,
+      // but once actions fold, the visible ones take less than that, and the
+      // rest sits before the first visible action. Publish that unused space so
+      // the CSS can pull the container back by that much.
+      const offsetElement = container.querySelector<HTMLElement>(
+        ':scope > [data-offset]'
+      );
+      const publishFreeSpace = () => {
+        const used = [
+          ...itemElements,
+          ...(offsetElement ? [offsetElement] : []),
+        ]
+          .filter((el) => !el.hasAttribute('data-hidden'))
+          .reduce((sum, el) => sum + getSize(el, 'width', gap), -gap);
+        container.style.setProperty(
+          `--${blockClass}--actions-free-space`,
+          `${Math.max(0, Math.floor(container.clientWidth - used))}px`
+        );
+      };
+
       const handler = createOverflowHandler({
-        container: containerRef.current,
-        gap: parseFloat(getComputedStyle(containerRef.current).columnGap) || 0,
+        container,
+        gap,
+        // `clientWidth` is rounded, while item widths can be fractional. Allow
+        // 1px of tolerance so an item that fills the container exactly is not
+        // flipped in and out every frame.
+        offsetValue: -1,
         onChange: (visible) => {
           setHiddenItems(items.slice(visible.length));
+          publishFreeSpace();
         },
       });
 
+      // A resize can change the free space without changing what is folded, so
+      // `onChange` is not called then.
+      let frame: number | undefined;
+      const resizeObserver = new ResizeObserver(() => {
+        if (frame !== undefined) {
+          cancelAnimationFrame(frame);
+        }
+        frame = requestAnimationFrame(publishFreeSpace);
+      });
+      resizeObserver.observe(container);
+
       return () => {
         handler?.disconnect();
+        resizeObserver.disconnect();
+        if (frame !== undefined) {
+          cancelAnimationFrame(frame);
+        }
+        container.style.removeProperty(`--${blockClass}--actions-inline-size`);
+        container.style.removeProperty(`--${blockClass}--actions-free-space`);
       };
-    }, [containerRef.current, items]);
+    }, [containerRef.current, items, blockClass]);
 
     const menuItems = hiddenItems.map((item) => (
       <MenuItem

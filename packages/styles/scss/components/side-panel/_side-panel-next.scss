@@ -253,8 +253,15 @@
   // ──────────────────────────────────────────────────────────────
   // Header content: layout, label, title and description
   // ──────────────────────────────────────────────────────────────
+  // `header-end-space` reserves room for the close button and decorator.
+  // `header-top-end-space` is the same for Row 1, plus a `$spacing-05` gap
+  // between Column 1 and the close button or decorator. It matches the `gap`
+  // between Column 1 and Column 2.
   .#{$block-class}__header-content {
     --#{$block-class}--header-end-space: calc(#{$spacing-08} + #{$spacing-02});
+    --#{$block-class}--header-top-end-space: calc(
+      #{$spacing-08} + #{$spacing-05}
+    );
 
     padding: $spacing-05;
     padding-block-end: $spacing-03;
@@ -266,6 +273,9 @@
     --#{$block-class}--header-end-space: calc(
       #{$spacing-08} + #{$spacing-06} + #{$spacing-02} * 2
     );
+    --#{$block-class}--header-top-end-space: calc(
+      #{$spacing-08} + #{$spacing-06} + #{$spacing-02} + #{$spacing-05}
+    );
   }
 
   // Without a close button or decorator, allow content to span the full width.
@@ -274,6 +284,7 @@
     ):not(.#{$block-class}--has-decorator)
     .#{$block-class}__header-content {
     --#{$block-class}--header-end-space: 0;
+    --#{$block-class}--header-top-end-space: 0;
   }
 
   // Row 1: Top row containing Column 1 (label + title + titleMedia) and Column 2 (headerActions)
@@ -282,7 +293,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: $spacing-05;
-    margin-inline-end: var(--#{$block-class}--header-end-space);
+    margin-inline-end: var(--#{$block-class}--header-top-end-space);
   }
 
   .#{$block-class}__header-text-container {
@@ -311,9 +322,8 @@
   // Header actions
   // ──────────────────────────────────────────────────────────────
   // In Row 1, Column 2: header actions sit before the AI label and close button.
-  // The budget, 50% of the header unless `overflowWidth` sets another, covers
-  // the actions and the reserved space. Actions that do not fit fold into an
-  // overflow menu.
+  // The actions, AI label and close button together take up to 50% of the
+  // header content. Actions that do not fit fold into an overflow menu.
   .#{$block-class}__header-content.#{$block-class}__header-content--with-actions {
     --#{$block-class}--header-actions-end-space: calc(
       #{$spacing-08} + #{$spacing-02}
@@ -344,12 +354,36 @@
     justify-content: flex-end;
     block-size: $spacing-08;
     gap: $spacing-02;
-    inline-size: 100%;
-    max-inline-size: 50%;
+    // Set by `SidePanelHeaderActions`: the width needed to show every action.
+    inline-size: var(--#{$block-class}--actions-inline-size, 100%);
+    // The row is narrower than the header content by the reserve for the AI
+    // label and close button (`margin-inline-end`). Half of the header content
+    // minus that reserve is half of the row minus half of the reserve.
+    max-inline-size: calc(
+      50% - var(--#{$block-class}--header-actions-end-space, 0px) / 2
+    );
     min-inline-size: 0;
 
     > * {
       flex-shrink: 0;
+    }
+  }
+
+  // In the header, the row keeps its width so the overflow handler can measure
+  // it, but once actions fold the visible ones take less than that. The
+  // component publishes the unused space; a negative margin by that much lets
+  // the title column grow into it, so only the column gap is left before the
+  // first visible action. The empty part of the row then overlaps the title
+  // column, so the row ignores the pointer and its children do not. A toolbar
+  // has no title column, so it is left out.
+  .#{$block-class}__header-content-top > .#{$block-class}__header-actions {
+    margin-inline-start: calc(
+      var(--#{$block-class}--actions-free-space, 0px) * -1
+    );
+    pointer-events: none;
+
+    > * {
+      pointer-events: auto;
     }
   }
 
@@ -527,8 +561,11 @@
       gap $duration-moderate-02 motion(entrance, expressive);
   }
 
+  // `anywhere` also lowers the min-content size, so a long word can't make the
+  // truncated text's tooltip wrapper wider than the title column.
   .#{$block-class}__title {
     min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   // Match the title line height so the icon is centered on the first line.
