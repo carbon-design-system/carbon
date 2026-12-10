@@ -182,12 +182,11 @@
   }
 
   // With nothing but the close button (and decorator), the header is only
-  // `min-block-size` tall, so the close button, which is inset from the top,
-  // hangs below it. Add space below so the body does not sit against it.
-  .#{$block-class}__header:has(
-      > .#{$block-class}__decorator-and-close:only-child
-    ) {
-    margin-block-end: $spacing-05;
+  // `min-block-size` tall. Drop the inset from the top and end edges so the
+  // close button sits within the header instead of hanging below it.
+  .#{$block-class}__header > .#{$block-class}__decorator-and-close:only-child {
+    inset-block-start: 0;
+    inset-inline-end: 0;
   }
 
   // Divider below the header, shown once the header is collapsed.
@@ -558,7 +557,8 @@
     transition:
       font-size $duration-moderate-02 motion(entrance, expressive),
       line-height $duration-moderate-02 motion(entrance, expressive),
-      gap $duration-moderate-02 motion(entrance, expressive);
+      gap $duration-moderate-02 motion(entrance, expressive),
+      margin $duration-moderate-02 motion(entrance, expressive);
   }
 
   // `anywhere` also lowers the min-content size, so a long word can't make the
@@ -597,15 +597,18 @@
     transform: translateY(-$spacing-02);
   }
 
-  // The title goes from `heading-03` to `heading-compact-02` when the header
-  // collapses.
+  // The title goes from `heading-03` to `heading-02` when the header collapses,
+  // like Tearsheet and Modal. The `$spacing-03` space above it centers the
+  // title on the close button.
   .#{$block-class}__header-collapsed .#{$block-class}__header-title {
-    @include type-style('heading-compact-02');
+    @include type-style('heading-02');
+
+    margin-block-start: $spacing-03;
   }
 
   .#{$block-class}__header-collapsed .#{$block-class}__title-start,
   .#{$block-class}__header-collapsed .#{$block-class}__title-end {
-    block-size: 1.375rem;
+    block-size: $spacing-06;
   }
 
   .#{$block-class}__header-collapsed .#{$block-class}__title-start > svg,
@@ -638,6 +641,17 @@
     align-items: center;
     margin-block-end: $spacing-05;
     padding-inline-start: $spacing-05;
+  }
+
+  // Separate the header content and the toolbar from the tabs below them. This
+  // comes before the collapsed rule below, so a collapsed toolbar keeps no
+  // margin.
+  .#{$block-class}__header-content:has(+ .#{$block-class}__navigation-bar) {
+    padding-block-end: $spacing-06;
+  }
+
+  .#{$block-class}__toolbar:has(+ .#{$block-class}__navigation-bar) {
+    margin-block-end: $spacing-06;
   }
 
   // Gap between toolbar actions:
