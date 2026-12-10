@@ -188,12 +188,10 @@ describe('MultiSelect', () => {
     );
     await waitForPosition();
 
-    // eslint-disable-next-line testing-library/prefer-screen-queries
     const labelNode = within(container).getByText(label);
     expect(isElementVisible(labelNode)).toBe(true);
 
     expect(
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       container.querySelector('[aria-expanded="true"][aria-haspopup="listbox"]')
     ).toBeNull();
   });
@@ -206,7 +204,6 @@ describe('MultiSelect', () => {
     );
     await waitForPosition();
 
-    // eslint-disable-next-line testing-library/prefer-screen-queries
     const labelNode = within(container).getByText(label);
     await userEvent.click(labelNode);
 
@@ -264,12 +261,10 @@ describe('MultiSelect', () => {
     );
     await waitForPosition();
 
-    // eslint-disable-next-line testing-library/prefer-screen-queries
     const labelNode = within(container).getByText(label);
     await userEvent.click(labelNode);
 
     const [item] = items;
-    // eslint-disable-next-line testing-library/prefer-screen-queries
     const itemNode = within(container).getByText(item.label);
     const options = screen.getAllByRole('option');
     for (const option of options) {
@@ -293,14 +288,12 @@ describe('MultiSelect', () => {
     await userEvent.keyboard('[Space]');
 
     expect(
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       container.querySelector('[aria-expanded="true"][aria-haspopup="listbox"]')
     ).toBeInstanceOf(HTMLElement);
 
     await userEvent.keyboard('[Escape]');
 
     expect(
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       container.querySelector('[aria-expanded="true"][aria-haspopup="listbox"]')
     ).toBeNull();
   });
@@ -397,25 +390,21 @@ describe('MultiSelect', () => {
     );
     await waitForPosition();
 
-    // eslint-disable-next-line testing-library/prefer-screen-queries
     const labelNode = within(container).getByText(label);
 
     expect(
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       container.querySelector('[aria-expanded="true"][aria-haspopup="listbox"]')
     ).toBeFalsy();
 
     await userEvent.click(labelNode);
 
     expect(
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       container.querySelector('[aria-expanded="true"][aria-haspopup="listbox"]')
     ).toBeTruthy();
 
     await userEvent.click(document.body);
 
     expect(
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       container.querySelector('[aria-expanded="true"][aria-haspopup="listbox"]')
     ).toBeFalsy();
   });
@@ -545,12 +534,10 @@ describe('MultiSelect', () => {
     );
     await waitForPosition();
 
-    // eslint-disable-next-line testing-library/prefer-screen-queries
     const labelNode = within(container).getByText(label);
     await userEvent.click(labelNode);
 
     const [item] = items;
-    // eslint-disable-next-line testing-library/prefer-screen-queries
     const itemNode = within(container).getByText(item.label);
     await userEvent.click(itemNode);
 
@@ -598,12 +585,10 @@ describe('MultiSelect', () => {
     );
     await waitForPosition();
 
-    // eslint-disable-next-line testing-library/prefer-screen-queries
     const labelNode = within(container).getByText(label);
     await userEvent.click(labelNode);
 
     expect(
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       container.querySelector('[aria-expanded="true"][aria-haspopup="listbox"]')
     ).toBeFalsy();
   });
@@ -616,12 +601,10 @@ describe('MultiSelect', () => {
     );
     await waitForPosition();
 
-    // eslint-disable-next-line testing-library/prefer-screen-queries
     const labelNode = within(container).getByText(label);
     await userEvent.click(labelNode);
 
     expect(
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       container.querySelector('[aria-expanded="true"][aria-haspopup="listbox"]')
     ).toBeFalsy();
   });
@@ -641,11 +624,9 @@ describe('MultiSelect', () => {
       await waitForPosition();
 
       expect(
-        // eslint-disable-next-line testing-library/no-node-access
         document.querySelector('[aria-label="Clear selected items"]')
       ).toBeTruthy();
 
-      // eslint-disable-next-line testing-library/prefer-screen-queries
       const labelNode = within(container).getByText(label);
 
       await userEvent.click(labelNode);
@@ -672,12 +653,10 @@ describe('MultiSelect', () => {
       );
       await waitForPosition();
 
-      // eslint-disable-next-line testing-library/prefer-screen-queries
       const labelNode = within(container).getByText(label);
       await userEvent.click(labelNode);
 
       const [item] = items;
-      // eslint-disable-next-line testing-library/prefer-screen-queries
       const itemNode = within(container).getByText(item.label);
 
       await userEvent.click(itemNode);
@@ -698,7 +677,6 @@ describe('MultiSelect', () => {
       );
       await waitForPosition();
 
-      // eslint-disable-next-line testing-library/no-node-access
       expect(document.getElementById('custom-id')).toBeTruthy();
     });
 
@@ -721,20 +699,14 @@ describe('MultiSelect', () => {
       );
       await waitForPosition();
 
-      // eslint-disable-next-line testing-library/prefer-screen-queries
       const labelNode = within(container).getByText(label);
 
       await userEvent.click(labelNode);
 
-      // eslint-disable-next-line testing-library/prefer-screen-queries
       expect(within(container).getByText('joey')).toBeInTheDocument();
-      // eslint-disable-next-line testing-library/prefer-screen-queries
       expect(within(container).getByText('johnny')).toBeInTheDocument();
-      // eslint-disable-next-line testing-library/prefer-screen-queries
       expect(within(container).getByText('tommy')).toBeInTheDocument();
-      // eslint-disable-next-line testing-library/prefer-screen-queries
       expect(within(container).getByText('dee dee')).toBeInTheDocument();
-      // eslint-disable-next-line testing-library/prefer-screen-queries
       expect(within(container).getByText('marky')).toBeInTheDocument();
     });
 
@@ -764,13 +736,10 @@ describe('MultiSelect', () => {
       );
       await waitForPosition();
 
-      // eslint-disable-next-line testing-library/prefer-screen-queries
       const labelNode = within(container).getByText(label);
       await userEvent.click(labelNode);
 
-      // eslint-disable-next-line testing-library/no-node-access
       expect(document.querySelector('.test-element')).toBeTruthy();
-      // eslint-disable-next-line testing-library/no-node-access
       expect(document.querySelector('span[role="img"]')).toBeTruthy();
     });
 
@@ -807,12 +776,10 @@ describe('MultiSelect', () => {
       );
       await waitForPosition();
 
-      // eslint-disable-next-line testing-library/prefer-screen-queries
       const labelNode = within(container).getByText(label);
       await userEvent.click(labelNode);
 
       const [item] = items;
-      // eslint-disable-next-line testing-library/prefer-screen-queries
       const itemNode = within(container).getByText(item.label);
 
       await userEvent.click(itemNode);
@@ -835,12 +802,10 @@ describe('MultiSelect', () => {
       );
       await waitForPosition();
 
-      // eslint-disable-next-line testing-library/prefer-screen-queries
       expect(
         within(container).getByText('Fool of a Took!')
       ).toBeInTheDocument();
 
-      // eslint-disable-next-line testing-library/no-node-access
       expect(document.querySelector('[data-invalid="true"')).toBeInstanceOf(
         HTMLElement
       );
@@ -861,18 +826,15 @@ describe('MultiSelect', () => {
       await waitForPosition();
 
       // click the label to open the multiselect options menu
-      // eslint-disable-next-line testing-library/prefer-screen-queries
       const labelNode = within(container).getByText(label);
       await userEvent.click(labelNode);
 
       // click the third option down in the list
-      // eslint-disable-next-line testing-library/prefer-screen-queries
       const itemNode = within(container).getByText(thirdItem.label);
       await userEvent.click(itemNode);
 
       // get an array of all the options
       const optionsArray = Array.from(
-        // eslint-disable-next-line testing-library/no-node-access
         document.querySelectorAll('[role="option"]')
       );
 
@@ -1208,12 +1170,10 @@ describe('MultiSelect', () => {
       const label = 'test-label';
       const { container } = render(<ControlledMultiselect />);
       await waitForPosition();
-      // eslint-disable-next-line testing-library/prefer-screen-queries
       const labelNode = within(container).getByText(label);
       expect(isElementVisible(labelNode)).toBe(true);
 
       expect(
-        // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
         container.querySelector(
           '[aria-expanded="true"][aria-haspopup="listbox"]'
         )

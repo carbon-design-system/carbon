@@ -219,7 +219,7 @@ describe('Card', () => {
   });
 
   it('renders as an <a> element when as="a" is passed', () => {
-    const { container } = render(
+    render(
       <Card clickable as="a" href="/dashboard" aria-label="Dashboard">
         <CardBody>Content</CardBody>
       </Card>
@@ -231,8 +231,10 @@ describe('Card', () => {
     const CustomEl = forwardRef<
       HTMLElement,
       ComponentPropsWithoutRef<'section'>
-    >((props, ref) => <section ref={ref} {...props} />);
-    const { container } = render(
+    >(function CustomEl(props, ref) {
+      return <section ref={ref} {...props} />;
+    });
+    render(
       <Card as={CustomEl} aria-label="Custom">
         <CardBody>Content</CardBody>
       </Card>
@@ -610,7 +612,7 @@ describe('CardFooter', () => {
     const consoleSpy = jest
       .spyOn(console, 'error')
       .mockImplementation(() => {});
-    const { container } = render(
+    render(
       <Card clickable onClick={() => {}} aria-label="Test card">
         <CardFooter>Footer</CardFooter>
       </Card>

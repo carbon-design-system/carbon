@@ -9,7 +9,7 @@ import Add16 from '@carbon/icons/es/add/16.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import '@carbon/web-components/es/components/tag/index.js';
 
-describe('cds-tag', function () {
+describe('cds-tag', () => {
   const tag = html`<cds-tag type="red">test-tag</cds-tag>`;
   it('should render', async () => {
     const el = await fixture(tag);

@@ -10,26 +10,17 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import type { DataTableSortState } from '../sortStates';
 import type { SortRowFn } from '../sorting';
 import { sortStates } from '../sortStates';
+import {
+  initialSortState,
+  getNextSortDirection,
+  getNextSortState,
+} from '../sorting';
 
-type Sorting = typeof import('../sorting');
+jest.mock('../../tools/sorting', () => ({
+  sortRows: () => ['b', 'a', 'c'],
+}));
 
 describe('sorting state', () => {
-  let sorting: Sorting;
-  let initialSortState: Sorting['initialSortState'];
-  let getNextSortDirection: Sorting['getNextSortDirection'];
-  let getNextSortState: Sorting['getNextSortState'];
-
-  beforeEach(() => {
-    jest.mock('../../tools/sorting', () => ({
-      sortRows: () => ['b', 'a', 'c'],
-    }));
-
-    sorting = require('../sorting');
-    initialSortState = sorting.initialSortState;
-    getNextSortDirection = sorting.getNextSortDirection;
-    getNextSortState = sorting.getNextSortState;
-  });
-
   describe('sortStates', () => {
     it('should describe the available sort states', () => {
       expect(sortStates).toMatchSnapshot();

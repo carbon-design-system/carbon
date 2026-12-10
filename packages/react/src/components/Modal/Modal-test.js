@@ -195,7 +195,6 @@ describe.each([
     );
 
     expect(
-      // eslint-disable-next-line testing-library/no-node-access
       document.querySelector(`.${prefix}--modal-close__icon`)
     ).toHaveAttribute('aria-hidden', 'true');
   });
@@ -217,7 +216,6 @@ describe.each([
     );
 
     expect(
-      // eslint-disable-next-line testing-library/no-node-access
       document.querySelector(`.${prefix}--modal-close__icon`)
     ).toHaveAttribute('focusable', 'false');
   });
@@ -1448,7 +1446,6 @@ describe.each([
     expect(overflowMenuButton).toHaveAttribute('aria-expanded', 'true');
 
     fireEvent.keyDown(
-      // eslint-disable-next-line testing-library/no-node-access
       document.getElementById(overflowMenuButton.getAttribute('aria-controls')),
       {
         key: 'Escape',

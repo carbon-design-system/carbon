@@ -18,6 +18,7 @@ const TestComponent = () => {
   useNoInteractiveChildrenForLabel(ref, validationMessage);
 
   return (
+    // eslint-disable-next-line jsx-a11y/label-has-associated-control -- the invalid label is what the hook detects
     <label ref={ref}>
       Label <button type="button">Help</button>
     </label>
