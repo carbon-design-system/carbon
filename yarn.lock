@@ -3475,7 +3475,7 @@ __metadata:
     "@carbon/grid": "npm:^12.0.0-beta.0"
     "@carbon/icons": "npm:^12.0.0-alpha.8"
     "@carbon/layout": "npm:^12.0.0-beta.0"
-    "@carbon/motion": "npm:^12.0.0-beta.0"
+    "@carbon/motion": "npm:^12.0.0-beta.1"
     "@carbon/themes": "npm:^12.0.0-beta.0"
     "@carbon/type": "npm:^12.0.0-beta.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
@@ -3705,7 +3705,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/motion@npm:^12.0.0-beta.0, @carbon/motion@workspace:packages/motion":
+"@carbon/motion@npm:^12.0.0-beta.1, @carbon/motion@workspace:packages/motion":
   version: 0.0.0-use.local
   resolution: "@carbon/motion@workspace:packages/motion"
   dependencies:
@@ -3757,7 +3757,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon/react@npm:^2.0.0-beta.1, @carbon/react@workspace:packages/react":
+"@carbon/react@npm:^2.0.0-beta.2, @carbon/react@workspace:packages/react":
   version: 0.0.0-use.local
   resolution: "@carbon/react@workspace:packages/react"
   dependencies:
@@ -3773,9 +3773,9 @@ __metadata:
     "@carbon/feature-flags": "npm:^2.0.0-beta.0"
     "@carbon/icons-react": "npm:^12.0.0-alpha.8"
     "@carbon/layout": "npm:^12.0.0-beta.0"
-    "@carbon/motion": "npm:^12.0.0-beta.0"
+    "@carbon/motion": "npm:^12.0.0-beta.1"
     "@carbon/pictograms-react": "npm:^11.115.0"
-    "@carbon/styles": "npm:^2.0.0-beta.1"
+    "@carbon/styles": "npm:^2.0.0-beta.2"
     "@carbon/test-utils": "npm:^10.43.0-beta.0"
     "@carbon/themes": "npm:^12.0.0-beta.0"
     "@carbon/utilities": "npm:^1.0.0-beta.0"
@@ -3876,7 +3876,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/styles@npm:^2.0.0-beta.1, @carbon/styles@workspace:^, @carbon/styles@workspace:packages/styles":
+"@carbon/styles@npm:^2.0.0-beta.2, @carbon/styles@workspace:^, @carbon/styles@workspace:packages/styles":
   version: 0.0.0-use.local
   resolution: "@carbon/styles@workspace:packages/styles"
   dependencies:
@@ -3884,7 +3884,7 @@ __metadata:
     "@carbon/feature-flags": "npm:^2.0.0-beta.0"
     "@carbon/grid": "npm:^12.0.0-beta.0"
     "@carbon/layout": "npm:^12.0.0-beta.0"
-    "@carbon/motion": "npm:^12.0.0-beta.0"
+    "@carbon/motion": "npm:^12.0.0-beta.1"
     "@carbon/test-utils": "npm:^10.43.0-beta.0"
     "@carbon/themes": "npm:^12.0.0-beta.0"
     "@carbon/type": "npm:^12.0.0-beta.0"
@@ -4122,9 +4122,9 @@ __metadata:
     "@carbon/icon-helpers": "npm:^11.0.0-alpha.6"
     "@carbon/icons": "npm:^12.0.0-alpha.8"
     "@carbon/layout": "npm:^12.0.0-beta.0"
-    "@carbon/motion": "npm:^12.0.0-beta.0"
+    "@carbon/motion": "npm:^12.0.0-beta.1"
     "@carbon/pictograms": "npm:^13.0.0-alpha.9"
-    "@carbon/styles": "npm:^2.0.0-beta.1"
+    "@carbon/styles": "npm:^2.0.0-beta.2"
     "@carbon/utilities": "npm:^1.0.0-beta.0"
     "@custom-elements-manifest/analyzer": "npm:^0.11.0"
     "@floating-ui/dom": "npm:^1.6.3"
@@ -13500,8 +13500,8 @@ __metadata:
     "@babel/plugin-transform-react-constant-elements": "npm:^8.0.0"
     "@babel/preset-env": "npm:^8.0.0"
     "@babel/preset-react": "npm:^8.0.0"
-    "@carbon/react": "npm:^2.0.0-beta.1"
-    "@carbon/styles": "npm:^2.0.0-beta.1"
+    "@carbon/react": "npm:^2.0.0-beta.2"
+    "@carbon/styles": "npm:^2.0.0-beta.2"
     "@carbon/test-utils": "npm:^10.43.0-beta.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     babel-plugin-dev-expression: "npm:^0.2.3"
@@ -13524,7 +13524,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "carbon-components@workspace:packages/carbon-components"
   dependencies:
-    "@carbon/styles": "npm:^2.0.0-beta.1"
+    "@carbon/styles": "npm:^2.0.0-beta.2"
     "@carbon/test-utils": "npm:^10.43.0-beta.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     chalk: "npm:6.0.1"
