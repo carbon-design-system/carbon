@@ -22,6 +22,7 @@ import { createOverflowHandler, getSize } from '@carbon/utilities';
 import { MenuItem } from '../../Menu';
 import { MenuButton } from '../../MenuButton';
 import { OverflowMenu } from '../../OverflowMenu/next';
+import { useMergedRefs } from '../../../internal/useMergedRefs';
 import useIsomorphicEffect from '../../../internal/useIsomorphicEffect';
 import { usePrefix } from '../../../internal/usePrefix';
 import { isComponentElement } from '../../../internal/utils';
@@ -97,6 +98,7 @@ export const SidePanelHeaderActions = forwardRef<
     const prefix = usePrefix();
     const blockClass = `${prefix}--side-panel__next`;
     const containerRef = useRef<HTMLDivElement>(null);
+    const mergedRef = useMergedRefs([ref, containerRef]);
     const offsetRef = useRef<HTMLSpanElement>(null);
     const [hiddenItems, setHiddenItems] = useState<OverflowItem[]>([]);
 
@@ -137,7 +139,12 @@ export const SidePanelHeaderActions = forwardRef<
         (el): el is HTMLElement =>
           el instanceof HTMLElement && !el.hasAttribute('data-offset')
       );
+      let active = true;
+
       const publishNaturalSize = () => {
+        if (!active) {
+          return;
+        }
         const natural = itemElements.reduce(
           (sum, el) => sum + getSize(el, 'width', gap),
           -gap
@@ -147,8 +154,6 @@ export const SidePanelHeaderActions = forwardRef<
           `${Math.ceil(natural)}px`
         );
       };
-      publishNaturalSize();
-      document.fonts?.ready?.then(publishNaturalSize);
 
       // The container keeps its width so the overflow handler can measure it,
       // but once actions fold, the visible ones take less than that, and the
@@ -158,6 +163,9 @@ export const SidePanelHeaderActions = forwardRef<
         ':scope > [data-offset]'
       );
       const publishFreeSpace = () => {
+        if (!active) {
+          return;
+        }
         const used = [
           ...itemElements,
           ...(offsetElement ? [offsetElement] : []),
@@ -169,6 +177,13 @@ export const SidePanelHeaderActions = forwardRef<
           `${Math.max(0, Math.floor(container.clientWidth - used))}px`
         );
       };
+
+      publishNaturalSize();
+      publishFreeSpace();
+      document.fonts?.ready?.then(() => {
+        publishNaturalSize();
+        publishFreeSpace();
+      });
 
       const handler = createOverflowHandler({
         container,
@@ -183,27 +198,13 @@ export const SidePanelHeaderActions = forwardRef<
         },
       });
 
-      // A resize can change the free space without changing what is folded, so
-      // `onChange` is not called then.
-      let frame: number | undefined;
-      const resizeObserver = new ResizeObserver(() => {
-        if (frame !== undefined) {
-          cancelAnimationFrame(frame);
-        }
-        frame = requestAnimationFrame(publishFreeSpace);
-      });
-      resizeObserver.observe(container);
-
       return () => {
+        active = false;
         handler?.disconnect();
-        resizeObserver.disconnect();
-        if (frame !== undefined) {
-          cancelAnimationFrame(frame);
-        }
         container.style.removeProperty(`--${blockClass}--actions-inline-size`);
         container.style.removeProperty(`--${blockClass}--actions-free-space`);
       };
-    }, [containerRef.current, items, blockClass]);
+    }, [items, blockClass]);
 
     const menuItems = hiddenItems.map((item) => (
       <MenuItem
@@ -217,14 +218,7 @@ export const SidePanelHeaderActions = forwardRef<
 
     return (
       <div
-        ref={(node) => {
-          containerRef.current = node;
-          if (typeof ref === 'function') {
-            ref(node);
-          } else if (ref) {
-            ref.current = node;
-          }
-        }}
+        ref={mergedRef}
         // eslint-disable-next-line react/forbid-dom-props -- https://github.com/carbon-design-system/carbon/issues/20452
         style={
           overflowWidth !== undefined
@@ -245,7 +239,7 @@ export const SidePanelHeaderActions = forwardRef<
             data-hidden
             data-floating-menu-container
             className={`${blockClass}__header-actions-overflow`}>
-            {overflowTrigger === 'button' ? (
+            {overflowTrigger === 'icon' ? (
               <MenuButton
                 kind="ghost"
                 size="md"

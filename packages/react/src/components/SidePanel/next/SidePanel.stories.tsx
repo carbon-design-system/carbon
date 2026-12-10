@@ -159,17 +159,17 @@ const defaultHeaderContent = {
 };
 
 const headerData = [
-  { id: 1, header: 'Column header', key: 'value' },
-  { id: 2, header: 'Column header', key: 'value' },
+  { id: 1, header: 'Column header', key: 'col1' },
+  { id: 2, header: 'Column header', key: 'col2' },
 ];
 
 const rowData = [
-  { id: 'a', value: 'Cell text a' },
-  { id: 'b', value: 'Cell text b' },
-  { id: 'c', value: 'Cell text c' },
-  { id: 'd', value: 'Cell text d' },
-  { id: 'e', value: 'Cell text e' },
-  { id: 'f', value: 'Cell text f' },
+  { id: 'a', col1: 'Cell text a', col2: 'Cell text a' },
+  { id: 'b', col1: 'Cell text b', col2: 'Cell text b' },
+  { id: 'c', col1: 'Cell text c', col2: 'Cell text c' },
+  { id: 'd', col1: 'Cell text d', col2: 'Cell text d' },
+  { id: 'e', col1: 'Cell text e', col2: 'Cell text e' },
+  { id: 'f', col1: 'Cell text f', col2: 'Cell text f' },
 ];
 
 const renderDataTable = () => (
