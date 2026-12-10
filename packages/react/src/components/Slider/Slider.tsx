@@ -349,6 +349,17 @@ type State = {
   isRtl: boolean;
 };
 
+/**
+ * Returns the number of decimal places that values on the step grid need.
+ * Values sit on `min`, `min + step`, `min + 2 * step`, ..., so this is the
+ * larger of the decimal places of `step` and `min`.
+ */
+const getStepDecimals = (step: number, min: number) =>
+  Math.max(
+    (step.toString().split('.')[1] ?? '').length,
+    (min.toString().split('.')[1] ?? '').length
+  );
+
 const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
   const {
     ariaLabelInput,
@@ -577,9 +588,7 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
    * @returns The value rounded to the precision determined by the step.
    */
   const nearestStepValue = (value = 0) => {
-    const decimals = (step.toString().split('.')[1] ?? '').length;
-
-    return Number(value.toFixed(decimals));
+    return Number(value.toFixed(getStepDecimals(step, min)));
   };
 
   const handleDrag = (event: Event) => {
@@ -1092,16 +1101,18 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
    * @param currentValue - The starting value from which the slider is moving.
    * @param delta - The amount to adjust the current value by.
    * @param step - The step. Defaults to `1`.
-   * @returns The new slider value, rounded to the same number of decimal places
-   *          as the step.
+   * @returns The new slider value, rounded to the decimal places of the step
+   *          and `min`.
    */
   const calcValueForDelta = (currentValue: number, delta: number, step = 1) => {
+    // Steps are counted from `min`, so snap to that grid before adding the delta
     const base =
-      delta > 0 ? Math.round(currentValue / step) * step : currentValue;
+      delta > 0
+        ? min + Math.round((currentValue - min) / step) * step
+        : currentValue;
     const newValue = base + delta;
-    const decimals = (step.toString().split('.')[1] ?? '').length;
 
-    return Number(newValue.toFixed(decimals));
+    return Number(newValue.toFixed(getStepDecimals(step, min)));
   };
 
   /**
