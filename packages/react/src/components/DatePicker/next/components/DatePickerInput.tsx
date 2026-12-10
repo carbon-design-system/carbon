@@ -163,11 +163,6 @@ export interface DatePickerInputProps {
    * Decorator component (e.g., AI Label)
    */
   decorator?: React.ReactNode;
-
-  /**
-   * @deprecated Use `decorator` instead. Will be removed in next major version.
-   */
-  slug?: React.ReactNode;
 }
 
 /**
@@ -210,15 +205,14 @@ export const DatePickerInput = forwardRef<
     required = false,
     onOpen: _onOpen,
     decorator,
-    slug,
     ...rest
   },
   ref
 ) {
   const prefix = usePrefix();
 
-  // Check if decorator/slug is an AILabel component
-  const candidate = decorator || slug;
+  // Check if decorator is an AILabel component
+  const candidate = decorator;
   const isAILabel =
     candidate &&
     isValidElement(candidate) &&
@@ -236,7 +230,6 @@ export const DatePickerInput = forwardRef<
     `${prefix}--date-picker-input__wrapper`,
     className,
     {
-      [`${prefix}--date-picker-input__wrapper--slug`]: slug,
       [`${prefix}--date-picker-input__wrapper--decorator`]: decorator,
     }
   );
@@ -303,10 +296,8 @@ export const DatePickerInput = forwardRef<
             }
           />
 
-          {/* Decorator (e.g., AI Label) - support both decorator and deprecated slug */}
-          {slug ? (
-            normalizedDecorator
-          ) : decorator ? (
+          {/* Decorator (e.g., AI Label) */}
+          {decorator ? (
             <div
               className={`${prefix}--date-picker-input-inner-wrapper--decorator`}>
               {normalizedDecorator}

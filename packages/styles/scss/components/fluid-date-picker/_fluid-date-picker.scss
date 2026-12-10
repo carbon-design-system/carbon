@@ -483,38 +483,23 @@
     .#{$prefix}--date-picker-input-inner-wrapper--decorator
     > *,
   .#{$prefix}--date-picker--fluid
-    .#{$prefix}--date-picker-input__wrapper--slug
-    .#{$prefix}--ai-label,
-  .#{$prefix}--date-picker--fluid
-    .#{$prefix}--date-picker-input__wrapper--slug
-    .#{$prefix}--slug {
+    .#{$prefix}--date-picker-input__wrapper--ai-label
+    .#{$prefix}--ai-label {
     inset-block-start: convert.to-rem(43px);
   }
 
   .#{$prefix}--date-picker--fluid
-    .#{$prefix}--date-picker-input__wrapper--slug
+    .#{$prefix}--date-picker-input__wrapper--ai-label
     .#{$prefix}--date-picker__input:has(~ .#{$prefix}--ai-label):not(
       :has(~ .#{$prefix}--ai-label--revert)
-    ),
-  .#{$prefix}--date-picker--fluid
-    .#{$prefix}--date-picker-input__wrapper--slug
-    .#{$prefix}--date-picker__input:has(~ .#{$prefix}--slug):not(
-      :has(~ .#{$prefix}--slug--revert)
     ) {
     @include ai-gradient;
   }
 
   .#{$prefix}--date-picker--fluid
-    .#{$prefix}--date-picker-input__wrapper--slug:has(
+    .#{$prefix}--date-picker-input__wrapper--ai-label:has(
       .#{$prefix}--ai-label
     ):not(:has(.#{$prefix}--ai-label--revert))
-    .#{$prefix}--date-picker__input:not(
-      .#{$prefix}--date-picker__input--invalid
-    ),
-  .#{$prefix}--date-picker--fluid
-    .#{$prefix}--date-picker-input__wrapper--slug:has(.#{$prefix}--slug):not(
-      :has(.#{$prefix}--slug--revert)
-    )
     .#{$prefix}--date-picker__input:not(
       .#{$prefix}--date-picker__input--invalid
     ) {
@@ -531,13 +516,13 @@
     .#{$prefix}--date-picker-input__wrapper--decorator
     .#{$prefix}--date-picker__input,
   .#{$prefix}--date-picker--fluid
-    .#{$prefix}--date-picker-input__wrapper--slug
+    .#{$prefix}--date-picker-input__wrapper--ai-label
     .#{$prefix}--date-picker__input,
   .#{$prefix}--date-picker--fluid--invalid
-    .#{$prefix}--date-picker-input__wrapper--slug
+    .#{$prefix}--date-picker-input__wrapper--ai-label
     .#{$prefix}--date-picker__input,
   .#{$prefix}--date-picker--fluid--warn
-    .#{$prefix}--date-picker-input__wrapper--slug
+    .#{$prefix}--date-picker-input__wrapper--ai-label
     .#{$prefix}--date-picker__input {
     padding-inline-end: $spacing-10;
   }

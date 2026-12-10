@@ -9,7 +9,6 @@ import '@carbon/web-components/es/components/popover/index.js';
 import '@carbon/web-components/es/components/tooltip/index.js';
 import '@carbon/web-components/es/components/toggle-tip/index.js';
 import '@carbon/web-components/es/components/ai-label/index.js';
-import '@carbon/web-components/es/components/slug/index.js';
 import '@carbon/web-components/es/components/icon-button/index.js';
 import '@carbon/web-components/es/components/copy-button/index.js';
 import '@carbon/web-components/es/components/overflow-menu/index.js';
@@ -41,7 +40,6 @@ const TAGS = [
   },
   { tag: 'cds-toggletip', children: 'Label' },
   { tag: 'cds-ai-label' },
-  { tag: 'cds-slug' },
   {
     tag: 'cds-icon-button',
     children: '<span slot="tooltip-content">Label</span>',

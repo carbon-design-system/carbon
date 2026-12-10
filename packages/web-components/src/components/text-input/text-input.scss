@@ -36,15 +36,13 @@ $css--plex: true !default;
 }
 
 :host(#{$prefix}-text-input) {
-  ::slotted(#{$prefix}-ai-label),
-  ::slotted(#{$prefix}-slug) {
+  ::slotted(#{$prefix}-ai-label) {
     position: absolute;
     inset-block-start: 50%;
     inset-inline-end: $spacing-05;
   }
 
-  ::slotted(#{$prefix}-ai-label:not([revert-active])),
-  ::slotted(#{$prefix}-slug:not([revert-active])) {
+  ::slotted(#{$prefix}-ai-label:not([revert-active])) {
     transform: translateY(-50%);
   }
 }

@@ -421,21 +421,6 @@ describe('TextArea', () => {
       ).toBeInTheDocument();
     });
 
-    it('should respect deprecated slug prop', () => {
-      const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-      render(
-        <TextArea
-          id="textarea-1"
-          labelText="TextArea label"
-          slug={<AILabel />}
-        />
-      );
-      expect(
-        screen.getByRole('button', { name: 'AI Show information' })
-      ).toBeInTheDocument();
-      spy.mockRestore();
-    });
-
     describe('behaves as expected - Component API', () => {
       it.each([
         [false, 'character'],

@@ -27,14 +27,14 @@ class CDSClickableTile extends CDSLink {
   static is = `${prefix}-clickable-tile`;
 
   protected get _classes(): ReturnType<typeof classMap> {
-    const { colorScheme, disabled, hasRoundedCorners, aiLabel, slug } = this;
+    const { colorScheme, disabled, hasRoundedCorners, aiLabel } = this;
     return classMap({
       [`${prefix}--link`]: true,
       [`${prefix}--link--disabled`]: disabled,
       [`${prefix}--tile`]: true,
       [`${prefix}--tile--clickable`]: true,
       [`${prefix}--tile--${colorScheme}`]: colorScheme,
-      [`${prefix}--tile--slug-rounded`]: (aiLabel || slug) && hasRoundedCorners,
+      [`${prefix}--tile--ai-label-rounded`]: aiLabel && hasRoundedCorners,
     });
   }
 
@@ -63,26 +63,6 @@ class CDSClickableTile extends CDSLink {
   aiLabel = false;
 
   /**
-   * deprecated - remove in v12
-   */
-  @property({ type: Boolean })
-  slug = false;
-
-  /**
-   * If using `slug`, set `ai-label` attribute to true so
-   * the styles are applied for slug as well
-   *
-   * remove in v12
-   */
-  connectedCallback() {
-    if (this.slug) {
-      this.setAttribute('ai-Label', '');
-      this.aiLabel = true;
-    }
-    super.connectedCallback();
-  }
-
-  /**
    * @returns The inner content.
    */
   protected _renderInner() {
@@ -100,21 +80,12 @@ class CDSClickableTile extends CDSLink {
 
     return html`
       ${super._renderInner()}
-      ${this.aiLabel || this.slug
+      ${this.aiLabel
         ? iconLoader(AILabel24, { class: `${prefix}--tile--ai-label-icon` })
         : ''}
       <slot name="decorator"></slot>
       ${defaultIcon}
     `;
-  }
-
-  /**
-   * A selector that will return the slug item.
-   *
-   * remove in v12
-   */
-  static get slugItem() {
-    return `${prefix}-slug`;
   }
 
   /**

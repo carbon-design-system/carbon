@@ -73,10 +73,9 @@ $css--plex: true !default;
   inline-size: 100%;
 }
 
-:host(#{$prefix}-checkbox-group) .#{$prefix}--checkbox-group--slug,
+:host(#{$prefix}-checkbox-group) .#{$prefix}--checkbox-group--ai-label,
 :host(#{$prefix}-checkbox[ai-label]) {
-  ::slotted(#{$prefix}-ai-label),
-  ::slotted(#{$prefix}-slug) {
+  ::slotted(#{$prefix}-ai-label) {
     margin-inline-start: $spacing-03;
   }
 }
@@ -89,8 +88,7 @@ $css--plex: true !default;
   }
 }
 
-:host(#{$prefix}-checkbox[ai-label]) ::slotted(#{$prefix}-ai-label),
-:host(#{$prefix}-checkbox[ai-label]) ::slotted(#{$prefix}-slug) {
+:host(#{$prefix}-checkbox[ai-label]) ::slotted(#{$prefix}-ai-label) {
   align-self: center;
 }
 

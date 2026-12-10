@@ -114,7 +114,7 @@ class CDSSidePanel extends HostListenerMixin(LitElement) {
   _hasSubtitle = false;
 
   @state()
-  _hasSlug = false;
+  _hasAILabel = false;
 
   @state()
   _hasActionToolbar = false;
@@ -126,7 +126,7 @@ class CDSSidePanel extends HostListenerMixin(LitElement) {
   _actionsMultiple: 'single' | 'double' | 'triple' | '' = '';
 
   @state()
-  _slugCloseSize = 'sm';
+  _aiLabelCloseSize = 'sm';
 
   @state()
   _customHeaderElements: Element[] = [];
@@ -193,12 +193,12 @@ class CDSSidePanel extends HostListenerMixin(LitElement) {
       elements.push(titleText);
     }
 
-    // Add slug elements if present (light DOM)
-    if (this._hasSlug) {
-      const slugElements = Array.from(
-        this.querySelectorAll<HTMLElement>(`${prefix}-slug`)
+    // Add AI label elements if present (light DOM)
+    if (this._hasAILabel) {
+      const aiLabelElements = Array.from(
+        this.querySelectorAll<HTMLElement>(`${prefix}-ai-label`)
       );
-      elements.push(...slugElements);
+      elements.push(...aiLabelElements);
     }
 
     // Add close button if not hidden (shadow DOM)
@@ -452,7 +452,7 @@ class CDSSidePanel extends HostListenerMixin(LitElement) {
   };
 
   private _checkUpdateIconButtonSizes = () => {
-    const slug = this.querySelector(`${prefix}-slug`);
+    const aiLabel = this.querySelector(`${prefix}-ai-label`);
     const otherButtons = this?.shadowRoot?.querySelectorAll(
       '#nav-back-button, #close-button'
     );
@@ -462,8 +462,8 @@ class CDSSidePanel extends HostListenerMixin(LitElement) {
     );
     const shouldUpgrade = actions?.length && /l/.test(this.size);
 
-    if (slug && shouldUpgrade) {
-      slug.setAttribute('size', 'md');
+    if (aiLabel && shouldUpgrade) {
+      aiLabel.setAttribute('size', 'md');
     }
 
     if (otherButtons) {
@@ -474,11 +474,11 @@ class CDSSidePanel extends HostListenerMixin(LitElement) {
     }
   };
 
-  private _handleSlugChange(e: Event) {
+  private _handleAILabelChange(e: Event) {
     this._checkUpdateIconButtonSizes();
     const childItems = (e.target as HTMLSlotElement).assignedElements();
 
-    this._hasSlug = childItems.length > 0;
+    this._hasAILabel = childItems.length > 0;
   }
 
   private _handleSubtitleChange(e: Event) {
@@ -532,7 +532,7 @@ class CDSSidePanel extends HostListenerMixin(LitElement) {
     const target = e.target as HTMLSlotElement;
     const actions = target?.assignedElements();
 
-    // update slug size
+    // update AI label size
     this._checkUpdateIconButtonSizes();
 
     const actionsCount = actions?.length ?? 0;
@@ -1006,10 +1006,9 @@ class CDSSidePanel extends HostListenerMixin(LitElement) {
         <!-- title -->
         ${title ? titleTemplate : ''}
 
-        <!-- render slug and close button area -->
-        <div class=${`${blockClass}__slug-and-close`}>
-          <slot name="slug" @slotchange=${this._handleSlugChange}></slot>
-          <!-- {normalizedSlug} -->
+        <!-- render AI label and close button area -->
+        <div class=${`${blockClass}__ai-label-and-close`}>
+          <slot name="ai-label" @slotchange=${this._handleAILabelChange}></slot>
           ${!hideCloseButton
             ? html`<cds-icon-button
                 align=${closeIconTooltipAlignment}
@@ -1076,7 +1075,7 @@ class CDSSidePanel extends HostListenerMixin(LitElement) {
         part="dialog"
         role="complementary"
         placement="${placement}"
-        ?has-slug=${this._hasSlug}
+        ?has-ai-label=${this._hasAILabel}
         ?open=${this._isOpen}
         ?opening=${open && !this._isOpen}
         ?closing=${!open && this._isOpen}

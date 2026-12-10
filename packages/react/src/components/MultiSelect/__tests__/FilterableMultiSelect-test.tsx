@@ -522,19 +522,6 @@ describe('FilterableMultiSelect', () => {
     expect(input).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('should respect slug prop', async () => {
-    const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    const { container } = render(
-      <FilterableMultiSelect {...mockProps} slug={<AILabel />} />
-    );
-    await waitForPosition();
-
-    expect(container.firstChild).toHaveClass(
-      `${prefix}--list-box__wrapper--slug`
-    );
-    spy.mockRestore();
-  });
-
   it('should respect decorator prop', async () => {
     const { container } = render(
       <FilterableMultiSelect {...mockProps} decorator={<AILabel />} />

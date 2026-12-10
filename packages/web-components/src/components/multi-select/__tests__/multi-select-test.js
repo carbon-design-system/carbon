@@ -284,26 +284,6 @@ describe('cds-multi-select', () => {
       }
     });
 
-    it('should respect deprecated slug slot', async () => {
-      const el = await fixture(html`
-        <cds-multi-select label="test-label">
-          <cds-multi-select-item value="item-0">Item 0</cds-multi-select-item>
-          <cds-ai-label slot="slug"></cds-ai-label>
-        </cds-multi-select>
-      `);
-
-      const slugSlot = el.shadowRoot.querySelector('slot[name="slug"]');
-      if (slugSlot) {
-        const assigned = slugSlot.assignedNodes({ flatten: true });
-        const slug = assigned.find(
-          (node) =>
-            node.nodeType === Node.ELEMENT_NODE &&
-            node.tagName.toLowerCase() === 'cds-ai-label'
-        );
-        expect(slug).to.exist;
-      }
-    });
-
     it('should support a custom itemToString with object items', async () => {
       const el = await fixture(html`
         <cds-multi-select label="test-label">

@@ -116,8 +116,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content[open]),
 :host(#{$prefix}-popover-content[open]),
 :host(#{$prefix}-toggletip[open]),
-:host(#{$prefix}-ai-label[open]),
-:host(#{$prefix}-slug[open]) {
+:host(#{$prefix}-ai-label[open]) {
   .#{$prefix}--popover-content {
     display: block;
   }
@@ -134,8 +133,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content[open][caret]),
 :host(#{$prefix}-popover-content[open][caret]),
 :host(#{$prefix}-toggletip[open]),
-:host(#{$prefix}-ai-label[open]),
-:host(#{$prefix}-slug[open]) {
+:host(#{$prefix}-ai-label[open]) {
   .#{$prefix}--popover-caret {
     display: block;
 
@@ -198,8 +196,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content[align^='bottom']:not([autoalign])),
 :host(#{$prefix}-popover-content[align^='bottom']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment^='bottom']:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment^='bottom']:not([autoalign])),
-:host(#{$prefix}-slug[alignment^='bottom']:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment^='bottom']:not([autoalign])) {
   .#{$prefix}--popover-caret {
     block-size: $popover-caret-height;
     inline-size: $popover-caret-width;
@@ -219,8 +216,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content[align^='bottom'][border]:not([autoalign])),
 :host(#{$prefix}-popover-content[align^='bottom'][border]:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment^='bottom'][border]:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment^='bottom'][border]:not([autoalign])),
-:host(#{$prefix}-slug[alignment^='bottom'][border]:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment^='bottom'][border]:not([autoalign])) {
   .#{$prefix}--popover-caret {
     &::before {
       block-size: $popover-caret-height;
@@ -240,16 +236,13 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content:dir(rtl)[align^='bottom']:not([autoalign])),
 :host(#{$prefix}-popover-content:dir(rtl)[align^='bottom']:not([autoalign])),
 :host(#{$prefix}-toggletip:dir(rtl)[alignment^='bottom']:not([autoalign])),
-:host(#{$prefix}-ai-label:dir(rtl)[alignment^='bottom']:not([autoalign])),
-:host(#{$prefix}-slug:dir(rtl)[alignment^='bottom']:not([autoalign])) {
+:host(#{$prefix}-ai-label:dir(rtl)[alignment^='bottom']:not([autoalign])) {
   .#{$prefix}--popover-caret {
     transform: translate(50%, $popover-offset);
   }
 }
 
 :host(#{$prefix}-ai-label[alignment^='bottom']:not([autoalign]))
-  .#{$prefix}--popover-caret,
-:host(#{$prefix}-slug[alignment^='bottom']:not([autoalign]))
   .#{$prefix}--popover-caret {
   clip-path: none;
 }
@@ -257,8 +250,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content[align='bottom']:not([autoalign])),
 :host(#{$prefix}-popover-content[align='bottom']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='bottom']:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment='bottom']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='bottom']:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment='bottom']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-block-end: 0;
     inset-inline-start: 50%;
@@ -270,8 +262,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content:dir(rtl)[align='bottom']:not([autoalign])),
 :host(#{$prefix}-popover-content:dir(rtl)[align='bottom']:not([autoalign])),
 :host(#{$prefix}-toggletip:dir(rtl)[alignment='bottom']:not([autoalign])),
-:host(#{$prefix}-ai-label:dir(rtl)[alignment='bottom']:not([autoalign])),
-:host(#{$prefix}-slug:dir(rtl)[alignment='bottom']:not([autoalign])) {
+:host(#{$prefix}-ai-label:dir(rtl)[alignment='bottom']:not([autoalign])) {
   .#{$prefix}--popover-content {
     transform: translate(50%, calc(100% + $popover-offset));
   }
@@ -281,12 +272,10 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-popover-content[align='bottom-left']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='bottom-left']:not([autoalign])),
 :host(#{$prefix}-ai-label[alignment='bottom-left']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='bottom-left']:not([autoalign])),
 :host(#{$prefix}-tooltip-content[align='bottom-start']:not([autoalign])),
 :host(#{$prefix}-popover-content[align='bottom-start']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='bottom-start']:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment='bottom-start']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='bottom-start']:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment='bottom-start']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-block-end: 0;
     inset-inline-start: calc(50% - $popover-offset);
@@ -314,7 +303,6 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
   ),
 :host(#{$prefix}-toggletip:dir(rtl)[alignment='bottom-left']:not([autoalign])),
 :host(#{$prefix}-ai-label:dir(rtl)[alignment='bottom-left']:not([autoalign])),
-:host(#{$prefix}-slug:dir(rtl)[alignment='bottom-left']:not([autoalign])),
 :host(
     #{$prefix}-tooltip-content:dir(rtl)[align='bottom-start']:not([autoalign])
   ),
@@ -322,8 +310,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
     #{$prefix}-popover-content:dir(rtl)[align='bottom-start']:not([autoalign])
   ),
 :host(#{$prefix}-toggletip:dir(rtl)[alignment='bottom-start']:not([autoalign])),
-:host(#{$prefix}-ai-label:dir(rtl)[alignment='bottom-start']:not([autoalign])),
-:host(#{$prefix}-slug:dir(rtl)[alignment='bottom-start']:not([autoalign])) {
+:host(#{$prefix}-ai-label:dir(rtl)[alignment='bottom-start']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-inline-end: calc(50% - $popover-offset);
     inset-inline-start: initial;
@@ -349,12 +336,10 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-popover-content[align='bottom-right']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='bottom-right']:not([autoalign])),
 :host(#{$prefix}-ai-label[alignment='bottom-right']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='bottom-right']:not([autoalign])),
 :host(#{$prefix}-tooltip-content[align='bottom-end']:not([autoalign])),
 :host(#{$prefix}-popover-content[align='bottom-end']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='bottom-end']:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment='bottom-end']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='bottom-end']:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment='bottom-end']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-block-end: 0;
     inset-inline-end: calc(50% - $popover-offset);
@@ -398,12 +383,10 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
   ),
 :host(#{$prefix}-toggletip:dir(rtl)[alignment='bottom-right']:not([autoalign])),
 :host(#{$prefix}-ai-label:dir(rtl)[alignment='bottom-right']:not([autoalign])),
-:host(#{$prefix}-slug:dir(rtl)[alignment='bottom-right']:not([autoalign])),
 :host(#{$prefix}-tooltip-content:dir(rtl)[align='bottom-end']:not([autoalign])),
 :host(#{$prefix}-popover-content:dir(rtl)[align='bottom-end']:not([autoalign])),
 :host(#{$prefix}-toggletip:dir(rtl)[alignment='bottom-end']:not([autoalign])),
-:host(#{$prefix}-ai-label:dir(rtl)[alignment='bottom-end']:not([autoalign])),
-:host(#{$prefix}-slug:dir(rtl)[alignment='bottom-end']:not([autoalign])) {
+:host(#{$prefix}-ai-label:dir(rtl)[alignment='bottom-end']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-inline-start: calc(50% - $popover-offset);
   }
@@ -485,8 +468,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content[align^='left']:not([autoalign])),
 :host(#{$prefix}-popover-content[align^='left']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment^='left']:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment^='left']:not([autoalign])),
-:host(#{$prefix}-slug[alignment^='left']:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment^='left']:not([autoalign])) {
   .#{$prefix}--popover-caret {
     block-size: $popover-caret-width;
     inline-size: $popover-caret-height;
@@ -506,8 +488,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content[align^='left'][border]:not([autoalign])),
 :host(#{$prefix}-popover-content[align^='left'][border]:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment^='left'][border]:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment^='left'][border]:not([autoalign])),
-:host(#{$prefix}-slug[alignment^='left'][border]:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment^='left'][border]:not([autoalign])) {
   .#{$prefix}--popover-caret {
     &::before {
       block-size: $popover-caret-width;
@@ -525,8 +506,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content:dir(rtl)[align^='left']:not([autoalign])),
 :host(#{$prefix}-popover-content:dir(rtl)[align^='left']:not([autoalign])),
 :host(#{$prefix}-toggletip:dir(rtl)[alignment^='left']:not([autoalign])),
-:host(#{$prefix}-ai-label:dir(rtl)[alignment^='left']:not([autoalign])),
-:host(#{$prefix}-slug:dir(rtl)[alignment^='left']:not([autoalign])) {
+:host(#{$prefix}-ai-label:dir(rtl)[alignment^='left']:not([autoalign])) {
   .#{$prefix}--popover-caret {
     inset-inline-end: initial;
     inset-inline-start: 100%;
@@ -540,8 +520,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content[align='left']:not([autoalign])),
 :host(#{$prefix}-popover-content[align='left']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='left']:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment='left']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='left']:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment='left']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-block-start: 50%;
     inset-inline-end: 100%;
@@ -555,12 +534,10 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-popover-content[align='left-bottom']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='left-bottom']:not([autoalign])),
 :host(#{$prefix}-ai-label[alignment='left-bottom']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='left-bottom']:not([autoalign])),
 :host(#{$prefix}-tooltip-content[align='left-end']:not([autoalign])),
 :host(#{$prefix}-popover-content[align='left-end']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='left-end']:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment='left-end']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='left-end']:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment='left-end']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-inline-end: 100%;
 
@@ -583,12 +560,10 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-popover-content[align='left-top']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='left-top']:not([autoalign])),
 :host(#{$prefix}-ai-label[alignment='left-top']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='left-top']:not([autoalign])),
 :host(#{$prefix}-tooltip-content[align='left-start']:not([autoalign])),
 :host(#{$prefix}-popover-content[align='left-start']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='left-start']:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment='left-start']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='left-start']:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment='left-start']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-inline-end: 100%;
 
@@ -611,8 +586,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content:dir(rtl)[align^='left']:not([autoalign])),
 :host(#{$prefix}-popover-content:dir(rtl)[align^='left']:not([autoalign])),
 :host(#{$prefix}-toggletip:dir(rtl)[alignment^='left']:not([autoalign])),
-:host(#{$prefix}-ai-label:dir(rtl)[alignment^='left']:not([autoalign])),
-:host(#{$prefix}-slug:dir(rtl)[alignment^='left']:not([autoalign])) {
+:host(#{$prefix}-ai-label:dir(rtl)[alignment^='left']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-inline-end: initial;
     inset-inline-start: 100%;
@@ -651,8 +625,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content[align^='right']:not([autoalign])),
 :host(#{$prefix}-popover-content[align^='right']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment^='right']:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment^='right']:not([autoalign])),
-:host(#{$prefix}-slug[alignment^='right']:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment^='right']:not([autoalign])) {
   .#{$prefix}--popover-caret {
     block-size: $popover-caret-width;
     inline-size: $popover-caret-height;
@@ -672,8 +645,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content[align^='right'][border]:not([autoalign])),
 :host(#{$prefix}-popover-content[align^='right'][border]:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment^='right'][border]:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment^='right'][border]:not([autoalign])),
-:host(#{$prefix}-slug[alignment^='right'][border]:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment^='right'][border]:not([autoalign])) {
   .#{$prefix}--popover-caret {
     &::before {
       block-size: $popover-caret-width;
@@ -691,8 +663,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content:dir(rtl)[align^='right']:not([autoalign])),
 :host(#{$prefix}-popover-content:dir(rtl)[align^='right']:not([autoalign])),
 :host(#{$prefix}-toggletip:dir(rtl)[alignment^='right']:not([autoalign])),
-:host(#{$prefix}-ai-label:dir(rtl)[alignment^='right']:not([autoalign])),
-:host(#{$prefix}-slug:dir(rtl)[alignment^='right']:not([autoalign])) {
+:host(#{$prefix}-ai-label:dir(rtl)[alignment^='right']:not([autoalign])) {
   .#{$prefix}--popover-caret {
     inset-inline-end: 100%;
     inset-inline-start: initial;
@@ -706,8 +677,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content[align='right']:not([autoalign])),
 :host(#{$prefix}-popover-content[align='right']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='right']:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment='right']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='right']:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment='right']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-block-start: 50%;
     inset-inline-start: 100%;
@@ -721,12 +691,10 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-popover-content[align='right-bottom']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='right-bottom']:not([autoalign])),
 :host(#{$prefix}-ai-label[alignment='right-bottom']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='right-bottom']:not([autoalign])),
 :host(#{$prefix}-tooltip-content[align='right-end']:not([autoalign])),
 :host(#{$prefix}-popover-content[align='right-end']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='right-end']:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment='right-end']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='right-end']:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment='right-end']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-inline-start: 100%;
 
@@ -744,12 +712,10 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-popover-content[align='right-top']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='right-top']:not([autoalign])),
 :host(#{$prefix}-ai-label[alignment='right-top']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='right-top']:not([autoalign])),
 :host(#{$prefix}-tooltip-content[align='right-start']:not([autoalign])),
 :host(#{$prefix}-popover-content[align='right-start']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='right-start']:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment='right-start']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='right-start']:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment='right-start']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-inline-start: 100%;
 
@@ -770,8 +736,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content:dir(rtl)[align^='right']:not([autoalign])),
 :host(#{$prefix}-popover-content:dir(rtl)[align^='right']:not([autoalign])),
 :host(#{$prefix}-toggletip:dir(rtl)[alignment^='right']:not([autoalign])),
-:host(#{$prefix}-ai-label:dir(rtl)[alignment^='right']:not([autoalign])),
-:host(#{$prefix}-slug:dir(rtl)[alignment^='right']:not([autoalign])) {
+:host(#{$prefix}-ai-label:dir(rtl)[alignment^='right']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-inline-end: 100%;
     inset-inline-start: initial;
@@ -810,8 +775,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content[align^='top']:not([autoalign])),
 :host(#{$prefix}-popover-content[align^='top']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment^='top']:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment^='top']:not([autoalign])),
-:host(#{$prefix}-slug[alignment^='top']:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment^='top']:not([autoalign])) {
   .#{$prefix}--popover-caret {
     block-size: $popover-caret-height;
     inline-size: $popover-caret-width;
@@ -831,8 +795,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content[align^='top'][border]:not([autoalign])),
 :host(#{$prefix}-popover-content[align^='top'][border]:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment^='top'][border]:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment^='top'][border]:not([autoalign])),
-:host(#{$prefix}-slug[alignment^='top'][border]:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment^='top'][border]:not([autoalign])) {
   .#{$prefix}--popover-caret {
     &::before {
       block-size: $popover-caret-height;
@@ -852,8 +815,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content:dir(rtl)[align^='top']:not([autoalign])),
 :host(#{$prefix}-popover-content:dir(rtl)[align^='top']:not([autoalign])),
 :host(#{$prefix}-toggletip:dir(rtl)[alignment^='top']:not([autoalign])),
-:host(#{$prefix}-ai-label:dir(rtl)[alignment^='top']:not([autoalign])),
-:host(#{$prefix}-slug:dir(rtl)[alignment^='top']:not([autoalign])) {
+:host(#{$prefix}-ai-label:dir(rtl)[alignment^='top']:not([autoalign])) {
   .#{$prefix}--popover-caret {
     transform: translate(50%, calc(-1 * $popover-offset));
   }
@@ -862,8 +824,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content[align='top']:not([autoalign])),
 :host(#{$prefix}-popover-content[align='top']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='top']:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment='top']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='top']:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment='top']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-block-start: 0;
     inset-inline-start: 50%;
@@ -875,8 +836,7 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-tooltip-content:dir(rtl)[align='top']:not([autoalign])),
 :host(#{$prefix}-popover-content:dir(rtl)[align='top']:not([autoalign])),
 :host(#{$prefix}-toggletip:dir(rtl)[alignment='top']:not([autoalign])),
-:host(#{$prefix}-ai-label:dir(rtl)[alignment='top']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='top']:not([autoalign])) {
+:host(#{$prefix}-ai-label:dir(rtl)[alignment='top']:not([autoalign])) {
   .#{$prefix}--popover-content {
     transform: translate(50%, calc(-100% - $popover-offset));
   }
@@ -886,12 +846,10 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-popover-content[align='top-left']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='top-left']:not([autoalign])),
 :host(#{$prefix}-ai-label[alignment='top-left']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='top-left']:not([autoalign])),
 :host(#{$prefix}-tooltip-content[align='top-start']:not([autoalign])),
 :host(#{$prefix}-popover-content[align='top-start']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='top-start']:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment='top-start']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='top-start']:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment='top-start']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-block-start: 0;
     inset-inline-start: calc(50% - $popover-offset);
@@ -907,12 +865,10 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-popover-content:dir(rtl)[align='top-left']:not([autoalign])),
 :host(#{$prefix}-toggletip:dir(rtl)[alignment='top-left']:not([autoalign])),
 :host(#{$prefix}-ai-label:dir(rtl)[alignment='top-left']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='top-left']:not([autoalign])),
 :host(#{$prefix}-tooltip-content:dir(rtl)[align='top-start']:not([autoalign])),
 :host(#{$prefix}-popover-content:dir(rtl)[align='top-start']:not([autoalign])),
 :host(#{$prefix}-toggletip:dir(rtl)[alignment='top-start']:not([autoalign])),
-:host(#{$prefix}-ai-label:dir(rtl)[alignment='top-start']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='top-start']:not([autoalign])) {
+:host(#{$prefix}-ai-label:dir(rtl)[alignment='top-start']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-inline-end: calc(50% - $popover-offset);
     inset-inline-start: initial;
@@ -923,12 +879,10 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-popover-content[align='top-right']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='top-right']:not([autoalign])),
 :host(#{$prefix}-ai-label[alignment='top-right']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='top-right']:not([autoalign])),
 :host(#{$prefix}-tooltip-content[align='top-end']:not([autoalign])),
 :host(#{$prefix}-popover-content[align='top-end']:not([autoalign])),
 :host(#{$prefix}-toggletip[alignment='top-end']:not([autoalign])),
-:host(#{$prefix}-ai-label[alignment='top-end']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='top-end']:not([autoalign])) {
+:host(#{$prefix}-ai-label[alignment='top-end']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-block-start: 0;
     inset-inline-end: calc(50% - $popover-offset);
@@ -941,12 +895,10 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 :host(#{$prefix}-popover-content:dir(rtl)[align='top-right']:not([autoalign])),
 :host(#{$prefix}-toggletip:dir(rtl)[alignment='top-right']:not([autoalign])),
 :host(#{$prefix}-ai-label:dir(rtl)[alignment='top-right']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='top-right']:not([autoalign])),
 :host(#{$prefix}-tooltip-content:dir(rtl)[align='top-end']:not([autoalign])),
 :host(#{$prefix}-popover-content:dir(rtl)[align='top-end']:not([autoalign])),
 :host(#{$prefix}-toggletip:dir(rtl)[alignment='top-end']:not([autoalign])),
-:host(#{$prefix}-ai-label:dir(rtl)[alignment='top-end']:not([autoalign])),
-:host(#{$prefix}-slug[alignment='top-end']:not([autoalign])) {
+:host(#{$prefix}-ai-label:dir(rtl)[alignment='top-end']:not([autoalign])) {
   .#{$prefix}--popover-content {
     inset-inline-start: calc(50% - $popover-offset);
   }
@@ -1021,7 +973,6 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
 }
 
 :host(#{$prefix}-ai-label[autoalign]),
-:host(#{$prefix}-slug[autoalign]),
 :host(#{$prefix}-tooltip[autoalign]),
 :host(#{$prefix}-toggletip[autoalign]),
 :host(#{$prefix}-popover[autoalign]) {

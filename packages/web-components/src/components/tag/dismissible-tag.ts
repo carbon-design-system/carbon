@@ -61,13 +61,8 @@ class CDSDismissibleTag extends HostListenerMixin(FocusMixin(CDSTag)) {
       .assignedNodes()
       .filter((elem) =>
         (elem as HTMLElement).matches !== undefined
-          ? // remove reference of slug in v12
-            (elem as HTMLElement).matches(
+          ? (elem as HTMLElement).matches(
               (this.constructor as typeof CDSDismissibleTag).aiLabelItem
-            ) ||
-            // remove reference of slug in v12
-            (elem as HTMLElement).matches(
-              (this.constructor as typeof CDSDismissibleTag).slugItem
             )
           : false
       );
@@ -221,7 +216,6 @@ class CDSDismissibleTag extends HostListenerMixin(FocusMixin(CDSTag)) {
         </span>
         <slot name="decorator" @slotchange="${handleAILabelSlotChange}"></slot>
         <slot name="ai-label" @slotchange="${handleAILabelSlotChange}"></slot>
-        <slot name="slug" @slotchange="${handleAILabelSlotChange}"></slot>
         ${disabled
           ? closeButton
           : html`<cds-tooltip
@@ -240,15 +234,6 @@ class CDSDismissibleTag extends HostListenerMixin(FocusMixin(CDSTag)) {
             </cds-tooltip>`}
       </div>
     `;
-  }
-
-  /**
-   * A selector that will return the slug item.
-   *
-   * remove in v12
-   */
-  static get slugItem() {
-    return `${prefix}-slug`;
   }
 
   /**

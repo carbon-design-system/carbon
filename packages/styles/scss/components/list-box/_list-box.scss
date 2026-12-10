@@ -931,8 +931,7 @@ $list-box-menu-width: convert.to-rem(300px);
   .#{$prefix}--list-box__wrapper--decorator
     .#{$prefix}--list-box__inner-wrapper--decorator
     > *,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--ai-label,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--slug {
+  .#{$prefix}--list-box__wrapper--ai-label .#{$prefix}--ai-label {
     position: absolute;
     inset-block-start: 50%;
     inset-inline-end: calc($spacing-08 + 9px);
@@ -945,15 +944,14 @@ $list-box-menu-width: convert.to-rem(300px);
     )
     .#{$prefix}--list-box__inner-wrapper--decorator
     > *::before,
-  .#{$prefix}--list-box__wrapper--slug:has(.#{$prefix}--list-box__invalid-icon)
+  .#{$prefix}--list-box__wrapper--ai-label:has(
+      .#{$prefix}--list-box__invalid-icon
+    )
     .#{$prefix}--ai-label::before,
-  .#{$prefix}--list-box__wrapper--slug:has(.#{$prefix}--list-box__invalid-icon)
-    .#{$prefix}--slug::before,
   .#{$prefix}--list-box__wrapper--decorator
     .#{$prefix}--list-box__inner-wrapper--decorator
     > *::after,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--ai-label::after,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--slug::after {
+  .#{$prefix}--list-box__wrapper--ai-label .#{$prefix}--ai-label::after {
     position: absolute;
     background-color: $border-subtle-01;
     block-size: convert.to-rem(16px);
@@ -964,8 +962,7 @@ $list-box-menu-width: convert.to-rem(300px);
   .#{$prefix}--list-box__wrapper--decorator
     .#{$prefix}--list-box__inner-wrapper--decorator
     > *::before,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--ai-label::before,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--slug::before {
+  .#{$prefix}--list-box__wrapper--ai-label .#{$prefix}--ai-label::before {
     display: none;
     inset-inline-start: convert.to-rem(-9px);
   }
@@ -973,18 +970,16 @@ $list-box-menu-width: convert.to-rem(300px);
   .#{$prefix}--list-box__wrapper--decorator
     .#{$prefix}--list-box__inner-wrapper--decorator
     > *::before,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--ai-label::before,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--slug::before,
+  .#{$prefix}--list-box__wrapper--ai-label .#{$prefix}--ai-label::before,
   .#{$prefix}--list-box__wrapper--decorator
     .#{$prefix}--list-box__inner-wrapper--decorator
     .#{$prefix}--ai-label--revert::before,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--ai-label--revert::before,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--slug--revert::before,
+  .#{$prefix}--list-box__wrapper--ai-label
+    .#{$prefix}--ai-label--revert::before,
   .#{$prefix}--list-box__wrapper--decorator
     .#{$prefix}--list-box__inner-wrapper--decorator
     > *::after,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--ai-label::after,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--slug::after {
+  .#{$prefix}--list-box__wrapper--ai-label .#{$prefix}--ai-label::after {
     display: block;
     inset-block-start: convert.to-rem(1px);
     inset-inline-end: convert.to-rem(-9px);
@@ -993,13 +988,13 @@ $list-box-menu-width: convert.to-rem(300px);
   .#{$prefix}--list-box__wrapper--decorator
     .#{$prefix}--list-box__inner-wrapper--decorator
     .#{$prefix}--ai-label--revert::before,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--ai-label--revert::before,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--slug--revert::before,
+  .#{$prefix}--list-box__wrapper--ai-label
+    .#{$prefix}--ai-label--revert::before,
   .#{$prefix}--list-box__wrapper--decorator
     .#{$prefix}--list-box__inner-wrapper--decorator
     .#{$prefix}--ai-label--revert::after,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--ai-label--revert::after,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--slug--revert::after {
+  .#{$prefix}--list-box__wrapper--ai-label
+    .#{$prefix}--ai-label--revert::after {
     inset-block-start: convert.to-rem(8px);
     inset-inline-end: convert.to-rem(-1px);
   }
@@ -1013,13 +1008,9 @@ $list-box-menu-width: convert.to-rem(300px);
             .#{$prefix}--ai-label--revert
         )
     ),
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box:has(.#{$prefix}--ai-label):not(
       :has(.#{$prefix}--ai-label--revert)
-    ),
-  .#{$prefix}--list-box__wrapper--slug
-    .#{$prefix}--list-box:has(.#{$prefix}--slug):not(
-      :has(.#{$prefix}--slug--revert)
     ) {
     @include ai-gradient;
 
@@ -1049,7 +1040,7 @@ $list-box-menu-width: convert.to-rem(300px);
   .#{$prefix}--list-box__wrapper--decorator
     .#{$prefix}--list-box
     input[role='combobox'],
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box
     input[role='combobox'] {
     border-block-end-color: transparent;
@@ -1057,14 +1048,14 @@ $list-box-menu-width: convert.to-rem(300px);
 
   .#{$prefix}--list-box__wrapper--decorator .#{$prefix}--list-box__field,
   .#{$prefix}--list-box__wrapper--decorator .#{$prefix}--text-input--empty,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--list-box__field,
-  .#{$prefix}--list-box__wrapper--slug .#{$prefix}--text-input--empty {
+  .#{$prefix}--list-box__wrapper--ai-label .#{$prefix}--list-box__field,
+  .#{$prefix}--list-box__wrapper--ai-label .#{$prefix}--text-input--empty {
     padding-inline-end: $spacing-10;
   }
 
   .#{$prefix}--list-box__wrapper--decorator
     .#{$prefix}--text-input:not(.#{$prefix}--text-input--empty),
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--text-input:not(.#{$prefix}--text-input--empty) {
     padding-inline-end: convert.to-rem(105px);
   }
@@ -1081,16 +1072,16 @@ $list-box-menu-width: convert.to-rem(300px);
   .#{$prefix}--list-box__wrapper--decorator
     .#{$prefix}--list-box--warning
     .#{$prefix}--list-box__field,
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box--invalid[data-invalid]
     .#{$prefix}--text-input--empty,
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box--invalid[data-invalid]
     .#{$prefix}--list-box__field,
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box--warning
     .#{$prefix}--text-input--empty,
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box--warning
     .#{$prefix}--list-box__field {
     padding-inline-end: $spacing-12;
@@ -1102,10 +1093,10 @@ $list-box-menu-width: convert.to-rem(300px);
   .#{$prefix}--list-box__wrapper--decorator
     .#{$prefix}--list-box--warning
     .#{$prefix}--text-input:not(.#{$prefix}--text-input--empty),
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box--invalid[data-invalid]
     .#{$prefix}--text-input:not(.#{$prefix}--text-input--empty),
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box--warning
     .#{$prefix}--text-input:not(.#{$prefix}--text-input--empty) {
     padding-inline-end: convert.to-rem(137px);
@@ -1121,14 +1112,14 @@ $list-box-menu-width: convert.to-rem(300px);
   .#{$prefix}--list-box__wrapper--decorator
     .#{$prefix}--list-box--warning
     .#{$prefix}--list-box__invalid-icon.#{$prefix}--list-box__invalid-icon--warning,
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box--invalid[data-invalid]
     .#{$prefix}--text-input--empty
     + .#{$prefix}--list-box__invalid-icon,
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box--invalid[data-invalid]
     .#{$prefix}--list-box__invalid-icon,
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box--warning
     .#{$prefix}--list-box__invalid-icon.#{$prefix}--list-box__invalid-icon--warning {
     inset-inline-end: convert.to-rem(81px);
@@ -1140,24 +1131,12 @@ $list-box-menu-width: convert.to-rem(300px);
   .#{$prefix}--list-box__wrapper--decorator
     .#{$prefix}--list-box--warning
     > *::before,
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box--invalid[data-invalid]
     .#{$prefix}--ai-label::before,
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box--warning
-    .#{$prefix}--ai-label::before,
-  .#{$prefix}--list-box__wrapper--slug
-    .#{$prefix}--list-box--invalid[data-invalid]
-    .#{$prefix}--ai-label::before,
-  .#{$prefix}--list-box__wrapper--slug
-    .#{$prefix}--list-box--warning
-    .#{$prefix}--ai-label::before,
-  .#{$prefix}--list-box__wrapper--slug
-    .#{$prefix}--list-box--invalid[data-invalid]
-    .#{$prefix}--slug::before,
-  .#{$prefix}--list-box__wrapper--slug
-    .#{$prefix}--list-box--warning
-    .#{$prefix}--slug::before {
+    .#{$prefix}--ai-label::before {
     display: block;
   }
 
@@ -1170,20 +1149,13 @@ $list-box-menu-width: convert.to-rem(300px);
     .#{$prefix}--list-box__field:has(.#{$prefix}--list-box__selection)
     ~ .#{$prefix}--list-box__inner-wrapper--decorator
     .#{$prefix}--ai-label,
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box__field:has(.#{$prefix}--list-box__selection)
     ~ .#{$prefix}--ai-label,
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box--warning
     .#{$prefix}--list-box__field:has(.#{$prefix}--list-box__selection)
-    ~ .#{$prefix}--ai-label,
-  .#{$prefix}--list-box__wrapper--slug
-    .#{$prefix}--list-box__field:has(.#{$prefix}--list-box__selection)
-    ~ .#{$prefix}--slug,
-  .#{$prefix}--list-box__wrapper--slug
-    .#{$prefix}--list-box--warning
-    .#{$prefix}--list-box__field:has(.#{$prefix}--list-box__selection)
-    ~ .#{$prefix}--slug {
+    ~ .#{$prefix}--ai-label {
     inset-inline-end: calc($spacing-10 + 18px);
   }
 
@@ -1202,11 +1174,11 @@ $list-box-menu-width: convert.to-rem(300px);
     .#{$prefix}--list-box--warning
     .#{$prefix}--list-box__field:has(.#{$prefix}--list-box__selection)
     .#{$prefix}--list-box__invalid-icon,
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box--invalid
     .#{$prefix}--list-box__field:has(.#{$prefix}--list-box__selection)
     .#{$prefix}--list-box__invalid-icon,
-  .#{$prefix}--list-box__wrapper--slug
+  .#{$prefix}--list-box__wrapper--ai-label
     .#{$prefix}--list-box--warning
     .#{$prefix}--list-box__field:has(.#{$prefix}--list-box__selection)
     .#{$prefix}--list-box__invalid-icon {
@@ -1252,14 +1224,14 @@ $list-box-menu-width: convert.to-rem(300px);
 
   .#{$prefix}--list-box__wrapper--decorator:has(.#{$prefix}--multi-select)
     .#{$prefix}--list-box__menu-icon,
-  .#{$prefix}--list-box__wrapper--slug:has(.#{$prefix}--multi-select)
+  .#{$prefix}--list-box__wrapper--ai-label:has(.#{$prefix}--multi-select)
     .#{$prefix}--list-box__menu-icon {
     inset-inline-end: $spacing-04;
   }
 
   .#{$prefix}--list-box__wrapper--decorator:has(.#{$prefix}--dropdown)
     .#{$prefix}--list-box__menu-icon,
-  .#{$prefix}--list-box__wrapper--slug:has(.#{$prefix}--dropdown)
+  .#{$prefix}--list-box__wrapper--ai-label:has(.#{$prefix}--dropdown)
     .#{$prefix}--list-box__menu-icon {
     inset-inline-end: $spacing-04;
   }

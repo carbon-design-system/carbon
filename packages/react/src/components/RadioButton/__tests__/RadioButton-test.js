@@ -217,26 +217,6 @@ describe('RadioButton', () => {
     );
   });
 
-  it('should respect the deprecated slug prop', () => {
-    const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    const { container } = render(
-      <RadioButton
-        name="test-name"
-        value="test-value"
-        labelText="test-label"
-        slug={<AILabel />}
-      />
-    );
-
-    expect(container.firstChild).toHaveClass(
-      `${prefix}--radio-button-wrapper--slug`
-    );
-    expect(container.querySelector('label')).not.toContainElement(
-      screen.getByRole('button')
-    );
-    spy.mockRestore();
-  });
-
   it('should set the "required" attribute on the <input> by default', () => {
     render(
       <RadioButton

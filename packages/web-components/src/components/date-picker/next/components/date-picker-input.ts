@@ -50,10 +50,6 @@ class CDSDatePickerInput extends FocusMixin(LitElement) {
         (elem as HTMLElement).matches !== undefined
           ? (elem as HTMLElement).matches(
               (this.constructor as typeof CDSDatePickerInput).aiLabelItem
-            ) ||
-            // remove reference to slug in v12
-            (elem as HTMLElement).matches(
-              (this.constructor as typeof CDSDatePickerInput).slugItem
             )
           : false
       );
@@ -404,9 +400,6 @@ class CDSDatePickerInput extends FocusMixin(LitElement) {
           <slot
             name="ai-label"
             @slotchange="${this._handleAILabelSlotChange}"></slot>
-          <slot
-            name="slug"
-            @slotchange="${this._handleAILabelSlotChange}"></slot>
         </span>
       </div>
       <div
@@ -431,16 +424,9 @@ class CDSDatePickerInput extends FocusMixin(LitElement) {
 
     if (label) {
       label?.classList.toggle(
-        `${prefix}--slug--revert`,
+        `${prefix}--ai-label--revert`,
         this.querySelector(`${prefix}-ai-label`)?.hasAttribute('revert-active')
       );
-    } else {
-      this.shadowRoot
-        ?.querySelector("slot[name='slug']")
-        ?.classList.toggle(
-          `${prefix}--slug--revert`,
-          this.querySelector(`${prefix}-slug`)?.hasAttribute('revert-active')
-        );
     }
   }
 
@@ -459,15 +445,6 @@ class CDSDatePickerInput extends FocusMixin(LitElement) {
    */
   static get selectorParent() {
     return `${prefix}-preview-date-picker`;
-  }
-
-  /**
-   * A selector that will return the slug item.
-   *
-   * remove in v12
-   */
-  static get slugItem() {
-    return `${prefix}-slug`;
   }
 
   /**

@@ -23,7 +23,7 @@ import {
   getSubTitle,
   getActionToolbarItems,
   getActionItems,
-  getSlug,
+  getAILabel,
 } from './_story-assets';
 
 const toggleButton = (event: Event) => {
@@ -108,9 +108,9 @@ const actionItems = {
   None: 0,
 };
 
-const slugs = {
-  'No Slug': 0,
-  'With Slug': 1,
+const aiLabels = {
+  'No AI label': 0,
+  'With AI label': 1,
 };
 
 const customHeaderComponents = {
@@ -145,7 +145,7 @@ const defaultTemplate = {
     hideCloseButton: false,
     size: SIDE_PANEL_SIZE.MEDIUM,
     slideIn: false,
-    slug: 0,
+    aiLabel: 0,
     subtitle: 1,
     title:
       'This title is testing a very long title to see how this behaves with a longer title. It needs to be long enough to trigger overflow when collapsed.',
@@ -235,10 +235,10 @@ const defaultTemplate = {
       control: 'boolean',
       description: 'slide-in',
     },
-    slug: {
+    aiLabel: {
       control: 'select',
-      description: 'slug (AI slug)',
-      options: slugs,
+      description: 'AI label',
+      options: aiLabels,
     },
     subtitle: {
       control: 'select',
@@ -290,8 +290,8 @@ const defaultTemplate = {
         <!-- slotted action items cds-buttons -->
         ${getActionItems(args.actionItems)}
 
-        <!-- slotted slug -->
-        ${getSlug(args.slug)}
+        <!-- slotted AI label -->
+        ${getAILabel(args.aiLabel)}
       </cds-side-panel>
     `;
   },
@@ -424,8 +424,8 @@ export const CustomHeader = {
         <!-- slotted action items cds-buttons -->
         ${getActionItems(args.actionItems)}
 
-        <!-- slotted slug -->
-        ${getSlug(args.slug)}
+        <!-- slotted AI label -->
+        ${getAILabel(args.aiLabel)}
       </cds-side-panel>
     `;
   },

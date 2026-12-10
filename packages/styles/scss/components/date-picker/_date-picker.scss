@@ -241,8 +241,7 @@
   .#{$prefix}--date-picker-input__wrapper--decorator
     .#{$prefix}--date-picker-input-inner-wrapper--decorator
     > *,
-  .#{$prefix}--date-picker-input__wrapper--slug .#{$prefix}--ai-label,
-  .#{$prefix}--date-picker-input__wrapper--slug .#{$prefix}--slug {
+  .#{$prefix}--date-picker-input__wrapper--ai-label .#{$prefix}--ai-label {
     position: absolute;
     inset-block-start: 50%;
     inset-inline-end: $spacing-08;
@@ -267,13 +266,9 @@
             .#{$prefix}--ai-label--revert
         )
     ),
-  .#{$prefix}--date-picker-input__wrapper--slug
+  .#{$prefix}--date-picker-input__wrapper--ai-label
     .#{$prefix}--date-picker__input:has(~ .#{$prefix}--ai-label):not(
       :has(~ .#{$prefix}--ai-label--revert)
-    ),
-  .#{$prefix}--date-picker-input__wrapper--slug
-    .#{$prefix}--date-picker__input:has(~ .#{$prefix}--slug):not(
-      :has(~ .#{$prefix}--slug--revert)
     ) {
     @include ai-gradient;
 

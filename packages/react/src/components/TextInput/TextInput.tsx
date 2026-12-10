@@ -162,12 +162,6 @@ export interface TextInputProps
   size?: 'xs' | 'sm' | 'md' | 'lg';
 
   /**
-   * @deprecated please use `decorator` instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `TextInput` component
-   */
-  slug?: ReactNode;
-
-  /**
    * Specify the type of the `<input>`
    */
   type?: string;
@@ -212,7 +206,6 @@ const TextInput = forwardRef<unknown, TextInputProps>(
       warnText,
       enableCounter = false,
       maxCount,
-      slug,
       translateWithId: t = defaultTranslateWithId,
       ...rest
     },
@@ -324,7 +317,6 @@ const TextInput = forwardRef<unknown, TextInputProps>(
       `${prefix}--text-input__field-wrapper`,
       {
         [`${prefix}--text-input__field-wrapper--warning`]: normalizedProps.warn,
-        [`${prefix}--text-input__field-wrapper--slug`]: slug,
         [`${prefix}--text-input__field-wrapper--decorator`]: decorator,
       }
     );
@@ -423,7 +415,7 @@ const TextInput = forwardRef<unknown, TextInputProps>(
     const Icon = normalizedProps.icon as any;
 
     // AILabel is always size `mini`
-    const candidate = slug ?? decorator;
+    const candidate = decorator;
     const candidateIsAILabel = isComponentElement(candidate, AILabel);
     const normalizedDecorator = candidateIsAILabel
       ? cloneElement(candidate, { size: 'mini' })
@@ -444,9 +436,7 @@ const TextInput = forwardRef<unknown, TextInputProps>(
             data-invalid={normalizedProps.invalid || null}>
             {input}
             {Icon && <Icon className={iconClasses} />}
-            {slug ? (
-              normalizedDecorator
-            ) : decorator ? (
+            {decorator ? (
               <div
                 className={`${prefix}--text-input__field-inner-wrapper--decorator`}>
                 {normalizedDecorator}
@@ -581,15 +571,6 @@ TextInput.propTypes = {
    * Specify the size of the Text Input. Currently supports the following:
    */
   size: PropTypes.oneOf(['xs', 'sm', 'md', 'lg']),
-
-  /**
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `TextInput` component
-   */
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop for `TextInput` has ' +
-      'been deprecated in favor of the new `decorator` prop. It will be removed in the next major release.'
-  ),
 
   /**
    * Translates component strings using your i18n tool.

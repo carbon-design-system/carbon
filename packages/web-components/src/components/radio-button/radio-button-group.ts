@@ -96,10 +96,6 @@ class CDSRadioButtonGroup extends FormAssociatedMixin(
         (elem as HTMLElement).matches !== undefined
           ? (elem as HTMLElement).matches(
               (this.constructor as typeof CDSRadioButtonGroup).aiLabelItem
-            ) ||
-            // remove reference to slug in v12
-            (elem as HTMLElement).matches(
-              (this.constructor as typeof CDSRadioButtonGroup).slugItem
             )
           : false
       );
@@ -292,7 +288,7 @@ class CDSRadioButtonGroup extends FormAssociatedMixin(
       [`${prefix}--radio-button-group--invalid`]:
         !readOnly && !disabled && invalid,
       [`${prefix}--radio-button-group--warning`]: showWarning,
-      [`${prefix}--radio-button-group--slug`]: hasAILabel, // TODO: Remove in v12
+      [`${prefix}--radio-button-group--ai-label`]: hasAILabel,
       [`${prefix}--radio-button-group--decorator`]: hasAILabel,
     });
 
@@ -304,7 +300,6 @@ class CDSRadioButtonGroup extends FormAssociatedMixin(
           ? html` <legend class="${prefix}--label">
               ${legendText}
               <slot name="ai-label" @slotchange="${handleSlotChange}"></slot>
-              <slot name="slug" @slotchange="${handleSlotChange}"></slot>
             </legend>`
           : ``}
         <slot></slot>
@@ -335,15 +330,6 @@ class CDSRadioButtonGroup extends FormAssociatedMixin(
    */
   static get selectorRadioButton() {
     return `${prefix}-radio-button`;
-  }
-
-  /**
-   * A selector that will return the slug item.
-   *
-   * remove in v12
-   */
-  static get slugItem() {
-    return `${prefix}-slug`;
   }
 
   /**

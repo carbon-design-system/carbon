@@ -12,7 +12,7 @@ import Settings16 from '@carbon/icons/es/settings/16';
 import { iconLoader } from '../../../globals/internal/icon-loader';
 import '../../breadcrumb/index';
 import '../../notification/index';
-import '../../slug/index';
+import '../../ai-label/index';
 
 const storyPrefix = 'side-panel-stories__';
 
@@ -189,10 +189,10 @@ export const getActionItems = (index) => {
   }
 };
 
-export const getSlug = (index) => {
+export const getAILabel = (index) => {
   switch (index) {
     case 1:
-      return html`<cds-slug size="xs" alignment="bottom-right">
+      return html`<cds-ai-label size="xs" alignment="bottom-right">
         <div slot="body-text">
           <p class="secondary">AI Explained</p>
           <h1>84%</h1>
@@ -207,7 +207,7 @@ export const getSlug = (index) => {
           <p class="secondary">Model type</p>
           <p class="bold">Foundation model</p>
         </div>
-      </cds-slug>`;
+      </cds-ai-label>`;
     default:
       return null;
   }

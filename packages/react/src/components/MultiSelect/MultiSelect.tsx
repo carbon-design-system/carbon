@@ -263,12 +263,6 @@ export interface MultiSelectProps<ItemType>
   size?: ListBoxSize;
 
   /**
-   * @deprecated please use decorator instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `MultiSelect` component
-   */
-  slug?: ReactNode;
-
-  /**
    * Provide text to be used in a `<label>` element that is tied to the
    * multiselect via ARIA attributes.
    */
@@ -334,7 +328,6 @@ export const MultiSelect = React.forwardRef(
       selectedItems: selected,
       readOnly,
       locale = 'en',
-      slug,
     }: MultiSelectProps<ItemType>,
     ref: ForwardedRef<HTMLButtonElement>
   ) => {
@@ -583,7 +576,6 @@ export const MultiSelect = React.forwardRef(
           inline && normalizedProps.invalid,
         [`${prefix}--list-box__wrapper--fluid--invalid`]:
           isFluid && normalizedProps.invalid,
-        [`${prefix}--list-box__wrapper--slug`]: slug,
         [`${prefix}--list-box__wrapper--decorator`]: decorator,
       }
     );
@@ -713,7 +705,7 @@ export const MultiSelect = React.forwardRef(
       : {};
 
     // AILabel always size `mini`
-    const candidate = slug ?? decorator;
+    const candidate = decorator;
     const candidateIsAILabel = isComponentElement(candidate, AILabel);
     const normalizedDecorator = candidateIsAILabel
       ? cloneElement(candidate, { size: 'mini' })
@@ -849,9 +841,7 @@ export const MultiSelect = React.forwardRef(
                 translateWithId={translateWithId}
               />
             </button>
-            {slug ? (
-              normalizedDecorator
-            ) : decorator ? (
+            {decorator ? (
               <div className={`${prefix}--list-box__inner-wrapper--decorator`}>
                 {normalizedDecorator}
               </div>
@@ -1127,11 +1117,6 @@ MultiSelect.propTypes = {
    * Specify the size of the ListBox. Currently supports either `xs`, `sm`, `md` or `lg` as an option.
    */
   size: ListBoxSizePropType,
-
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop has been deprecated and will be removed in the next major version. Use the decorator prop instead.'
-  ),
 
   /**
    * Provide a method that sorts all options in the control. Overriding this

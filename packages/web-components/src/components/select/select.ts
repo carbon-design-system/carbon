@@ -80,12 +80,6 @@ class CDSSelect extends FormAssociatedMixin(LitElement) {
   private _slotAILabelNode!: HTMLSlotElement;
 
   /**
-   * The `<slot>` element for the slug in the shadow DOM.
-   */
-  @query("slot[name='slug']")
-  private _slotSlugNode!: HTMLSlotElement;
-
-  /**
    * Specify whether the textarea is fluid or not
    */
   @property({ type: Boolean })
@@ -186,16 +180,12 @@ class CDSSelect extends FormAssociatedMixin(LitElement) {
         (elem as HTMLElement).matches !== undefined
           ? (elem as HTMLElement).matches(
               (this.constructor as typeof CDSSelect).aiLabelItem
-            ) ||
-            // remove reference to slug in v12
-            (elem as HTMLElement).matches(
-              (this.constructor as typeof CDSSelect).slugItem
             )
           : false
       );
 
     this._hasAILabel = Boolean(hasContent);
-    this.setAttribute('slug', `${this._hasAILabel}`);
+    this.toggleAttribute('ai-label', this._hasAILabel);
     (hasContent[0] as HTMLElement).setAttribute('size', 'mini');
     this.requestUpdate();
   }
@@ -411,13 +401,8 @@ class CDSSelect extends FormAssociatedMixin(LitElement) {
       }
 
       label?.classList.toggle(
-        `${prefix}--slug--revert`,
+        `${prefix}--ai-label--revert`,
         this.querySelector(`${prefix}-ai-label`)?.hasAttribute('revert-active')
-      );
-    } else {
-      this._slotSlugNode?.classList.toggle(
-        `${prefix}--slug--revert`,
-        this.querySelector(`${prefix}-slug`)?.hasAttribute('revert-active')
       );
     }
   }
@@ -528,7 +513,6 @@ class CDSSelect extends FormAssociatedMixin(LitElement) {
           ? 'block'
           : 'none'}"
         @slotchange=${handleAILabelSlotChange}></slot>
-      <slot name="slug" @slotchange=${handleAILabelSlotChange}></slot>
       ${!normalizedProps.invalid
         ? undefined
         : iconLoader(WarningFilled16, {
@@ -583,15 +567,6 @@ class CDSSelect extends FormAssociatedMixin(LitElement) {
    */
   static get selectorLeafItem() {
     return `${prefix}-select-item`;
-  }
-
-  /**
-   * A selector that will return the slug item.
-   *
-   * remove in v12
-   */
-  static get slugItem() {
-    return `${prefix}-slug`;
   }
 
   /**

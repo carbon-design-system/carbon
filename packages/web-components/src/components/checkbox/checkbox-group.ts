@@ -102,10 +102,6 @@ class CDSCheckboxGroup extends LitElement {
         (elem as HTMLElement).matches !== undefined
           ? (elem as HTMLElement).matches(
               (this.constructor as typeof CDSCheckboxGroup).aiLabelItem
-            ) ||
-            // remove slug reference in v12
-            (elem as HTMLElement).matches(
-              (this.constructor as typeof CDSCheckboxGroup).slugItem
             )
           : false
       );
@@ -192,7 +188,7 @@ class CDSCheckboxGroup extends LitElement {
       [`${prefix}--checkbox-group--readonly`]: readonly && !disabled,
       [`${prefix}--checkbox-group--invalid`]: normalizedProps.invalid,
       [`${prefix}--checkbox-group--warning`]: normalizedProps.warn,
-      [`${prefix}--checkbox-group--slug`]: hasAILabel,
+      [`${prefix}--checkbox-group--ai-label`]: hasAILabel,
       [`${prefix}--checkbox-group--${orientation}`]:
         orientation === 'horizontal',
     });
@@ -214,7 +210,6 @@ class CDSCheckboxGroup extends LitElement {
           ${legendText}
           <slot name="ai-label" @slotchange="${handleSlotChange}"></slot>
           <slot name="decorator" @slotchange="${handleSlotChange}"></slot>
-          <slot name="slug" @slotchange="${handleSlotChange}"></slot>
         </legend>
         <slot></slot>
         <div class="${prefix}--checkbox-group__validation-msg">
@@ -245,15 +240,6 @@ class CDSCheckboxGroup extends LitElement {
    */
   static get selectorCheckbox() {
     return `${prefix}-checkbox`;
-  }
-
-  /**
-   * A selector that will return the slug item.
-   *
-   * remove in v12
-   */
-  static get slugItem() {
-    return `${prefix}-slug`;
   }
 
   /**

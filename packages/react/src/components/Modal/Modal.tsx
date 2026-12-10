@@ -43,7 +43,6 @@ import { Text } from '../Text';
 import { InlineLoadingStatus } from '../InlineLoading/InlineLoading';
 import { useFeatureFlag } from '../FeatureFlags';
 import { composeEventHandlers } from '../../tools/events';
-import { deprecate } from '../../prop-types/deprecate';
 import { Dialog } from '../Dialog';
 import { AILabel } from '../AILabel';
 import { isComponentElement } from '../../internal';
@@ -250,12 +249,6 @@ export interface ModalProps extends HTMLAttributes<HTMLDivElement> {
    * Specify the size variant.
    */
   size?: ModalSize;
-
-  /**
-   * @deprecated please use decorator instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `Modal` component
-   */
-  slug?: ReactNode;
 }
 const Modal = React.forwardRef<HTMLDivElement, ModalProps>(function Modal(
   { open, ...props },
@@ -319,7 +312,6 @@ const ModalDialog = React.forwardRef(function ModalDialog(
     loadingDescription,
     loadingIconDescription,
     onLoadingSuccess = noopFn,
-    slug,
     ...rest
   }: ModalProps,
   ref: React.Ref<HTMLDivElement>
@@ -509,7 +501,6 @@ const ModalDialog = React.forwardRef(function ModalDialog(
       [`${prefix}--modal--enable-presence`]:
         presenceContext?.autoEnablePresence,
       [`${prefix}--modal--danger`]: danger,
-      [`${prefix}--modal--slug`]: slug,
       [`${prefix}--modal--decorator`]: decorator,
     },
     className
@@ -704,7 +695,7 @@ const ModalDialog = React.forwardRef(function ModalDialog(
   }, [open, selectorPrimaryFocus, danger, prefix, enableDialogElement]);
 
   // AILabel always size `sm`
-  const candidate = slug ?? decorator;
+  const candidate = decorator;
   const candidateIsAILabel = isComponentElement(candidate, AILabel);
   const normalizedDecorator = candidateIsAILabel
     ? cloneElement(candidate, { size: 'sm' })
@@ -876,9 +867,7 @@ const ModalDialog = React.forwardRef(function ModalDialog(
             className={`${prefix}--modal-header__heading`}>
             {modalHeading}
           </Text>
-          {slug ? (
-            normalizedDecorator
-          ) : decorator ? (
+          {decorator ? (
             <div className={`${prefix}--modal--inner__decorator`}>
               {normalizedDecorator}
             </div>
@@ -1198,11 +1187,6 @@ Modal.propTypes = {
    * Specify the size variant.
    */
   size: PropTypes.oneOf(ModalSizes),
-
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop has been deprecated and will be removed in the next major version. Use the decorator prop instead.'
-  ),
 };
 
 export default Modal;

@@ -77,8 +77,6 @@
 >
   <slot>
   </slot>
-  <slot name="slug">
-  </slot>
 </span>
 
 ```
@@ -101,8 +99,6 @@
       <slot>
       </slot>
     </span>
-    <slot name="slug">
-    </slot>
   </span>
 </button>
 
@@ -125,8 +121,6 @@
 ```
 <div class="cds--table-column-checkbox">
   <div>
-    <slot name="slug">
-    </slot>
     <cds-checkbox
       checked=""
       data-table=""
