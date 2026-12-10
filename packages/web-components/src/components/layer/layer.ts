@@ -49,16 +49,15 @@ class CDSLayer extends LitElement {
     return Math.max(MIN_LEVEL, Math.min(currLevel + 1, MAX_LEVEL));
   }
 
-  layerClass = this.constructor as typeof CDSLayer;
-
   connectedCallback() {
     super.connectedCallback();
+    const layerClass = this.constructor as typeof CDSLayer;
     if (this.isLevelProvided === undefined) {
       this.isLevelProvided = this.hasAttribute('level') || this.level !== 0;
     }
     if (!this.isLevelProvided) {
       const parentLevel = this.parentElement?.closest<CDSLayer>(
-        this.layerClass.selectorLayer
+        layerClass.selectorLayer
       )?.level;
       this.level =
         parentLevel !== undefined ? this.getNextLevel(parentLevel) : 0;
@@ -66,8 +65,9 @@ class CDSLayer extends LitElement {
   }
 
   updated() {
+    const layerClass = this.constructor as typeof CDSLayer;
     const nestedLayers = this.querySelectorAll<CDSLayer>(
-      this.layerClass.selectorLayer
+      layerClass.selectorLayer
     );
 
     nestedLayers.forEach((item) => {
@@ -75,7 +75,7 @@ class CDSLayer extends LitElement {
         return;
       }
 
-      if (item.parentElement?.closest(this.layerClass.selectorLayer) !== this) {
+      if (item.parentElement?.closest(layerClass.selectorLayer) !== this) {
         return;
       }
 
@@ -84,7 +84,7 @@ class CDSLayer extends LitElement {
     });
 
     this.dispatchEvent(
-      new CustomEvent(this.layerClass.eventUseLayer, {
+      new CustomEvent(layerClass.eventUseLayer, {
         bubbles: true,
         cancelable: true,
         composed: true,
