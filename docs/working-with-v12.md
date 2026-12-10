@@ -319,7 +319,7 @@ package/version landing page.
 ## Publishing
 
 `.github/workflows/deploy-v12-storybooks.yml` publishes the v12 Storybooks on
-every `v12-alpha` release and can also be run manually. It follows the existing
+every `v12-beta` release and can also be run manually. It follows the existing
 Web Components Storybook publish flow:
 
 1. install dependencies;

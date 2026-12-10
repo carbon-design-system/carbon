@@ -199,7 +199,6 @@ describe('TextInput', () => {
         />
       );
 
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const invalidIcon = container.querySelector(
         `svg.${prefix}--text-input__invalid-icon`
       );
@@ -343,7 +342,6 @@ describe('TextInput', () => {
         />
       );
 
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const warnIcon = container.querySelector(
         `svg.${prefix}--text-input__invalid-icon--warning`
       );
@@ -809,5 +807,86 @@ describe('TextInput', () => {
         'Resta 1 caractere de 10.'
       );
     });
+  });
+
+  describe.each([
+    ['disabled', { disabled: true }],
+    ['readOnly', { readOnly: true }],
+    ['disabled and readOnly', { disabled: true, readOnly: true }],
+  ])('validation when %s', (_state, stateProps) => {
+    it.each(['invalid', 'warn'])(
+      'should suppress %s feedback',
+      (validation) => {
+        const { container } = render(
+          <TextInput
+            id="input-1"
+            labelText="TextInput"
+            invalidText="Some error"
+            warnText="Some warning"
+            helperText="Helper text"
+            {...{ [validation]: true }}
+            {...stateProps}
+          />
+        );
+        const input = screen.getByRole('textbox');
+        const helperText = screen.getByText('Helper text');
+
+        expect(input).not.toHaveClass(`${prefix}--text-input--invalid`);
+        expect(input).not.toHaveClass(`${prefix}--text-input--warning`);
+        expect(input).not.toHaveAttribute('data-invalid');
+        expect(input).not.toHaveAttribute('aria-invalid');
+        expect(input).not.toHaveAttribute('aria-errormessage');
+        expect(input).toHaveAttribute('aria-describedby', helperText.id);
+        expect(
+          screen.queryAllByText(/^(Some error|Some warning)$/)
+        ).toHaveLength(0);
+        expect(
+          container.querySelector(`.${prefix}--text-input__invalid-icon`)
+        ).not.toBeInTheDocument();
+        if (stateProps.disabled) {
+          expect(input).toBeDisabled();
+          input.focus();
+          expect(input).not.toHaveFocus();
+        }
+      }
+    );
+  });
+
+  describe.each(['disabled', 'readOnly'])('%s transitions', (state) => {
+    it.each(['invalid', 'warn'])(
+      'should restore %s feedback when editable again',
+      (validation) => {
+        const props = {
+          id: 'input-1',
+          labelText: 'TextInput',
+          invalidText: 'Some error',
+          warnText: 'Some warning',
+          helperText: 'Helper text',
+          [validation]: true,
+        };
+        const message =
+          validation === 'invalid' ? 'Some error' : 'Some warning';
+        const { rerender } = render(<TextInput {...props} />);
+        const input = screen.getByRole('textbox');
+        expect(screen.getByText(message)).toBeInTheDocument();
+
+        rerender(<TextInput {...props} {...{ [state]: true }} />);
+        expect(screen.queryByText(message)).not.toBeInTheDocument();
+        expect(input).toHaveAttribute(
+          'aria-describedby',
+          screen.getByText('Helper text').id
+        );
+
+        rerender(<TextInput {...props} {...{ [state]: false }} />);
+        const feedback = screen.getByText(message);
+        expect(input).toHaveAttribute(
+          validation === 'invalid' ? 'aria-errormessage' : 'aria-describedby',
+          feedback.id
+        );
+        expect(input).toHaveClass(
+          `${prefix}--text-input--${validation === 'invalid' ? 'invalid' : 'warning'}`
+        );
+      }
+    );
   });
 });
