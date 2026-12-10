@@ -49,7 +49,10 @@ function runAudit(
     'example/helper.ts',
     'export const template = html`<cds-child></cds-child>`;'
   );
-  write('child/index.ts', '@customElement(`${prefix}-child`)\nclass Child {}');
+  write(
+    'child/index.ts',
+    `@customElement(\`\${prefix}-child\`)\nclass Child {}`
+  );
   const result = spawnSync(process.execPath, [script], { encoding: 'utf8' });
   assert.ifError(result.error);
   return result;
