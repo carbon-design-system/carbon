@@ -9,7 +9,6 @@
 @use '../button';
 @use '../../border-radius' as *;
 @use '../../config' as *;
-@use '../../feature-flags' as *;
 @use '../../motion' as *;
 @use '../../spacing' as *;
 @use '../../type' as *;
@@ -51,12 +50,9 @@
     @include type-style('body-compact-01');
     @include layout.use('size', $default: 'lg', $min: 'sm', $max: 'lg');
     @include layout.use('density', $default: 'normal');
+    @include button.radius($border-radius-00);
 
     line-height: 0;
-
-    @if enabled('enable-v12-release') {
-      @include button.radius($border-radius-00);
-    }
   }
 
   .#{$prefix}--pagination-nav__list {

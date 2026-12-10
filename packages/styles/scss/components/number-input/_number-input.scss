@@ -9,7 +9,6 @@
 @use '../../border-radius' as *;
 @use '../../colors' as *;
 @use '../../config' as *;
-@use '../../feature-flags' as *;
 @use '../../motion' as *;
 @use '../../spacing' as *;
 @use '../../theme' as *;
@@ -44,14 +43,7 @@
   .#{$prefix}--number
     .#{$prefix}--number__input-wrapper--warning
     input[type='text'] {
-    // steppers + divider->icon gap + 16px icon + 16px padding
-    padding-inline-end: calc(
-      2 * layout.size('height') + #{$number-input-icon-gap} + 2 * $spacing-05
-    );
-
-    @if enabled('enable-v12-release') {
-      padding-inline-end: $number-input-padding-end-with-icon-or-decorator;
-    }
+    padding-inline-end: $number-input-padding-end-with-icon-or-decorator;
   }
 
   .#{$prefix}--number input[type='number'],
@@ -61,42 +53,32 @@
 
     display: inline-flex;
     box-sizing: border-box;
-    border: 0;
-    border-radius: 0;
+    border: 1px solid transparent;
+    border-radius: $border-radius-04;
 
     // Firefox: Hide spinner (up and down buttons)
     -moz-appearance: textfield;
     appearance: textfield;
-    background-color: $field;
+    // (gray-20 → gray-50)
+    background:
+      linear-gradient($field, $field) padding-box,
+      linear-gradient(
+          to bottom,
+          $border-subtle calc(100% - 4px),
+          $border-strong 100%
+        )
+        border-box;
     block-size: layout.size('height');
-    border-block-end: convert.to-rem(1px) solid $border-strong;
     color: $text-primary;
     font-family: font-family('sans');
     font-weight: 400;
     inline-size: 100%;
     min-inline-size: 9.375rem;
-
-    // steppers + 16px padding
-    padding-inline: $spacing-05 calc(2 * layout.size('height') + $spacing-05);
+    padding-inline: $spacing-05
+      calc(#{$number-input-controls-width} + #{$spacing-03});
     transition:
       background-color $duration-fast-01 motion(standard, productive),
       outline $duration-fast-01 motion(standard, productive);
-
-    @if enabled('enable-v12-release') {
-      border: 1px solid transparent;
-      border-radius: $border-radius-04;
-      // (gray-20 → gray-50)
-      background:
-        linear-gradient($field, $field) padding-box,
-        linear-gradient(
-            to bottom,
-            $border-subtle calc(100% - 4px),
-            $border-strong 100%
-          )
-          border-box;
-      padding-inline: $spacing-05
-        calc(#{$number-input-controls-width} + #{$spacing-03});
-    }
 
     &:focus {
       @include focus-outline('outline');
@@ -122,27 +104,16 @@
     }
 
     &[data-invalid] {
-      // steppers + divider->icon gap + 16px icon + 16px padding
-      padding-inline-end: calc(
-        2 * layout.size('height') + #{$number-input-icon-gap} + 2 * $spacing-05
-      );
-
-      @if enabled('enable-v12-release') {
-        padding-inline-end: $number-input-padding-end-with-icon-or-decorator;
-      }
+      padding-inline-end: $number-input-padding-end-with-icon-or-decorator;
     }
   }
 
   .#{$prefix}--number input[type='number']:disabled,
   .#{$prefix}--number input[type='text']:disabled {
-    background-color: $field;
+    border: none;
+    background: $field;
     color: $text-disabled;
     cursor: not-allowed;
-
-    @if enabled('enable-v12-release') {
-      border: none;
-      background: $field;
-    }
   }
 
   .#{$prefix}--number__input-wrapper {
@@ -160,17 +131,13 @@
     align-items: center;
     justify-content: center;
     block-size: 100%;
-    inline-size: calc(2 * layout.size('height'));
+    gap: $number-input-controls-gap;
+    inline-size: fit-content;
     // vertically center controls within parent container on IE11
     inset-block-start: 50%;
     inset-inline-end: 0;
+    margin-inline-end: $number-input-controls-margin;
     transform: translateY(-50%);
-
-    @if enabled('enable-v12-release') {
-      gap: $number-input-controls-gap;
-      inline-size: fit-content;
-      margin-inline-end: $number-input-controls-margin;
-    }
   }
 
   .#{$prefix}--number__control-btn {
@@ -180,8 +147,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    block-size: 100%;
+    border: 1px solid transparent;
+    border-radius: $border-radius-max;
+    background-clip: padding-box;
+    block-size: $number-input-control-btn-size;
     color: $icon-primary;
+    inline-size: $number-input-control-btn-size;
 
     svg {
       fill: currentColor;
@@ -208,20 +179,12 @@
       cursor: not-allowed;
     }
 
-    @if enabled('enable-v12-release') {
-      border: 1px solid transparent;
-      border-radius: $border-radius-max;
-      background-clip: padding-box;
-      block-size: $number-input-control-btn-size;
-      inline-size: $number-input-control-btn-size;
+    &:hover {
+      box-shadow: none;
+    }
 
-      &:hover {
-        box-shadow: none;
-      }
-
-      &:active {
-        background-color: $background-active;
-      }
+    &:active {
+      background-color: $background-active;
     }
   }
 
@@ -254,16 +217,11 @@
     input[type='text']:focus
     ~ .#{$prefix}--number__controls
     .#{$prefix}--number__control-btn {
-    border-width: 2px 0;
+    border-width: 1px;
     border-style: solid;
-    border-color: $focus;
+    border-color: transparent;
     box-shadow: none;
     outline-offset: -2px;
-
-    @if enabled('enable-v12-release') {
-      border-width: 1px;
-      border-color: transparent;
-    }
   }
 
   .#{$prefix}--number
@@ -274,11 +232,7 @@
     input[type='text']:focus
     ~ .#{$prefix}--number__controls
     .#{$prefix}--number__control-btn:last-of-type:hover {
-    box-shadow: -4px 0 0 -2px $focus inset;
-
-    @if enabled('enable-v12-release') {
-      box-shadow: none;
-    }
+    box-shadow: none;
   }
 
   // add invalid box-shadow to number controls only when invalid input is not focused
@@ -290,11 +244,7 @@
     input[type='text'][data-invalid]:not(:focus)
     ~ .#{$prefix}--number__controls
     .#{$prefix}--number__control-btn:last-of-type:hover {
-    box-shadow: -4px 0 0 -2px $support-error inset;
-
-    @if enabled('enable-v12-release') {
-      box-shadow: none;
-    }
+    box-shadow: none;
   }
 
   .#{$prefix}--number
@@ -305,16 +255,11 @@
     input[type='text'][data-invalid]:not(:focus)
     ~ .#{$prefix}--number__controls
     .#{$prefix}--number__control-btn {
-    border-width: 2px 0;
+    border-width: 1px;
     border-style: solid;
-    border-color: $support-error;
+    border-color: transparent;
     box-shadow: none;
     outline-offset: -2px;
-
-    @if enabled('enable-v12-release') {
-      border-width: 1px;
-      border-color: transparent;
-    }
   }
 
   .#{$prefix}--number
@@ -331,16 +276,13 @@
   .#{$prefix}--number__rule-divider {
     position: absolute;
     z-index: z('overlay');
+    display: none;
     background-color: $border-subtle;
     block-size: convert.to-rem(16px);
     inline-size: convert.to-rem(1px);
 
     &:first-of-type {
       order: 0;
-    }
-
-    @if enabled('enable-v12-release') {
-      display: none;
     }
   }
 
@@ -397,16 +339,11 @@
     fill: $support-error;
 
     // steppers + gap from divider to this icon
-    inset-inline-end: calc(
-      2 * layout.size('height') + #{$number-input-icon-gap}
-    );
 
-    @if enabled('enable-v12-release') {
-      // controls + the same spacing used between the icon and the decorator
-      inset-inline-end: calc(
-        #{$number-input-controls-width} + #{layout.size('icon-gap')}
-      );
-    }
+    // controls + the same spacing used between the icon and the decorator
+    inset-inline-end: calc(
+      #{$number-input-controls-width} + #{layout.size('icon-gap')}
+    );
   }
 
   .#{$prefix}--number__invalid + .#{$prefix}--number__rule-divider {
@@ -465,21 +402,15 @@
   // Readonly
   .#{$prefix}--number--readonly input[type='number'],
   .#{$prefix}--number--readonly input[type='text'] {
+    border-radius: $border-radius-00;
     background: transparent;
     border-block-end-color: $border-subtle;
-
-    @if enabled('enable-v12-release') {
-      border-radius: $border-radius-00;
-    }
   }
 
   .#{$prefix}--number--readonly .#{$prefix}--number__control-btn {
+    border-radius: $border-radius-00;
     color: $icon-disabled;
     pointer-events: none;
-
-    @if enabled('enable-v12-release') {
-      border-radius: $border-radius-00;
-    }
 
     &:hover {
       background-color: transparent;
@@ -512,16 +443,11 @@
   .#{$prefix}--number__input-wrapper--slug .#{$prefix}--slug {
     position: absolute;
     inset-block-start: 50%;
-    inset-inline-end: calc(
-      2 * layout.size('height') + #{$number-input-ai-label-gap}
-    );
-    transform: translateY(-50%);
 
-    @if enabled('enable-v12-release') {
-      // sit directly next to the controls
-      inset-inline-end: $number-input-controls-width;
-      margin-inline-end: layout.size('icon-gap');
-    }
+    // sit directly next to the controls
+    inset-inline-end: $number-input-controls-width;
+    margin-inline-end: layout.size('icon-gap');
+    transform: translateY(-50%);
   }
 
   .#{$prefix}--number__input-wrapper--decorator
@@ -546,14 +472,11 @@
   .#{$prefix}--number__input-wrapper--slug
     .#{$prefix}--number__control-btn::after {
     position: absolute;
+    display: none;
     background-color: $border-subtle;
     block-size: convert.to-rem(16px);
     content: '';
     inline-size: convert.to-rem(1px);
-
-    @if enabled('enable-v12-release') {
-      display: none;
-    }
   }
 
   .#{$prefix}--number__input-wrapper--decorator
@@ -576,24 +499,16 @@
   }
 
   .#{$prefix}--number__control-btn::after {
-    display: block;
+    display: none;
     inset-inline-end: 0;
-
-    @if enabled('enable-v12-release') {
-      display: none;
-    }
   }
 
   .#{$prefix}--number__input-wrapper--decorator
     .#{$prefix}--number__control-btn::before,
   .#{$prefix}--number__input-wrapper--slug
     .#{$prefix}--number__control-btn::before {
-    display: block;
+    display: none;
     inset-inline-end: calc(layout.size('height'));
-
-    @if enabled('enable-v12-release') {
-      display: none;
-    }
   }
 
   .#{$prefix}--number__input-wrapper--decorator
@@ -624,20 +539,14 @@
   .#{$prefix}--number__input-wrapper--decorator .#{$prefix}--number__invalid,
   .#{$prefix}--number__input-wrapper--slug .#{$prefix}--number__invalid {
     // steppers + AI label cluster + the gap from its divider to this icon
-    inset-inline-end: calc(
-      2 * layout.size('height') + #{$number-input-ai-label-cluster} + #{$number-input-icon-gap}
-    );
 
-    @if enabled('enable-v12-release') {
-      // controls + gap + 16px decorator + the size-based gap, so the icon sits
-      // next to the decorator
-      inset-inline-end: calc(
-        #{$number-input-controls-width} +
-          #{layout.size('icon-gap')} +
-          #{convert.to-rem(16px)} +
-          #{$number-input-decorator-icon-gap}
-      );
-    }
+    // controls + gap + 16px decorator + the size-based gap, so the icon sits
+    // next to the decorator
+    inset-inline-end: calc(
+      #{$number-input-controls-width} + #{layout.size('icon-gap')} + #{convert.to-rem(
+          16px
+        )} + #{$number-input-decorator-icon-gap}
+    );
   }
 
   .#{$prefix}--number__input-wrapper--decorator:has(
@@ -651,11 +560,7 @@
     .#{$prefix}--ai-label::before,
   .#{$prefix}--number__input-wrapper--slug:has(.#{$prefix}--number__invalid)
     .#{$prefix}--slug::before {
-    display: block;
-
-    @if enabled('enable-v12-release') {
-      display: none;
-    }
+    display: none;
   }
 
   .#{$prefix}--number
@@ -670,14 +575,7 @@
   .#{$prefix}--number
     .#{$prefix}--number__input-wrapper--slug
     input[type='text'] {
-    // steppers + divider->label gap + 16px AI label + 16px padding
-    padding-inline-end: calc(
-      2 * layout.size('height') + #{$number-input-ai-label-gap} + 2 * $spacing-05
-    );
-
-    @if enabled('enable-v12-release') {
-      padding-inline-end: $number-input-padding-end-with-icon-or-decorator;
-    }
+    padding-inline-end: $number-input-padding-end-with-icon-or-decorator;
   }
 
   .#{$prefix}--number
@@ -693,22 +591,13 @@
     .#{$prefix}--number__input-wrapper--slug.#{$prefix}--number__input-wrapper--warning
     input {
     // steppers + AI label cluster + icon gap + icon + 16px padding
-    padding-inline-end: calc(
-      2 * layout.size('height') + #{$number-input-ai-label-cluster} + #{$number-input-icon-gap} +
-        2 * $spacing-05
-    );
 
-    @if enabled('enable-v12-release') {
-      // Inline-end padding when both a decorator and the invalid/warning icon are
-      // present: 8px clear of the outermost icon.
-      padding-inline-end: calc(
-        #{$number-input-controls-width} +
-          #{layout.size('icon-gap')} +
-          #{$number-input-decorator-icon-gap} +
-          #{convert.to-rem(32px)} +
-          #{$spacing-03}
-      );
-    }
+    // Inline-end padding when both a decorator and the invalid/warning icon are
+    // present: 8px clear of the outermost icon.
+    padding-inline-end: calc(
+      #{$number-input-controls-width} + #{layout.size('icon-gap')} + #{$number-input-decorator-icon-gap} +
+        #{convert.to-rem(32px)} + #{$spacing-03}
+    );
   }
 
   .#{$prefix}--number__input-wrapper--decorator
@@ -751,30 +640,28 @@
   .#{$prefix}--number__input-wrapper--slug input[type='text']:disabled {
     @include ai-gradient;
 
-    @if enabled('enable-v12-release') {
-      border: 1px solid transparent;
-      border-radius: $border-radius-04;
-      // Reset the bottom-edge color override from @include ai-gradient so the
-      // border-box gradient layer controls all four sides uniformly.
-      background:
-        linear-gradient(
-            0deg,
-            $ai-aura-start-sm 0%,
-            15%,
-            $ai-aura-end 50%,
-            transparent 100%
-          )
-          padding-box,
-        linear-gradient($field, $field) padding-box,
-        // (ai-border-start → ai-border-end), mirroring the default v12 border gradient
-        linear-gradient(
-            to bottom,
-            $ai-border-start calc(100% - 4px),
-            $ai-border-strong 100%
-          )
-          border-box;
-      border-block-end-color: transparent;
-    }
+    border: 1px solid transparent;
+    border-radius: $border-radius-04;
+    // Reset the bottom-edge color override from @include ai-gradient so the
+    // border-box gradient layer controls all four sides uniformly.
+    background:
+      linear-gradient(
+          0deg,
+          $ai-aura-start-sm 0%,
+          15%,
+          $ai-aura-end 50%,
+          transparent 100%
+        )
+        padding-box,
+      linear-gradient($field, $field) padding-box,
+      // (ai-border-start → ai-border-end), mirroring the default v12 border gradient
+      linear-gradient(
+          to bottom,
+          $ai-border-start calc(100% - 4px),
+          $ai-border-strong 100%
+        )
+        border-box;
+    border-block-end-color: transparent;
   }
 
   // Skeleton State
@@ -819,15 +706,6 @@
 .#{$prefix}--number__input-wrapper--decorator .#{$prefix}--number__rule-divider,
 .#{$prefix}--number__input-wrapper--slug .#{$prefix}--number__rule-divider {
   display: none;
-}
-
-@if not enabled('enable-v12-release') {
-  .#{$prefix}--number__input-wrapper--decorator
-    .#{$prefix}--number__control-btn:hover,
-  .#{$prefix}--number__input-wrapper--slug
-    .#{$prefix}--number__control-btn:hover {
-    box-shadow: 0 -1px 0 $ai-border-strong inset;
-  }
 }
 
 //hide dividers on button focus

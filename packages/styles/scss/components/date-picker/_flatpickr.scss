@@ -13,7 +13,6 @@
 @use '../../border-radius' as *;
 @use '../../utilities/convert';
 @use '../../utilities/focus-outline' as *;
-@use '../../feature-flags' as *;
 @use '../../utilities/high-contrast-mode' as *;
 
 @use '../button/tokens' as *;
@@ -278,12 +277,10 @@
     }
   }
 
-  @if enabled('enable-v12-release') {
-    .flatpickr-prev-month,
-    .flatpickr-next-month,
-    .flatpickr-day {
-      border-radius: $border-radius-04;
-    }
+  .flatpickr-prev-month,
+  .flatpickr-next-month,
+  .flatpickr-day {
+    border-radius: $border-radius-04;
   }
 
   .numInputWrapper {

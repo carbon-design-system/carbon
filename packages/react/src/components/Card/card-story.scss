@@ -55,10 +55,7 @@
 .card-story__flush-demo-content {
   background: var(--cds-highlight);
   border: 1px dashed var(--cds-link-primary);
+  border-end-start-radius: $border-radius-08;
+  border-end-end-radius: $border-radius-08;
   padding: spacing.$spacing-05;
-
-  @if enabled('enable-v12-release') {
-    border-end-start-radius: $border-radius-08;
-    border-end-end-radius: $border-radius-08;
-  }
 }

@@ -8,7 +8,6 @@
 @use '../button';
 @use '../menu';
 @use '../../border-radius' as *;
-@use '../../feature-flags' as *;
 @use '../../config' as *;
 @use '../../motion' as *;
 @use '../../utilities/convert';
@@ -36,24 +35,22 @@
     }
   }
 
-  @if enabled('enable-v12-release') {
-    .#{$prefix}--combo-button__primary-action {
-      @include button.radius(
-        $ss: $border-radius-max,
-        $se: $border-radius-00,
-        $es: $border-radius-max,
-        $ee: $border-radius-00
-      );
-    }
+  .#{$prefix}--combo-button__primary-action {
+    @include button.radius(
+      $ss: $border-radius-max,
+      $se: $border-radius-00,
+      $es: $border-radius-max,
+      $ee: $border-radius-00
+    );
+  }
 
-    .#{$prefix}--combo-button__trigger {
-      @include button.radius(
-        $ss: $border-radius-00,
-        $se: $border-radius-max,
-        $es: $border-radius-00,
-        $ee: $border-radius-max
-      );
-    }
+  .#{$prefix}--combo-button__trigger {
+    @include button.radius(
+      $ss: $border-radius-00,
+      $se: $border-radius-max,
+      $es: $border-radius-00,
+      $ee: $border-radius-max
+    );
   }
 
   .#{$prefix}--combo-button__primary-action .#{$prefix}--btn {

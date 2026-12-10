@@ -10,7 +10,6 @@
 @use '../tag';
 @use '../tag/mixins' as *;
 @use '../../border-radius' as *;
-@use '../../feature-flags' as *;
 @use '../../config' as *;
 @use '../../colors' as *;
 @use '../../theme' as *;
@@ -88,78 +87,56 @@ $list-box-menu-width: convert.to-rem(300px);
     @include layout.use('size', $default: 'md', $min: 'xs', $max: 'lg');
 
     position: relative;
-    border: none;
+    border: 1px solid transparent;
+    border-radius: $border-radius-04;
     background-color: $field;
     block-size: layout.size('height');
-    border-block-end: 1px solid $border-strong;
     color: $text-primary;
     cursor: pointer;
     inline-size: $list-box-width;
     max-block-size: layout.size('height');
-    transition: all $duration-fast-01 motion(standard, productive);
+    transition: background $duration-fast-01 motion(standard, productive);
 
     &:hover {
       background-color: $field-hover;
     }
 
-    @if enabled('enable-v12-release') {
-      border: 1px solid transparent;
-      border-radius: $border-radius-04;
-      transition: background $duration-fast-01 motion(standard, productive);
-
-      &:not(
-          .#{$prefix}--list-box--inline,
-          .#{$prefix}--dropdown--inline,
-          .#{$prefix}--multi-select--inline,
-          .#{$prefix}--list-box--disabled,
-          .#{$prefix}--dropdown--disabled,
-          .#{$prefix}--dropdown--readonly,
-          .#{$prefix}--combo-box--readonly,
-          .#{$prefix}--multi-select--readonly
-        ) {
-        // (gray-20 → gray-50)
-        background:
-          linear-gradient($field, $field) padding-box,
-          linear-gradient(
-              to bottom,
-              $border-subtle calc(100% - 4px),
-              $border-strong 100%
-            )
-            border-box;
-      }
+    &:not(
+        .#{$prefix}--list-box--inline,
+        .#{$prefix}--dropdown--inline,
+        .#{$prefix}--multi-select--inline,
+        .#{$prefix}--list-box--disabled,
+        .#{$prefix}--dropdown--disabled,
+        .#{$prefix}--dropdown--readonly,
+        .#{$prefix}--combo-box--readonly,
+        .#{$prefix}--multi-select--readonly
+      ) {
+      // (gray-20 → gray-50)
+      background:
+        linear-gradient($field, $field) padding-box,
+        linear-gradient(
+            to bottom,
+            $border-subtle calc(100% - 4px),
+            $border-strong 100%
+          )
+          border-box;
     }
   }
 
-  @if enabled('enable-v12-release') {
-    .#{$prefix}--combo-box--readonly,
-    .#{$prefix}--multi-select--readonly,
-    .#{$prefix}--dropdown--readonly {
-      border-radius: $border-radius-00;
-      border-block-end-color: $border-subtle;
-    }
+  .#{$prefix}--combo-box--readonly,
+  .#{$prefix}--multi-select--readonly,
+  .#{$prefix}--dropdown--readonly {
+    border-radius: $border-radius-00;
+    border-block-end-color: $border-subtle;
+  }
 
-    .#{$prefix}--combo-box--readonly .#{$prefix}--text-input,
-    .#{$prefix}--multi-select--readonly .#{$prefix}--text-input {
-      border-radius: $border-radius-00;
-    }
+  .#{$prefix}--combo-box--readonly .#{$prefix}--text-input,
+  .#{$prefix}--multi-select--readonly .#{$prefix}--text-input {
+    border-radius: $border-radius-00;
   }
 
   .#{$prefix}--multi-select.#{$prefix}--multi-select--readonly.#{$prefix}--list-box {
     cursor: default;
-  }
-
-  @if not enabled('enable-v12-release') {
-    .#{$prefix}--list-box--expanded {
-      border-block-end-color: $border-subtle-01;
-    }
-
-    .#{$prefix}--layer-two .#{$prefix}--list-box--expanded {
-      border-block-end-color: $border-subtle-02;
-    }
-
-    .#{$prefix}--layer-three .#{$prefix}--list-box--expanded {
-      border-block-end-color: $border-subtle-03;
-    }
   }
 
   .#{$prefix}--list-box--expanded:hover {
@@ -353,8 +330,7 @@ $list-box-menu-width: convert.to-rem(300px);
     display: inline-flex;
     overflow: hidden;
     align-items: center;
-    // Account for the border in `.cds--list-box`
-    block-size: calc(100% + 1px);
+    block-size: 100%;
     cursor: pointer;
     outline: none;
     padding-block: 0;
@@ -362,27 +338,21 @@ $list-box-menu-width: convert.to-rem(300px);
     text-overflow: ellipsis;
     vertical-align: top;
     white-space: nowrap;
-
-    @if enabled('enable-v12-release') {
-      block-size: 100%;
-    }
   }
 
   .#{$prefix}--list-box__field:focus {
     @include focus-outline('outline');
   }
 
-  @if enabled('enable-v12-release') {
-    // v12: focus outline needs to go on the list-box component itself, instead
-    // of the text-input
-    .#{$prefix}--list-box
-      .#{$prefix}--combo-box--input--focus.#{$prefix}--text-input {
-      outline: transparent;
-    }
+  // focus outline needs to go on the list-box component itself, instead
+  // of the text-input
+  .#{$prefix}--list-box
+    .#{$prefix}--combo-box--input--focus.#{$prefix}--text-input {
+    outline: transparent;
+  }
 
-    .#{$prefix}--list-box:has(.#{$prefix}--combo-box--input--focus) {
-      @include focus-outline('outline');
-    }
+  .#{$prefix}--list-box:has(.#{$prefix}--combo-box--input--focus) {
+    @include focus-outline('outline');
   }
 
   .#{$prefix}--list-box__field[disabled] {
@@ -575,19 +545,16 @@ $list-box-menu-width: convert.to-rem(300px);
     position: absolute;
     z-index: z('dropdown');
     display: none;
+    box-sizing: border-box;
+    padding: $spacing-02;
+    border: 1px solid $border-subtle;
+    border-radius: $border-radius-04;
     background-color: $layer;
     inline-size: $list-box-width;
     inset-inline: 0;
+    margin-block-start: $spacing-02;
     overflow-y: auto;
     transition: max-height $duration-fast-02 motion(standard, productive);
-
-    @if enabled('enable-v12-release') {
-      box-sizing: border-box;
-      padding: $spacing-02;
-      border: 1px solid $border-subtle;
-      border-radius: $border-radius-04;
-      margin-block-start: $spacing-02;
-    }
 
     &:focus {
       // remove default browser focus in firefox
@@ -619,6 +586,7 @@ $list-box-menu-width: convert.to-rem(300px);
     @include type-style('body-compact-01');
 
     position: relative;
+    border-radius: $border-radius-04;
     block-size: layout.size('height');
     color: $text-secondary;
     cursor: pointer;
@@ -631,10 +599,6 @@ $list-box-menu-width: convert.to-rem(300px);
 
     &:active {
       background-color: $layer-selected;
-    }
-
-    @if enabled('enable-v12-release') {
-      border-radius: $border-radius-04;
     }
   }
 
@@ -717,10 +681,11 @@ $list-box-menu-width: convert.to-rem(300px);
     display: block;
     overflow: hidden;
     padding: calc((layout.size('height') - 1rem) / 2 - 1px) 0;
+    border-radius: $border-radius-04;
+    margin: 0 $spacing-04;
     block-size: layout.size('height');
-    border-block-end: 1px solid transparent;
-    border-block-start: 1px solid transparent;
-    border-block-start-color: $border-subtle-01;
+    border-block-end: none;
+    border-block-start: none;
     color: $text-secondary;
     font-weight: normal;
     line-height: 1rem;
@@ -738,15 +703,6 @@ $list-box-menu-width: convert.to-rem(300px);
       padding: calc((layout.size('height') - 1rem) / 2) convert.to-rem(16px);
       border-color: transparent;
       margin: 0;
-    }
-
-    @if enabled('enable-v12-release') {
-      border-radius: $border-radius-04;
-      margin: 0 $spacing-04;
-      border-block-end: none;
-      border-block-start: none;
-    } @else {
-      margin: 0 $spacing-05;
     }
 
     &:hover {
@@ -916,15 +872,11 @@ $list-box-menu-width: convert.to-rem(300px);
   // the type text in order to make sure the text input is styled
   // correctly.
   .#{$prefix}--list-box .#{$prefix}--text-input {
-    background-color: inherit;
+    // prevent nested borders
+    border: 0;
+    background: none;
     min-inline-size: 0;
     text-overflow: ellipsis;
-
-    // prevent nested borders
-    @if enabled('enable-v12-release') {
-      border: 0;
-      background: none;
-    }
   }
 
   // AILabel styles
@@ -1023,27 +975,25 @@ $list-box-menu-width: convert.to-rem(300px);
     ) {
     @include ai-gradient;
 
-    @if enabled('enable-v12-release') {
-      // Reset the bottom-edge color override from @include ai-gradient so the
-      // border-box gradient layer controls all four sides uniformly.
-      background:
-        linear-gradient(
-            0deg,
-            $ai-aura-start-sm 0%,
-            15%,
-            $ai-aura-end 50%,
-            transparent 100%
-          )
-          padding-box,
-        linear-gradient($field, $field) padding-box,
-        // (ai-border-start → ai-border-end), mirroring the default v12 border gradient
-        linear-gradient(
-            to bottom,
-            $ai-border-start calc(100% - 4px),
-            $ai-border-strong 100%
-          )
-          border-box;
-    }
+    // Reset the bottom-edge color override from @include ai-gradient so the
+    // border-box gradient layer controls all four sides uniformly.
+    background:
+      linear-gradient(
+          0deg,
+          $ai-aura-start-sm 0%,
+          15%,
+          $ai-aura-end 50%,
+          transparent 100%
+        )
+        padding-box,
+      linear-gradient($field, $field) padding-box,
+      // (ai-border-start → ai-border-end), mirroring the default v12 border gradient
+      linear-gradient(
+          to bottom,
+          $ai-border-start calc(100% - 4px),
+          $ai-border-strong 100%
+        )
+        border-box;
   }
 
   .#{$prefix}--list-box__wrapper--decorator

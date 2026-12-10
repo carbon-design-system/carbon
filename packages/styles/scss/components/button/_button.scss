@@ -13,7 +13,6 @@
 @use '../tooltip';
 @use '../../border-radius' as *;
 @use '../../config' as *;
-@use '../../feature-flags' as *;
 @use '../../spacing' as *;
 @use '../../theme' as *;
 @use '../../type' as *;
@@ -490,25 +489,23 @@
 
   // button set styles
   .#{$prefix}--btn-set {
+    @include button-radius.radius($border-radius-00);
+
+    // Buttons stretch to fill a set, so keep the label at the start, the
+    // icon at the end and the v11 16px inset. Custom properties inherit into
+    // web component shadow roots.
+    @include custom-property.declaration(
+      'button-justify-content',
+      space-between
+    );
+    @include custom-property.declaration('button-text-align', start);
+    // -1px to compensate for border width
+    @include custom-property.declaration(
+      'button-padding-inline',
+      calc(#{$spacing-05} - #{convert.to-rem(1px)})
+    );
+
     display: flex;
-
-    @if enabled('enable-v12-release') {
-      @include button-radius.radius($border-radius-00);
-
-      // Buttons stretch to fill a set, so keep the label at the start, the
-      // icon at the end and the v11 16px inset. Custom properties inherit into
-      // web component shadow roots.
-      @include custom-property.declaration(
-        'button-justify-content',
-        space-between
-      );
-      @include custom-property.declaration('button-text-align', start);
-      // -1px to compensate for border width
-      @include custom-property.declaration(
-        'button-padding-inline',
-        calc(#{$spacing-05} - #{convert.to-rem(1px)})
-      );
-    }
   }
 
   .#{$prefix}--btn-set--stacked {

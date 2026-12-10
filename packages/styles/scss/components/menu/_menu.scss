@@ -18,7 +18,6 @@
 @use '../../utilities/convert';
 @use '../../utilities/component-reset';
 @use '../../border-radius' as *;
-@use '../../feature-flags' as *;
 
 /// Menu styles
 /// @access public
@@ -32,18 +31,14 @@
 
     position: fixed;
     z-index: z('modal');
-    padding: $spacing-02 0;
+    padding: $spacing-02;
+    border-radius: $border-radius-08;
     background-color: $layer;
     max-inline-size: 18rem;
     min-inline-size: 10rem;
     opacity: 0;
     overflow-y: auto;
     visibility: hidden;
-
-    @if enabled('enable-v12-release') {
-      padding: $spacing-02;
-      border-radius: $border-radius-08;
-    }
   }
 
   .#{$prefix}--menu--border {
@@ -82,21 +77,17 @@
 
     display: grid;
     align-items: center;
+    border-radius: $border-radius-04;
     block-size: 2rem;
     color: $text-secondary;
     column-gap: $spacing-03;
     cursor: pointer;
     grid-template-columns: 1fr max-content;
-    padding-inline: $spacing-05;
+    padding-inline: $spacing-04;
     transition: background-color $duration-fast-01 motion(standard, productive);
 
     &:focus {
       @include focus-outline('outline');
-    }
-
-    @if enabled('enable-v12-release') {
-      border-radius: $border-radius-04;
-      padding-inline: $spacing-04;
     }
   }
 
@@ -236,12 +227,9 @@
     display: block;
     background-color: $border-subtle;
     block-size: convert.to-rem(1px);
-    inline-size: 100%;
-    margin-block: $spacing-02;
 
-    @if enabled('enable-v12-release') {
-      inline-size: calc(100% + #{$spacing-02 * 2});
-      margin-inline: -$spacing-02;
-    }
+    inline-size: calc(100% + #{$spacing-02 * 2});
+    margin-block: $spacing-02;
+    margin-inline: -$spacing-02;
   }
 }

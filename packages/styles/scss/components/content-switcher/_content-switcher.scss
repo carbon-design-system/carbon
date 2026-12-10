@@ -9,7 +9,6 @@
 @use '../button/radius' as button-radius;
 @use '../../border-radius' as *;
 @use '../../config' as *;
-@use '../../feature-flags' as *;
 @use '../../motion' as *;
 @use '../../spacing' as *;
 @use '../../theme' as *;
@@ -336,12 +335,10 @@
 
   // Icon Only overrides
   .#{$prefix}--content-switcher--icon-only {
+    @include button-radius.radius($border-radius-00);
+
     justify-content: flex-start;
     inline-size: fit-content;
-
-    @if enabled('enable-v12-release') {
-      @include button-radius.radius($border-radius-00);
-    }
   }
 
   .#{$prefix}--content-switcher--icon-only .#{$prefix}--content-switcher-btn {

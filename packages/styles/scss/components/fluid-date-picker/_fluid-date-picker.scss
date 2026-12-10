@@ -16,40 +16,36 @@
 @use '../../utilities/convert';
 @use '../../utilities/focus-outline' as *;
 @use '../../border-radius' as *;
-@use '../../feature-flags' as *;
 @use '../date-picker';
 
 @mixin fluid-date-picker {
   .#{$prefix}--date-picker--fluid {
     display: inline-flex;
+    border: 1px solid transparent;
     background: $field;
 
-    @if enabled('enable-v12-release') {
-      border: 1px solid transparent;
-
-      &:not(.#{$prefix}--date-picker--fluid--readonly) {
-        border-radius: $border-radius-04;
-        // (gray-20 → gray-50)
-        &:not([disabled]) {
-          background:
-            linear-gradient($field, $field) padding-box,
-            linear-gradient(
-                to bottom,
-                $border-subtle calc(100% - 4px),
-                $border-strong 100%
-              )
-              border-box;
-        }
+    &:not(.#{$prefix}--date-picker--fluid--readonly) {
+      border-radius: $border-radius-04;
+      // (gray-20 → gray-50)
+      &:not([disabled]) {
+        background:
+          linear-gradient($field, $field) padding-box,
+          linear-gradient(
+              to bottom,
+              $border-subtle calc(100% - 4px),
+              $border-strong 100%
+            )
+            border-box;
       }
+    }
 
-      &.#{$prefix}--date-picker--fluid--readonly {
-        border-block-end: 1px solid $border-subtle;
-      }
+    &.#{$prefix}--date-picker--fluid--readonly {
+      border-block-end: 1px solid $border-subtle;
+    }
 
-      &:focus-within {
-        .#{$prefix}--date-picker__input {
-          outline-offset: convert.to-rem(-1.5px);
-        }
+    &:focus-within {
+      .#{$prefix}--date-picker__input {
+        outline-offset: convert.to-rem(-1.5px);
       }
     }
   }
@@ -116,19 +112,6 @@
     display: none;
   }
 
-  .#{$prefix}--date-picker--fluid
-    .#{$prefix}--date-picker--simple
-    .#{$prefix}--date-picker__input:not(
-      .#{$prefix}--date-picker__input--invalid
-    ):not(.#{$prefix}--date-picker__input--warn),
-  .#{$prefix}--date-picker--fluid
-    .#{$prefix}--date-picker--simple
-    .#{$prefix}--date-picker--fluid--warn {
-    @if not enabled('enable-v12-release') {
-      border-block-end: 1px solid $border-strong;
-    }
-  }
-
   // Single, Range
   .#{$prefix}--date-picker--fluid .#{$prefix}--date-picker__icon {
     inset-block-start: convert.to-rem(43px);
@@ -144,30 +127,7 @@
     border-block-end: none;
   }
 
-  .#{$prefix}--date-picker--fluid
-    .#{$prefix}--date-picker--single
-    .#{$prefix}--date-picker__input:not(
-      .#{$prefix}--date-picker__input--invalid
-    ),
-  .#{$prefix}--date-picker--single .#{$prefix}--date-picker--fluid--warn {
-    @if not enabled('enable-v12-release') {
-      border-block-end: 1px solid $border-strong;
-    }
-  }
-
   // Range
-  .#{$prefix}--date-picker--fluid:not(
-      .#{$prefix}--date-picker--fluid--invalid
-    ):not(.#{$prefix}--date-picker--fluid--warn)
-    .#{$prefix}--date-picker--range
-    .#{$prefix}--date-picker-container:not(
-      .#{$prefix}--date-picker--fluid--invalid
-    ) {
-    @if not enabled('enable-v12-release') {
-      border-block-end: 1px solid $border-strong;
-    }
-  }
-
   .#{$prefix}--date-picker--fluid
     .#{$prefix}--date-picker--range
     .#{$prefix}--date-picker__input,
@@ -190,34 +150,21 @@
     > .#{$prefix}--date-picker-container:last-child
     .#{$prefix}--date-picker__input {
     border-inline-start: 1px solid $border-strong;
-
-    @if enabled('enable-v12-release') {
-      border-inline-start-color: $border-subtle;
-    }
+    border-inline-start-color: $border-subtle;
   }
 
-  @if enabled('enable-v12-release') {
-    .#{$prefix}--date-picker--fluid:focus-within
-      .#{$prefix}--date-picker--range
-      > .#{$prefix}--date-picker-container:last-child
-      .#{$prefix}--date-picker__input {
-      border-inline-start-color: transparent;
-    }
+  .#{$prefix}--date-picker--fluid:focus-within
+    .#{$prefix}--date-picker--range
+    > .#{$prefix}--date-picker-container:last-child
+    .#{$prefix}--date-picker__input {
+    border-inline-start-color: transparent;
   }
 
   // Invalid
   // Entire input
 
-  @if enabled('enable-v12-release') {
-    .#{$prefix}--date-picker--fluid.#{$prefix}--date-picker--fluid--invalid {
-      @include focus-outline('invalid');
-    }
-  } @else {
-    .#{$prefix}--date-picker--fluid.#{$prefix}--date-picker--fluid--invalid,
-  // Just one input invalid
-  .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--invalid {
-      @include focus-outline('invalid');
-    }
+  .#{$prefix}--date-picker--fluid.#{$prefix}--date-picker--fluid--invalid {
+    @include focus-outline('invalid');
   }
 
   .#{$prefix}--date-picker--fluid
@@ -288,32 +235,12 @@
     .#{$prefix}--date-picker--fluid--warn.#{$prefix}--date-picker-container:first-child::after {
     position: absolute;
     display: block;
+    background: $border-subtle;
     block-size: calc(100% - 1rem);
     content: '';
     inline-size: 1px;
     inset-block-start: convert.to-rem(8px);
     inset-inline-end: 0;
-
-    @if enabled('enable-v12-release') {
-      background: $border-subtle;
-    } @else {
-      background: $border-strong;
-    }
-  }
-
-  @if not enabled('enable-v12-release') {
-    .#{$prefix}--date-picker--fluid
-      .#{$prefix}--date-picker--range
-      .#{$prefix}--date-picker--fluid--warn.#{$prefix}--date-picker-container:last-child::after {
-      position: absolute;
-      display: block;
-      background: $border-strong;
-      block-size: calc(100% - 1rem);
-      content: '';
-      inline-size: 1px;
-      inset-block-start: convert.to-rem(8px);
-      inset-inline-end: 0;
-    }
   }
 
   .#{$prefix}--date-picker--fluid
@@ -389,13 +316,10 @@
 
   // Skeleton
   .#{$prefix}--date-picker--fluid__skeleton {
+    border-radius: $border-radius-04;
     background: $skeleton-background;
     block-size: convert.to-rem(64px);
     border-block-end: 1px solid $skeleton-element;
-
-    @if enabled('enable-v12-release') {
-      border-radius: $border-radius-04;
-    }
   }
 
   .#{$prefix}--date-picker--fluid__skeleton--container {
@@ -542,9 +466,7 @@
     padding-inline-end: $spacing-10;
   }
 
-  @if enabled('enable-v12-release') {
-    .#{$prefix}--date-picker__calendar.#{$prefix}--date-picker__calendar--fluid.open.arrowTop {
-      margin-block-start: $spacing-02;
-    }
+  .#{$prefix}--date-picker__calendar.#{$prefix}--date-picker__calendar--fluid.open.arrowTop {
+    margin-block-start: $spacing-02;
   }
 }

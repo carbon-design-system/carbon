@@ -6,9 +6,7 @@
 //
 
 @use '../../border-radius' as *;
-@use '../../feature-flags' as *;
 @use '../../utilities/custom-property';
-@use 'vars' as *;
 
 /// Logical corner suffix → CSS border-*-radius longhand.
 /// Kept as a map so the apply and setter mixins stay in lockstep.
@@ -26,11 +24,7 @@ $button-radius-corners: (
 /// @access private
 /// @group button
 @mixin apply {
-  $fallback: $button-border-radius;
-
-  @if enabled('enable-v12-release') {
-    $fallback: $border-radius-max;
-  }
+  $fallback: $border-radius-max;
 
   @each $short, $logical in $button-radius-corners {
     border-#{$logical}-radius: custom-property.get-var(

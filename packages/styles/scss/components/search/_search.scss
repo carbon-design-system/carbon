@@ -11,7 +11,6 @@
 
 @use '../text-input';
 @use '../../border-radius' as *;
-@use '../../feature-flags' as *;
 @use '../../theme' as *;
 @use '../../config' as *;
 @use '../../type';
@@ -64,64 +63,57 @@
 
     order: 1;
     padding: 0 layout.size('height');
-    border: none;
+    border: 1px solid transparent;
+    border-radius: $border-radius-04;
     appearance: none;
-    background: $field;
+    // (gray-20 → gray-50)
+    background:
+      linear-gradient($field, $field) padding-box,
+      linear-gradient(
+          to bottom,
+          $border-subtle calc(100% - 4px),
+          $border-strong 100%
+        )
+        border-box;
     block-size: layout.size('height');
-    border-block-end: 1px solid $border-strong;
     color: $text-primary;
-
     inline-size: 100%;
     text-overflow: ellipsis;
     transition:
       background-color $duration-fast-02 motion(standard, productive),
       outline $duration-fast-02 motion(standard, productive);
 
-    @if enabled('enable-v12-release') {
-      border: 1px solid transparent;
-      border-radius: $border-radius-04;
-      // (gray-20 → gray-50)
-      background:
-        linear-gradient($field, $field) padding-box,
-        linear-gradient(
-            to bottom,
-            $border-subtle calc(100% - 4px),
-            $border-strong 100%
-          )
-          border-box;
+    // padding-inline-end: button_size + inset_inline_end + $spacing-03 (8px gap).
+    // xs: 24px + 0px         + 8px = 32px
+    // sm: 24px + $spacing-02 + 8px = 36px
+    // md: 24px + $spacing-03 + 8px = 40px
+    // lg: 32px + $spacing-03 + 8px = 48px
+    // padding-inline-start stays as layout.size('height') (= icon_right_edge + gap):
+    // xs: (24+16)/2 + 4px gap = 24px; sm: 32px; md: 40px; lg: 48px — all equal layout.size('height').
+    .#{$prefix}--layout--size-xs & {
+      padding-inline-end: calc(#{convert.to-rem(24px)} + #{$spacing-03});
+    }
 
-      // padding-inline-end: button_size + inset_inline_end + $spacing-03 (8px gap).
-      // xs: 24px + 0px         + 8px = 32px
-      // sm: 24px + $spacing-02 + 8px = 36px
-      // md: 24px + $spacing-03 + 8px = 40px
-      // lg: 32px + $spacing-03 + 8px = 48px
-      // padding-inline-start stays as layout.size('height') (= icon_right_edge + gap):
-      // xs: (24+16)/2 + 4px gap = 24px; sm: 32px; md: 40px; lg: 48px — all equal layout.size('height').
-      .#{$prefix}--layout--size-xs & {
-        padding-inline-end: calc(#{convert.to-rem(24px)} + #{$spacing-03});
-      }
+    .#{$prefix}--layout--size-sm & {
+      padding-inline-end: calc(
+        #{convert.to-rem(24px)} + #{$spacing-02} + #{$spacing-03}
+      );
+    }
 
-      .#{$prefix}--layout--size-sm & {
-        padding-inline-end: calc(
-          #{convert.to-rem(24px)} + #{$spacing-02} + #{$spacing-03}
-        );
-      }
+    .#{$prefix}--layout--size-md & {
+      padding-inline-end: calc(
+        #{convert.to-rem(24px)} + #{$spacing-03} + #{$spacing-03}
+      );
+    }
 
-      .#{$prefix}--layout--size-md & {
-        padding-inline-end: calc(
-          #{convert.to-rem(24px)} + #{$spacing-03} + #{$spacing-03}
-        );
-      }
-
-      .#{$prefix}--layout--size-lg & {
-        padding-inline-end: calc(
-          #{convert.to-rem(32px)} + #{$spacing-03} + #{$spacing-03}
-        );
-      }
-      // When close button is hidden (empty input), use $spacing-03 (8px) padding-inline-end.
-      &:has(~ .#{$prefix}--search-close--hidden) {
-        padding-inline-end: $spacing-03;
-      }
+    .#{$prefix}--layout--size-lg & {
+      padding-inline-end: calc(
+        #{convert.to-rem(32px)} + #{$spacing-03} + #{$spacing-03}
+      );
+    }
+    // When close button is hidden (empty input), use $spacing-03 (8px) padding-inline-end.
+    &:has(~ .#{$prefix}--search-close--hidden) {
+      padding-inline-end: $spacing-03;
     }
 
     &:focus {
@@ -185,13 +177,9 @@
 
     position: absolute;
     background-clip: padding-box;
-    inset-block-start: 0;
+    inset-block-start: 50%;
     inset-inline-end: 0;
-
-    @if enabled('enable-v12-release') {
-      inset-block-start: 50%;
-      transform: translateY(-50%);
-    }
+    transform: translateY(-50%);
   }
 
   .#{$prefix}--search-button {
@@ -222,16 +210,13 @@
     border-width: 1px;
     border-style: solid;
     border-color: transparent;
+    border-radius: $border-radius-04;
     block-size: layout.size('height');
     cursor: pointer;
     fill: $icon-primary;
     inline-size: layout.size('height');
     opacity: 1;
     visibility: inherit;
-
-    @if enabled('enable-v12-release') {
-      border-radius: $border-radius-04;
-    }
 
     &:hover {
       background-color: $field-hover;
@@ -249,36 +234,35 @@
   }
 
   .#{$prefix}--search-close {
-    @if enabled('enable-v12-release') {
-      // For v12: close button is smaller than the search field.
-      // lg search (48px) → sm button (32px); md/sm/xs search → xs button (24px).
-      @include layout.redefine-tokens(
-        (
-          size: (
-            height: (
-              xs: convert.to-rem(24px),
-              sm: convert.to-rem(24px),
-              md: convert.to-rem(24px),
-              lg: convert.to-rem(32px),
-            ),
+    @include layout.use('size', $default: 'md', $min: 'xs', $max: 'lg');
+
+    // For v12: close button is smaller than the search field.
+    // lg search (48px) → sm button (32px); md/sm/xs search → xs button (24px).
+    @include layout.redefine-tokens(
+      (
+        size: (
+          height: (
+            xs: convert.to-rem(24px),
+            sm: convert.to-rem(24px),
+            md: convert.to-rem(24px),
+            lg: convert.to-rem(32px),
           ),
-        )
-      );
-      @include layout.use('size', $default: 'md', $min: 'xs', $max: 'lg');
+        ),
+      )
+    );
 
-      // lg/md → 8px padding-inline-end; sm → 4px; xs → 0
-      border-radius: $border-radius-max;
-      block-size: layout.size('height');
-      inline-size: layout.size('height');
-      inset-inline-end: $spacing-03;
+    // lg/md → 8px padding-inline-end; sm → 4px; xs → 0
+    border-radius: $border-radius-max;
+    block-size: layout.size('height');
+    inline-size: layout.size('height');
+    inset-inline-end: $spacing-03;
 
-      .#{$prefix}--layout--size-sm & {
-        inset-inline-end: $spacing-02;
-      }
+    .#{$prefix}--layout--size-sm & {
+      inset-inline-end: $spacing-02;
+    }
 
-      .#{$prefix}--layout--size-xs & {
-        inset-inline-end: 0;
-      }
+    .#{$prefix}--layout--size-xs & {
+      inset-inline-end: 0;
     }
   }
 
@@ -290,17 +274,12 @@
 
     &::after {
       position: absolute;
+      border-radius: $border-radius-max;
       background-color: $field-hover;
       content: '';
-      inset-block: $spacing-01;
-      inset-inline: 0 $spacing-01;
+      inset-block: 0;
+      inset-inline: 0;
       pointer-events: none;
-
-      @if enabled('enable-v12-release') {
-        border-radius: $border-radius-max;
-        inset-block: 0;
-        inset-inline: 0;
-      }
     }
   }
 
@@ -382,11 +361,8 @@
 
   .#{$prefix}--search--expandable .#{$prefix}--search-magnifier {
     position: absolute;
+    border-radius: $border-radius-04;
     cursor: pointer;
-
-    @if enabled('enable-v12-release') {
-      border-radius: $border-radius-04;
-    }
 
     &:focus {
       @include focus-outline('outline');
