@@ -338,14 +338,14 @@ describe('cds-fluid-select', () => {
       expect(content.textContent.trim()).to.equal('Slotted Helper');
     });
 
-    it('should support AI label slot and apply slug', async () => {
+    it('should support AI label slot and apply ai-label', async () => {
       const el = await fixture(html`
         <cds-fluid-select label-text="With AI">
           <cds-ai-label slot="ai-label">AI Confidence</cds-ai-label>
           <cds-select-item value="1">One</cds-select-item>
         </cds-fluid-select>
       `);
-      expect(el.hasAttribute('slug')).to.be.true;
+      expect(el.hasAttribute('ai-label')).to.be.true;
 
       const ai = el.querySelector('cds-ai-label');
       expect(ai).to.exist;

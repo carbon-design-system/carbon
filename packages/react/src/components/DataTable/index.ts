@@ -30,7 +30,6 @@ import TableHeader from './TableHeader';
 import TableRow from './TableRow';
 import TableSelectAll from './TableSelectAll';
 import TableSelectRow from './TableSelectRow';
-import TableSlugRow from './TableSlugRow';
 import TableToolbar from './TableToolbar';
 import TableToolbarAction from './TableToolbarAction';
 import TableToolbarContent from './TableToolbarContent';
@@ -63,7 +62,6 @@ export {
   TableRow,
   TableSelectAll,
   TableSelectRow,
-  TableSlugRow,
   TableToolbar,
   TableToolbarAction,
   TableToolbarContent,

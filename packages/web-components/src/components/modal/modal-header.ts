@@ -32,10 +32,6 @@ class CDSModalHeader extends LitElement {
         (elem as HTMLElement).matches !== undefined
           ? (elem as HTMLElement).matches(
               (this.constructor as typeof CDSModalHeader).aiLabelItem
-            ) ||
-            // remove reference to slug in v12
-            (elem as HTMLElement).matches(
-              (this.constructor as typeof CDSModalHeader).slugItem
             )
           : false
       );
@@ -56,17 +52,7 @@ class CDSModalHeader extends LitElement {
 
   render() {
     return html` <slot></slot>
-      <slot name="ai-label" @slotchange="${this._handleSlotChange}"></slot>
-      <slot name="slug" @slotchange="${this._handleSlotChange}"></slot>`;
-  }
-
-  /**
-   * A selector that will return the slug item.
-   *
-   * remove in v12
-   */
-  static get slugItem() {
-    return `${prefix}-slug`;
+      <slot name="ai-label" @slotchange="${this._handleSlotChange}"></slot>`;
   }
 
   /**

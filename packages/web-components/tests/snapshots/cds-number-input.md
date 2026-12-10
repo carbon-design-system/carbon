@@ -25,8 +25,6 @@
       step="1"
       type="number"
     >
-    <slot name="slug">
-    </slot>
     <div class="cds--number__controls">
       <button
         aria-atomic="true"

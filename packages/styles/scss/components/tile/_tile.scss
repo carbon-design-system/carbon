@@ -390,9 +390,9 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
 
   .#{$prefix}--clickable-tile__wrapper,
   .#{$prefix}--selectable-tile__wrapper--decorator,
-  .#{$prefix}--selectable-tile__wrapper--slug,
+  .#{$prefix}--selectable-tile__wrapper--ai-label,
   .#{$prefix}--radio-tile__wrapper--decorator,
-  .#{$prefix}--radio-tile__wrapper--slug {
+  .#{$prefix}--radio-tile__wrapper--ai-label {
     position: relative;
   }
 
@@ -402,18 +402,14 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
   .#{$prefix}--selectable-tile__wrapper--decorator
     > .#{$prefix}--tile--inner-decorator
     > *,
-  .#{$prefix}--selectable-tile__wrapper--slug > .#{$prefix}--ai-label,
-  .#{$prefix}--selectable-tile__wrapper--slug > .#{$prefix}--slug,
+  .#{$prefix}--selectable-tile__wrapper--ai-label > .#{$prefix}--ai-label,
   .#{$prefix}--radio-tile__wrapper--decorator
     > .#{$prefix}--tile--inner-decorator
     > *,
-  .#{$prefix}--radio-tile__wrapper--slug > .#{$prefix}--ai-label,
-  .#{$prefix}--radio-tile__wrapper--slug > .#{$prefix}--slug,
+  .#{$prefix}--radio-tile__wrapper--ai-label > .#{$prefix}--ai-label,
   .#{$prefix}--tile--expandable > div > .#{$prefix}--tile--inner-decorator > *,
   .#{$prefix}--tile > .#{$prefix}--ai-label,
   .#{$prefix}--tile--expandable > div > .#{$prefix}--ai-label,
-  .#{$prefix}--tile > .#{$prefix}--slug,
-  .#{$prefix}--tile--expandable > div > .#{$prefix}--slug,
   .#{$prefix}--tile--clickable .#{$prefix}--tile--ai-label-icon {
     position: absolute;
     inset-block-start: $spacing-05;
@@ -432,19 +428,12 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     + .#{$prefix}--tile--inner-decorator
     > *,
   .#{$prefix}--tile.#{$prefix}--tile--selectable > .#{$prefix}--ai-label,
-  .#{$prefix}--tile.#{$prefix}--tile--selectable > .#{$prefix}--slug,
-  .#{$prefix}--selectable-tile__wrapper--slug
+  .#{$prefix}--selectable-tile__wrapper--ai-label
     > .#{$prefix}--tile.#{$prefix}--tile--selectable
     + .#{$prefix}--ai-label,
-  .#{$prefix}--selectable-tile__wrapper--slug
+  .#{$prefix}--radio-tile__wrapper--ai-label
     > .#{$prefix}--tile.#{$prefix}--tile--selectable
-    + .#{$prefix}--slug,
-  .#{$prefix}--radio-tile__wrapper--slug
-    > .#{$prefix}--tile.#{$prefix}--tile--selectable
-    + .#{$prefix}--ai-label,
-  .#{$prefix}--radio-tile__wrapper--slug
-    > .#{$prefix}--tile.#{$prefix}--tile--selectable
-    + .#{$prefix}--slug {
+    + .#{$prefix}--ai-label {
     inset-inline-end: $spacing-08;
   }
 
@@ -457,14 +446,9 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     > *,
   .#{$prefix}--tile.#{$prefix}--tile--selectable.#{$prefix}--tile--radio
     > .#{$prefix}--ai-label,
-  .#{$prefix}--tile.#{$prefix}--tile--selectable.#{$prefix}--tile--radio
-    > .#{$prefix}--slug,
-  .#{$prefix}--radio-tile__wrapper--slug
+  .#{$prefix}--radio-tile__wrapper--ai-label
     > .#{$prefix}--tile.#{$prefix}--tile--selectable.#{$prefix}--tile--radio
-    + .#{$prefix}--ai-label,
-  .#{$prefix}--radio-tile__wrapper--slug
-    > .#{$prefix}--tile.#{$prefix}--tile--selectable.#{$prefix}--tile--radio
-    + .#{$prefix}--slug {
+    + .#{$prefix}--ai-label {
     inset-inline-end: $spacing-05;
     transition: inset-inline-end $duration-fast-02 motion(standard, productive);
 
@@ -486,14 +470,9 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     > *,
   .#{$prefix}--tile.#{$prefix}--tile--selectable.#{$prefix}--tile--radio.#{$prefix}--tile--is-selected
     > .#{$prefix}--ai-label,
-  .#{$prefix}--tile.#{$prefix}--tile--selectable.#{$prefix}--tile--radio.#{$prefix}--tile--is-selected
-    > .#{$prefix}--slug,
-  .#{$prefix}--radio-tile__wrapper--slug
+  .#{$prefix}--radio-tile__wrapper--ai-label
     > .#{$prefix}--tile.#{$prefix}--tile--selectable.#{$prefix}--tile--radio.#{$prefix}--tile--is-selected
-    + .#{$prefix}--ai-label,
-  .#{$prefix}--radio-tile__wrapper--slug
-    > .#{$prefix}--tile.#{$prefix}--tile--selectable.#{$prefix}--tile--radio.#{$prefix}--tile--is-selected
-    + .#{$prefix}--slug {
+    + .#{$prefix}--ai-label {
     inset-inline-end: $spacing-08;
   }
 
@@ -513,7 +492,7 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     > .#{$prefix}--tile--decorator:has(
       + .#{$prefix}--tile--inner-decorator .#{$prefix}--ai-label
     ).#{$prefix}--tile,
-  .#{$prefix}--tile--slug.#{$prefix}--tile {
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile {
     @include ai-popover-gradient('default', 0, 'layer');
 
     border: 1px solid transparent;
@@ -525,16 +504,16 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
   .#{$prefix}--tile--decorator:has(
       .#{$prefix}--ai-label
     ).#{$prefix}--tile--expandable:hover,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--expandable:hover {
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--expandable:hover {
     @include ai-popover-gradient('default', 0, 'layer');
   }
 
   .#{$prefix}--tile--decorator.#{$prefix}--tile--selectable::before,
   .#{$prefix}--tile--decorator.#{$prefix}--tile--selectable::after,
   .#{$prefix}--tile--decorator.#{$prefix}--tile--clickable::before,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--selectable::before,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--selectable::after,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--clickable::before {
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--selectable::before,
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--selectable::after,
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--clickable::before {
     position: absolute;
     display: block;
     block-size: 100%;
@@ -567,8 +546,8 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
   .#{$prefix}--tile--decorator:has(
       .#{$prefix}--tile--ai-label-icon
     ).#{$prefix}--tile--clickable::before,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--selectable::before,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--clickable::before {
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--selectable::before,
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--clickable::before {
     @include ai-popover-gradient('hover', 0, 'layer');
 
     box-shadow:
@@ -578,17 +557,17 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
 
   .#{$prefix}--tile--decorator.#{$prefix}--tile--selectable:hover::before,
   .#{$prefix}--tile--decorator.#{$prefix}--tile--clickable:hover::before,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--selectable:hover::before,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--clickable:hover::before {
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--selectable:hover::before,
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--clickable:hover::before {
     opacity: 1;
   }
 
   .#{$prefix}--tile--decorator.#{$prefix}--tile--selectable:focus,
   .#{$prefix}--tile--decorator.#{$prefix}--tile--clickable:focus,
   .#{$prefix}--tile-input:focus + .#{$prefix}--tile--decorator.#{$prefix}--tile,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--selectable:focus,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--clickable:focus,
-  .#{$prefix}--tile-input:focus + .#{$prefix}--tile--slug.#{$prefix}--tile {
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--selectable:focus,
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--clickable:focus,
+  .#{$prefix}--tile-input:focus + .#{$prefix}--tile--ai-label.#{$prefix}--tile {
     outline-offset: -1px;
   }
 
@@ -603,7 +582,7 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     > .#{$prefix}--tile--decorator:has(
       + .#{$prefix}--tile--inner-decorator .#{$prefix}--ai-label
     ).#{$prefix}--tile--selectable::after,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--selectable::after {
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--selectable::after {
     @include ai-popover-gradient('selected', 0, 'layer');
 
     box-shadow:
@@ -612,12 +591,12 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
   }
 
   .#{$prefix}--tile--decorator.#{$prefix}--tile--selectable:hover::after,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--selectable:hover::after {
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--selectable:hover::after {
     opacity: 0;
   }
 
   .#{$prefix}--tile--decorator.#{$prefix}--tile--is-selected::after,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--is-selected::after {
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--is-selected::after {
     opacity: 1;
   }
 
@@ -632,7 +611,7 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     > .#{$prefix}--tile--decorator:has(
       + .#{$prefix}--tile--inner-decorator
     ).#{$prefix}--tile.#{$prefix}--tile--is-selected,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--is-selected {
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--is-selected {
     border-color: $border-inverse;
   }
 
@@ -640,9 +619,9 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     .#{$prefix}--tile-content,
   .#{$prefix}--tile--decorator.#{$prefix}--tile--clickable
     .#{$prefix}--tile-content,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--selectable
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--selectable
     .#{$prefix}--tile-content,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--clickable
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--clickable
     .#{$prefix}--tile-content {
     position: relative;
     cursor: pointer;
@@ -661,13 +640,14 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
   .#{$prefix}--tile--decorator.#{$prefix}--tile--is-selected
     .#{$prefix}--tile--inner-decorator
     > *,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--selectable
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--selectable
     .#{$prefix}--tile-content,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--clickable .#{$prefix}--tile-content,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--selectable
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--clickable
+    .#{$prefix}--tile-content,
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--selectable
     > .#{$prefix}--tile__checkmark,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--is-selected .#{$prefix}--ai-label,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--is-selected .#{$prefix}--slug {
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--is-selected
+    .#{$prefix}--ai-label {
     z-index: 1;
   }
 
@@ -683,14 +663,10 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
   .#{$prefix}--radio-tile__wrapper--decorator
     > .#{$prefix}--tile--inner-decorator
     > *:has(> .#{$prefix}--popover--open),
-  .#{$prefix}--tile--slug.#{$prefix}--tile--selectable
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--selectable
     .#{$prefix}--ai-label:has(> .#{$prefix}--popover--open),
-  .#{$prefix}--tile--slug.#{$prefix}--tile--selectable
-    .#{$prefix}--slug:has(> .#{$prefix}--popover--open),
-  .#{$prefix}--selectable-tile__wrapper--slug
-    > .#{$prefix}--ai-label:has(> .#{$prefix}--popover--open),
-  .#{$prefix}--selectable-tile__wrapper--slug
-    > .#{$prefix}--slug:has(> .#{$prefix}--popover--open) {
+  .#{$prefix}--selectable-tile__wrapper--ai-label
+    > .#{$prefix}--ai-label:has(> .#{$prefix}--popover--open) {
     z-index: 2;
   }
 
@@ -705,13 +681,11 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     > *,
   .#{$prefix}--tile--decorator.#{$prefix}--tile--selectable
     > .#{$prefix}--tile__checkmark,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--selectable > .#{$prefix}--ai-label,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--selectable > .#{$prefix}--slug,
-  .#{$prefix}--selectable-tile__wrapper--slug > .#{$prefix}--ai-label,
-  .#{$prefix}--selectable-tile__wrapper--slug > .#{$prefix}--slug,
-  .#{$prefix}--radio-tile__wrapper--slug > .#{$prefix}--ai-label,
-  .#{$prefix}--radio-tile__wrapper--slug > .#{$prefix}--slug,
-  .#{$prefix}--tile--slug.#{$prefix}--tile--selectable
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--selectable
+    > .#{$prefix}--ai-label,
+  .#{$prefix}--selectable-tile__wrapper--ai-label > .#{$prefix}--ai-label,
+  .#{$prefix}--radio-tile__wrapper--ai-label > .#{$prefix}--ai-label,
+  .#{$prefix}--tile--ai-label.#{$prefix}--tile--selectable
     > .#{$prefix}--tile__checkmark {
     z-index: 1;
   }
@@ -721,9 +695,6 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     ),
   .#{$prefix}--tile--expandable:has(
       .#{$prefix}--ai-label > .#{$prefix}--popover--open
-    ),
-  .#{$prefix}--tile--expandable:has(
-      .#{$prefix}--slug > .#{$prefix}--popover--open
     ) {
     overflow: visible;
   }
@@ -736,20 +707,20 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     fill: $icon-primary;
   }
 
-  // Tile with slug and rounded corners
+  // Tile with AI label and rounded corners
   .#{$prefix}--tile--decorator-rounded,
   .#{$prefix}--tile--decorator-rounded.#{$prefix}--tile--selectable::before,
   .#{$prefix}--tile--decorator-rounded.#{$prefix}--tile--selectable::after,
   .#{$prefix}--tile--decorator-rounded.#{$prefix}--tile--clickable::before,
-  .#{$prefix}--tile--slug-rounded,
-  .#{$prefix}--tile--slug-rounded.#{$prefix}--tile--selectable::before,
-  .#{$prefix}--tile--slug-rounded.#{$prefix}--tile--selectable::after,
-  .#{$prefix}--tile--slug-rounded.#{$prefix}--tile--clickable::before {
+  .#{$prefix}--tile--ai-label-rounded,
+  .#{$prefix}--tile--ai-label-rounded.#{$prefix}--tile--selectable::before,
+  .#{$prefix}--tile--ai-label-rounded.#{$prefix}--tile--selectable::after,
+  .#{$prefix}--tile--ai-label-rounded.#{$prefix}--tile--clickable::before {
     border-radius: $spacing-03;
   }
 
   .#{$prefix}--tile--decorator-rounded .#{$prefix}--tile__chevron,
-  .#{$prefix}--tile--slug-rounded .#{$prefix}--tile__chevron {
+  .#{$prefix}--tile--ai-label-rounded .#{$prefix}--tile__chevron {
     border-end-end-radius: $spacing-03;
   }
 }

@@ -135,13 +135,13 @@ To ensure the table cells are styled appropriately, you'll need to use the
 ### Using in a row
 
 To use an `AILabel` inside a `DataTable` row, you'll need to pass in your
-`AILabel` component to `TableSlugRow`:
+`AILabel` component to `TableDecoratorRow`:
 
 ```jsx
 <TableBody>
   {rows.map((row) => (
     <TableRow {...getRowProps({ row })}>
-      <TableSlugRow slug={AILabel} />
+      <TableDecoratorRow decorator={AILabel} />
       <TableSelectRow {...getSelectionProps({ row })} />
       {row.cells.map((cell) => (
         <TableCell {...getCellProps({ cell })}>{cell.value}</TableCell>

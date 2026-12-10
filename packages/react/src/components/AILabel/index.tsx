@@ -113,7 +113,6 @@ export interface AILabelProps extends ToggletipBaseProps {
   revertLabel?: string;
   size?: 'mini' | '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   'aria-label'?: string;
-  slugLabel?: string;
 }
 
 export const AILabel = React.forwardRef<HTMLDivElement, AILabelProps>(
@@ -130,7 +129,6 @@ export const AILabel = React.forwardRef<HTMLDivElement, AILabelProps>(
       onRevertClick,
       revertActive,
       revertLabel = 'Revert to AI input',
-      slugLabel = 'Show information',
       ['aria-label']: ariaLabel = 'Show information',
       size = 'xs',
       ...rest
@@ -161,7 +159,7 @@ export const AILabel = React.forwardRef<HTMLDivElement, AILabelProps>(
 
     const ariaLabelText =
       !aiTextLabel && !textLabel
-        ? `${aiText} ${slugLabel || ariaLabel}`
+        ? `${aiText} ${ariaLabel}`
         : `${aiText} ${aiTextLabel || textLabel}`;
 
     const isSmallIcon = ['xs', '2xs', 'mini'].includes(size);
@@ -253,15 +251,6 @@ AILabel.propTypes = {
    * Specify the size of the button, from the following list of sizes:
    */
   size: PropTypes.oneOf(['mini', '2xs', 'xs', 'sm', 'md', 'lg', 'xl']),
-
-  /**
-   * @deprecated
-   * Specify the text that will be provided to the aria-label of the `AILabel` button
-   */
-  slugLabel: deprecate(
-    PropTypes.string,
-    '`slugLabel` on `AILabel` has been deprecated - Please use the `ariaLabel` prop instead'
-  ),
 
   /**
    * Specify additional text to be rendered next to the AI label in the inline variant

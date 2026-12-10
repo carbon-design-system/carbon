@@ -36,10 +36,6 @@ class CDSTile extends LitElement {
         (elem as HTMLElement).matches !== undefined
           ? (elem as HTMLElement).matches(
               (this.constructor as typeof CDSTile).aiLabelItem
-            ) ||
-            // remove reference of slug in v12
-            (elem as HTMLElement).matches(
-              (this.constructor as typeof CDSTile).slugItem
             )
           : false
       );
@@ -76,17 +72,7 @@ class CDSTile extends LitElement {
   render() {
     return html` <slot></slot
       ><slot name="decorator" @slotchange="${this._handleSlotChange}"></slot>
-      <slot name="ai-label" @slotchange="${this._handleSlotChange}"></slot
-      ><slot name="slug" @slotchange="${this._handleSlotChange}"></slot>`;
-  }
-
-  /**
-   * A selector that will return the slug item.
-   *
-   * TODO: remove in v12
-   */
-  static get slugItem() {
-    return `${prefix}-slug`;
+      <slot name="ai-label" @slotchange="${this._handleSlotChange}"></slot>`;
   }
 
   /**

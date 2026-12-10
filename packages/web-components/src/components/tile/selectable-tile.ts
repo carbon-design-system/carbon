@@ -49,10 +49,6 @@ class CDSSelectableTile extends HostListenerMixin(FocusMixin(LitElement)) {
         (elem as HTMLElement).matches !== undefined
           ? (elem as HTMLElement).matches(
               (this.constructor as typeof CDSSelectableTile)?.aiLabelItem
-            ) ||
-            // remove reference of slug in v12
-            (elem as HTMLElement).matches(
-              (this.constructor as typeof CDSSelectableTile)?.slugItem
             )
           : false
       );
@@ -123,9 +119,6 @@ class CDSSelectableTile extends HostListenerMixin(FocusMixin(LitElement)) {
       (key === ' ' || key === 'Enter') &&
       !(event.target as HTMLElement)?.matches(
         (this.constructor as typeof CDSSelectableTile).aiLabelItem
-      ) &&
-      !(event.target as HTMLElement)?.matches(
-        (this.constructor as typeof CDSSelectableTile).slugItem
       )
     ) {
       this.selected = !this.selected;
@@ -204,7 +197,7 @@ class CDSSelectableTile extends HostListenerMixin(FocusMixin(LitElement)) {
       [`${prefix}--tile--selectable`]: true,
       [`${prefix}--tile--is-selected`]: selected,
       [`${prefix}--tile--${colorScheme}`]: colorScheme,
-      [`${prefix}--tile--slug-rounded`]: hasAILabel && hasRoundedCorners,
+      [`${prefix}--tile--ai-label-rounded`]: hasAILabel && hasRoundedCorners,
     });
     return html`
       <div
@@ -226,18 +219,8 @@ class CDSSelectableTile extends HostListenerMixin(FocusMixin(LitElement)) {
         </label>
         <slot name="decorator"></slot>
         <slot name="ai-label" @slotchange="${this._handleSlotChange}"></slot>
-        <slot name="slug" @slotchange="${this._handleSlotChange}"></slot>
       </div>
     `;
-  }
-
-  /**
-   * A selector that will return the slug item.
-   *
-   * remove in v12
-   */
-  static get slugItem() {
-    return `${prefix}-slug`;
   }
 
   /**

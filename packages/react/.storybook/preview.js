@@ -390,7 +390,6 @@ const GLOBAL_EXCLUDED_CONTROLS = [
   'children',
   'as',
   'decorator',
-  'slug',
   'ref',
   'ariaLabel',
   /^(?:on[A-Z]\w*)$/,

@@ -187,7 +187,6 @@ class CDSOperationalTag extends HostListenerMixin(FocusMixin(LitElement)) {
             ${hasCustomIcon ? icon : null} ${text}
             <slot name="decorator" slot="decorator"></slot>
             <slot name="ai-label" slot="ai-label"></slot>
-            <slot name="slug" slot="slug"></slot>
           </cds-tag>
           <cds-tooltip-content id="content"> ${text} </cds-tooltip-content>
         </cds-tooltip>`
@@ -201,7 +200,6 @@ class CDSOperationalTag extends HostListenerMixin(FocusMixin(LitElement)) {
             ${hasCustomIcon ? icon : null} ${text}
             <slot name="decorator" slot="decorator"></slot>
             <slot name="ai-label" slot="ai-label"></slot>
-            <slot name="slug" slot="slug"></slot>
           </cds-tag>
         `}`;
   }

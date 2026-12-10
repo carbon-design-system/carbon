@@ -9,7 +9,6 @@ import React, { Children, forwardRef, type HTMLAttributes } from 'react';
 import PropTypes from 'prop-types';
 import cx from 'classnames';
 import { usePrefix } from '../../internal/usePrefix';
-import TableSlugRow from './TableSlugRow';
 import TableDecoratorRow from './TableDecoratorRow';
 import { AILabel } from '../AILabel';
 import { isComponentElement } from '../../internal';
@@ -42,21 +41,15 @@ const TableRow = frFn((props, ref) => {
 
   const prefix = usePrefix();
 
-  const rowHasAILabel = Children.toArray(props.children).some((child) => {
-    if (isComponentElement(child, TableSlugRow)) {
-      return !!child.props.slug;
-    }
-
-    return (
+  const rowHasAILabel = Children.toArray(props.children).some(
+    (child) =>
       isComponentElement(child, TableDecoratorRow) &&
       isComponentElement(child.props.decorator, AILabel)
-    );
-  });
+  );
 
   const className = cx(props.className, {
     [`${prefix}--data-table--selected`]: isSelected,
-    [`${prefix}--data-table--slug-row ${prefix}--data-table--ai-label-row`]:
-      rowHasAILabel,
+    [`${prefix}--data-table--ai-label-row`]: rowHasAILabel,
   });
 
   if (className) {

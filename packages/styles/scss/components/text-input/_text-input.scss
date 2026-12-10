@@ -403,8 +403,7 @@
   .#{$prefix}--text-input__field-wrapper--decorator
     .#{$prefix}--text-input__field-inner-wrapper--decorator
     > *,
-  .#{$prefix}--text-input__field-wrapper .#{$prefix}--ai-label,
-  .#{$prefix}--text-input__field-wrapper .#{$prefix}--slug {
+  .#{$prefix}--text-input__field-wrapper .#{$prefix}--ai-label {
     position: absolute;
     inset-block-start: 50%;
     inset-inline-end: $spacing-05;
@@ -421,13 +420,9 @@
             .#{$prefix}--ai-label--revert
         )
     ),
-  .#{$prefix}--text-input__field-wrapper--slug
+  .#{$prefix}--text-input__field-wrapper--ai-label
     .#{$prefix}--text-input:has(~ .#{$prefix}--ai-label):not(
       :has(~ .#{$prefix}--ai-label--revert)
-    ),
-  .#{$prefix}--text-input__field-wrapper--slug
-    .#{$prefix}--text-input:has(~ .#{$prefix}--slug):not(
-      :has(~ .#{$prefix}--slug--revert)
     ) {
     @include ai-gradient;
 
@@ -458,14 +453,10 @@
     .#{$prefix}--text-input:not(.#{$prefix}--text-input--invalid):not(
       .#{$prefix}--text-input--warning
     ):has(~ .#{$prefix}--text-input__field-inner-wrapper--decorator > *),
-  .#{$prefix}--text-input__field-wrapper--slug
+  .#{$prefix}--text-input__field-wrapper--ai-label
     .#{$prefix}--text-input:not(.#{$prefix}--text-input--invalid):not(
       .#{$prefix}--text-input--warning
-    ):has(~ .#{$prefix}--ai-label),
-  .#{$prefix}--text-input__field-wrapper--slug
-    .#{$prefix}--text-input:not(.#{$prefix}--text-input--invalid):not(
-      .#{$prefix}--text-input--warning
-    ):has(~ .#{$prefix}--slug) {
+    ):has(~ .#{$prefix}--ai-label) {
     padding-inline-end: $spacing-08;
   }
 
@@ -476,14 +467,12 @@
       ~ .#{$prefix}--text-input__field-inner-wrapper--decorator > *
     ),
   .#{$prefix}--text-input--invalid:has(~ .#{$prefix}--ai-label),
-  .#{$prefix}--text-input--warning:has(~ .#{$prefix}--ai-label),
-  .#{$prefix}--text-input--invalid:has(~ .#{$prefix}--slug),
-  .#{$prefix}--text-input--warning:has(~ .#{$prefix}--slug) {
+  .#{$prefix}--text-input--warning:has(~ .#{$prefix}--ai-label) {
     padding-inline-end: $spacing-10;
   }
 
   .#{$prefix}--text-input__field-wrapper--decorator,
-  .#{$prefix}--text-input__field-wrapper--slug {
+  .#{$prefix}--text-input__field-wrapper--ai-label {
     .#{$prefix}--text-input--invalid ~ .#{$prefix}--text-input__invalid-icon,
     .#{$prefix}--text-input--warning ~ .#{$prefix}--text-input__invalid-icon {
       inset-inline-end: $spacing-08;
@@ -496,9 +485,7 @@
       ~ .#{$prefix}--text-input__field-inner-wrapper--decorator
       > *,
     .#{$prefix}--text-input--invalid ~ .#{$prefix}--ai-label,
-    .#{$prefix}--text-input--warning ~ .#{$prefix}--ai-label,
-    .#{$prefix}--text-input--invalid ~ .#{$prefix}--slug,
-    .#{$prefix}--text-input--warning ~ .#{$prefix}--slug {
+    .#{$prefix}--text-input--warning ~ .#{$prefix}--ai-label {
       inset-inline-end: $spacing-05;
     }
   }

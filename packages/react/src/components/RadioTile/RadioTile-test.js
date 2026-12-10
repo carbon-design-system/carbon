@@ -281,21 +281,6 @@ describe('RadioTile', () => {
     );
   });
 
-  it('should check deprecated slug prop and if AILabel exists on radio tile and is xs', async () => {
-    const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    const { container } = render(
-      <RadioTile value="standard" slug={<AILabel />}>
-        {' '}
-        Option 1{' '}
-      </RadioTile>
-    );
-    expect(screen.getByRole('button')).toHaveClass(`cds--ai-label__button--xs`);
-    expect(container.querySelector('label')).not.toContainElement(
-      screen.getByRole('button')
-    );
-    spy.mockRestore();
-  });
-
   //Feature flag : enable-v12-tile-radio-icons
   it('should have a checked attribute if the prop checked is provided', () => {
     render(

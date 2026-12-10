@@ -290,38 +290,37 @@ $radio-border-width: 1px !default;
 
   // AILabel styles
   .#{$prefix}--radio-button-group--decorator,
-  .#{$prefix}--radio-button-group--slug {
+  .#{$prefix}--radio-button-group--ai-label {
     display: block;
   }
 
   .#{$prefix}--radio-button-group--decorator::after,
-  .#{$prefix}--radio-button-group--slug::after {
+  .#{$prefix}--radio-button-group--ai-label::after {
     display: block;
     clear: both;
     content: '';
   }
 
   .#{$prefix}--radio-button-wrapper--decorator,
-  .#{$prefix}--radio-button-wrapper--slug {
+  .#{$prefix}--radio-button-wrapper--ai-label {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
   }
 
   .#{$prefix}--radio-button-wrapper--decorator .#{$prefix}--radio-button__label,
-  .#{$prefix}--radio-button-wrapper--slug .#{$prefix}--radio-button__label {
+  .#{$prefix}--radio-button-wrapper--ai-label .#{$prefix}--radio-button__label {
     margin-inline-end: 0;
   }
 
   .#{$prefix}--radio-button-group--decorator legend.#{$prefix}--label,
-  .#{$prefix}--radio-button-group--slug legend.#{$prefix}--label {
+  .#{$prefix}--radio-button-group--ai-label legend.#{$prefix}--label {
     float: inline-start;
   }
 
   .#{$prefix}--radio-button-group--decorator
     > .#{$prefix}--radio-button-group-inner--decorator,
-  .#{$prefix}--radio-button-group--slug > .#{$prefix}--ai-label,
-  .#{$prefix}--radio-button-group--slug > .#{$prefix}--slug {
+  .#{$prefix}--radio-button-group--ai-label > .#{$prefix}--ai-label {
     float: inline-start;
   }
 
@@ -329,7 +328,7 @@ $radio-border-width: 1px !default;
       .#{$prefix}--radio-button-group--vertical
     )
     > .#{$prefix}--radio-button-wrapper,
-  .#{$prefix}--radio-button-group--slug:not(
+  .#{$prefix}--radio-button-group--ai-label:not(
       .#{$prefix}--radio-button-group--vertical
     )
     > .#{$prefix}--radio-button-wrapper {
@@ -339,15 +338,12 @@ $radio-border-width: 1px !default;
   .#{$prefix}--radio-button-group--decorator
     > .#{$prefix}--radio-button-group-inner--decorator
     + .#{$prefix}--radio-button-wrapper,
-  .#{$prefix}--radio-button-group--slug
+  .#{$prefix}--radio-button-group--ai-label
     > .#{$prefix}--ai-label
-    + .#{$prefix}--radio-button-wrapper,
-  .#{$prefix}--radio-button-group--slug
-    > .#{$prefix}--slug
     + .#{$prefix}--radio-button-wrapper,
   .#{$prefix}--radio-button-group--vertical.#{$prefix}--radio-button-group--decorator
     > .#{$prefix}--radio-button-wrapper,
-  .#{$prefix}--radio-button-group--vertical.#{$prefix}--radio-button-group--slug
+  .#{$prefix}--radio-button-group--vertical.#{$prefix}--radio-button-group--ai-label
     > .#{$prefix}--radio-button-wrapper {
     clear: both;
   }
@@ -357,10 +353,10 @@ $radio-border-width: 1px !default;
     .#{$prefix}--radio-button__label-text,
   .#{$prefix}--radio-button-group--decorator
     > .#{$prefix}--radio-button-group-inner--decorator,
-  .#{$prefix}--radio-button-group--slug legend.#{$prefix}--label,
-  .#{$prefix}--radio-button-wrapper--slug .#{$prefix}--radio-button__label-text,
-  .#{$prefix}--radio-button-group--slug > .#{$prefix}--ai-label,
-  .#{$prefix}--radio-button-group--slug > .#{$prefix}--slug {
+  .#{$prefix}--radio-button-group--ai-label legend.#{$prefix}--label,
+  .#{$prefix}--radio-button-wrapper--ai-label
+    .#{$prefix}--radio-button__label-text,
+  .#{$prefix}--radio-button-group--ai-label > .#{$prefix}--ai-label {
     display: inline-flex;
   }
 
@@ -370,32 +366,29 @@ $radio-border-width: 1px !default;
   .#{$prefix}--radio-button-wrapper--decorator
     > .#{$prefix}--radio-button-wrapper-inner--decorator
     > *,
-  .#{$prefix}--radio-button-group--slug > .#{$prefix}--ai-label,
-  .#{$prefix}--radio-button-group--slug > .#{$prefix}--slug,
-  .#{$prefix}--radio-button-wrapper--slug > .#{$prefix}--ai-label,
-  .#{$prefix}--radio-button-wrapper--slug > .#{$prefix}--slug {
+  .#{$prefix}--radio-button-group--ai-label > .#{$prefix}--ai-label,
+  .#{$prefix}--radio-button-wrapper--ai-label > .#{$prefix}--ai-label {
     margin-inline-start: $spacing-03;
   }
 
   .#{$prefix}--radio-button-wrapper--decorator
     > .#{$prefix}--radio-button-wrapper-inner--decorator,
-  .#{$prefix}--radio-button-wrapper--slug > .#{$prefix}--ai-label,
-  .#{$prefix}--radio-button-wrapper--slug > .#{$prefix}--slug {
+  .#{$prefix}--radio-button-wrapper--ai-label > .#{$prefix}--ai-label {
     margin-inline-end: $spacing-05;
   }
 
   .#{$prefix}--radio-button-wrapper--decorator
     > .#{$prefix}--radio-button-wrapper-inner--decorator
     .#{$prefix}--ai-label__button--inline,
-  .#{$prefix}--radio-button-wrapper--slug .#{$prefix}--ai-label__button--inline,
-  .#{$prefix}--radio-button-wrapper--slug .#{$prefix}--slug__button--inline {
+  .#{$prefix}--radio-button-wrapper--ai-label
+    .#{$prefix}--ai-label__button--inline {
     line-height: inherit;
     margin-block-start: convert.to-rem(-1px);
   }
 
   .#{$prefix}--radio-button-wrapper--decorator
     > .#{$prefix}--radio-button__validation-msg,
-  .#{$prefix}--radio-button-wrapper--slug
+  .#{$prefix}--radio-button-wrapper--ai-label
     > .#{$prefix}--radio-button__validation-msg {
     inline-size: 100%;
   }

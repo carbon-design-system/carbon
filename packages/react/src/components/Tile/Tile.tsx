@@ -63,12 +63,6 @@ export interface TileProps extends HTMLAttributes<HTMLDivElement> {
    * when an AILabel is present
    */
   hasRoundedCorners?: boolean;
-
-  /**
-   * @deprecated please use `decorator` instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `Tile` component
-   */
-  slug?: ReactNode;
 }
 
 export const Tile = React.forwardRef<HTMLDivElement, TileProps>(
@@ -78,7 +72,6 @@ export const Tile = React.forwardRef<HTMLDivElement, TileProps>(
       className,
       decorator,
       light = false,
-      slug,
       hasRoundedCorners = false,
       ...rest
     },
@@ -90,8 +83,6 @@ export const Tile = React.forwardRef<HTMLDivElement, TileProps>(
       `${prefix}--tile`,
       {
         [`${prefix}--tile--light`]: light,
-        [`${prefix}--tile--slug`]: slug,
-        [`${prefix}--tile--slug-rounded`]: slug && hasRoundedCorners,
         [`${prefix}--tile--decorator`]: decorator,
         [`${prefix}--tile--decorator-rounded`]: decorator && hasRoundedCorners,
       },
@@ -100,7 +91,6 @@ export const Tile = React.forwardRef<HTMLDivElement, TileProps>(
     return (
       <div className={tileClasses} ref={ref} {...rest}>
         {children}
-        {slug}
         {decorator && (
           <div className={`${prefix}--tile--inner-decorator`}>{decorator}</div>
         )}
@@ -142,15 +132,6 @@ Tile.propTypes = {
     PropTypes.bool,
     'The `light` prop for `Tile` is no longer needed and has been deprecated. It will be removed in the next major release. Use the Layer component instead.'
   ),
-
-  /**
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `Tile` component
-   */
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop for `Tile` has ' +
-      'been deprecated in favor of the new `decorator` prop. It will be removed in the next major release.'
-  ),
 };
 
 export interface ClickableTileProps extends HTMLAttributes<HTMLAnchorElement> {
@@ -177,7 +158,7 @@ export interface ClickableTileProps extends HTMLAttributes<HTMLAnchorElement> {
 
   /**
    * **Experimental**: Specify if the `ClickableTile` component should be rendered with rounded corners.
-   * Only valid when `slug` prop is present
+   * Only valid when a `decorator` prop is present
    */
   hasRoundedCorners?: boolean;
 
@@ -207,12 +188,6 @@ export interface ClickableTileProps extends HTMLAttributes<HTMLAnchorElement> {
    * The rel property for the link.
    */
   rel?: string;
-
-  /**
-   * @deprecated please use `decorator` instead.
-   * **Experimental**: Specify if a `Slug` icon should be rendered inside the `ClickableTile`
-   */
-  slug?: boolean;
 }
 
 export const ClickableTile = React.forwardRef<
@@ -232,7 +207,6 @@ export const ClickableTile = React.forwardRef<
       onKeyDown = () => {},
       renderIcon: Icon,
       hasRoundedCorners,
-      slug,
       ...rest
     },
     ref
@@ -244,8 +218,6 @@ export const ClickableTile = React.forwardRef<
       {
         [`${prefix}--tile--is-clicked`]: clicked,
         [`${prefix}--tile--light`]: light,
-        [`${prefix}--tile--slug`]: slug,
-        [`${prefix}--tile--slug-rounded`]: slug && hasRoundedCorners,
         [`${prefix}--tile--decorator`]: decorator,
         [`${prefix}--tile--decorator-rounded`]: decorator && hasRoundedCorners,
       },
@@ -294,12 +266,12 @@ export const ClickableTile = React.forwardRef<
         ref={ref}
         disabled={disabled}
         {...rest}>
-        {slug || decorator ? (
+        {decorator ? (
           <div className={`${prefix}--tile-content`}>{children}</div>
         ) : (
           children
         )}
-        {(slug === true || decorator === true) && (
+        {decorator === true && (
           <AiLabel size="24" className={`${prefix}--tile--ai-label-icon`} />
         )}
         {Icon && <Icon className={iconClasses} aria-hidden="true" />}
@@ -348,7 +320,7 @@ ClickableTile.propTypes = {
 
   /**
    * **Experimental**: Specify if the `ClickableTile` component should be rendered with rounded corners.
-   * Only valid when `slug` prop is present
+   * Only valid when a `decorator` prop is present
    */
   hasRoundedCorners: PropTypes.bool,
 
@@ -406,7 +378,7 @@ export interface SelectableTileProps
 
   /**
    * **Experimental**: Specify if the `SelectableTile` component should be rendered with rounded corners.
-   * Only valid when `slug` prop is present
+   * Only valid when a `decorator` prop is present
    */
   hasRoundedCorners?: boolean;
 
@@ -446,12 +418,6 @@ export interface SelectableTileProps
   selected?: boolean;
 
   /**
-   * @deprecated please use `decorator` instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `SelectableTile` component
-   */
-  slug?: ReactNode;
-
-  /**
    * Specify the tab index of the wrapper element
    */
   tabIndex?: number;
@@ -486,7 +452,6 @@ export const SelectableTile = React.forwardRef<
       selected = false,
       tabIndex = 0,
       title,
-      slug,
       hasRoundedCorners,
       ...rest
     },
@@ -511,8 +476,6 @@ export const SelectableTile = React.forwardRef<
         [`${prefix}--tile--is-selected`]: isSelected,
         [`${prefix}--tile--light`]: light,
         [`${prefix}--tile--disabled`]: disabled,
-        [`${prefix}--tile--slug`]: slug,
-        [`${prefix}--tile--slug-rounded`]: slug && hasRoundedCorners,
         [`${prefix}--tile--decorator`]: decorator,
         [`${prefix}--tile--decorator-rounded`]: decorator && hasRoundedCorners,
       },
@@ -552,18 +515,15 @@ export const SelectableTile = React.forwardRef<
 
     // AILabel is always size `xs`
     const labelRef = useRef<HTMLLabelElement>(null);
-    const candidate = slug ?? decorator;
+    const candidate = decorator;
     const candidateIsAILabel = isComponentElement(candidate, AILabel);
     const normalizedDecorator = candidateIsAILabel
       ? cloneElement(candidate, { size: 'xs' })
       : candidate;
     const wrapperClassName = cx(`${prefix}--selectable-tile__wrapper`, {
-      [`${prefix}--selectable-tile__wrapper--slug`]: slug,
       [`${prefix}--selectable-tile__wrapper--decorator`]: decorator,
     });
-    const decoratorNode = slug ? (
-      normalizedDecorator
-    ) : decorator ? (
+    const decoratorNode = decorator ? (
       <div className={`${prefix}--tile--inner-decorator`}>
         {normalizedDecorator}
       </div>
@@ -627,7 +587,7 @@ SelectableTile.propTypes = {
 
   /**
    * **Experimental**: Specify if the `SelectableTile` component should be rendered with rounded corners.
-   * Only valid when `slug` prop is present
+   * Only valid when a `decorator` prop is present
    */
   hasRoundedCorners: PropTypes.bool,
 
@@ -675,15 +635,6 @@ SelectableTile.propTypes = {
   selected: PropTypes.bool,
 
   /**
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `SelectableTile` component
-   */
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop for `SelectableTile` has ' +
-      'been deprecated in favor of the new `decorator` prop. It will be removed in the next major release.'
-  ),
-
-  /**
    * Specify the tab index of the wrapper element
    */
   tabIndex: PropTypes.number,
@@ -721,7 +672,7 @@ export interface ExpandableTileProps extends HTMLAttributes<HTMLDivElement> {
 
   /**
    * **Experimental**: Specify if the `ExpandableTile` component should be rendered with rounded corners.
-   * Only valid when `slug` prop is present
+   * Only valid when a `decorator` prop is present
    */
   hasRoundedCorners?: boolean;
 
@@ -739,12 +690,6 @@ export interface ExpandableTileProps extends HTMLAttributes<HTMLDivElement> {
    * optional handler to trigger a function when a key is pressed
    */
   onKeyUp?(event: KeyboardEvent): void;
-
-  /**
-   * @deprecated please use `decorator` instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `ExpandableTile` component
-   */
-  slug?: ReactNode;
 
   /**
    * The `tabindex` attribute.
@@ -793,7 +738,6 @@ export const ExpandableTile = forwardRef<HTMLElement, ExpandableTileProps>(
       tileCollapsedLabel,
       tileExpandedLabel,
       light,
-      slug,
       hasRoundedCorners,
       ...rest
     },
@@ -844,8 +788,6 @@ export const ExpandableTile = forwardRef<HTMLElement, ExpandableTileProps>(
       classNames,
       `${prefix}--tile--expandable--interactive`,
       {
-        [`${prefix}--tile--slug`]: slug,
-        [`${prefix}--tile--slug-rounded`]: slug && hasRoundedCorners,
         [`${prefix}--tile--decorator`]: decorator,
         [`${prefix}--tile--decorator-rounded`]: decorator && hasRoundedCorners,
       }
@@ -883,10 +825,10 @@ export const ExpandableTile = forwardRef<HTMLElement, ExpandableTileProps>(
         Boolean(getRoleContent(aboveTheFold.current)) ||
         Boolean(getInteractiveContent(belowTheFold.current)) ||
         Boolean(getRoleContent(belowTheFold.current)) ||
-        Boolean(slug || decorator);
+        Boolean(decorator);
 
       setInteractive(hasInteractive);
-    }, [slug, decorator, children]);
+    }, [decorator, children]);
 
     useIsomorphicEffect(() => {
       if (!tile.current) {
@@ -933,7 +875,7 @@ export const ExpandableTile = forwardRef<HTMLElement, ExpandableTileProps>(
     );
 
     // AILabel is always size `xs`
-    const candidate = slug ?? decorator;
+    const candidate = decorator;
     const candidateIsAILabel = isComponentElement(candidate, AILabel);
     const normalizedDecorator = candidateIsAILabel
       ? cloneElement(candidate, { size: 'xs' })
@@ -945,9 +887,7 @@ export const ExpandableTile = forwardRef<HTMLElement, ExpandableTileProps>(
         className={interactiveClassNames}
         {...rest}>
         <div ref={tileContent}>
-          {slug ? (
-            normalizedDecorator
-          ) : decorator ? (
+          {decorator ? (
             <div className={`${prefix}--tile--inner-decorator`}>
               {normalizedDecorator}
             </div>
@@ -1025,7 +965,7 @@ ExpandableTile.propTypes = {
 
   /**
    * Specify if the `ExpandableTile` component should be rendered with rounded corners.
-   * Only valid when `slug` prop is present
+   * Only valid when a `decorator` prop is present
    */
   hasRoundedCorners: PropTypes.bool,
 
@@ -1052,15 +992,6 @@ ExpandableTile.propTypes = {
    * optional handler to trigger a function when a key is pressed
    */
   onKeyUp: PropTypes.func,
-
-  /**
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `ExpandableTile` component
-   */
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop for `ExpandableTile` has ' +
-      'been deprecated in favor of the new `decorator` prop. It will be removed in the next major release.'
-  ),
 
   /**
    * The `tabindex` attribute.

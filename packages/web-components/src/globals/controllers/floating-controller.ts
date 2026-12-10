@@ -251,11 +251,7 @@ export default class FloatingController implements ReactiveController {
 
       // adding specific case here where the style of the caret/arrow
       // is dependent on the placement
-      // TODO: remove reference to slug in v12
-      if (
-        this.host.tagName === 'CDS-AI-LABEL' ||
-        this.host.tagName === 'CDS-SLUG'
-      ) {
+      if (this.host.tagName === 'CDS-AI-LABEL') {
         this.host?.setAttribute('alignment', placement);
       }
     }

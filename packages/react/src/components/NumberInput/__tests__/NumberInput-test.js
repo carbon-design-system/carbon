@@ -580,17 +580,7 @@ describe('NumberInput', () => {
       ).toBeInTheDocument();
     });
 
-    it('should respect the deprecated slug prop', () => {
-      const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-      render(<NumberInput label="test-label" id="test" slug={<AILabel />} />);
-
-      expect(
-        screen.getByRole('button', { name: 'AI Show information' })
-      ).toBeInTheDocument();
-      spy.mockRestore();
-    });
-
-    it('should preserve the `defaultValue` when `slug` is rendered', () => {
+    it('should preserve the `defaultValue` when `decorator` is rendered', () => {
       const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
 
       render(
@@ -598,7 +588,7 @@ describe('NumberInput', () => {
           label="test-label"
           id="test"
           defaultValue={12}
-          slug={<AILabel />}
+          decorator={<AILabel />}
         />
       );
 
@@ -1517,23 +1507,6 @@ describe('NumberInput', () => {
         expect(
           screen.getByRole('button', { name: 'AI Show information' })
         ).toBeInTheDocument();
-      });
-
-      it('should respect the deprecated slug prop', () => {
-        const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-        render(
-          <NumberInput
-            type="text"
-            label="test-label"
-            id="test"
-            slug={<AILabel />}
-          />
-        );
-
-        expect(
-          screen.getByRole('button', { name: 'AI Show information' })
-        ).toBeInTheDocument();
-        spy.mockRestore();
       });
 
       it('should allow an empty string as input to the underlying <input>', () => {

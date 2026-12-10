@@ -17,7 +17,6 @@ import '../tabs/index';
 import '../ai-label/index';
 import '../text-input/index';
 import '../textarea/index';
-import '../slug/index';
 import '../toggle-tip/index';
 import '../dropdown/index';
 import '../progress-bar/index';

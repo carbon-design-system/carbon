@@ -503,18 +503,6 @@ describe('Dropdown', () => {
       );
     });
 
-    it('should respect deprecated slug prop', async () => {
-      const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-      const { container } = render(
-        <Dropdown {...mockProps} slug={<AILabel />} />
-      );
-      await waitForPosition();
-      expect(container.firstChild).toHaveClass(
-        `${prefix}--list-box__wrapper--slug`
-      );
-      spy.mockRestore();
-    });
-
     it('should enable `autoAlign` by default', async () => {
       const { container } = render(<Dropdown {...mockProps} />);
       await waitForPosition();

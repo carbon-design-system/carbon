@@ -17,7 +17,6 @@ import DataTable, {
   TableRow,
   TableSelectAll,
   TableSelectRow,
-  TableSlugRow,
   TableDecoratorRow,
   TableExpandHeader,
   TableExpandRow,
@@ -45,7 +44,6 @@ export default {
   subcomponents: {
     TableSelectAll,
     TableSelectRow,
-    TableSlugRow,
     Table,
     TableBody,
     TableCell,

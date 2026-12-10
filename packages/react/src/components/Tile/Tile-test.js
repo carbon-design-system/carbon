@@ -54,14 +54,6 @@ describe('Tile', () => {
         screen.getByRole('button', { name: 'AI Show information' })
       ).toBeInTheDocument();
     });
-    it('should respect deprecated slug prop', () => {
-      const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-      render(<Tile slug={<AILabel />}>Default tile</Tile>);
-      expect(
-        screen.getByRole('button', { name: 'AI Show information' })
-      ).toBeInTheDocument();
-      spy.mockRestore();
-    });
   });
 
   describe('ClickableTile', () => {
@@ -117,15 +109,6 @@ describe('Tile', () => {
       expect(onClick).not.toHaveBeenCalled();
     });
 
-    it('should respect deprecated slug prop', () => {
-      const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-      render(<ClickableTile slug>Default tile</ClickableTile>);
-
-      expect(document.querySelector('svg')).toHaveClass(
-        `${prefix}--tile--ai-label-icon`
-      );
-      spy.mockRestore();
-    });
     it('should call onKeyDown', async () => {
       const onKeyDown = jest.fn();
       render(<ClickableTile onKeyDown={onKeyDown}>keytest</ClickableTile>);
@@ -303,24 +286,6 @@ describe('Tile', () => {
 
       await userEvent.click(aiLabel);
       expect(tile).not.toHaveClass(`${prefix}--tile--is-selected`);
-    });
-
-    it('should respect deprecated slug prop', () => {
-      const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-      const { container } = render(
-        <SelectableTile slug={<AILabel />} id="tile-1">
-          Default tile
-        </SelectableTile>
-      );
-      const aiLabel = screen.getByRole('button', {
-        name: 'AI Show information',
-      });
-      const tile = screen.getByRole('checkbox');
-
-      expect(aiLabel).toBeInTheDocument();
-      expect(container.querySelector('label')).not.toContainElement(aiLabel);
-      expect(tile).not.toContainElement(aiLabel);
-      spy.mockRestore();
     });
 
     it('should not render a title attribute when title prop is not provided', () => {
@@ -503,24 +468,6 @@ describe('Tile', () => {
       expect(
         screen.getByRole('button', { name: 'AI Show information' })
       ).toBeInTheDocument();
-    });
-
-    it('should respect deprecated slug prop', () => {
-      const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-      render(
-        <ExpandableTile slug={<AILabel />}>
-          <TileAboveTheFoldContent>
-            <div>TestAbove</div>
-          </TileAboveTheFoldContent>
-          <TileBelowTheFoldContent>
-            <div>TestBelow</div>
-          </TileBelowTheFoldContent>
-        </ExpandableTile>
-      );
-      expect(
-        screen.getByRole('button', { name: 'AI Show information' })
-      ).toBeInTheDocument();
-      spy.mockRestore();
     });
   });
 

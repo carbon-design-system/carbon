@@ -325,13 +325,11 @@ export const Popover: PopoverComponent & {
     }
   });
 
-  // Slug styling places a border around the popover content so the caret
+  // AILabel styling places a border around the popover content so the caret
   // needs to be placed 1px further outside the popover content. To do so,
-  // we look to see if any of the children has a className containing "slug"
+  // we look to see if any of the children has a className containing "ai-label"
   const initialCaretHeight = React.Children.toArray(children).some((x) => {
     return (
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- https://github.com/carbon-design-system/carbon/issues/20452
-      (x as any)?.props?.className?.includes('slug') ||
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- https://github.com/carbon-design-system/carbon/issues/20452
       (x as any)?.props?.className?.includes('ai-label')
     );

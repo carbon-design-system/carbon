@@ -123,8 +123,7 @@ $css--plex: true !default;
     display: flex;
   }
 
-  ::slotted(#{$prefix}-ai-label[inline]),
-  ::slotted(#{$prefix}-slug[inline]) {
+  ::slotted(#{$prefix}-ai-label[inline]) {
     line-height: inherit;
     margin-block-start: to-rem(-1px);
   }
@@ -132,8 +131,7 @@ $css--plex: true !default;
 
 :host(#{$prefix}-radio-button-group) .#{$prefix}--radio-button-group--decorator,
 :host(#{$prefix}-radio-button[ai-label]) {
-  ::slotted(#{$prefix}-ai-label),
-  ::slotted(#{$prefix}-slug) {
+  ::slotted(#{$prefix}-ai-label) {
     margin-inline-start: $spacing-03;
   }
 }

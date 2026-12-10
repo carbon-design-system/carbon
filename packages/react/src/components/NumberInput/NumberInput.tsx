@@ -271,12 +271,6 @@ export interface NumberInputProps
   size?: 'xs' | 'sm' | 'md' | 'lg';
 
   /**
-   * @deprecated please use `decorator` instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `TextInput` component
-   */
-  slug?: ReactNode;
-
-  /**
    * Specify how much the values should increase/decrease upon clicking on up/down button
    */
   step?: number;
@@ -620,7 +614,6 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       pattern = '[0-9]*',
       readOnly,
       size,
-      slug,
       step = 1,
       translateWithId: t = defaultTranslateWithId,
       type = 'number',
@@ -749,7 +742,6 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     ];
     const wrapperClasses = cx(`${prefix}--number__input-wrapper`, {
       [`${prefix}--number__input-wrapper--warning`]: normalizedProps.warn,
-      [`${prefix}--number__input-wrapper--slug`]: slug,
       [`${prefix}--number__input-wrapper--decorator`]: decorator,
     });
     const iconClasses = cx({
@@ -926,22 +918,11 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     };
 
     // AILabel always size `mini`
-    const candidate = slug ?? decorator;
+    const candidate = decorator;
     const candidateIsAILabel = isComponentElement(candidate, AILabel);
     const normalizedDecorator = candidateIsAILabel
       ? cloneElement(candidate, { size: 'mini' })
       : candidate;
-
-    // Need to update the internal value when the revert button is clicked
-    const isRevertActive = isComponentElement(normalizedDecorator, AILabel)
-      ? normalizedDecorator.props.revertActive
-      : undefined;
-
-    useEffect(() => {
-      if (!isRevertActive && slug && defaultValue) {
-        setValue(defaultValue);
-      }
-    }, [defaultValue, isRevertActive, slug]);
 
     return (
       <div
@@ -1084,9 +1065,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
                 type === 'number' ? (controlledValue ?? value) : inputValue
               }
             />
-            {slug ? (
-              normalizedDecorator
-            ) : decorator ? (
+            {decorator ? (
               <div
                 className={`${prefix}--number__input-inner-wrapper--decorator`}>
                 {normalizedDecorator}
@@ -1320,16 +1299,6 @@ NumberInput.propTypes = {
    * Specify the size of the Number Input.
    */
   size: PropTypes.oneOf(['xs', 'sm', 'md', 'lg']),
-
-  /**
-   * **Experimental**: Provide a `Slug` component to be rendered inside the
-   * `NumberInput` component
-   */
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop for `NumberInput` is no longer needed and has ' +
-      'been deprecated in v11 in favor of the new `decorator` prop. It will be moved in the next major release.'
-  ),
 
   /**
    * Specify how much the values should increase/decrease upon clicking on

@@ -9,7 +9,6 @@ import PropTypes from 'prop-types';
 import React, { cloneElement, useRef, type ReactNode } from 'react';
 import classNames from 'classnames';
 import { Text } from '../Text';
-import { deprecate } from '../../prop-types/deprecate';
 import { usePrefix } from '../../internal/usePrefix';
 import { useId } from '../../internal/useId';
 import { mergeRefs } from '../../tools/mergeRefs';
@@ -93,12 +92,6 @@ export interface RadioButtonProps
   onClick?: (evt: React.MouseEvent<HTMLInputElement>) => void;
 
   /**
-   * @deprecated please use decorator instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `RadioButton` component
-   */
-  slug?: ReactNode;
-
-  /**
    * Specify the value of the `<RadioButton>`
    */
   value?: string | number;
@@ -147,7 +140,6 @@ const RadioButton = React.forwardRef<HTMLInputElement, RadioButtonProps>(
       name,
       onChange = () => {},
       value = '',
-      slug,
       required,
       invalid = false,
       invalidText,
@@ -188,7 +180,6 @@ const RadioButton = React.forwardRef<HTMLInputElement, RadioButtonProps>(
       {
         [`${prefix}--radio-button-wrapper--label-${labelPosition}`]:
           labelPosition !== 'right',
-        [`${prefix}--radio-button-wrapper--slug`]: slug,
         [`${prefix}--radio-button-wrapper--decorator`]: decorator,
         [`${prefix}--radio-button-wrapper--invalid`]: normalizedProps.invalid,
         [`${prefix}--radio-button-wrapper--warning`]: normalizedProps.warn,
@@ -198,7 +189,7 @@ const RadioButton = React.forwardRef<HTMLInputElement, RadioButtonProps>(
     const inputRef = useRef<HTMLInputElement>(null);
     const labelRef = useRef<HTMLLabelElement>(null);
 
-    const candidate = slug ?? decorator;
+    const candidate = decorator;
     const candidateIsAILabel = isComponentElement(candidate, AILabel);
     const normalizedDecorator = candidateIsAILabel
       ? cloneElement(candidate, {
@@ -232,9 +223,7 @@ const RadioButton = React.forwardRef<HTMLInputElement, RadioButtonProps>(
           <span className={`${prefix}--radio-button__appearance`} />
           {labelText && <Text className={innerLabelClasses}>{labelText}</Text>}
         </label>
-        {labelText && slug ? (
-          normalizedDecorator
-        ) : labelText && decorator ? (
+        {labelText && decorator ? (
           <div className={`${prefix}--radio-button-wrapper-inner--decorator`}>
             {normalizedDecorator}
           </div>
@@ -340,14 +329,6 @@ RadioButton.propTypes = {
    * Specify whether the RadioButton should be read-only
    */
   readOnly: PropTypes.bool,
-
-  /**
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `RadioButton` component
-   */
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop has been deprecated and will be removed in the next major version. Use the decorator prop instead.'
-  ),
 
   /**
    * Specify the value of the `<RadioButton>`

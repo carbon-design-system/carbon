@@ -111,17 +111,15 @@ $css--plex: true !default;
 
 // AI Label styles
 :host(#{$prefix}-fluid-combo-box[ai-label]) {
-  @extend .#{$prefix}--list-box__wrapper--slug;
+  @extend .#{$prefix}--list-box__wrapper--ai-label;
 
-  ::slotted(#{$prefix}-ai-label),
-  ::slotted(#{$prefix}-slug) {
+  ::slotted(#{$prefix}-ai-label) {
     position: absolute;
     inset-block-start: 73%;
     inset-inline-end: $spacing-09;
   }
 
-  ::slotted(#{$prefix}-ai-label:not([revert-active])),
-  ::slotted(#{$prefix}-slug:not([revert-active])) {
+  ::slotted(#{$prefix}-ai-label:not([revert-active])) {
     transform: translateY(-73%);
   }
 
@@ -173,8 +171,7 @@ $css--plex: true !default;
 
 // AI label - adjust position when clear button is visible
 :host(#{$prefix}-fluid-combo-box[ai-label][isClosable]) {
-  ::slotted(#{$prefix}-ai-label),
-  ::slotted(#{$prefix}-slug) {
+  ::slotted(#{$prefix}-ai-label) {
     inset-inline-end: calc($spacing-10 + 18px);
   }
 }

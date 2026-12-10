@@ -46,7 +46,7 @@ export interface CreateSidePanelProps extends PropsWithChildren {
   subtitle?: ReactNode;
   /** Panel header title. */
   title: string;
-  /** Optional decorator (e.g. Slug / AI label) rendered inside the SidePanel. */
+  /** Optional decorator (e.g. AI label) rendered inside the SidePanel. */
   decorator?: ReactNode;
 }
 

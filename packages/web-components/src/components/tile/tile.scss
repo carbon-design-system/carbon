@@ -76,8 +76,7 @@ $css--plex: true !default;
     @extend .#{$prefix}--tile--icon;
   }
 
-  ::slotted([slot='ai-label']),
-  ::slotted([slot='slug']) {
+  ::slotted([slot='ai-label']) {
     pointer-events: none;
   }
 }
@@ -221,8 +220,7 @@ $css--plex: true !default;
 :host(#{$prefix}-selectable-tile),
 :host(#{$prefix}-radio-tile) {
   ::slotted([slot='decorator']),
-  ::slotted([slot='ai-label']),
-  ::slotted([slot='slug']) {
+  ::slotted([slot='ai-label']) {
     position: absolute;
     inset-block-start: $spacing-05;
     inset-inline-end: $spacing-05;
@@ -232,8 +230,7 @@ $css--plex: true !default;
 :host(#{$prefix}-radio-tile[selected]) ::slotted([slot='decorator']),
 :host(#{$prefix}-radio-tile[selected]) ::slotted([slot='ai-label']),
 :host(#{$prefix}-selectable-tile) ::slotted([slot='decorator']),
-:host(#{$prefix}-selectable-tile) ::slotted([slot='ai-label']),
-:host(#{$prefix}-selectable-tile) ::slotted([slot='slug']) {
+:host(#{$prefix}-selectable-tile) ::slotted([slot='ai-label']) {
   inset-inline-end: $spacing-08;
   transition: inset-inline-end $duration-fast-02 motion(standard, productive);
 }
@@ -297,7 +294,7 @@ $css--plex: true !default;
 :host(#{$prefix}-clickable-tile[ai-label][has-rounded-corners]),
 :host(#{$prefix}-selectable-tile[ai-label][has-rounded-corners]),
 :host(#{$prefix}-radio-tile[ai-label][has-rounded-corners]) {
-  @extend .#{$prefix}--tile--slug-rounded;
+  @extend .#{$prefix}--tile--ai-label-rounded;
 
   .#{$prefix}--tile__chevron {
     border-end-end-radius: $spacing-03;

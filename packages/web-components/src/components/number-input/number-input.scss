@@ -70,8 +70,7 @@ $css--plex: true !default;
 }
 
 :host(#{$prefix}-number-input) {
-  ::slotted(#{$prefix}-ai-label),
-  ::slotted(#{$prefix}-slug) {
+  ::slotted(#{$prefix}-ai-label) {
     position: absolute;
     inset-block-start: 50%;
     @if flags.enabled('enable-v12-release') {
@@ -84,8 +83,7 @@ $css--plex: true !default;
       );
     }
   }
-  ::slotted(#{$prefix}-ai-label:not([revert-active])),
-  ::slotted(#{$prefix}-slug:not([revert-active])) {
+  ::slotted(#{$prefix}-ai-label:not([revert-active])) {
     transform: translateY(-50%);
   }
 }
@@ -93,8 +91,7 @@ $css--plex: true !default;
   .#{$prefix}--number[data-invalid],
 :host(#{$prefix}-number-input[warn]:not([disabled]):not([readonly])),
 :host(#{$prefix}-number-input[invalid]:not([disabled]):not([readonly])) {
-  ::slotted(#{$prefix}-ai-label),
-  ::slotted(#{$prefix}-slug) {
+  ::slotted(#{$prefix}-ai-label) {
     &::after {
       position: absolute;
       background-color: $border-subtle;

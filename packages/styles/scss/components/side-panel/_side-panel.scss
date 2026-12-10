@@ -233,7 +233,6 @@ $resizer-class: #{$prefix}--resizer;
       border-inline-end: 1px solid $border-subtle-01;
       inset-inline-start: 0;
     }
-    &.#{$block-class}.#{$block-class}--has-slug,
     &.#{$block-class}.#{$block-class}--has-ai-label,
     &.#{$block-class}.#{$block-class}--has-decorator {
       border-color: transparent;
@@ -364,7 +363,6 @@ $resizer-class: #{$prefix}--resizer;
 
     &.#{$block-class}:has(.#{$block-class}__action-toolbar),
     &.#{$block-class}--has-action-toolbar,
-    &.#{$block-class}--has-slug,
     &.#{$block-class}--has-ai-label,
     &.#{$block-class}--has-decorator {
       --#{$block-class}--title-padding-right: #{$spacing-10};
@@ -372,7 +370,6 @@ $resizer-class: #{$prefix}--resizer;
 
     &.#{$block-class}:has(.#{$block-class}__action-toolbar),
     &.#{$block-class}--has-action-toolbar {
-      &.#{$block-class}--has-slug,
       &.#{$block-class}--has-ai-label,
       &.#{$block-class}--has-decorator {
         --#{$block-class}--title-padding-right: #{$spacing-11};
@@ -473,7 +470,6 @@ $resizer-class: #{$prefix}--resizer;
       padding-block-start: $spacing-03;
     }
 
-    &.#{$block-class}--has-slug .#{$block-class}--scrolls,
     &.#{$block-class}--has-ai-label .#{$block-class}--scrolls,
     &.#{$block-class}--has-decorator .#{$block-class}--scrolls {
       @include utilities.ai-popover-gradient('default', 0, 'layer');
@@ -528,7 +524,6 @@ $resizer-class: #{$prefix}--resizer;
       inline-size: $spacing-08;
     }
 
-    .#{$block-class}__slug-and-close,
     .#{$block-class}__ai-label-and-close,
     .#{$block-class}__decorator-and-close {
       position: absolute;
@@ -640,7 +635,6 @@ $resizer-class: #{$prefix}--resizer;
       motion(exit, productive) forwards;
   }
 
-  .#{$block-class}--has-slug + .#{$block-class}__overlay,
   .#{$block-class}--has-ai-label + .#{$block-class}__overlay,
   .#{$block-class}--has-decorator + .#{$block-class}__overlay {
     background-color: $ai-overlay;

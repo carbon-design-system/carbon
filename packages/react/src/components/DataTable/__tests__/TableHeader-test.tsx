@@ -213,31 +213,6 @@ describe('TableHeader', () => {
       );
     });
 
-    it('should position the deprecated slug outside the sort button', () => {
-      const { container } = render(
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableHeader slug={<AILabel />} isSortable>
-                Header
-              </TableHeader>
-            </TableRow>
-          </TableHead>
-        </Table>
-      );
-
-      expect(container.querySelector('th')).toHaveClass(
-        `${prefix}--table-sort__header--slug`
-      );
-      expect(
-        container.querySelector(`.${prefix}--table-sort`)
-      ).not.toContainElement(
-        screen.getByRole('button', {
-          name: 'AI Show information',
-        })
-      );
-    });
-
     it('should respect scope prop', () => {
       render(
         <Table>

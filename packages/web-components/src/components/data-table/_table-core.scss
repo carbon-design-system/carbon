@@ -119,13 +119,12 @@
 }
 
 :host(#{$prefix}-table-header-cell[ai-label]:not([is-sortable])) {
-  .#{$prefix}--table-header-label--slug {
+  .#{$prefix}--table-header-label--ai-label {
     display: flex;
     align-items: center;
   }
 
-  ::slotted(#{$prefix}-ai-label),
-  ::slotted(#{$prefix}-slug) {
+  ::slotted(#{$prefix}-ai-label) {
     margin-inline-start: auto;
   }
 }
@@ -502,7 +501,7 @@
   }
 }
 
-//aligns selection and expansion with slug
+//aligns selection and expansion with AI label
 :host(#{$prefix}-table-row[rows-with-ai-label]) {
   #{$prefix}-checkbox,
   #{$prefix}-radio-button {

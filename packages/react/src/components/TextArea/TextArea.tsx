@@ -184,12 +184,6 @@ export interface TextAreaProps
   rows?: number;
 
   /**
-   * @deprecated please use `decorator` instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `TextArea` component
-   */
-  slug?: ReactNode;
-
-  /**
    * Provide the current value of the `<textarea>`
    */
   value?: string | number;
@@ -244,7 +238,6 @@ const TextArea = frFn((props, forwardRef) => {
     warn = false,
     warnText = '',
     rows = 4,
-    slug,
     translateWithId: t = defaultTranslateWithId,
     readOnly,
     ...other
@@ -430,7 +423,6 @@ const TextArea = frFn((props, forwardRef) => {
     [`${prefix}--text-area__wrapper--cols`]: other.cols,
     [`${prefix}--text-area__wrapper--readonly`]: readOnly && !disabled,
     [`${prefix}--text-area__wrapper--warn`]: normalizedWarn,
-    [`${prefix}--text-area__wrapper--slug`]: slug,
     [`${prefix}--text-area__wrapper--decorator`]: decorator,
   });
 
@@ -609,7 +601,7 @@ const TextArea = frFn((props, forwardRef) => {
   );
 
   // AILabel is always size `mini`
-  const candidate = slug ?? decorator;
+  const candidate = decorator;
   const candidateIsAILabel = isComponentElement(candidate, AILabel);
   const normalizedDecorator = candidateIsAILabel
     ? cloneElement(candidate, { size: 'mini' })
@@ -649,9 +641,7 @@ const TextArea = frFn((props, forwardRef) => {
           />
         )}
         {input}
-        {slug ? (
-          normalizedDecorator
-        ) : decorator ? (
+        {decorator ? (
           <div className={`${prefix}--text-area__inner-wrapper--decorator`}>
             {normalizedDecorator}
           </div>
@@ -792,15 +782,6 @@ TextArea.propTypes = {
    * Specify the rows attribute for the `<textarea>`
    */
   rows: PropTypes.number,
-
-  /**
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `TextArea` component
-   */
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop for `TextArea` has ' +
-      'been deprecated in favor of the new `decorator` prop. It will be removed in the next major release.'
-  ),
 
   /**
    * Translates component strings using your i18n tool.

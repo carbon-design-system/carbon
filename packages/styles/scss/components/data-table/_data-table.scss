@@ -1009,16 +1009,13 @@
   }
 
   // -------------------
-  // Slug styles
+  // AI label column styles
   // -------------------
-  .#{$prefix}--data-table .#{$prefix}--table-column-slug,
   .#{$prefix}--data-table .#{$prefix}--table-column-decorator {
     inline-size: $spacing-05;
     padding-inline-end: 0;
   }
 
-  tr.#{$prefix}--data-table--slug-row,
-  tr.#{$prefix}--data-table--slug-row + .#{$prefix}--expandable-row,
   tr.#{$prefix}--data-table--ai-label-row,
   tr.#{$prefix}--data-table--ai-label-row + .#{$prefix}--expandable-row {
     @include ai-table-gradient();
@@ -1026,7 +1023,6 @@
     background-attachment: fixed;
   }
 
-  .#{$prefix}--data-table--slug-row,
   .#{$prefix}--data-table--ai-label-row {
     box-shadow: inset 1px 0 $ai-border-strong;
   }
@@ -1089,10 +1085,6 @@
     }
   }
 
-  tr.#{$prefix}--parent-row.#{$prefix}--data-table--selected.#{$prefix}--data-table--slug-row,
-  .#{$prefix}--data-table--selected.#{$prefix}--data-table--slug-row,
-  tr.#{$prefix}--data-table--selected.#{$prefix}--data-table--slug-row
-    + .#{$prefix}--expandable-row,
   tr.#{$prefix}--parent-row.#{$prefix}--data-table--selected.#{$prefix}--data-table--ai-label-row,
   .#{$prefix}--data-table--selected.#{$prefix}--data-table--ai-label-row,
   tr.#{$prefix}--data-table--selected.#{$prefix}--data-table--ai-label-row
@@ -1113,25 +1105,19 @@
     tr.#{$prefix}--data-table--ai-label-row.#{$prefix}--parent-row.#{$prefix}--data-table--selected.#{$prefix}--expandable-row:hover
       td:not(.#{$prefix}--table-expand):not(
         .#{$prefix}--table-column-checkbox
-      ):not(.#{$prefix}--table-column-slug) {
+      ) {
       border-block-end-color: $border-subtle;
     }
   }
 
-  tr.#{$prefix}--expandable-row.#{$prefix}--data-table--selected.#{$prefix}--data-table--slug-row[data-parent-row]
+  tr.#{$prefix}--expandable-row.#{$prefix}--data-table--selected.#{$prefix}--data-table--ai-label-row[data-parent-row]
     > td:not(.#{$prefix}--table-expand):not(
       .#{$prefix}--table-column-checkbox
-    ):not(.#{$prefix}--table-column-slug),
-  tr.#{$prefix}--expandable-row.#{$prefix}--data-table--selected.#{$prefix}--data-table--slug-row[data-parent-row]
-    > td:not(.#{$prefix}--table-expand):not(
-      .#{$prefix}--table-column-checkbox
-    ):not(.#{$prefix}--table-column-slug) {
+    ) {
     border-block-end: 1px solid $layer-selected;
   }
 
   @media (any-hover: hover) {
-    tr.#{$prefix}--parent-row.#{$prefix}--data-table--slug-row.#{$prefix}--expandable-row:hover
-      td:first-of-type,
     tr.#{$prefix}--parent-row.#{$prefix}--data-table--ai-label-row.#{$prefix}--expandable-row:hover
       td:first-of-type,
     tr.#{$prefix}--parent-row.#{$prefix}--data-table--decoratorß-row.#{$prefix}--expandable-row:hover
@@ -1142,11 +1128,6 @@
 
   .#{$prefix}--data-table
     thead
-    th.#{$prefix}--table-sort__header--slug
-    .#{$prefix}--table-sort,
-  .#{$prefix}--data-table thead th:has(> .#{$prefix}--table-header-label--slug),
-  .#{$prefix}--data-table
-    thead
     th.#{$prefix}--table-sort__header--ai-label
     .#{$prefix}--table-sort,
   .#{$prefix}--data-table
@@ -1155,8 +1136,6 @@
     @include ai-table-gradient();
   }
 
-  .#{$prefix}--table-column-slug .#{$prefix}--ai-label,
-  .#{$prefix}--table-column-slug .#{$prefix}--slug,
   .#{$prefix}--table-column-decorator .#{$prefix}--decorator {
     position: absolute;
     z-index: 2;
@@ -1164,17 +1143,12 @@
   }
 
   .#{$prefix}--data-table--xl
-    .#{$prefix}--table-column-slug
-    .#{$prefix}--ai-label,
-  .#{$prefix}--data-table--xl .#{$prefix}--table-column-slug .#{$prefix}--slug,
-  .#{$prefix}--data-table--xl
     .#{$prefix}--table-column-decorator
     .#{$prefix}--decorator {
     transform: translateY(1px);
   }
 
   // AILabel inside header styles
-  th .#{$prefix}--table-header-label.#{$prefix}--table-header-label--slug,
   th .#{$prefix}--table-header-label.#{$prefix}--table-header-label--ai-label,
   th .#{$prefix}--table-header-label.#{$prefix}--table-header-label--decorator {
     display: flex;
@@ -1185,9 +1159,6 @@
     .#{$prefix}--table-header-label.#{$prefix}--table-header-label--ai-label
     .#{$prefix}--ai-label,
   th
-    .#{$prefix}--table-header-label.#{$prefix}--table-header-label--ai-label
-    .#{$prefix}--slug,
-  th
     .#{$prefix}--table-header-label.#{$prefix}--table-header-label--decorator
     .#{$prefix}--table-header-label--decorator-inner,
   th
@@ -1196,19 +1167,17 @@
     margin-inline-start: auto;
   }
 
-  th.#{$prefix}--table-sort__header--slug,
-  th:has(.#{$prefix}--table-header-label--slug),
   th.#{$prefix}--table-sort__header--ai-label,
   th:has(.#{$prefix}--table-header-label--ai-label) {
     box-shadow: inset 0 1px $ai-border-strong;
   }
 
-  td.#{$prefix}--table-cell--column-slug {
+  td.#{$prefix}--table-cell--column-ai-label {
     @include ai-table-gradient();
   }
 
   tr.#{$prefix}--parent-row:not(.#{$prefix}--expandable-row):not(:first-of-type)
-    td.#{$prefix}--table-cell--column-slug {
+    td.#{$prefix}--table-cell--column-ai-label {
     // Same gradient as background
     border-block-start: linear-gradient(
       to right,
@@ -1219,10 +1188,7 @@
   }
 
   tr.#{$prefix}--parent-row:not(.#{$prefix}--expandable-row):not(:first-of-type)
-    td.#{$prefix}--table-cell--column-slug,
-
-  // Windows HCM fix
-
+    td.#{$prefix}--table-cell--column-ai-label,
   .#{$prefix}--data-table-content {
     @include high-contrast-mode('outline');
   }
