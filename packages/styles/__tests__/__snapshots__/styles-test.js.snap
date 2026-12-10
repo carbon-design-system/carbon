@@ -668,16 +668,6 @@ exports[`@carbon/styles should have stable public scss entrypoints 1`] = `
     "relativePath": "scss/components/slider/slider",
   },
   {
-    "filepath": "scss/components/slug/_index.scss",
-    "importPath": "@carbon/styles/scss/components/slug",
-    "relativePath": "scss/components/slug",
-  },
-  {
-    "filepath": "scss/components/slug/_slug.scss",
-    "importPath": "@carbon/styles/scss/components/slug/slug",
-    "relativePath": "scss/components/slug/slug",
-  },
-  {
     "filepath": "scss/components/stack/_index.scss",
     "importPath": "@carbon/styles/scss/components/stack",
     "relativePath": "scss/components/stack",

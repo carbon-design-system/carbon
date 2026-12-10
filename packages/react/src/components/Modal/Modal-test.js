@@ -453,21 +453,6 @@ describe.each([
     expect(container.firstChild).toHaveClass(`${prefix}--modal--decorator`);
   });
 
-  it('should respect slug prop', () => {
-    const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    const { container } = render(
-      <Component
-        danger
-        primaryButtonText="Danger button text"
-        data-testid="modal-5"
-        slug={<AILabel />}
-      />
-    );
-
-    expect(container.firstChild).toHaveClass(`${prefix}--modal--slug`);
-    spy.mockRestore();
-  });
-
   it('should set correct focus if data-modal-primary-focus is used', () => {
     render(
       <Component

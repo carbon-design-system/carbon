@@ -21,7 +21,6 @@ import { usePrefix } from '../../internal/usePrefix';
 import { FormContext } from '../FluidForm';
 import { useId } from '../../internal/useId';
 import { Text } from '../Text';
-import { deprecate } from '../../prop-types/deprecate';
 import { AILabel } from '../AILabel';
 import { isComponentElement } from '../../internal';
 import { useNormalizedInputProps } from '../../internal/useNormalizedInputProps';
@@ -126,12 +125,6 @@ export interface DatePickerInputProps
   size?: 'sm' | 'md' | 'lg';
 
   /**
-   * @deprecated please use decorator instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `DatePickerInput` component
-   */
-  slug?: ReactNodeLike;
-
-  /**
    * Specify the type of the `<input>`
    */
   type?: string;
@@ -165,7 +158,6 @@ const DatePickerInput = frFn((props, ref) => {
     pattern = '\\d{1,2}\\/\\d{1,2}\\/\\d{4}',
     placeholder,
     size = 'md',
-    slug,
     type = 'text',
     warn = false,
     warnText,
@@ -221,7 +213,6 @@ const DatePickerInput = frFn((props, ref) => {
   const wrapperClasses = cx(`${prefix}--date-picker-input__wrapper`, {
     [`${prefix}--date-picker-input__wrapper--invalid`]: normalizedProps.invalid,
     [`${prefix}--date-picker-input__wrapper--warn`]: normalizedProps.warn,
-    [`${prefix}--date-picker-input__wrapper--slug`]: slug,
     [`${prefix}--date-picker-input__wrapper--decorator`]: decorator,
   });
   const labelClasses = cx(`${prefix}--label`, {
@@ -277,7 +268,7 @@ const DatePickerInput = frFn((props, ref) => {
   const input = <input {...inputProps} />;
 
   // AILabel always size `mini`
-  const candidate = slug ?? decorator;
+  const candidate = decorator;
   const candidateIsAILabel = isComponentElement(candidate, AILabel);
   const normalizedDecorator = candidateIsAILabel
     ? cloneElement(candidate, { size: 'mini' })
@@ -297,9 +288,7 @@ const DatePickerInput = frFn((props, ref) => {
       <div className={wrapperClasses}>
         <span>
           {input}
-          {slug ? (
-            normalizedDecorator
-          ) : decorator ? (
+          {decorator ? (
             <div
               className={`${prefix}--date-picker-input-inner-wrapper--decorator`}>
               {normalizedDecorator}
@@ -415,11 +404,6 @@ DatePickerInput.propTypes = {
    * Specify the size of the Date Picker Input. Currently supports either `sm`, `md`, or `lg` as an option.
    */
   size: PropTypes.oneOf(['sm', 'md', 'lg']),
-
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop has been deprecated and will be removed in the next major version. Use the decorator prop instead.'
-  ),
 
   /**
    * Specify the type of the `<input>`

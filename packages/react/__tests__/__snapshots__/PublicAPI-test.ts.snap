@@ -150,7 +150,6 @@ Map {
         ],
         "type": "oneOf",
       },
-      "slugLabel": [Function],
       "textLabel": {
         "type": "string",
       },
@@ -822,7 +821,6 @@ Map {
       "readOnly": {
         "type": "bool",
       },
-      "slug": [Function],
       "title": {
         "type": "string",
       },
@@ -874,7 +872,6 @@ Map {
       "readOnly": {
         "type": "bool",
       },
-      "slug": [Function],
       "warn": {
         "type": "bool",
       },
@@ -1579,7 +1576,6 @@ Map {
         ],
         "type": "oneOf",
       },
-      "slug": [Function],
       "titleText": {
         "type": "node",
       },
@@ -1734,7 +1730,6 @@ Map {
         ],
         "type": "oneOf",
       },
-      "slug": [Function],
     },
     "render": [Function],
   },
@@ -2488,17 +2483,6 @@ Map {
         },
       },
     },
-    "TableSlugRow": {
-      "displayName": "TableSlugRow",
-      "propTypes": {
-        "className": {
-          "type": "string",
-        },
-        "slug": {
-          "type": "node",
-        },
-      },
-    },
     "TableToolbar": {
       "propTypes": {
         "aria-label": {
@@ -3102,7 +3086,6 @@ Map {
         ],
         "type": "oneOf",
       },
-      "slug": [Function],
       "type": {
         "type": "string",
       },
@@ -3252,7 +3235,6 @@ Map {
         ],
         "type": "oneOf",
       },
-      "slug": [Function],
       "tagTitle": {
         "type": "string",
       },
@@ -3398,7 +3380,6 @@ Map {
         ],
         "type": "oneOf",
       },
-      "slug": [Function],
       "titleText": {
         "isRequired": true,
         "type": "node",
@@ -3612,7 +3593,6 @@ Map {
       "onKeyUp": {
         "type": "func",
       },
-      "slug": [Function],
       "tabIndex": {
         "type": "number",
       },
@@ -4237,7 +4217,6 @@ Map {
         ],
         "type": "oneOf",
       },
-      "slug": [Function],
       "sortItems": {
         "type": "func",
       },
@@ -4499,7 +4478,6 @@ Map {
         ],
         "type": "oneOf",
       },
-      "slug": [Function],
       "type": {
         "type": "string",
       },
@@ -6899,7 +6877,6 @@ Map {
         ],
         "type": "oneOf",
       },
-      "slug": [Function],
     },
     "render": [Function],
   },
@@ -7254,7 +7231,6 @@ Map {
         ],
         "type": "oneOf",
       },
-      "slug": [Function],
       "sortItems": {
         "type": "func",
       },
@@ -7618,7 +7594,6 @@ Map {
         ],
         "type": "oneOf",
       },
-      "slug": [Function],
       "step": {
         "type": "number",
       },
@@ -8754,7 +8729,6 @@ Map {
       "required": {
         "type": "bool",
       },
-      "slug": [Function],
       "value": {
         "args": [
           [
@@ -8848,7 +8822,6 @@ Map {
       "required": {
         "type": "bool",
       },
-      "slug": [Function],
       "valueSelected": {
         "args": [
           [
@@ -8912,7 +8885,6 @@ Map {
       "required": {
         "type": "bool",
       },
-      "slug": [Function],
       "tabIndex": {
         "type": "number",
       },
@@ -9182,7 +9154,6 @@ Map {
         ],
         "type": "oneOf",
       },
-      "slug": [Function],
       "warn": {
         "type": "bool",
       },
@@ -9328,7 +9299,6 @@ Map {
       "selected": {
         "type": "bool",
       },
-      "slug": [Function],
       "tabIndex": {
         "type": "number",
       },
@@ -10703,17 +10673,6 @@ Map {
       },
     },
   },
-  "TableSlugRow" => {
-    "displayName": "TableSlugRow",
-    "propTypes": {
-      "className": {
-        "type": "string",
-      },
-      "slug": {
-        "type": "node",
-      },
-    },
-  },
   "TableToolbar" => {
     "propTypes": {
       "aria-label": {
@@ -10977,7 +10936,6 @@ Map {
         ],
         "type": "oneOf",
       },
-      "slug": [Function],
       "tabIndex": {
         "type": "number",
       },
@@ -11149,7 +11107,6 @@ Map {
       "rows": {
         "type": "number",
       },
-      "slug": [Function],
       "translateWithId": {
         "type": "func",
       },
@@ -11263,7 +11220,6 @@ Map {
         ],
         "type": "oneOf",
       },
-      "slug": [Function],
       "translateWithId": {
         "type": "func",
       },
@@ -11371,7 +11327,6 @@ Map {
         "type": "bool",
       },
       "light": [Function],
-      "slug": [Function],
     },
     "render": [Function],
   },
@@ -12956,7 +12911,6 @@ Map {
         ],
         "type": "oneOf",
       },
-      "slug": [Function],
       "type": {
         "type": "string",
       },
@@ -14044,183 +13998,6 @@ Map {
     },
     "render": [Function],
   },
-  "preview__Slug" => {
-    "$$typeof": Symbol(react.forward_ref),
-    "propTypes": {
-      "AILabelContent": {
-        "type": "node",
-      },
-      "aiText": {
-        "type": "string",
-      },
-      "aiTextLabel": [Function],
-      "align": [Function],
-      "alignmentAxisOffset": {
-        "type": "number",
-      },
-      "aria-label": {
-        "type": "string",
-      },
-      "as": {
-        "args": [
-          [
-            {
-              "type": "string",
-            },
-            {
-              "type": "elementType",
-            },
-          ],
-        ],
-        "type": "oneOfType",
-      },
-      "autoAlign": {
-        "type": "bool",
-      },
-      "autoAlignBoundary": {
-        "args": [
-          [
-            {
-              "args": [
-                [
-                  "clippingAncestors",
-                ],
-              ],
-              "type": "oneOf",
-            },
-            {
-              "type": "elementType",
-            },
-            {
-              "args": [
-                {
-                  "type": "elementType",
-                },
-              ],
-              "type": "arrayOf",
-            },
-            {
-              "args": [
-                {
-                  "height": {
-                    "isRequired": true,
-                    "type": "number",
-                  },
-                  "width": {
-                    "isRequired": true,
-                    "type": "number",
-                  },
-                  "x": {
-                    "isRequired": true,
-                    "type": "number",
-                  },
-                  "y": {
-                    "isRequired": true,
-                    "type": "number",
-                  },
-                },
-              ],
-              "type": "exact",
-            },
-          ],
-        ],
-        "type": "oneOfType",
-      },
-      "backgroundToken": {
-        "args": [
-          [
-            "layer",
-            "background",
-          ],
-        ],
-        "type": "oneOf",
-      },
-      "border": {
-        "type": "bool",
-      },
-      "caret": [Function],
-      "children": {
-        "type": "node",
-      },
-      "className": {
-        "type": "string",
-      },
-      "defaultOpen": {
-        "type": "bool",
-      },
-      "dropShadow": {
-        "type": "bool",
-      },
-      "highContrast": {
-        "type": "bool",
-      },
-      "isTabTip": {
-        "type": "bool",
-      },
-      "kind": {
-        "args": [
-          [
-            "default",
-            "inline",
-          ],
-        ],
-        "type": "oneOf",
-      },
-      "onRequestClose": {
-        "type": "func",
-      },
-      "onRevertClick": {
-        "type": "func",
-      },
-      "revertActive": {
-        "type": "bool",
-      },
-      "revertLabel": {
-        "type": "string",
-      },
-      "size": {
-        "args": [
-          [
-            "mini",
-            "2xs",
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl",
-          ],
-        ],
-        "type": "oneOf",
-      },
-      "slugLabel": [Function],
-      "textLabel": {
-        "type": "string",
-      },
-    },
-    "render": [Function],
-  },
-  "preview__SlugActions" => {
-    "displayName": "AILabelActions",
-    "propTypes": {
-      "children": {
-        "type": "node",
-      },
-      "className": {
-        "type": "string",
-      },
-    },
-  },
-  "preview__SlugContent" => {
-    "displayName": "AILabelContent",
-    "propTypes": {
-      "children": {
-        "type": "node",
-      },
-      "className": {
-        "type": "string",
-      },
-    },
-  },
   "preview_useFeatureFlag" => {},
   "preview_useFeatureFlags" => {},
   "preview_useLayoutDirection" => {},
@@ -14710,7 +14487,6 @@ Map {
         ],
         "type": "oneOf",
       },
-      "slug": [Function],
       "type": {
         "type": "string",
       },
@@ -15781,183 +15557,6 @@ Map {
       },
     },
     "render": [Function],
-  },
-  "unstable__Slug" => {
-    "$$typeof": Symbol(react.forward_ref),
-    "propTypes": {
-      "AILabelContent": {
-        "type": "node",
-      },
-      "aiText": {
-        "type": "string",
-      },
-      "aiTextLabel": [Function],
-      "align": [Function],
-      "alignmentAxisOffset": {
-        "type": "number",
-      },
-      "aria-label": {
-        "type": "string",
-      },
-      "as": {
-        "args": [
-          [
-            {
-              "type": "string",
-            },
-            {
-              "type": "elementType",
-            },
-          ],
-        ],
-        "type": "oneOfType",
-      },
-      "autoAlign": {
-        "type": "bool",
-      },
-      "autoAlignBoundary": {
-        "args": [
-          [
-            {
-              "args": [
-                [
-                  "clippingAncestors",
-                ],
-              ],
-              "type": "oneOf",
-            },
-            {
-              "type": "elementType",
-            },
-            {
-              "args": [
-                {
-                  "type": "elementType",
-                },
-              ],
-              "type": "arrayOf",
-            },
-            {
-              "args": [
-                {
-                  "height": {
-                    "isRequired": true,
-                    "type": "number",
-                  },
-                  "width": {
-                    "isRequired": true,
-                    "type": "number",
-                  },
-                  "x": {
-                    "isRequired": true,
-                    "type": "number",
-                  },
-                  "y": {
-                    "isRequired": true,
-                    "type": "number",
-                  },
-                },
-              ],
-              "type": "exact",
-            },
-          ],
-        ],
-        "type": "oneOfType",
-      },
-      "backgroundToken": {
-        "args": [
-          [
-            "layer",
-            "background",
-          ],
-        ],
-        "type": "oneOf",
-      },
-      "border": {
-        "type": "bool",
-      },
-      "caret": [Function],
-      "children": {
-        "type": "node",
-      },
-      "className": {
-        "type": "string",
-      },
-      "defaultOpen": {
-        "type": "bool",
-      },
-      "dropShadow": {
-        "type": "bool",
-      },
-      "highContrast": {
-        "type": "bool",
-      },
-      "isTabTip": {
-        "type": "bool",
-      },
-      "kind": {
-        "args": [
-          [
-            "default",
-            "inline",
-          ],
-        ],
-        "type": "oneOf",
-      },
-      "onRequestClose": {
-        "type": "func",
-      },
-      "onRevertClick": {
-        "type": "func",
-      },
-      "revertActive": {
-        "type": "bool",
-      },
-      "revertLabel": {
-        "type": "string",
-      },
-      "size": {
-        "args": [
-          [
-            "mini",
-            "2xs",
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl",
-          ],
-        ],
-        "type": "oneOf",
-      },
-      "slugLabel": [Function],
-      "textLabel": {
-        "type": "string",
-      },
-    },
-    "render": [Function],
-  },
-  "unstable__SlugActions" => {
-    "displayName": "AILabelActions",
-    "propTypes": {
-      "children": {
-        "type": "node",
-      },
-      "className": {
-        "type": "string",
-      },
-    },
-  },
-  "unstable__SlugContent" => {
-    "displayName": "AILabelContent",
-    "propTypes": {
-      "children": {
-        "type": "node",
-      },
-      "className": {
-        "type": "string",
-      },
-    },
   },
   "unstable_useFeatureFlag" => {},
   "unstable_useFeatureFlags" => {},

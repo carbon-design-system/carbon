@@ -243,24 +243,6 @@ describe('DatePicker', () => {
     );
   });
 
-  it('should respect deprecated slug prop', () => {
-    const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    render(
-      <DatePickerInput
-        id="date-picker-input-id-start"
-        placeholder="mm/dd/yyyy"
-        labelText="Date Picker label"
-        data-testid="input-value"
-        slug={<AILabel />}
-      />
-    );
-
-    expect(screen.getByRole('button')).toHaveClass(
-      `${prefix}--ai-label__button`
-    );
-    spy.mockRestore();
-  });
-
   describe('accessibility', () => {
     it('associates helper text with the input using aria-describedby', () => {
       render(

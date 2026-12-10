@@ -292,12 +292,6 @@ export interface FilterableMultiSelectProps<ItemType>
   size?: ListBoxSize;
 
   /**
-   * @deprecated please use decorator instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `Checkbox` component
-   */
-  slug?: ReactNode;
-
-  /**
    * Provide text to be used in a `<label>` element that is tied to the
    * combobox via ARIA attributes.
    */
@@ -370,7 +364,6 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
     useTitleInItem,
     warn = false,
     warnText,
-    slug,
     inputProps,
   }: FilterableMultiSelectProps<ItemType>,
   ref: ForwardedRef<HTMLDivElement>
@@ -572,7 +565,6 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
       [`${prefix}--list-box--up`]: direction === 'top',
       [`${prefix}--list-box__wrapper--fluid--invalid`]:
         isFluid && normalizedProps.invalid,
-      [`${prefix}--list-box__wrapper--slug`]: slug,
       [`${prefix}--list-box__wrapper--decorator`]: decorator,
       [`${prefix}--autoalign`]: autoAlign,
     }
@@ -844,7 +836,7 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
   }
 
   // AILabel always size `mini`
-  const candidate = slug ?? decorator;
+  const candidate = decorator;
   const candidateIsAILabel = isComponentElement(candidate, AILabel);
   const normalizedDecorator = candidateIsAILabel
     ? cloneElement(candidate, { size: 'mini' })
@@ -1099,9 +1091,7 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
             translateWithId={translateWithId}
           />
         </div>
-        {slug ? (
-          normalizedDecorator
-        ) : decorator ? (
+        {decorator ? (
           <div className={`${prefix}--list-box__inner-wrapper--decorator`}>
             {candidateIsAILabel ? (
               normalizedDecorator
@@ -1375,11 +1365,6 @@ FilterableMultiSelect.propTypes = {
    * Specify the size of the ListBox. Currently supports either `sm`, `md` or `lg` as an option.
    */
   size: ListBoxSizePropType,
-
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop has been deprecated and will be removed in the next major version. Use the decorator prop instead.'
-  ),
 
   ...sortingPropTypes,
 

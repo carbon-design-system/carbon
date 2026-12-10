@@ -129,12 +129,6 @@ export interface TableHeaderProps
   scope?: string;
 
   /**
-   * @deprecated please use decorator instead.
-   * Provide a `Slug` component to be rendered inside the `TableSlugRow` component
-   */
-  slug?: ReactNode;
-
-  /**
    * **Experimental**: Provide a `decorator` component to be rendered inside the `TableDecoratorRow` component
    */
   decorator?: ReactNode;
@@ -160,7 +154,6 @@ const TableHeader = frFn((props, ref) => {
     scope = defaultScope,
     sortDirection,
     translateWithId: t = defaultTranslateWithId,
-    slug,
     id,
     ...rest
   } = props;
@@ -170,7 +163,7 @@ const TableHeader = frFn((props, ref) => {
   const headerLabelRef = useRef<HTMLDivElement>(null);
 
   // AILabel is always size `mini`
-  const candidate = slug ?? decorator;
+  const candidate = decorator;
   const candidateIsAILabel = isComponentElement(candidate, AILabel);
   const colHasAILabel = candidateIsAILabel;
   const normalizedDecorator = candidateIsAILabel
@@ -179,8 +172,7 @@ const TableHeader = frFn((props, ref) => {
 
   const headerLabelClassNames = classNames({
     [`${prefix}--table-header-label`]: true,
-    [`${prefix}--table-header-label--slug ${prefix}--table-header-label--ai-label`]:
-      colHasAILabel,
+    [`${prefix}--table-header-label--ai-label`]: colHasAILabel,
     [`${prefix}--table-header-label--decorator`]: decorator,
   });
 
@@ -229,7 +221,6 @@ const TableHeader = frFn((props, ref) => {
     });
 
   const headerClasses = cx(headerClassName, `${prefix}--table-sort__header`, {
-    [`${prefix}--table-sort__header--slug`]: slug,
     [`${prefix}--table-sort__header--ai-label`]: colHasAILabel,
     [`${prefix}--table-sort__header--decorator`]: decorator,
   });
@@ -262,7 +253,7 @@ const TableHeader = frFn((props, ref) => {
           />
         </span>
       </button>
-      {(slug || decorator) && (
+      {decorator && (
         <div className={`${prefix}--table-header-label--decorator-inner`}>
           {normalizedDecorator}
         </div>

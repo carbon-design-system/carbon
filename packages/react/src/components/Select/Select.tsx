@@ -129,12 +129,6 @@ export interface SelectProps
   size?: 'xs' | 'sm' | 'md' | 'lg';
 
   /**
-   * @deprecated please use decorator instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `Dropdown` component
-   */
-  slug?: ReactNode;
-
-  /**
    * Specify whether the control is currently in warning state
    */
   warn?: boolean;
@@ -167,7 +161,6 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
       warn = false,
       warnText,
       onChange,
-      slug,
       ...other
     },
     ref
@@ -222,7 +215,6 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
       [`${prefix}--select--warning`]: normalizedProps.warn,
       [`${prefix}--select--fluid--invalid`]: isFluid && normalizedProps.invalid,
       [`${prefix}--select--fluid--focus`]: isFluid && isFocused,
-      [`${prefix}--select--slug`]: slug,
       [`${prefix}--select--decorator`]: decorator,
       [`${prefix}--select--${size}`]: size,
       [`${prefix}--layout--size-${size}`]: size,
@@ -290,7 +282,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
     };
 
     // AILabel always size `mini`
-    const candidate = slug ?? decorator;
+    const candidate = decorator;
     const candidateIsAILabel = isComponentElement(candidate, AILabel);
     const normalizedDecorator = candidateIsAILabel
       ? cloneElement(candidate, { size: 'mini' })
@@ -360,9 +352,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
               onFocus={handleFocus}
               onBlur={handleFocus}>
               {input}
-              {slug ? (
-                normalizedDecorator
-              ) : decorator ? (
+              {decorator ? (
                 <div className={`${prefix}--select__inner-wrapper--decorator`}>
                   {normalizedDecorator}
                 </div>
@@ -476,10 +466,6 @@ Select.propTypes = {
    */
   size: PropTypes.oneOf(['xs', 'sm', 'md', 'lg']),
 
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop has been deprecated and will be removed in the next major version. Use the decorator prop instead.'
-  ),
   /**
    * Specify whether the control is currently in warning state
    */

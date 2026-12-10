@@ -24,8 +24,6 @@
     </slot>
   </span>
 </label>
-<slot name="slug">
-</slot>
 <div class="cds--checkbox__validation-msg">
 </div>
 
@@ -54,8 +52,6 @@
     </slot>
   </span>
 </label>
-<slot name="slug">
-</slot>
 <div class="cds--checkbox__validation-msg">
 </div>
 

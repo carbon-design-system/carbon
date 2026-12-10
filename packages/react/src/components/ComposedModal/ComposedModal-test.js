@@ -572,26 +572,6 @@ describe.each([
     });
   });
 
-  it('should respect the deprecated slug prop', () => {
-    const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    render(
-      <Component open slug={<AILabel />}>
-        <ModalHeader>Modal header</ModalHeader>
-        <ModalBody>This is the modal body content</ModalBody>
-        <ModalFooter
-          primaryButtonText="Add"
-          secondaryButtonText="Cancel"
-          loadingStatus="active"
-          loadingDescription="loading..."></ModalFooter>
-      </Component>
-    );
-
-    expect(
-      screen.getByRole('button', { name: 'AI Show information' })
-    ).toBeInTheDocument();
-    spy.mockRestore();
-  });
-
   it('should handle onClick events', async () => {
     const onClick = jest.fn();
     render(

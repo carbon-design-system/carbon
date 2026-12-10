@@ -269,37 +269,6 @@ describe('cds-checkbox', () => {
     );
   });
 
-  it('should respect deprecated slug prop', async () => {
-    const checkbox = html` <cds-checkbox>
-      <cds-ai-label slot="slug" alignment="bottom-left">
-        <div slot="body-text">
-          <p class="secondary">AI Explained</p>
-          <h2 class="ai-label-heading">84%</h2>
-          <p class="secondary bold">Confidence score</p>
-          <p class="secondary">
-            Lorem ipsum dolor sit amet, di os consectetur adipiscing elit, sed
-            do eiusmod tempor incididunt ut fsil labore et dolore magna aliqua.
-          </p>
-          <hr />
-          <p class="secondary">Model type</p>
-          <p class="bold">Foundation model</p>
-        </div>
-      </cds-ai-label>
-    </cds-checkbox>`;
-    const el = await fixture(checkbox);
-
-    const slot = el.shadowRoot.querySelector('slot[name="slug"]');
-    const assigned = slot.assignedNodes({ flatten: true });
-
-    const aiLabel = assigned.find(
-      (node) =>
-        node.nodeType === Node.ELEMENT_NODE &&
-        node.tagName.toLowerCase() === 'cds-ai-label'
-    );
-
-    expect(aiLabel).to.exist;
-  });
-
   it('should respect decorator prop', async () => {
     const checkbox = html` <cds-checkbox>
       <cds-ai-label slot="decorator" alignment="bottom-left">

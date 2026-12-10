@@ -64,10 +64,6 @@ class CDSTextInput extends FormAssociatedMixin(ValidityMixin(LitElement)) {
         (elem as HTMLElement).matches !== undefined
           ? (elem as HTMLElement).matches(
               (this.constructor as typeof CDSTextInput).aiLabelItem
-            ) ||
-            // remove reference to slug in v12
-            (elem as HTMLElement).matches(
-              (this.constructor as typeof CDSTextInput).slugItem
             )
           : false
       );
@@ -90,12 +86,6 @@ class CDSTextInput extends FormAssociatedMixin(ValidityMixin(LitElement)) {
    */
   @query("slot[name='ai-label']")
   private _slotAILabelNode!: HTMLSlotElement;
-
-  /**
-   * The `<slot>` element for the slug in the shadow DOM.
-   */
-  @query("slot[name='slug']")
-  private _slotSlugNode!: HTMLSlotElement;
 
   /**
    * The ID of the helper text, referenced by `aria-describedby`.
@@ -599,7 +589,6 @@ class CDSTextInput extends FormAssociatedMixin(ValidityMixin(LitElement)) {
               @change="${handleChange}" />
             ${normalizedProps.icon}
             <slot name="ai-label" @slotchange="${handleSlotChange}"></slot>
-            <slot name="slug" @slotchange="${handleSlotChange}"></slot>
             ${this.showPasswordVisibilityToggle &&
             (type === INPUT_TYPE.PASSWORD || type === INPUT_TYPE.TEXT)
               ? passwordVisibilityButton()
@@ -628,24 +617,10 @@ class CDSTextInput extends FormAssociatedMixin(ValidityMixin(LitElement)) {
 
     if (label) {
       label?.classList.toggle(
-        `${prefix}--slug--revert`,
+        `${prefix}--ai-label--revert`,
         this.querySelector(`${prefix}-ai-label`)?.hasAttribute('revert-active')
       );
-    } else {
-      this._slotSlugNode?.classList.toggle(
-        `${prefix}--slug--revert`,
-        this.querySelector(`${prefix}-slug`)?.hasAttribute('revert-active')
-      );
     }
-  }
-
-  /**
-   * A selector that will return the slug item.
-   *
-   * remove in v12
-   */
-  static get slugItem() {
-    return `${prefix}-slug`;
   }
 
   /**

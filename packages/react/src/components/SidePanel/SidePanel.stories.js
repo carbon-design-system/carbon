@@ -342,9 +342,6 @@ export default {
       control: { type: 'select' },
       options: ['xs', 'sm', 'md', 'lg', 'xl', '2xl'],
     },
-    slug: {
-      control: { type: 'boolean' },
-    },
     resizable: {
       control: { type: 'boolean' },
     },
@@ -376,7 +373,7 @@ export default {
 // ---------------------------------------------------------------------------
 
 const SlideOverTemplate = (
-  { actions, aiLabel, slug, decorator, actionToolbarButtons, ...args },
+  { actions, aiLabel, decorator, actionToolbarButtons, ...args },
   context
 ) => {
   const [open, setOpen] = useState(context.viewMode !== 'docs');
@@ -393,7 +390,6 @@ const SlideOverTemplate = (
         onRequestClose={() => setOpen(false)}
         actions={actionSets[actions] ?? actionSets[0]}
         aiLabel={aiLabel ? sampleAILabel : undefined}
-        slug={slug ? sampleAILabel : undefined}
         decorator={decorator ? sampleAILabel : undefined}
         launcherButtonRef={buttonRef}
         actionToolbarButtons={
@@ -406,7 +402,7 @@ const SlideOverTemplate = (
 };
 
 const StepTemplate = (
-  { actions, aiLabel, slug, decorator, actionToolbarButtons, ...args },
+  { actions, aiLabel, decorator, actionToolbarButtons, ...args },
   context
 ) => {
   const [open, setOpen] = useState(context.viewMode !== 'docs');
@@ -426,7 +422,6 @@ const StepTemplate = (
         onNavigationBack={() => setCurrentStep((p) => p - 1)}
         actions={actionSets[actions] ?? actionSets[0]}
         aiLabel={aiLabel ? sampleAILabel : undefined}
-        slug={slug ? sampleAILabel : undefined}
         decorator={decorator ? sampleAILabel : undefined}
         launcherButtonRef={buttonRef}
         actionToolbarButtons={
@@ -442,7 +437,7 @@ const StepTemplate = (
 };
 
 const SlideInTemplate = (
-  { actions, aiLabel, slug, decorator, actionToolbarButtons, ...args },
+  { actions, aiLabel, decorator, actionToolbarButtons, ...args },
   context
 ) => {
   const [open, setOpen] = useState(context.viewMode !== 'docs');
@@ -461,7 +456,6 @@ const SlideInTemplate = (
         onRequestClose={() => setOpen(false)}
         actions={actionSets[actions] ?? actionSets[0]}
         aiLabel={aiLabel ? sampleAILabel : undefined}
-        slug={slug ? sampleAILabel : undefined}
         decorator={decorator ? sampleAILabel : undefined}
         launcherButtonRef={buttonRef}
         actionToolbarButtons={

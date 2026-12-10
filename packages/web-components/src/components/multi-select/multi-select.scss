@@ -227,18 +227,16 @@ $css--plex: true !default;
 }
 
 :host(#{$prefix}-multi-select[ai-label]) {
-  @extend .#{$prefix}--list-box__wrapper--slug;
+  @extend .#{$prefix}--list-box__wrapper--ai-label;
 
-  ::slotted(#{$prefix}-ai-label),
-  ::slotted(#{$prefix}-slug) {
+  ::slotted(#{$prefix}-ai-label) {
     position: absolute;
     inset-block-start: 50%;
     inset-inline-end: calc($spacing-08 + 9px);
     margin-block-start: convert.to-rem(0.5px);
   }
 
-  ::slotted(#{$prefix}-ai-label:not([revert-active])),
-  ::slotted(#{$prefix}-slug:not([revert-active])) {
+  ::slotted(#{$prefix}-ai-label:not([revert-active])) {
     transform: translateY(-50%);
   }
 }

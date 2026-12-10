@@ -20,7 +20,6 @@ import RadioButton, { type RadioButtonProps } from '../RadioButton';
 import { Text } from '../Text';
 import { usePrefix } from '../../internal/usePrefix';
 import { WarningFilled, WarningAltFilled } from '@carbon/icons-react';
-import { deprecate } from '../../prop-types/deprecate';
 import { mergeRefs } from '../../tools/mergeRefs';
 import { useId } from '../../internal/useId';
 import { hasHelperText } from '../../internal/hasHelperText';
@@ -114,12 +113,6 @@ export interface RadioButtonGroupProps
   readOnly?: boolean;
 
   /**
-   * @deprecated please use decorator instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `RadioButtonGroup` component
-   */
-  slug?: ReactNode;
-
-  /**
    * Specify whether the control is currently in warning state
    */
   warn?: boolean;
@@ -160,7 +153,6 @@ const RadioButtonGroup = React.forwardRef(
       valueSelected,
       warn = false,
       warnText,
-      slug,
       required,
       ...rest
     } = props;
@@ -229,7 +221,6 @@ const RadioButtonGroup = React.forwardRef(
       [`${prefix}--radio-button-group--invalid`]:
         !readOnly && !disabled && invalid,
       [`${prefix}--radio-button-group--warning`]: showWarning,
-      [`${prefix}--radio-button-group--slug`]: slug,
       [`${prefix}--radio-button-group--decorator`]: decorator,
     });
 
@@ -252,7 +243,7 @@ const RadioButtonGroup = React.forwardRef(
     const legendRef = useRef<HTMLLegendElement>(null);
 
     // AILabel is always size `mini`
-    const candidate = slug ?? decorator;
+    const candidate = decorator;
     const candidateIsAILabel = isComponentElement(candidate, AILabel);
     const normalizedDecorator = candidateIsAILabel
       ? cloneElement(candidate, { size: 'mini', kind: 'default' })
@@ -275,9 +266,7 @@ const RadioButtonGroup = React.forwardRef(
               {legendText}
             </Text>
           )}
-          {legendText && slug ? (
-            normalizedDecorator
-          ) : legendText && decorator ? (
+          {legendText && decorator ? (
             <div className={`${prefix}--radio-button-group-inner--decorator`}>
               {normalizedDecorator}
             </div>
@@ -385,14 +374,6 @@ RadioButtonGroup.propTypes = {
    * `true` to specify if radio selection in group is required.
    */
   required: PropTypes.bool,
-
-  /**
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `RadioButtonGroup` component
-   */
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop has been deprecated and will be removed in the next major version. Use the decorator prop instead.'
-  ),
 
   /**
    * Specify the value that is currently selected in the group

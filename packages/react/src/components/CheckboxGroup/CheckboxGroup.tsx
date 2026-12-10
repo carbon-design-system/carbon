@@ -14,7 +14,6 @@ import React, {
   type ReactNode,
 } from 'react';
 import cx from 'classnames';
-import { deprecate } from '../../prop-types/deprecate';
 import { usePrefix } from '../../internal/usePrefix';
 import { WarningFilled, WarningAltFilled } from '@carbon/icons-react';
 import { useId } from '../../internal/useId';
@@ -37,11 +36,6 @@ export interface CheckboxGroupProps {
   legendText: ReactNode;
   readOnly?: boolean;
   disabled?: boolean;
-  /**
-   * * @deprecated please use decorator instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `Checkbox` component
-   */
-  slug?: ReactNode;
   warn?: boolean;
   warnText?: ReactNode;
 }
@@ -64,7 +58,6 @@ const CheckboxGroup = ({
   disabled,
   warn,
   warnText,
-  slug,
   orientation = 'vertical',
   ...rest
 }: CheckboxGroupProps) => {
@@ -100,12 +93,11 @@ const CheckboxGroup = ({
     [`${prefix}--checkbox-group--readonly`]: readOnly && !disabled,
     [`${prefix}--checkbox-group--invalid`]: normalizedProps.invalid,
     [`${prefix}--checkbox-group--warning`]: showWarning,
-    [`${prefix}--checkbox-group--slug`]: slug,
     [`${prefix}--checkbox-group--decorator`]: decorator,
   });
 
   // AILabel always size `mini`
-  const candidate = slug ?? decorator;
+  const candidate = decorator;
   const candidateIsAILabel = isComponentElement(candidate, AILabel);
   const normalizedDecorator = candidateIsAILabel
     ? cloneElement(candidate, { size: 'mini', kind: 'default' })
@@ -167,9 +159,7 @@ const CheckboxGroup = ({
         ref={legendRef}>
         {legendText}
       </legend>
-      {slug ? (
-        normalizedDecorator
-      ) : decorator ? (
+      {decorator ? (
         <div className={`${prefix}--checkbox-group-inner--decorator`}>
           {normalizedDecorator}
         </div>
@@ -246,14 +236,6 @@ CheckboxGroup.propTypes = {
    * Whether the CheckboxGroup should be read-only
    */
   readOnly: PropTypes.bool,
-
-  /**
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `CheckboxGroup` component
-   */
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop has been deprecated and will be removed in the next major version. Use the decorator prop instead.'
-  ),
 
   /**
    * Specify whether the form group is currently in warning state

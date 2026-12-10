@@ -42,9 +42,6 @@
     + .#{$prefix}--form-item.#{$prefix}--checkbox-wrapper,
   .#{$prefix}--checkbox-group
     > .#{$prefix}--ai-label
-    + .#{$prefix}--form-item.#{$prefix}--checkbox-wrapper,
-  .#{$prefix}--checkbox-group
-    > .#{$prefix}--slug
     + .#{$prefix}--form-item.#{$prefix}--checkbox-wrapper {
     margin-block-start: -#{$spacing-01};
   }
@@ -399,7 +396,7 @@
   // Decorator
   //-----------------------------------------------
   .#{$prefix}--checkbox-wrapper--decorator,
-  .#{$prefix}--checkbox-wrapper--slug {
+  .#{$prefix}--checkbox-wrapper--ai-label {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -407,14 +404,13 @@
   }
 
   .#{$prefix}--checkbox-group--decorator legend.#{$prefix}--label,
-  .#{$prefix}--checkbox-group--slug legend.#{$prefix}--label {
+  .#{$prefix}--checkbox-group--ai-label legend.#{$prefix}--label {
     float: inline-start;
   }
 
   .#{$prefix}--checkbox-group--decorator
     > .#{$prefix}--checkbox-group-inner--decorator,
-  .#{$prefix}--checkbox-group--slug > .#{$prefix}--ai-label,
-  .#{$prefix}--checkbox-group--slug > .#{$prefix}--slug {
+  .#{$prefix}--checkbox-group--ai-label > .#{$prefix}--ai-label {
     float: inline-start;
   }
 
@@ -425,10 +421,9 @@
     display: inline-flex;
   }
   // Remove v12
-  .#{$prefix}--checkbox-group--slug legend.#{$prefix}--label,
-  .#{$prefix}--checkbox-wrapper--slug .#{$prefix}--checkbox-label-text,
-  .#{$prefix}--checkbox-group--slug > .#{$prefix}--ai-label,
-  .#{$prefix}--checkbox-group--slug > .#{$prefix}--slug {
+  .#{$prefix}--checkbox-group--ai-label legend.#{$prefix}--label,
+  .#{$prefix}--checkbox-wrapper--ai-label .#{$prefix}--checkbox-label-text,
+  .#{$prefix}--checkbox-group--ai-label > .#{$prefix}--ai-label {
     display: inline-flex;
   }
 
@@ -441,10 +436,8 @@
     margin-inline-start: $spacing-03;
   }
   // Remove v12
-  .#{$prefix}--checkbox-group--slug > .#{$prefix}--ai-label,
-  .#{$prefix}--checkbox-group--slug > .#{$prefix}--slug,
-  .#{$prefix}--checkbox-wrapper--slug > .#{$prefix}--ai-label,
-  .#{$prefix}--checkbox-wrapper--slug > .#{$prefix}--slug {
+  .#{$prefix}--checkbox-group--ai-label > .#{$prefix}--ai-label,
+  .#{$prefix}--checkbox-wrapper--ai-label > .#{$prefix}--ai-label {
     margin-inline-start: $spacing-03;
   }
 
@@ -455,20 +448,20 @@
     margin-block-start: convert.to-rem(-1px);
   }
   // Remove v12
-  .#{$prefix}--checkbox-wrapper--slug .#{$prefix}--ai-label__button--inline,
-  .#{$prefix}--checkbox-wrapper--slug .#{$prefix}--slug__button--inline {
+  .#{$prefix}--checkbox-wrapper--ai-label
+    .#{$prefix}--ai-label__button--inline {
     line-height: inherit;
     margin-block-start: convert.to-rem(-1px);
   }
 
   .#{$prefix}--checkbox-wrapper--decorator > .#{$prefix}--form__helper-text,
-  .#{$prefix}--checkbox-wrapper--slug > .#{$prefix}--form__helper-text {
+  .#{$prefix}--checkbox-wrapper--ai-label > .#{$prefix}--form__helper-text {
     inline-size: 100%;
   }
 
   .#{$prefix}--checkbox-group--decorator
     > .#{$prefix}--form-item.#{$prefix}--checkbox-wrapper,
-  .#{$prefix}--checkbox-group--slug
+  .#{$prefix}--checkbox-group--ai-label
     > .#{$prefix}--form-item.#{$prefix}--checkbox-wrapper {
     clear: both;
   }
@@ -502,8 +495,7 @@
     .#{$prefix}--checkbox-group-inner--decorator
       + .#{$prefix}--form-item.#{$prefix}--checkbox-wrapper,
     > .#{$prefix}--ai-label
-      + .#{$prefix}--form-item.#{$prefix}--checkbox-wrapper,
-    > .#{$prefix}--slug + .#{$prefix}--form-item.#{$prefix}--checkbox-wrapper {
+      + .#{$prefix}--form-item.#{$prefix}--checkbox-wrapper {
       margin-block-start: 0;
     }
   }

@@ -113,7 +113,7 @@ class CDSRadioTile extends SelectableTile {
       [`${prefix}--tile--disabled`]: disabled,
       [`${prefix}--tile--is-selected`]: selected,
       [`${prefix}--tile--${colorScheme}`]: colorScheme,
-      [`${prefix}--tile--slug-rounded`]: hasAILabel && hasRoundedCorners,
+      [`${prefix}--tile--ai-label-rounded`]: hasAILabel && hasRoundedCorners,
     });
 
     return html`

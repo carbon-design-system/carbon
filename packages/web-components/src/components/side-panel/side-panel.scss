@@ -210,11 +210,11 @@ $block-class-action-set: #{$prefix}--action-set;
     @extend .#{$prefix}--visually-hidden !optional;
   }
 
-  .#{$block-class}[has-slug] {
-    @extend .#{$block-class}--has-slug !optional;
+  .#{$block-class}[has-ai-label] {
+    @extend .#{$block-class}--has-ai-label !optional;
   }
 
-  .#{$block-class}[has-slug] [scrolls] {
+  .#{$block-class}[has-ai-label] [scrolls] {
     /* override carbon ai removing background gradient */
     background:
       linear-gradient(

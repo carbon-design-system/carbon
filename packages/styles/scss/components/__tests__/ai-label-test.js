@@ -51,7 +51,7 @@ describe('scss/components/ai-label', () => {
     }
   );
 
-  test('guards shared AI Label and Slug hover selectors with any-hover media query', async () => {
+  test('guards shared AI Label hover selectors with any-hover media query', async () => {
     const { result } = await render(`
       @use '../ai-label';
     `);
@@ -60,8 +60,7 @@ describe('scss/components/ai-label', () => {
 
     postcss.parse(result.css.toString()).walkRules((rule) => {
       if (
-        (rule.selector.includes('.cds--ai-label') ||
-          rule.selector.includes('.cds--slug')) &&
+        rule.selector.includes('.cds--ai-label') &&
         rule.selector.includes(':hover')
       ) {
         let parent = rule.parent;
@@ -92,17 +91,14 @@ describe('scss/components/ai-label', () => {
     expect(unguardedHoverRules.map((rule) => rule.selector)).toEqual([]);
   });
 
-  test('gives the AI Label and Slug callout an opaque background in Windows HCM', async () => {
+  test('gives the AI Label callout an opaque background in Windows HCM', async () => {
     const { result } = await render(`
       @use '../ai-label';
     `);
     const calloutRulesInHcm = [];
 
     postcss.parse(result.css.toString()).walkRules((rule) => {
-      if (
-        !rule.selector.includes('.cds--ai-label-content') &&
-        !rule.selector.includes('.cds--slug-content')
-      ) {
+      if (!rule.selector.includes('.cds--ai-label-content')) {
         return;
       }
 

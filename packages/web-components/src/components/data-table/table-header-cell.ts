@@ -41,9 +41,6 @@ class CDSTableHeaderCell extends FocusMixin(LitElement) {
     if (
       !(event.target as HTMLElement).matches(
         (this.constructor as typeof CDSTableHeaderCell).aiLabelItem
-      ) &&
-      !(event.target as HTMLElement).matches(
-        (this.constructor as typeof CDSTableHeaderCell).slugItem
       )
     ) {
       const nextSortDirection = this._getNextSort();
@@ -84,9 +81,6 @@ class CDSTableHeaderCell extends FocusMixin(LitElement) {
         (elem as HTMLElement).matches !== undefined
           ? (elem as HTMLElement).matches(
               (this.constructor as typeof CDSTableHeaderCell).aiLabelItem
-            ) ||
-            (elem as HTMLElement).matches(
-              (this.constructor as typeof CDSTableHeaderCell).slugItem
             )
           : false
       );
@@ -203,7 +197,7 @@ class CDSTableHeaderCell extends FocusMixin(LitElement) {
     const { sortDirection } = this;
     const labelClasses = classMap({
       [`${prefix}--table-header-label`]: true,
-      [`${prefix}--table-header-label--slug`]: this._hasAILabel,
+      [`${prefix}--table-header-label--ai-label`]: this._hasAILabel,
     });
     if (sortDirection) {
       const sortIcon =
@@ -230,9 +224,6 @@ class CDSTableHeaderCell extends FocusMixin(LitElement) {
             <slot
               name="ai-label"
               @slotchange="${this._handleAILabelSlotChange}"></slot>
-            <slot
-              name="slug"
-              @slotchange="${this._handleAILabelSlotChange}"></slot>
           </span>
         </button>
       `;
@@ -241,19 +232,10 @@ class CDSTableHeaderCell extends FocusMixin(LitElement) {
       <slot></slot
       ><slot
         name="ai-label"
-        @slotchange="${this._handleAILabelSlotChange}"></slot>
-      <slot name="slug" @slotchange="${this._handleAILabelSlotChange}"></slot
+        @slotchange="${this._handleAILabelSlotChange}"></slot
     ></span> `;
   }
 
-  /**
-   * A selector that will return the slug item.
-   *
-   * remove in v12
-   */
-  static get slugItem() {
-    return `${prefix}-slug`;
-  }
   /**
    * A selector that will return the AI Label item.
    */

@@ -40,7 +40,6 @@ import TableHeader from './TableHeader';
 import TableRow from './TableRow';
 import TableSelectAll from './TableSelectAll';
 import TableSelectRow from './TableSelectRow';
-import TableSlugRow from './TableSlugRow';
 import TableToolbar from './TableToolbar';
 import TableToolbarAction from './TableToolbarAction';
 import TableToolbarContent from './TableToolbarContent';
@@ -113,7 +112,6 @@ export interface DataTableRow<ColTypes extends any[]> {
 export interface DataTableHeader {
   key: string;
   header: ReactNode;
-  slug?: ReactElement;
   decorator?: ReactElement;
   isSortable?: boolean;
 }
@@ -418,7 +416,7 @@ export const DataTable = <RowType, ColTypes extends any[]>(
     ...rest
   }) => {
     const { sortDirection, sortHeaderKey } = state;
-    const { key, slug, decorator } = header;
+    const { key, decorator } = header;
     const id =
       typeof rest.id === 'string' && rest.id.length
         ? rest.id
@@ -431,7 +429,6 @@ export const DataTable = <RowType, ColTypes extends any[]>(
       sortDirection,
       isSortable: headerIsSortable ?? header.isSortable ?? isSortable,
       isSortHeader: sortHeaderKey === key,
-      slug,
       decorator,
       onClick: (event) => {
         const nextSortState = getNextSortState(props, state, {
@@ -912,7 +909,6 @@ DataTable.TableHeader = TableHeader;
 DataTable.TableRow = TableRow;
 DataTable.TableSelectAll = TableSelectAll;
 DataTable.TableSelectRow = TableSelectRow;
-DataTable.TableSlugRow = TableSlugRow;
 DataTable.TableToolbar = TableToolbar;
 DataTable.TableToolbarAction = TableToolbarAction;
 DataTable.TableToolbarContent = TableToolbarContent;

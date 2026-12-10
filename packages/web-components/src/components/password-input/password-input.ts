@@ -155,7 +155,6 @@ class CDSPasswordInput extends CDSTextInput {
       warnText,
       _handleInput: handleInput,
       _handleChange: handleChange,
-      _handleSlotChange: handleSlotChange,
     } = this;
 
     const invalidIcon = iconLoader(WarningFilled16, {
@@ -337,7 +336,6 @@ class CDSPasswordInput extends CDSTextInput {
               .value="${this._value}"
               @input="${handleInput}"
               @change="${handleChange}" />
-            <slot name="slug" @slotchange="${handleSlotChange}"></slot>
             <cds-tooltip
               align="${align}"
               class="${passwordVisibilityTooltipClasses}"
@@ -383,14 +381,6 @@ class CDSPasswordInput extends CDSTextInput {
     this._passwordTooltip?.shadowRoot
       ?.querySelector(`.${prefix}--tooltip`)
       ?.classList.add(`${prefix}--icon-tooltip`);
-  }
-  /**
-   * A selector that will return the slug item.
-   *
-   * remove in v12
-   */
-  static get slugItem() {
-    return `${prefix}-slug`;
   }
 
   static shadowRootOptions = {

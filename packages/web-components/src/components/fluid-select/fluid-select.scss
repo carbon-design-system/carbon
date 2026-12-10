@@ -26,17 +26,15 @@ $divider-width: 1px;
 
   flex: 1 1 auto;
 
-  // Position the AI label and slug
-  ::slotted(#{$prefix}-ai-label),
-  ::slotted(#{$prefix}-slug) {
+  // Position the AI label
+  ::slotted(#{$prefix}-ai-label) {
     position: absolute;
     inset-block-start: 70%;
     inset-inline-end: $spacing-09;
   }
 
   // Transform for non-revert-active elements
-  ::slotted(#{$prefix}-ai-label:not([revert-active])),
-  ::slotted(#{$prefix}-slug:not([revert-active])) {
+  ::slotted(#{$prefix}-ai-label:not([revert-active])) {
     transform: translateY(-70%);
   }
 

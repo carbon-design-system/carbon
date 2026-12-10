@@ -526,11 +526,8 @@
     .#{$prefix}--number__input-inner-wrapper--decorator
     > *,
   .#{$prefix}--number-input--fluid
-    .#{$prefix}--number__input-wrapper--slug
-    .#{$prefix}--ai-label,
-  .#{$prefix}--number-input--fluid
-    .#{$prefix}--number__input-wrapper--slug
-    .#{$prefix}--slug {
+    .#{$prefix}--number__input-wrapper--ai-label
+    .#{$prefix}--ai-label {
     inset-block-start: convert.to-rem(43px);
   }
 
@@ -543,17 +540,11 @@
     .#{$prefix}--number__input-inner-wrapper--decorator
     > *,
   .#{$prefix}--number-input--fluid.#{$prefix}--number-input--fluid--invalid
-    .#{$prefix}--number__input-wrapper--slug
+    .#{$prefix}--number__input-wrapper--ai-label
     .#{$prefix}--ai-label,
   .#{$prefix}--number-input--fluid
-    .#{$prefix}--number__input-wrapper--slug.#{$prefix}--number__input-wrapper--warning
-    .#{$prefix}--ai-label,
-  .#{$prefix}--number-input--fluid.#{$prefix}--number-input--fluid--invalid
-    .#{$prefix}--number__input-wrapper--slug
-    .#{$prefix}--slug,
-  .#{$prefix}--number-input--fluid
-    .#{$prefix}--number__input-wrapper--slug.#{$prefix}--number__input-wrapper--warning
-    .#{$prefix}--slug {
+    .#{$prefix}--number__input-wrapper--ai-label.#{$prefix}--number__input-wrapper--warning
+    .#{$prefix}--ai-label {
     inset-inline-end: convert.to-rem(88px);
   }
 
@@ -567,13 +558,13 @@
     .#{$prefix}--number__input-wrapper--decorator.#{$prefix}--number__input-wrapper--warning
     input,
   .#{$prefix}--number-input--fluid
-    .#{$prefix}--number__input-wrapper--slug
+    .#{$prefix}--number__input-wrapper--ai-label
     input,
   .#{$prefix}--number-input--fluid.#{$prefix}--number-input--fluid--invalid
-    .#{$prefix}--number__input-wrapper--slug
+    .#{$prefix}--number__input-wrapper--ai-label
     input[data-invalid],
   .#{$prefix}--number-input--fluid
-    .#{$prefix}--number__input-wrapper--slug.#{$prefix}--number__input-wrapper--warning
+    .#{$prefix}--number__input-wrapper--ai-label.#{$prefix}--number__input-wrapper--warning
     input {
     padding-inline-end: convert.to-rem(120px);
   }
@@ -583,12 +574,8 @@
       .#{$prefix}--ai-label
     ):not(:has(.#{$prefix}--ai-label--revert)),
   .#{$prefix}--number-input--fluid
-    .#{$prefix}--number__input-wrapper--slug:has(.#{$prefix}--ai-label):not(
+    .#{$prefix}--number__input-wrapper--ai-label:has(.#{$prefix}--ai-label):not(
       :has(.#{$prefix}--ai-label--revert)
-    ),
-  .#{$prefix}--number-input--fluid
-    .#{$prefix}--number__input-wrapper--slug:has(.#{$prefix}--slug):not(
-      :has(.#{$prefix}--slug--revert)
     ) {
     @include ai-gradient;
 
@@ -603,11 +590,8 @@
         .#{$prefix}--number__input-wrapper--decorator .#{$prefix}--ai-label
       ):not(:has(.#{$prefix}--ai-label--revert)),
     .#{$prefix}--number-input--fluid:has(
-        .#{$prefix}--number__input-wrapper--slug .#{$prefix}--ai-label
-      ):not(:has(.#{$prefix}--ai-label--revert)),
-    .#{$prefix}--number-input--fluid:has(
-        .#{$prefix}--number__input-wrapper--slug .#{$prefix}--slug
-      ):not(:has(.#{$prefix}--slug--revert)) {
+        .#{$prefix}--number__input-wrapper--ai-label .#{$prefix}--ai-label
+      ):not(:has(.#{$prefix}--ai-label--revert)) {
       background:
         linear-gradient(
             0deg,
@@ -633,11 +617,8 @@
     .#{$prefix}--number__input-inner-wrapper--decorator
     > *::before,
   .#{$prefix}--number-input--fluid
-    .#{$prefix}--number__input-wrapper--slug
-    .#{$prefix}--ai-label::before,
-  .#{$prefix}--number-input--fluid
-    .#{$prefix}--number__input-wrapper--slug
-    .#{$prefix}--slug::before {
+    .#{$prefix}--number__input-wrapper--ai-label
+    .#{$prefix}--ai-label::before {
     display: none;
   }
 }

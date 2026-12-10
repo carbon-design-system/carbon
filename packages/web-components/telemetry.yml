@@ -392,7 +392,6 @@ collect:
         - is-selected
         # cds-clickable-tile
         - ai-label
-        - slug
         # cds-coachmark
         - drag-aria-label
         - floating
@@ -699,8 +698,6 @@ collect:
         - link-assistive-text
         # cds-slider-input
         - hideTextInput
-        # cds-slug
-        - slug-label
         # cds-stack
         - gap
         - use-custom-gap-value
@@ -725,7 +722,6 @@ collect:
         - use-static-width
         - with-header
         - with-row-ai-labels
-        - with-row-slugs
         # cds-table-batch-actions
         - oncds-table-batch-actions-select-all-clicked
         - selected-rows-count
@@ -821,8 +817,8 @@ collect:
         - with-icons
       allowedAttributeStringValues:
         # General - boolean attributes
-        - "true"
-        - "false"
+        - 'true'
+        - 'false'
         # General - as
         - a
         - button

@@ -508,8 +508,7 @@
   .#{$prefix}--number__input-wrapper--decorator
     .#{$prefix}--number__input-inner-wrapper--decorator
     > *,
-  .#{$prefix}--number__input-wrapper--slug .#{$prefix}--ai-label,
-  .#{$prefix}--number__input-wrapper--slug .#{$prefix}--slug {
+  .#{$prefix}--number__input-wrapper--ai-label .#{$prefix}--ai-label {
     position: absolute;
     inset-block-start: 50%;
     inset-inline-end: calc(
@@ -539,11 +538,10 @@
     .#{$prefix}--number__control-btn::before,
   .#{$prefix}--number__input-wrapper--decorator
     .#{$prefix}--number__control-btn::after,
-  .#{$prefix}--number__input-wrapper--slug .#{$prefix}--ai-label::before,
-  .#{$prefix}--number__input-wrapper--slug .#{$prefix}--slug::before,
-  .#{$prefix}--number__input-wrapper--slug
+  .#{$prefix}--number__input-wrapper--ai-label .#{$prefix}--ai-label::before,
+  .#{$prefix}--number__input-wrapper--ai-label
     .#{$prefix}--number__control-btn::before,
-  .#{$prefix}--number__input-wrapper--slug
+  .#{$prefix}--number__input-wrapper--ai-label
     .#{$prefix}--number__control-btn::after {
     position: absolute;
     background-color: $border-subtle;
@@ -559,8 +557,7 @@
   .#{$prefix}--number__input-wrapper--decorator
     .#{$prefix}--number__input-inner-wrapper--decorator
     > *::before,
-  .#{$prefix}--number__input-wrapper--slug .#{$prefix}--ai-label::before,
-  .#{$prefix}--number__input-wrapper--slug .#{$prefix}--slug::before {
+  .#{$prefix}--number__input-wrapper--ai-label .#{$prefix}--ai-label::before {
     display: none;
     inset-inline-start: calc(-1 * #{$number-input-ai-label-gap});
   }
@@ -568,9 +565,8 @@
   .#{$prefix}--number__input-wrapper--decorator
     .#{$prefix}--number__input-inner-wrapper--decorator
     .#{$prefix}--ai-label--revert::before,
-  .#{$prefix}--number__input-wrapper--slug
-    .#{$prefix}--ai-label--revert::before,
-  .#{$prefix}--number__input-wrapper--slug .#{$prefix}--slug--revert::before {
+  .#{$prefix}--number__input-wrapper--ai-label
+    .#{$prefix}--ai-label--revert::before {
     inset-block-start: convert.to-rem(8px);
     inset-inline-start: convert.to-rem(-8px);
   }
@@ -586,7 +582,7 @@
 
   .#{$prefix}--number__input-wrapper--decorator
     .#{$prefix}--number__control-btn::before,
-  .#{$prefix}--number__input-wrapper--slug
+  .#{$prefix}--number__input-wrapper--ai-label
     .#{$prefix}--number__control-btn::before {
     display: block;
     inset-inline-end: calc(layout.size('height'));
@@ -598,7 +594,7 @@
 
   .#{$prefix}--number__input-wrapper--decorator
     .#{$prefix}--number__control-btn:focus::before,
-  .#{$prefix}--number__input-wrapper--slug
+  .#{$prefix}--number__input-wrapper--ai-label
     .#{$prefix}--number__control-btn:focus::before {
     display: none;
   }
@@ -612,7 +608,7 @@
   .#{$prefix}--number__input-wrapper:has(.#{$prefix}--number__control-btn:hover)
     ~ .#{$prefix}--number__input-wrapper--decorator::after,
   .#{$prefix}--number__input-wrapper:has(.#{$prefix}--number__control-btn:hover)
-    ~ .#{$prefix}--number__input-wrapper--slug::after {
+    ~ .#{$prefix}--number__input-wrapper--ai-label::after {
     display: none;
   }
 
@@ -622,7 +618,7 @@
   }
 
   .#{$prefix}--number__input-wrapper--decorator .#{$prefix}--number__invalid,
-  .#{$prefix}--number__input-wrapper--slug .#{$prefix}--number__invalid {
+  .#{$prefix}--number__input-wrapper--ai-label .#{$prefix}--number__invalid {
     // steppers + AI label cluster + the gap from its divider to this icon
     inset-inline-end: calc(
       2 * layout.size('height') + #{$number-input-ai-label-cluster} + #{$number-input-icon-gap}
@@ -645,12 +641,8 @@
     )
     .#{$prefix}--number__input-inner-wrapper--decorator
     > *::before,
-  .#{$prefix}--number__input-wrapper--slug:has(.#{$prefix}--number__invalid)
-    .#{$prefix}--ai-label::before,
-  .#{$prefix}--number__input-wrapper--slug:has(.#{$prefix}--number__invalid)
-    .#{$prefix}--ai-label::before,
-  .#{$prefix}--number__input-wrapper--slug:has(.#{$prefix}--number__invalid)
-    .#{$prefix}--slug::before {
+  .#{$prefix}--number__input-wrapper--ai-label:has(.#{$prefix}--number__invalid)
+    .#{$prefix}--ai-label::before {
     display: block;
 
     @if enabled('enable-v12-release') {
@@ -665,10 +657,10 @@
     .#{$prefix}--number__input-wrapper--decorator
     input[type='text'],
   .#{$prefix}--number
-    .#{$prefix}--number__input-wrapper--slug
+    .#{$prefix}--number__input-wrapper--ai-label
     input[type='number'],
   .#{$prefix}--number
-    .#{$prefix}--number__input-wrapper--slug
+    .#{$prefix}--number__input-wrapper--ai-label
     input[type='text'] {
     // steppers + divider->label gap + 16px AI label + 16px padding
     padding-inline-end: calc(
@@ -687,10 +679,10 @@
     .#{$prefix}--number__input-wrapper--decorator.#{$prefix}--number__input-wrapper--warning
     input,
   .#{$prefix}--number
-    .#{$prefix}--number__input-wrapper--slug
+    .#{$prefix}--number__input-wrapper--ai-label
     input[data-invalid],
   .#{$prefix}--number
-    .#{$prefix}--number__input-wrapper--slug.#{$prefix}--number__input-wrapper--warning
+    .#{$prefix}--number__input-wrapper--ai-label.#{$prefix}--number__input-wrapper--warning
     input {
     // steppers + AI label cluster + icon gap + icon + 16px padding
     padding-inline-end: calc(
@@ -721,15 +713,11 @@
             .#{$prefix}--ai-label--revert
         )
     ),
-  .#{$prefix}--number__input-wrapper--slug
+  .#{$prefix}--number__input-wrapper--ai-label
     input[type='number']:has(~ .#{$prefix}--ai-label):not(
       :has(~ .#{$prefix}--ai-label--revert)
     ),
-  .#{$prefix}--number__input-wrapper--slug
-    input[type='number']:has(~ .#{$prefix}--slug):not(
-      :has(~ .#{$prefix}--slug--revert)
-    ),
-  .#{$prefix}--number__input-wrapper--slug input[type='number']:disabled,
+  .#{$prefix}--number__input-wrapper--ai-label input[type='number']:disabled,
   .#{$prefix}--number__input-wrapper--decorator
     input[type='text']:has(
       ~ .#{$prefix}--number__input-inner-wrapper--decorator
@@ -740,15 +728,11 @@
             .#{$prefix}--ai-label--revert
         )
     ),
-  .#{$prefix}--number__input-wrapper--slug
+  .#{$prefix}--number__input-wrapper--ai-label
     input[type='text']:has(~ .#{$prefix}--ai-label):not(
       :has(~ .#{$prefix}--ai-label--revert)
     ),
-  .#{$prefix}--number__input-wrapper--slug
-    input[type='text']:has(~ .#{$prefix}--slug):not(
-      :has(~ .#{$prefix}--slug--revert)
-    ),
-  .#{$prefix}--number__input-wrapper--slug input[type='text']:disabled {
+  .#{$prefix}--number__input-wrapper--ai-label input[type='text']:disabled {
     @include ai-gradient;
 
     @if enabled('enable-v12-release') {
@@ -817,14 +801,14 @@
 }
 
 .#{$prefix}--number__input-wrapper--decorator .#{$prefix}--number__rule-divider,
-.#{$prefix}--number__input-wrapper--slug .#{$prefix}--number__rule-divider {
+.#{$prefix}--number__input-wrapper--ai-label .#{$prefix}--number__rule-divider {
   display: none;
 }
 
 @if not enabled('enable-v12-release') {
   .#{$prefix}--number__input-wrapper--decorator
     .#{$prefix}--number__control-btn:hover,
-  .#{$prefix}--number__input-wrapper--slug
+  .#{$prefix}--number__input-wrapper--ai-label
     .#{$prefix}--number__control-btn:hover {
     box-shadow: 0 -1px 0 $ai-border-strong inset;
   }

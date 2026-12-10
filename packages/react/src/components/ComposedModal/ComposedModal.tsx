@@ -36,7 +36,6 @@ import { usePrefix } from '../../internal/usePrefix';
 import { keys, match } from '../../internal/keyboard';
 import { useFeatureFlag } from '../FeatureFlags';
 import { composeEventHandlers } from '../../tools/events';
-import { deprecate } from '../../prop-types/deprecate';
 import { Dialog } from '../Dialog';
 import { warning } from '../../internal/warning';
 import { AILabel } from '../AILabel';
@@ -255,12 +254,6 @@ export interface ComposedModalProps extends HTMLAttributes<HTMLDivElement> {
   selectorsFloatingMenus?: string[];
 
   size?: 'xs' | 'sm' | 'md' | 'lg';
-
-  /**
-   * @deprecated please use `decorator` instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `ComposedModal` component
-   */
-  slug?: ReactNode;
 }
 const ComposedModal = React.forwardRef<HTMLDivElement, ComposedModalProps>(
   function ComposedModal({ open, ...props }, ref) {
@@ -314,7 +307,6 @@ const ComposedModalDialog = React.forwardRef<
     selectorsFloatingMenus,
     size,
     launcherButtonRef,
-    slug,
     ...rest
   },
   ref
@@ -492,7 +484,6 @@ const ComposedModalDialog = React.forwardRef<
       [`${prefix}--modal--enable-presence`]:
         presenceContext?.autoEnablePresence,
       [`${prefix}--modal--danger`]: danger,
-      [`${prefix}--modal--slug`]: slug,
       [`${prefix}--modal--decorator`]: decorator,
     },
     customClassName
@@ -613,7 +604,7 @@ const ComposedModalDialog = React.forwardRef<
   }, [open, selectorPrimaryFocus, isOpen]);
 
   // AILabel is always size `sm`
-  const candidate = slug ?? decorator;
+  const candidate = decorator;
   const candidateIsAILabel = isComponentElement(candidate, AILabel);
   const normalizedDecorator = candidateIsAILabel
     ? cloneElement(candidate, { size: 'sm' })
@@ -634,9 +625,7 @@ const ComposedModalDialog = React.forwardRef<
       aria-describedby={ariaDescribedBy}
       data-exiting={presenceContext?.isExiting || undefined}>
       <div ref={innerModal} className={`${prefix}--modal-container-body`}>
-        {slug ? (
-          normalizedDecorator
-        ) : decorator ? (
+        {decorator ? (
           <div className={`${prefix}--modal--inner__decorator`}>
             {normalizedDecorator}
           </div>
@@ -664,9 +653,7 @@ const ComposedModalDialog = React.forwardRef<
         </button>
       )}
       <div ref={innerModal} className={`${prefix}--modal-container-body`}>
-        {slug ? (
-          normalizedDecorator
-        ) : decorator ? (
+        {decorator ? (
           <div className={`${prefix}--modal--inner__decorator`}>
             {normalizedDecorator}
           </div>
@@ -808,12 +795,6 @@ ComposedModal.propTypes = {
    * Specify the size variant.
    */
   size: PropTypes.oneOf(['xs', 'sm', 'md', 'lg']),
-
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop for `ComposedModal` has ' +
-      'been deprecated in favor of the new `decorator` prop. It will be removed in the next major release.'
-  ),
 };
 
 export default ComposedModal;

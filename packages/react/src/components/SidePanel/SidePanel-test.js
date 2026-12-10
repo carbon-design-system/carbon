@@ -382,13 +382,6 @@ describe('SidePanel', () => {
     expect(navigationAction).toBeTruthy();
   });
 
-  it('should have AI Label when it is passed through slug', () => {
-    const { container } = renderSidePanel({
-      slug: sampleAILabel,
-    });
-    expect(container.querySelector('.aiLabel-container')).toBeTruthy();
-  });
-
   it('should not have a ai label container when a it is not passed', () => {
     const { container } = renderSidePanel();
     expect(container.querySelector('.aiLabel-container')).toBe(null);

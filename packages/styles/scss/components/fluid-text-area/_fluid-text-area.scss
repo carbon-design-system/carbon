@@ -247,12 +247,8 @@
         )
     ),
   .#{$prefix}--text-area--fluid
-    .#{$prefix}--text-area__wrapper--slug:has(.#{$prefix}--ai-label):not(
+    .#{$prefix}--text-area__wrapper--ai-label:has(.#{$prefix}--ai-label):not(
       :has(.#{$prefix}--ai-label--revert)
-    ),
-  .#{$prefix}--text-area--fluid
-    .#{$prefix}--text-area__wrapper--slug:has(.#{$prefix}--slug):not(
-      :has(.#{$prefix}--slug--revert)
     ) {
     @include ai-gradient;
   }
@@ -268,21 +264,13 @@
     ~ .#{$prefix}--text-area__inner-wrapper--decorator
     > *,
   .#{$prefix}--text-area--fluid
-    .#{$prefix}--text-area__wrapper--slug
+    .#{$prefix}--text-area__wrapper--ai-label
     .#{$prefix}--text-area--invalid
     ~ .#{$prefix}--ai-label,
   .#{$prefix}--text-area--fluid
-    .#{$prefix}--text-area__wrapper--slug
+    .#{$prefix}--text-area__wrapper--ai-label
     .#{$prefix}--text-area--warn
-    ~ .#{$prefix}--ai-label,
-  .#{$prefix}--text-area--fluid
-    .#{$prefix}--text-area__wrapper--slug
-    .#{$prefix}--text-area--invalid
-    ~ .#{$prefix}--slug,
-  .#{$prefix}--text-area--fluid
-    .#{$prefix}--text-area__wrapper--slug
-    .#{$prefix}--text-area--warn
-    ~ .#{$prefix}--slug {
+    ~ .#{$prefix}--ai-label {
     inset-inline-end: $spacing-05;
   }
 
@@ -291,7 +279,7 @@
     .#{$prefix}--text-area__wrapper--decorator
     .#{$prefix}--text-area--invalid,
   .#{$prefix}--text-area--fluid
-    .#{$prefix}--text-area__wrapper--slug
+    .#{$prefix}--text-area__wrapper--ai-label
     .#{$prefix}--text-area--invalid {
     border-block-end-color: transparent;
   }

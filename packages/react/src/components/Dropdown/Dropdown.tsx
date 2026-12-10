@@ -217,12 +217,6 @@ export interface DropdownProps<ItemType>
   size?: ListBoxSize;
 
   /**
-   * @deprecated please use `decorator` instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `Dropdown` component
-   */
-  slug?: ReactNode;
-
-  /**
    * Provide the title text that will be read by a screen reader when
    * visiting this control
    */
@@ -320,7 +314,6 @@ const Dropdown = React.forwardRef(
       selectedItem: controlledSelectedItem,
       downshiftProps,
       readOnly,
-      slug,
       ...other
     }: DropdownProps<ItemType>,
     ref: ForwardedRef<HTMLButtonElement>
@@ -505,7 +498,6 @@ const Dropdown = React.forwardRef(
           inline && normalizedProps.invalid,
         [`${prefix}--list-box__wrapper--fluid--invalid`]:
           isFluid && normalizedProps.invalid,
-        [`${prefix}--list-box__wrapper--slug`]: slug,
         [`${prefix}--list-box__wrapper--decorator`]: decorator,
       }
     );
@@ -618,7 +610,7 @@ const Dropdown = React.forwardRef(
     );
 
     // AILabel is always size `mini`
-    const candidate = slug ?? decorator;
+    const candidate = decorator;
     const candidateIsAILabel = isComponentElement(candidate, AILabel);
     const normalizedDecorator = candidateIsAILabel
       ? cloneElement(candidate, { size: 'mini' })
@@ -706,9 +698,7 @@ const Dropdown = React.forwardRef(
               translateWithId={translateWithId}
             />
           </button>
-          {slug ? (
-            normalizedDecorator
-          ) : decorator ? (
+          {decorator ? (
             <div className={`${prefix}--list-box__inner-wrapper--decorator`}>
               {normalizedDecorator}
             </div>
@@ -913,15 +903,6 @@ Dropdown.propTypes = {
    * Specify the size of the ListBox. Currently supports either `xs`, `sm`, `md` or `lg` as an option.
    */
   size: ListBoxSizePropType,
-
-  /**
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `Dropdown` component
-   */
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop for `Dropdown` has ' +
-      'been deprecated in favor of the new `decorator` prop. It will be removed in the next major release.'
-  ),
 
   /**
    * Provide the title text that will be read by a screen reader when

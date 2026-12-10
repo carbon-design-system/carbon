@@ -16,16 +16,16 @@
 @use '@carbon/styles/scss/utilities/ai-gradient' as *;
 @use '@carbon/styles/scss/components/button/radius' as button;
 @use '@carbon/styles/scss/utilities/high-contrast-mode' as *;
-@use '@carbon/styles/scss/components/slug/index' as *;
+@use '@carbon/styles/scss/components/ai-label/index' as *;
 
 :host(#{$prefix}-ai-label) {
-  @extend .#{$prefix}--slug;
+  @extend .#{$prefix}--ai-label;
 
-  .#{$prefix}--slug__button {
+  .#{$prefix}--ai-label__button {
     color: currentColor;
   }
 
-  .#{$prefix}--slug__text {
+  .#{$prefix}--ai-label__text {
     @include font-family('sans');
   }
 
@@ -79,8 +79,8 @@
     --cds-button-focus-color: var(--cds-focus);
   }
 
-  .#{$prefix}--slug__button.#{$prefix}--slug__button--mini:focus,
-  .#{$prefix}--slug__button.#{$prefix}--slug__button--2xs:focus {
+  .#{$prefix}--ai-label__button.#{$prefix}--ai-label__button--mini:focus,
+  .#{$prefix}--ai-label__button.#{$prefix}--ai-label__button--2xs:focus {
     box-shadow: none;
   }
 }
@@ -154,20 +154,20 @@
         [size='xl']
       )
   ) {
-  .#{$prefix}--slug__button {
+  .#{$prefix}--ai-label__button {
     font-size: $spacing-04;
   }
 }
 
 :host(#{$prefix}-ai-label[kind='inline'][size='lg']),
 :host(#{$prefix}-ai-label[kind='inline'][size='xl']) {
-  .#{$prefix}--slug__button {
+  .#{$prefix}--ai-label__button {
     font-size: $spacing-05;
   }
 }
 
 :host(#{$prefix}-ai-label:not([kind='inline'])) {
-  .#{$prefix}--slug__button:focus {
+  .#{$prefix}--ai-label__button:focus {
     border: 1px solid $focus;
   }
 }
@@ -334,27 +334,27 @@
 }
 
 :host(#{$prefix}-ai-label[tag]) {
-  .#{$prefix}--slug__button {
+  .#{$prefix}--ai-label__button {
     margin-inline-start: to-rem(1px);
   }
 
-  .#{$prefix}--slug__text::before {
+  .#{$prefix}--ai-label__text::before {
     background-color: currentColor;
   }
 
   @media (any-hover: hover) {
-    .#{$prefix}--slug__button:hover {
+    .#{$prefix}--ai-label__button:hover {
       border-color: currentColor;
       background: transparent;
       box-shadow: none;
       color: currentColor;
 
-      .#{$prefix}--slug__text::before {
+      .#{$prefix}--ai-label__text::before {
         background-color: currentColor;
       }
     }
 
-    .#{$prefix}--slug__button:hover:active {
+    .#{$prefix}--ai-label__button:hover:active {
       color: $text-secondary;
     }
   }

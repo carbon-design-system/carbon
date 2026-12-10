@@ -24,7 +24,7 @@ export default {
       page: mdx,
     },
     controls: {
-      exclude: ['AILabelContent', 'aiTextLabel', 'slugLabel'],
+      exclude: ['AILabelContent', 'aiTextLabel'],
     },
   },
 };
@@ -243,13 +243,7 @@ Inline.argTypes = {
 };
 Inline.parameters = {
   controls: {
-    exclude: [
-      'AILabelContent',
-      'aiTextLabel',
-      'slugLabel',
-      'defaultOpen',
-      'kind',
-    ],
+    exclude: ['AILabelContent', 'aiTextLabel', 'defaultOpen', 'kind'],
   },
 };
 export const InlineWithContent = (args) => {
@@ -322,12 +316,6 @@ InlineWithContent.argTypes = {
 };
 InlineWithContent.parameters = {
   controls: {
-    exclude: [
-      'AILabelContent',
-      'aiTextLabel',
-      'slugLabel',
-      'defaultOpen',
-      'kind',
-    ],
+    exclude: ['AILabelContent', 'aiTextLabel', 'defaultOpen', 'kind'],
   },
 };

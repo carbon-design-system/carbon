@@ -74,7 +74,7 @@ class CDSDropdown extends AutoAlignMixin(
   protected _hasAILabel = false;
 
   /**
-   * Currently slotted AI decorator nodes (`cds-ai-label`/slug) with listeners attached.
+   * Currently slotted AI decorator nodes (`cds-ai-label`) with listeners attached.
    */
   private _aiDecoratorNodes: HTMLElement[] = [];
 
@@ -143,12 +143,6 @@ class CDSDropdown extends AutoAlignMixin(
    */
   @query("slot[name='ai-label']")
   private _slotAILabelNode!: HTMLSlotElement;
-
-  /**
-   * The `<slot>` element for the slug in the shadow DOM.
-   */
-  @query("slot[name='slug']")
-  private _slotSlugNode!: HTMLSlotElement;
 
   /**
    * @param itemToSelect A dropdown item. Absence of this argument means clearing selection.
@@ -590,10 +584,6 @@ class CDSDropdown extends AutoAlignMixin(
         (elem as HTMLElement).matches !== undefined
           ? (elem as HTMLElement).matches(
               (this.constructor as typeof CDSDropdown).aiLabelItem
-            ) ||
-            // remove reference to slug in v12
-            (elem as HTMLElement).matches(
-              (this.constructor as typeof CDSDropdown).slugItem
             )
           : false
       );
@@ -1183,13 +1173,8 @@ class CDSDropdown extends AutoAlignMixin(
     const label = this._slotAILabelNode;
     if (label) {
       label?.classList.toggle(
-        `${prefix}--slug--revert`,
+        `${prefix}--ai-label--revert`,
         this.querySelector(`${prefix}-ai-label`)?.hasAttribute('revert-active')
-      );
-    } else {
-      this._slotSlugNode?.classList.toggle(
-        `${prefix}--slug--revert`,
-        this.querySelector(`${prefix}-slug`)?.hasAttribute('revert-active')
       );
     }
 
@@ -1424,7 +1409,6 @@ class CDSDropdown extends AutoAlignMixin(
           ? html`<hr class="${prefix}--list-box__divider" />`
           : null}
         <slot name="ai-label" @slotchange=${handleAILabelSlotChange}></slot>
-        <slot name="slug" @slotchange=${handleAILabelSlotChange}></slot>
         ${menuBody}
       </div>
       ${this.isFluid
@@ -1499,15 +1483,6 @@ class CDSDropdown extends AutoAlignMixin(
    */
   static get eventToggle() {
     return `${prefix}-dropdown-toggled`;
-  }
-
-  /**
-   * A selector that will return the slug item.
-   *
-   * remove in v12
-   */
-  static get slugItem() {
-    return `${prefix}-slug`;
   }
 
   /**
