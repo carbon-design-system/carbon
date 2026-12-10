@@ -37,7 +37,7 @@
     "stylelint-order": "^9.0.0",
     "stylelint-prettier": "^5.0.0",
     "stylelint-scss": "^7.0.0",
-    "stylelint-use-logical": "^2.1.0"
+    "stylelint-use-logical": "^3.0.0"
   },
   "devDependencies": {
     "prettier": "^3.3.3",
