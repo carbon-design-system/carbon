@@ -52,10 +52,11 @@ const observeResize = (observer: ResizeObserver, elem: Element) => {
 @customElement(`${prefix}-accordion-item`)
 class CDSAccordionItem extends FocusMixin(LitElement) {
   /**
-   * The accordion content container.
+   * The accordion content wrapper, which is the element that runs the
+   * expand/collapse transition.
    */
-  @query(`.${prefix}--accordion__content`)
-  private _accordionContent!: HTMLDivElement;
+  @query(`.${prefix}--accordion__wrapper`)
+  private _accordionWrapper!: HTMLDivElement;
 
   /**
    * The current breakpoint.
@@ -66,6 +67,15 @@ class CDSAccordionItem extends FocusMixin(LitElement) {
    * The handle for observing resize of the parent element of this element.
    */
   private _hObserveResize: Handle | null = null;
+
+  /**
+   * Clears the transition state attributes once the expand/collapse
+   * transition has finished.
+   */
+  private _handleTransitionEnd = () => {
+    this.removeAttribute('expanding');
+    this.removeAttribute('collapsing');
+  };
 
   /**
    * Handles user-initiated toggle request of this accordion item.
@@ -94,10 +104,20 @@ class CDSAccordionItem extends FocusMixin(LitElement) {
       } else {
         this.setAttribute('collapsing', '');
       }
-      this._accordionContent?.addEventListener('animationend', () => {
-        this.removeAttribute('expanding');
-        this.removeAttribute('collapsing');
-      });
+      // The expand/collapse animation is a CSS transition on the wrapper
+      // element, so `transitionend` is what ends it here. The listener is
+      // attached once per toggle with `{ once: true }`, and attached after
+      // removing any previous one so repeated toggles cannot accumulate
+      // listeners on the wrapper.
+      this._accordionWrapper?.removeEventListener(
+        'transitionend',
+        this._handleTransitionEnd
+      );
+      this._accordionWrapper?.addEventListener(
+        'transitionend',
+        this._handleTransitionEnd,
+        { once: true }
+      );
 
       this.open = open;
       this.dispatchEvent(
