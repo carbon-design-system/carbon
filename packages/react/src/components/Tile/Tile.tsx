@@ -297,7 +297,7 @@ export const ClickableTile = React.forwardRef<
         {(slug === true || decorator === true) && (
           <AiLabel size="24" className={`${prefix}--tile--ai-label-icon`} />
         )}
-        {Icon && <Icon className={iconClasses} aria-hidden="true" />}
+        <Icon className={iconClasses} aria-hidden="true" />
       </Link>
     );
 
