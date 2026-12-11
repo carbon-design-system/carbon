@@ -829,15 +829,12 @@ export const CustomRenderWithCallbacks = {
       <main aria-label="Header" class="page-header-story__wrapper">
         <cds-page-header
           @cds-page-header-fully-collapsed=${(e: CustomEvent) => {
-            // eslint-disable-next-line no-console
             console.log('onContentFullyCollapsed:', e.detail.fullyCollapsed);
           }}
           @cds-page-header-title-clipped=${(e: CustomEvent) => {
-            // eslint-disable-next-line no-console
             console.log('onTitleClipped:', e.detail.titleClipped);
           }}
           @cds-page-header-content-actions-clipped=${(e: CustomEvent) => {
-            // eslint-disable-next-line no-console
             console.log(
               'onContentActionsClipped:',
               e.detail.contentActionsClipped

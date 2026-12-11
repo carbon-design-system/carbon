@@ -114,7 +114,6 @@ export default {
 
 const codeSnippetArgs = {
   align: 'bottom',
-  autoAlign: false,
   'aria-label': 'Copy to clipboard',
   copyButtonDescription: 'Copy to clipboard',
   copyText: '',
@@ -170,16 +169,6 @@ const multilineCode = `  "scripts": {
 
 const singlelineCode =
   'yarn add carbon-components@latest carbon-components-react@latest @carbon/icons-react@latest carbon-icons@latest';
-
-const renderCodeSnippet = ({ text, ...args }) => (
-  <CodeSnippet {...args}>{text}</CodeSnippet>
-);
-
-const renderCodeSnippetWithLayer = ({ text, ...args }) => (
-  <WithLayer>
-    <CodeSnippet {...args}>{text}</CodeSnippet>
-  </WithLayer>
-);
 
 export const Inline = (args) => {
   return <CodeSnippet {...args}>{args.text}</CodeSnippet>;

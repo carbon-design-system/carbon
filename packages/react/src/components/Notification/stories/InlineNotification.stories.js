@@ -10,7 +10,6 @@ import { InlineNotification } from '../../Notification';
 import { action } from 'storybook/actions';
 import mdx from '../Notification.mdx';
 
-// eslint-disable-next-line storybook/csf-component
 export default {
   title: 'Components/Notifications/Inline',
   component: InlineNotification,

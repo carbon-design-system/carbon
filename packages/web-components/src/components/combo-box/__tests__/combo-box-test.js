@@ -38,7 +38,7 @@ const setInputValue = async (el, value) => {
   await waitForUpdates(el);
 };
 
-describe('cds-combo-box', function () {
+describe('cds-combo-box', () => {
   it('should render title text', async () => {
     const el = await fixture(comboBox());
     const titleText = el.shadowRoot.querySelector('.cds--label');
@@ -771,6 +771,25 @@ describe('cds-combo-box', function () {
 
       expect(listBox.classList.contains('cds--dropdown--warn')).to.be.true;
       expect(el.shadowRoot.textContent).to.contain('Warning text');
+    });
+
+    it('should prioritize disabled over readOnly when both are true', async () => {
+      const el = await fixture(html`
+        <cds-combo-box disabled read-only title-text="Combo box Label">
+          <cds-combo-box-item value="option-1">Option 1</cds-combo-box-item>
+          <cds-combo-box-item value="option-2">Option 2</cds-combo-box-item>
+        </cds-combo-box>
+      `);
+      await el.updateComplete;
+
+      const input = getInput(el);
+      const listBox = getListBox(el);
+
+      expect(input.hasAttribute('disabled')).to.be.true;
+      expect(input.hasAttribute('readonly')).to.be.false;
+      expect(input.disabled).to.be.true;
+      expect(input.readOnly).to.be.false;
+      expect(listBox.classList.contains('cds--list-box--disabled')).to.be.true;
     });
   });
 });

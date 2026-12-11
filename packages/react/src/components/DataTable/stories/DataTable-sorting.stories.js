@@ -65,9 +65,9 @@ export const Default = (args) => (
           </TableHead>
           <TableBody>
             {rows.map((row) => (
-              <TableRow {...getRowProps({ row })}>
+              <TableRow key={row.id} {...getRowProps({ row })}>
                 {row.cells.map((cell) => (
-                  <TableCell {...getCellProps({ cell })}>
+                  <TableCell key={cell.id} {...getCellProps({ cell })}>
                     {cell.value}
                   </TableCell>
                 ))}
