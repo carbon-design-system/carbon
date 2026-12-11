@@ -122,17 +122,6 @@ $css--plex: true !default;
   }
 }
 
-:host(#{$prefix}-radio-tile[enable-v12-tile-radio-icons]) {
-  .#{$prefix}--tile__checkmark {
-    opacity: 1;
-  }
-}
-
-:host(#{$prefix}-radio-tile[enable-v12-tile-radio-icons])
-  ::slotted([slot='ai-label']) {
-  inset-inline-end: 2.5rem;
-}
-
 :host(#{$prefix}-radio-tile) ::slotted(:not([slot])),
 :host(#{$prefix}-clickable-tile) ::slotted(*),
 :host(#{$prefix}-selectable-tile) ::slotted(:not([slot])) {
@@ -229,8 +218,8 @@ $css--plex: true !default;
   }
 }
 
-:host(#{$prefix}-radio-tile[selected]) ::slotted([slot='decorator']),
-:host(#{$prefix}-radio-tile[selected]) ::slotted([slot='ai-label']),
+:host(#{$prefix}-radio-tile) ::slotted([slot='decorator']),
+:host(#{$prefix}-radio-tile) ::slotted([slot='ai-label']),
 :host(#{$prefix}-selectable-tile) ::slotted([slot='decorator']),
 :host(#{$prefix}-selectable-tile) ::slotted([slot='ai-label']),
 :host(#{$prefix}-selectable-tile) ::slotted([slot='slug']) {
