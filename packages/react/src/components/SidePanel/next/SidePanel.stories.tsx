@@ -7,9 +7,18 @@
 
 import React, { useRef, useState } from 'react';
 import { useArgs } from 'storybook/preview-api';
-import { Copy, Information, Settings } from '@carbon/icons-react';
+import {
+  ArrowDown,
+  Cloud,
+  Copy,
+  Download,
+  Information,
+  Renew,
+  Settings,
+} from '@carbon/icons-react';
 import { AILabel, AILabelContent } from '../../AILabel';
 import Button from '../../Button';
+import { IconButton } from '../../IconButton';
 import { Tab } from '../../Tab';
 import { TabList, Tabs } from '../../Tabs';
 import TextInput from '../../TextInput';
@@ -150,17 +159,17 @@ const defaultHeaderContent = {
 };
 
 const headerData = [
-  { id: 1, header: 'Column header', key: 'value' },
-  { id: 2, header: 'Column header', key: 'value' },
+  { id: 1, header: 'Column header', key: 'col1' },
+  { id: 2, header: 'Column header', key: 'col2' },
 ];
 
 const rowData = [
-  { id: 'a', value: 'Cell text a' },
-  { id: 'b', value: 'Cell text b' },
-  { id: 'c', value: 'Cell text c' },
-  { id: 'd', value: 'Cell text d' },
-  { id: 'e', value: 'Cell text e' },
-  { id: 'f', value: 'Cell text f' },
+  { id: 'a', col1: 'Cell text a', col2: 'Cell text a' },
+  { id: 'b', col1: 'Cell text b', col2: 'Cell text b' },
+  { id: 'c', col1: 'Cell text c', col2: 'Cell text c' },
+  { id: 'd', col1: 'Cell text d', col2: 'Cell text d' },
+  { id: 'e', col1: 'Cell text e', col2: 'Cell text e' },
+  { id: 'f', col1: 'Cell text f', col2: 'Cell text f' },
 ];
 
 const renderDataTable = () => (
@@ -391,7 +400,12 @@ export const WithIconHeader = (args: SidePanelProps) => {
   );
 };
 
-export const WithToolbar = (args: SidePanelProps) => {
+// ============================================================================
+// 5. With title media
+// ============================================================================
+
+// The media slot renders any node, with no border or background by default.
+export const WithTitleMedia = (args: SidePanelProps) => {
   const { open, setOpen, triggerRef } = useSidePanelState();
 
   return (
@@ -405,24 +419,14 @@ export const WithToolbar = (args: SidePanelProps) => {
         launcherButtonRef={triggerRef}
         onRequestClose={() => setOpen(false)}>
         <SidePanel.Header>
-          <SidePanel.HeaderContent {...defaultHeaderContent} />
-          <SidePanel.Toolbar>
-            <Button kind="primary" size="sm" renderIcon={Copy}>
-              Copy
-            </Button>
-            <Button kind="secondary" size="sm" renderIcon={Settings}>
-              Configure
-            </Button>
-          </SidePanel.Toolbar>
+          <SidePanel.HeaderContent
+            {...defaultHeaderContent}
+            titleMedia={<Cloud size={48} aria-hidden="true" />}
+          />
         </SidePanel.Header>
         <SidePanel.Body>
           <ChildrenContent />
         </SidePanel.Body>
-        <SidePanel.Footer
-          actions={[
-            { label: 'Submit', kind: 'primary', onClick: () => setOpen(false) },
-          ]}
-        />
       </SidePanel>
     </>
   );
@@ -509,6 +513,137 @@ export const WithAILabel = (args: SidePanelProps) => {
 
 WithAILabel.args = {
   includeOverlay: true,
+};
+
+const renderHeaderActionItems = (count: number) =>
+  [
+    { id: 'download', label: 'Download', icon: Download },
+    { id: 'refresh', label: 'Refresh', icon: Renew },
+    { id: 'copy', label: 'Copy', icon: Copy },
+    { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'arrow', label: 'Arrow down', icon: ArrowDown },
+  ]
+    .slice(0, count)
+    .map(({ id, label, icon: Icon }) => (
+      <SidePanel.HeaderActionItem key={id} id={id} overflowItemLabel={label}>
+        <IconButton kind="ghost" label={label} size="md">
+          <Icon />
+        </IconButton>
+      </SidePanel.HeaderActionItem>
+    ));
+
+const renderHeaderActions = (count: number) => (
+  <SidePanel.HeaderActions>
+    {renderHeaderActionItems(count)}
+  </SidePanel.HeaderActions>
+);
+
+export const WithHeaderActions = (args: SidePanelProps) => {
+  const { open, setOpen, triggerRef } = useSidePanelState();
+
+  return (
+    <>
+      <Button ref={triggerRef} onClick={() => setOpen(!open)}>
+        {open ? 'Close SidePanel' : 'Open SidePanel'}
+      </Button>
+      <SidePanel
+        {...args}
+        open={open}
+        launcherButtonRef={triggerRef}
+        onRequestClose={() => setOpen(false)}>
+        <SidePanel.Header>
+          <SidePanel.HeaderContent
+            {...defaultHeaderContent}
+            headerActions={renderHeaderActions(5)}
+          />
+        </SidePanel.Header>
+        <SidePanel.Body>
+          <ChildrenContent />
+        </SidePanel.Body>
+      </SidePanel>
+    </>
+  );
+};
+
+WithHeaderActions.args = {
+  size: 'sm',
+};
+
+export const WithHeaderActionsAndAILabel = (args: SidePanelProps) => {
+  const { open, setOpen, triggerRef } = useSidePanelState();
+
+  return (
+    <>
+      <Button ref={triggerRef} onClick={() => setOpen(!open)}>
+        {open ? 'Close SidePanel' : 'Open SidePanel'}
+      </Button>
+      <SidePanel
+        {...args}
+        open={open}
+        decorator={sampleAILabel}
+        launcherButtonRef={triggerRef}
+        onRequestClose={() => setOpen(false)}>
+        <SidePanel.Header>
+          <SidePanel.HeaderContent
+            {...defaultHeaderContent}
+            headerActions={renderHeaderActions(3)}
+          />
+        </SidePanel.Header>
+        <SidePanel.Body>
+          <ChildrenContent />
+        </SidePanel.Body>
+      </SidePanel>
+    </>
+  );
+};
+
+WithHeaderActionsAndAILabel.args = {
+  size: 'sm',
+  includeOverlay: true,
+};
+
+export const WithToolbarActions = (args: SidePanelProps) => {
+  const { open, setOpen, triggerRef } = useSidePanelState();
+
+  return (
+    <>
+      <Button ref={triggerRef} onClick={() => setOpen(!open)}>
+        {open ? 'Close SidePanel' : 'Open SidePanel'}
+      </Button>
+      <SidePanel
+        {...args}
+        open={open}
+        launcherButtonRef={triggerRef}
+        onRequestClose={() => setOpen(false)}>
+        <SidePanel.Header>
+          <SidePanel.HeaderContent {...defaultHeaderContent} />
+          <SidePanel.Toolbar>
+            <SidePanel.HeaderActions
+              overflowMenuProps={{ label: 'More actions' }}>
+              {['Filter', 'Sort'].map((label) => (
+                <SidePanel.HeaderActionItem
+                  key={label}
+                  id={label}
+                  overflowItemLabel={label}>
+                  <Button kind="ghost" size="md">
+                    {label}
+                  </Button>
+                </SidePanel.HeaderActionItem>
+              ))}
+              {renderHeaderActionItems(3)}
+            </SidePanel.HeaderActions>
+          </SidePanel.Toolbar>
+        </SidePanel.Header>
+        <SidePanel.Body>
+          <ChildrenContent />
+        </SidePanel.Body>
+      </SidePanel>
+    </>
+  );
+};
+
+WithToolbarActions.args = {
+  size: 'sm',
 };
 
 export const SlideInVariant = (args: SidePanelProps) => {
