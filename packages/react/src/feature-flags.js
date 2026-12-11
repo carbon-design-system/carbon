@@ -12,9 +12,7 @@ merge({
   'enable-css-grid': true,
   'enable-v11-release': true,
   'enable-v12-release': true,
-  'enable-experimental-tile-contrast': false,
   'enable-tile-contrast': false,
-  'enable-v12-tile-radio-icons': false,
   'enable-v12-structured-list-visible-icons': false,
   'enable-v12-dynamic-floating-styles': false,
 });

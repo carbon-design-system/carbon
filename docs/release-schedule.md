@@ -27,12 +27,7 @@ future major version.
 Once committed, flag names contain the version they've been committed to with
 the prefix `enable-v#-*`. At this point the API or functionality behind this
 flag is now fixed and won't change. We intend to ship this flag as "on by
-default" in the major version indicated in the name. e.g.
-`enable-v12-tile-default-icons`
-
-In theory, if all `enable-v12-*` flags are enabled within your project before
-the v12 release, no changes should need to be made to the affected components
-when updating to v12.
+default" in the major version indicated in the name.
 
 ### Prerelease
 

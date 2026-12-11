@@ -556,8 +556,6 @@ collect:
         - enableV12DynamicFloatingStyles
         - enableV12Overflowmenu
         - enableV12Release
-        - enableV12TileDefaultIcons
-        - enableV12TileRadioIcons
         - flags
         # FileUploader
         - filenameStatus

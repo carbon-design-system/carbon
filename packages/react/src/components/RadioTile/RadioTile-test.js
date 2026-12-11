@@ -10,7 +10,6 @@ import RadioTile from './RadioTile';
 import { AILabel } from '../AILabel';
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/react';
-import { FeatureFlags } from '../FeatureFlags';
 
 describe('RadioTile', () => {
   describe('renders as expected - Component API', () => {
@@ -273,14 +272,11 @@ describe('RadioTile', () => {
     spy.mockRestore();
   });
 
-  //Feature flag : enable-v12-tile-radio-icons
   it('should have a checked attribute if the prop checked is provided', () => {
     render(
-      <FeatureFlags enableV12TileRadioIcons>
-        <RadioTile id="test-1" value="test-1" checked>
-          Option 1
-        </RadioTile>
-      </FeatureFlags>
+      <RadioTile id="test-1" value="test-1" checked>
+        Option 1
+      </RadioTile>
     );
 
     expect(screen.getByDisplayValue('test-1')).toEqual(

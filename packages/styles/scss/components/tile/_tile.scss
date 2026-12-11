@@ -27,11 +27,7 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
 /// Tile styles
 /// @access public
 /// @group tile
-@mixin tile(
-  $enable-experimental-tile-contrast: false,
-  $enable-tile-contrast: false,
-  $enable-v12-tile-radio-icons: false
-) {
+@mixin tile($enable-tile-contrast: false) {
   .#{$prefix}--tile-group {
     @include reset;
   }
@@ -77,12 +73,7 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     color: $text-primary;
     text-decoration: none;
 
-    @if (
-      enabled('enable-experimental-tile-contrast') or
-        $enable-experimental-tile-contrast or
-        enabled('enable-tile-contrast') or
-        $enable-tile-contrast
-    ) {
+    @if (enabled('enable-tile-contrast') or $enable-tile-contrast) {
       border: 1px solid $border-tile;
     }
 
@@ -122,12 +113,7 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     color: $text-disabled;
     cursor: not-allowed;
 
-    @if (
-      enabled('enable-experimental-tile-contrast') or
-        $enable-experimental-tile-contrast or
-        enabled('enable-tile-contrast') or
-        $enable-tile-contrast
-    ) {
+    @if (enabled('enable-tile-contrast') or $enable-tile-contrast) {
       border: 1px solid $border-disabled;
     }
   }
@@ -160,12 +146,7 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     border: 1px solid transparent;
     padding-inline-end: $-icon-container-size;
 
-    @if (
-      enabled('enable-experimental-tile-contrast') or
-        $enable-experimental-tile-contrast or
-        enabled('enable-tile-contrast') or
-        $enable-tile-contrast
-    ) {
+    @if (enabled('enable-tile-contrast') or $enable-tile-contrast) {
       border: 1px solid $border-tile;
     }
   }
@@ -177,17 +158,8 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     block-size: 1rem;
     inset-block-start: layout.density('padding-inline');
     inset-inline-end: layout.density('padding-inline');
+    opacity: 1;
     transition: $duration-fast-02 motion(standard, productive);
-
-    @if (
-      enabled('enable-v12-tile-radio-icons') or
-        $enable-experimental-tile-contrast or
-        $enable-tile-contrast
-    ) {
-      opacity: 1;
-    } @else {
-      opacity: 0;
-    }
 
     svg {
       border-radius: 50%;
@@ -235,12 +207,7 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     inline-size: $-icon-container-size;
     inset-block-end: 0;
     inset-inline-end: 0;
-    @if (
-      enabled('enable-experimental-tile-contrast') or
-        $enable-experimental-tile-contrast or
-        enabled('enable-tile-contrast') or
-        $enable-tile-contrast
-    ) {
+    @if (enabled('enable-tile-contrast') or $enable-tile-contrast) {
       border: 1px solid $border-disabled;
     }
 
@@ -269,12 +236,7 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
 
     @include type-style('body-compact-01');
 
-    @if (
-      enabled('enable-experimental-tile-contrast') or
-        $enable-experimental-tile-contrast or
-        enabled('enable-tile-contrast') or
-        $enable-tile-contrast
-    ) {
+    @if (enabled('enable-tile-contrast') or $enable-tile-contrast) {
       border: 1px solid $border-tile;
     }
 
@@ -365,12 +327,7 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     color: $text-disabled;
     cursor: not-allowed;
 
-    @if (
-      enabled('enable-experimental-tile-contrast') or
-        $enable-experimental-tile-contrast or
-        enabled('enable-tile-contrast') or
-        $enable-tile-contrast
-    ) {
+    @if (enabled('enable-tile-contrast') or $enable-tile-contrast) {
       border: 1px solid $border-disabled;
     }
   }
@@ -465,16 +422,8 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
   .#{$prefix}--radio-tile__wrapper--slug
     > .#{$prefix}--tile.#{$prefix}--tile--selectable.#{$prefix}--tile--radio
     + .#{$prefix}--slug {
-    inset-inline-end: $spacing-05;
+    inset-inline-end: $spacing-08;
     transition: inset-inline-end $duration-fast-02 motion(standard, productive);
-
-    @if (
-      enabled('enable-v12-tile-radio-icons') or
-        $enable-experimental-tile-contrast
-        $enable-tile-contrast
-    ) {
-      inset-inline-end: $spacing-08;
-    }
   }
 
   .#{$prefix}--tile.#{$prefix}--tile--selectable.#{$prefix}--tile--radio.#{$prefix}--tile--is-selected
