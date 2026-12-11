@@ -37,6 +37,7 @@ import { keys, match } from '../../internal/keyboard';
 import { NumberFormatOptionsPropType } from './NumberFormatPropTypes';
 import { AILabel } from '../AILabel';
 import { isComponentElement } from '../../internal';
+import { useFeatureFlag } from '../FeatureFlags';
 import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
 
 const translationIds = {
@@ -635,6 +636,8 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     const { isFluid } = useContext(FormContext);
     const [isFocused, setIsFocused] = useState(false);
 
+    const enableV12Release = useFeatureFlag('enable-v12-release');
+
     /**
      * The input value, only used when type=number
      */
@@ -715,7 +718,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     const numberInputClasses = cx({
       [`${prefix}--number`]: true,
       [`${prefix}--number--helpertext`]: true,
-      [`${prefix}--number--readonly`]: readOnly,
+      [`${prefix}--number--readonly`]: readOnly && !disabled,
       [`${prefix}--number--light`]: light,
       [`${prefix}--number--nolabel`]: hideLabel,
       [`${prefix}--number--nosteppers`]: hideSteppers,
@@ -842,10 +845,14 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     const handleStep = (event, direction) => {
       if (inputRef.current) {
         const currentValue =
-          type === 'number' ? Number(inputRef.current.value) : numberValue;
+          type === 'number'
+            ? inputRef.current.value === ''
+              ? NaN
+              : Number(inputRef.current.value)
+            : numberValue;
 
         let rawValue;
-        if (Number.isNaN(currentValue) || !currentValue) {
+        if (Number.isNaN(currentValue)) {
           if (typeof stepStartValue === 'number' && stepStartValue) {
             rawValue = stepStartValue;
           } else if (
@@ -946,6 +953,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           data-invalid={normalizedProps.invalid ? true : undefined}>
           <Label
             disabled={normalizedProps.disabled}
+            readOnly={readOnly}
             hideLabel={hideLabel}
             id={id}
             label={label}
@@ -956,7 +964,9 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
               data-invalid={normalizedProps.invalid ? true : undefined}
               aria-invalid={normalizedProps.invalid}
               aria-describedby={ariaDescribedBy}
-              aria-readonly={readOnly}
+              aria-readonly={
+                readOnly && !normalizedProps.disabled ? true : undefined
+              }
               disabled={normalizedProps.disabled}
               ref={ref}
               id={id}
@@ -1067,10 +1077,12 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
               }}
               pattern={pattern}
               inputMode={inputMode}
-              readOnly={readOnly}
+              {...(readOnly && !disabled ? { readOnly: true } : {})}
               step={step}
               type={type}
-              value={type === 'number' ? value : inputValue}
+              value={
+                type === 'number' ? (controlledValue ?? value) : inputValue
+              }
             />
             {slug ? (
               normalizedDecorator
@@ -1096,7 +1108,9 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
                   type="button">
                   <Subtract className="down-icon" />
                 </button>
-                <div className={`${prefix}--number__rule-divider`} />
+                {!enableV12Release && (
+                  <div className={`${prefix}--number__rule-divider`} />
+                )}
                 <button
                   aria-label={incrementNumLabel || iconDescription}
                   className={`${prefix}--number__control-btn up-icon`}
@@ -1108,7 +1122,9 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
                   type="button">
                   <Add className="up-icon" />
                 </button>
-                <div className={`${prefix}--number__rule-divider`} />
+                {!enableV12Release && (
+                  <div className={`${prefix}--number__rule-divider`} />
+                )}
               </div>
             )}
           </div>
@@ -1363,17 +1379,19 @@ NumberInput.propTypes = {
 
 interface LabelProps {
   disabled?: boolean;
+  readOnly?: boolean;
   hideLabel?: boolean;
   id?: string;
   label?: ReactNode;
 }
 
-const Label = ({ disabled, id, hideLabel, label }: LabelProps) => {
+const Label = ({ disabled, readOnly, id, hideLabel, label }: LabelProps) => {
   const prefix = usePrefix();
   const labelRef = useRef<HTMLLabelElement>(null);
   const className = cx({
     [`${prefix}--label`]: true,
     [`${prefix}--label--disabled`]: disabled,
+    [`${prefix}--label--readonly`]: readOnly && !disabled,
     [`${prefix}--visually-hidden`]: hideLabel,
   });
   useNoInteractiveChildrenForLabel(

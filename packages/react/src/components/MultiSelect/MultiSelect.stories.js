@@ -186,7 +186,6 @@ function preserveCustomSearchResults(items) {
 
 const sharedArgs = {
   size: 'md',
-  autoAlign: false,
   type: 'default',
   titleText: 'Label',
   disabled: false,
@@ -496,7 +495,7 @@ _FilterableWithLayer.parameters = {
     exclude: ['label'],
   },
 };
-export const _Controlled = (args) => {
+export const _Controlled = function Controlled(args) {
   const [selectedItems, setSelectedItems] = useState(
     items.filter((item) => item.id === 'downshift-1-item-0')
   );

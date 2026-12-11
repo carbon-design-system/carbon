@@ -1,7 +1,7 @@
 {
   "name": "@carbon/cli",
   "description": "Task automation for working with the Carbon Design System",
-  "version": "11.52.0",
+  "version": "11.54.0",
   "license": "Apache-2.0",
   "type": "module",
   "bin": {
@@ -31,15 +31,14 @@
     "@babel/core": "^8.0.0",
     "@carbon/cli-reporter": "^10.9.0",
     "@ibm/telemetry-js": "^1.5.0",
-    "@octokit/plugin-retry": "^3.0.7",
-    "@octokit/plugin-throttling": "^4.0.0",
+    "@octokit/plugin-retry": "^8.0.0",
+    "@octokit/plugin-throttling": "^11.0.0",
     "@octokit/rest": "^22.0.0",
     "chalk": "^6.0.0",
     "change-case-all": "^2.1.0",
-    "child-process-promise": "^2.2.1",
     "fast-glob": "^3.3.3",
     "fs-extra": "^11.2.0",
-    "inquirer": "^14.0.0",
+    "inquirer": "^15.0.0",
     "klaw-sync": "^8.0.0",
     "lodash": "^4.17.21",
     "prettier": "^3.3.3",
@@ -51,6 +50,6 @@
     "tinyclip": "^1.0.0",
     "tsdown": "^0.23.0",
     "typescript": "^6.0.3",
-    "yargs": "^17.7.2"
+    "yargs": "^18.0.0"
   }
 }

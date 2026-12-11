@@ -6,7 +6,7 @@
  */
 
 import '@carbon/web-components/es/components/textarea/index.js';
-import { html, fixture, expect, oneEvent } from '@open-wc/testing';
+import { html, fixture, expect } from '@open-wc/testing';
 
 describe('cds-textarea', () => {
   it('should render correctly with label', async () => {
@@ -58,7 +58,7 @@ describe('cds-textarea', () => {
     `);
 
     const textarea = el.shadowRoot.querySelector('textarea');
-    expect(textarea.readOnly).to.be.true;
+    expect(textarea.readOnly).to.be.false;
     expect(textarea.disabled).to.be.true;
   });
 
@@ -80,6 +80,98 @@ describe('cds-textarea', () => {
     const warning = el.shadowRoot.querySelector('.cds--form-requirement');
     expect(warning.textContent).to.include('This is a warning');
     expect(el.hasAttribute('warn')).to.be.true;
+  });
+
+  for (const state of ['readonly', 'disabled']) {
+    it(`should not show invalid state when ${state}`, async () => {
+      const el = await fixture(html`
+        <cds-textarea
+          helper-text="Help"
+          invalid
+          invalid-text="Error occurred"></cds-textarea>
+      `);
+      el.setAttribute(state, '');
+      await el.updateComplete;
+
+      const { shadowRoot } = el;
+      const textarea = shadowRoot.querySelector('textarea');
+      expect(textarea.classList.contains('cds--text-area--invalid')).to.be
+        .false;
+      expect(textarea.hasAttribute('data-invalid')).to.be.false;
+      expect(shadowRoot.querySelector('.cds--text-area__invalid-icon')).to.not
+        .exist;
+      expect(shadowRoot.querySelector('.cds--form-requirement').hidden).to.be
+        .true;
+      expect(textarea.getAttribute('aria-describedby')).to.equal(
+        shadowRoot.querySelector('.cds--form__helper-text').id
+      );
+    });
+
+    it(`should not show warn state when ${state}`, async () => {
+      const el = await fixture(html`
+        <cds-textarea
+          helper-text="Help"
+          warn
+          warn-text="This is a warning"></cds-textarea>
+      `);
+      el.setAttribute(state, '');
+      await el.updateComplete;
+
+      const { shadowRoot } = el;
+      const textarea = shadowRoot.querySelector('textarea');
+      expect(textarea.classList.contains('cds--text-area--warn')).to.be.false;
+      expect(
+        shadowRoot
+          .querySelector('.cds--text-area__wrapper')
+          .classList.contains('cds--text-area__wrapper--warn')
+      ).to.be.false;
+      expect(shadowRoot.querySelector('.cds--text-area__invalid-icon')).to.not
+        .exist;
+      expect(shadowRoot.querySelector('.cds--form-requirement').hidden).to.be
+        .true;
+    });
+  }
+
+  it('should point aria-describedby at the helper or error text', async () => {
+    const el = await fixture(html`
+      <div>
+        <cds-textarea helper-text="Help"></cds-textarea>
+        <cds-textarea helper-text="Help"></cds-textarea>
+        <cds-textarea
+          helper-text="Help"
+          invalid
+          invalid-text="Wrong"></cds-textarea>
+        <cds-textarea
+          helper-text="Help"
+          warn
+          warn-text="Careful"></cds-textarea>
+      </div>
+    `);
+    const [first, second, invalid, warn] = Array.from(
+      el.querySelectorAll('cds-textarea')
+    );
+    const describedBy = (host) =>
+      host.shadowRoot
+        .querySelector('textarea')
+        .getAttribute('aria-describedby');
+    const idOf = (host, selector) => host.shadowRoot.querySelector(selector).id;
+
+    expect(describedBy(first)).to.equal(idOf(first, '.cds--form__helper-text'));
+    expect(describedBy(first)).to.not.equal(describedBy(second));
+    expect(describedBy(invalid)).to.equal(
+      idOf(invalid, '.cds--form-requirement')
+    );
+    expect(describedBy(warn)).to.equal(idOf(warn, '.cds--form-requirement'));
+  });
+
+  it('should not reference the helper text when isFluid hides it', async () => {
+    const el = await fixture(html`
+      <cds-textarea isFluid helper-text="Help"></cds-textarea>
+    `);
+    const textarea = el.shadowRoot.querySelector('textarea');
+
+    expect(el.shadowRoot.querySelector('.cds--form__helper-text')).to.not.exist;
+    expect(textarea.hasAttribute('aria-describedby')).to.be.false;
   });
 
   it('should apply hide-label and visually hide the label', async () => {
