@@ -4,7 +4,7 @@
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import { expect, fixture, html, oneEvent } from '@open-wc/testing';
+import { expect, fixture, html } from '@open-wc/testing';
 import '@carbon/web-components/es/components/code-snippet/index.js';
 
 // Test data
@@ -60,7 +60,7 @@ const multi15 = `  "scripts": {
   "resolutions": {
     "react": "~16.9.0",`;
 
-describe('cds-code-snippet', function () {
+describe('cds-code-snippet', () => {
   it('should render', async () => {
     const el = await fixture(html`
       <cds-code-snippet type="single">${single}</cds-code-snippet>

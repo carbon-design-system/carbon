@@ -316,6 +316,40 @@ describe('Search', () => {
       expect(input).toHaveAttribute('tabIndex', '-1');
     });
 
+    it('should apply tabIndex to the expand button if expandable and not expanded', () => {
+      const { container } = render(
+        <Search
+          labelText="test-search"
+          onExpand={() => {}}
+          isExpanded={false}
+          tabIndex={-1}
+        />
+      );
+
+      expect(screen.getAllByRole('button')[0]).toHaveAttribute(
+        'tabIndex',
+        '-1'
+      );
+      expect(container.querySelector('input')).toHaveAttribute(
+        'tabIndex',
+        '-1'
+      );
+    });
+
+    it('should not make the expand button tabbable if expandable and disabled', () => {
+      render(
+        <Search
+          labelText="test-search"
+          onExpand={() => {}}
+          isExpanded={false}
+          disabled
+          tabIndex={0}
+        />
+      );
+
+      expect(screen.getAllByRole('button')[0]).not.toHaveAttribute('tabIndex');
+    });
+
     it('should have tabbable input and untabbable button if not expandable', async () => {
       render(<Search labelText="test-search" />);
 
@@ -347,7 +381,14 @@ describe('Search', () => {
     });
 
     it('should respect role prop', () => {
-      render(<Search labelText="test-search" role="combobox" />);
+      render(
+        <Search
+          labelText="test-search"
+          role="combobox"
+          aria-expanded={false}
+          aria-controls="test-listbox"
+        />
+      );
 
       expect(screen.getByRole('combobox')).toBeInTheDocument();
     });

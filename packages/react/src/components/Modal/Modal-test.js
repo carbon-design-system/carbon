@@ -195,7 +195,6 @@ describe.each([
     );
 
     expect(
-      // eslint-disable-next-line testing-library/no-node-access
       document.querySelector(`.${prefix}--modal-close__icon`)
     ).toHaveAttribute('aria-hidden', 'true');
   });
@@ -217,7 +216,6 @@ describe.each([
     );
 
     expect(
-      // eslint-disable-next-line testing-library/no-node-access
       document.querySelector(`.${prefix}--modal-close__icon`)
     ).toHaveAttribute('focusable', 'false');
   });
@@ -1195,7 +1193,7 @@ describe.each([
 
         // The background layer is used here instead of a button outside the
         // modal because a real user cannot interact with a button. The
-        // backround layer is in the way.
+        // background layer is in the way.
         const backgroundLayer = screen.getByRole('presentation', {
           hidden: true,
         });
@@ -1220,7 +1218,7 @@ describe.each([
 
         // The background layer is used here instead of a button outside the
         // modal because a real user cannot interact with a button. The
-        // backround layer is in the way.
+        // background layer is in the way.
         const backgroundLayer = screen.getByRole('presentation', {
           hidden: true,
         });
@@ -1245,7 +1243,7 @@ describe.each([
 
         // The background layer is used here instead of a button outside the
         // modal because a real user cannot interact with a button. The
-        // backround layer is in the way.
+        // background layer is in the way.
         const backgroundLayer = screen.getByRole('presentation', {
           hidden: true,
         });
@@ -1270,7 +1268,7 @@ describe.each([
 
         // The background layer is used here instead of a button outside the
         // modal because a real user cannot interact with a button. The
-        // backround layer is in the way.
+        // background layer is in the way.
         const backgroundLayer = screen.getByRole('presentation', {
           hidden: true,
         });
@@ -1294,7 +1292,7 @@ describe.each([
 
         // The background layer is used here instead of a button outside the
         // modal because a real user cannot interact with a button. The
-        // backround layer is in the way.
+        // background layer is in the way.
         const backgroundLayer = screen.getByRole('presentation', {
           hidden: true,
         });
@@ -1320,7 +1318,7 @@ describe.each([
 
         // The background layer is used here instead of a button outside the
         // modal because a real user cannot interact with a button. The
-        // backround layer is in the way.
+        // background layer is in the way.
         const backgroundLayer = screen.getByRole('presentation', {
           hidden: true,
         });
@@ -1448,7 +1446,6 @@ describe.each([
     expect(overflowMenuButton).toHaveAttribute('aria-expanded', 'true');
 
     fireEvent.keyDown(
-      // eslint-disable-next-line testing-library/no-node-access
       document.getElementById(overflowMenuButton.getAttribute('aria-controls')),
       {
         key: 'Escape',

@@ -43,7 +43,6 @@ import {
 } from '@carbon/icons-react';
 import mdx from './UIShell.mdx';
 
-/* eslint-disable react/prop-types */
 const StoryContent = ({ useResponsiveOffset = true }) => {
   const [open, setOpen] = useState(false);
   const classNameFirstColumn = cx({
@@ -73,12 +72,12 @@ const StoryContent = ({ useResponsiveOffset = true }) => {
             <br />
             <br />
             To better understand the purpose and function of the UI shell,
-            consider the “shell” of MacOS, which contains the Apple menu,
+            consider the “shell” of macOS, which contains the Apple menu,
             top-level navigation, and universal, OS-level controls at the top of
             the screen, as well as a universal dock along the bottom or side of
             the screen. The Carbon UI shell is roughly analogous in function to
             these parts of the Mac UI. For example, the app switcher portion of
-            the shell can be compared to the dock in MacOS.
+            the shell can be compared to the dock in macOS.
           </p>
           <h2 style={{ margin: '30px 0' }}>Header responsive behavior</h2>
           <p>
@@ -184,7 +183,6 @@ const sideNavArgTypes = {
   },
 };
 
-// eslint-disable-next-line storybook/csf-component
 export default {
   title: 'Components/UI Shell/Header',
   component: Header,

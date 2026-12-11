@@ -10,7 +10,7 @@ import { sendKeys } from '@web/test-runner-commands';
 import '@carbon/web-components/es/components/multi-select/index.js';
 import '@carbon/web-components/es/components/fluid-multi-select/index.js';
 
-describe('cds-fluid-multi-select', function () {
+describe('cds-fluid-multi-select', () => {
   const fluidMultiSelect = html`
     <cds-fluid-multi-select label="Test label">
       <cds-multi-select-item value="item-0">Item 0</cds-multi-select-item>

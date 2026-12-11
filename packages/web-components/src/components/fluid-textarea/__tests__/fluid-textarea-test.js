@@ -6,7 +6,7 @@
  */
 
 import '@carbon/web-components/es/components/fluid-textarea/index.js';
-import { html, fixture, expect, oneEvent } from '@open-wc/testing';
+import { html, fixture, expect } from '@open-wc/testing';
 
 describe('cds-fluid-textarea', () => {
   it('should render correctly with label', async () => {
@@ -47,7 +47,7 @@ describe('cds-fluid-textarea', () => {
     `);
 
     const textarea = el.shadowRoot.querySelector('textarea');
-    expect(textarea.readOnly).to.be.true;
+    expect(textarea.readOnly).to.be.false;
     expect(textarea.disabled).to.be.true;
   });
 

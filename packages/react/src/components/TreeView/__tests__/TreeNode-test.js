@@ -221,9 +221,7 @@ describe('TreeNode - handleClick', () => {
 });
 
 it('should support specifying the href for parent nodes', () => {
-  const onToggle = jest.fn();
-
-  const { getByText } = render(
+  render(
     <TreeNode
       id="parent-node"
       label="Parent Node"
@@ -293,8 +291,7 @@ describe('TreeNode - handleKeyDown', () => {
         label="Tree Node"
         selected={[]}
         onToggle={onToggle}
-        data-testid="key-node"
-        children>
+        data-testid="key-node">
         <TreeNode id="child-1" label="Child Node" depth={1} />
       </TreeNode>
     );

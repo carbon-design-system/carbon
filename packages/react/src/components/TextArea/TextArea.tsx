@@ -30,9 +30,53 @@ import { Text } from '../Text';
 import { AILabel } from '../AILabel';
 import { isComponentElement } from '../../internal';
 import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
+import type { TFunc, TranslateWithId } from '../../types/common';
+
+const translationIds = {
+  'carbon.text-area.counter.characters.remaining':
+    'carbon.text-area.counter.characters.remaining',
+  'carbon.text-area.counter.words.remaining':
+    'carbon.text-area.counter.words.remaining',
+  'carbon.text-area.counter.characters.max-reached':
+    'carbon.text-area.counter.characters.max-reached',
+  'carbon.text-area.counter.words.max-reached':
+    'carbon.text-area.counter.words.max-reached',
+  'carbon.text-area.counter.characters.limit':
+    'carbon.text-area.counter.characters.limit',
+  'carbon.text-area.counter.words.limit':
+    'carbon.text-area.counter.words.limit',
+} as const;
+
+type TranslationKey = keyof typeof translationIds;
+
+type TranslationArgs = { count: number; maxCount: number };
+
+const defaultTranslateWithId: TFunc<TranslationKey, TranslationArgs> = (
+  messageId,
+  args
+) => {
+  const count = args?.count ?? 0;
+  const maxCount = args?.maxCount ?? 0;
+
+  switch (messageId) {
+    case translationIds['carbon.text-area.counter.characters.remaining']:
+      return `${count} ${count === 1 ? 'character' : 'characters'} left.`;
+    case translationIds['carbon.text-area.counter.words.remaining']:
+      return `${count} ${count === 1 ? 'word' : 'words'} left.`;
+    case translationIds['carbon.text-area.counter.characters.max-reached']:
+      return 'Maximum characters reached.';
+    case translationIds['carbon.text-area.counter.words.max-reached']:
+      return 'Maximum words reached.';
+    case translationIds['carbon.text-area.counter.characters.limit']:
+      return `Character limit ${maxCount}`;
+    case translationIds['carbon.text-area.counter.words.limit']:
+      return `Word limit ${maxCount}`;
+  }
+};
 
 export interface TextAreaProps
-  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  extends React.TextareaHTMLAttributes<HTMLTextAreaElement>,
+    TranslateWithId<TranslationKey, TranslationArgs> {
   /**
    * Provide a custom className that is applied to the wrapper node
    */
@@ -166,6 +210,16 @@ export interface TextAreaProps
   counterMode?: 'character' | 'word';
 }
 
+const getTextCount = (
+  value: NonNullable<TextAreaProps['value']>,
+  counterMode: TextAreaProps['counterMode']
+): number => {
+  const strValue = value.toString();
+  return counterMode === 'character'
+    ? strValue.length
+    : strValue.match(/\p{L}+/gu)?.length || 0;
+};
+
 const frFn = forwardRef<HTMLTextAreaElement, TextAreaProps>;
 
 const TextArea = frFn((props, forwardRef) => {
@@ -191,11 +245,16 @@ const TextArea = frFn((props, forwardRef) => {
     warnText = '',
     rows = 4,
     slug,
+    translateWithId: t = defaultTranslateWithId,
+    readOnly,
     ...other
   } = props;
   const prefix = usePrefix();
   const { isFluid } = useContext(FormContext);
   const { defaultValue, value } = other;
+  const showValidation = !readOnly && !disabled;
+  const normalizedInvalid = showValidation && invalid;
+  const normalizedWarn = showValidation && !normalizedInvalid && warn;
 
   const textAreaInstanceId = useId();
 
@@ -208,24 +267,31 @@ const TextArea = frFn((props, forwardRef) => {
 
   const ref = useMergedRefs([forwardRef, textareaRef]);
 
-  function getInitialTextCount(): number {
-    const targetValue =
-      defaultValue || value || textareaRef.current?.value || '';
-    const strValue = targetValue.toString();
+  const isControlled = value != null;
+  const [uncontrolledTextCount, setUncontrolledTextCount] = useState(() =>
+    getTextCount(defaultValue ?? '', counterMode)
+  );
+  // Keep controlled counts derived so rapid input doesn't queue extra state updates.
+  const textCount = isControlled
+    ? getTextCount(value, counterMode)
+    : uncontrolledTextCount;
 
-    if (counterMode === 'character') {
-      return strValue.length;
-    } else {
-      return strValue.match(/\p{L}+/gu)?.length || 0;
+  const setTextCount = (count: number) => {
+    if (!isControlled) {
+      setUncontrolledTextCount(count);
     }
-  }
-
-  const [textCount, setTextCount] = useState(getInitialTextCount());
+  };
 
   useEffect(() => {
-    setTextCount(getInitialTextCount());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, defaultValue, counterMode]);
+    if (!isControlled) {
+      setUncontrolledTextCount(
+        getTextCount(
+          defaultValue || textareaRef.current?.value || '',
+          counterMode
+        )
+      );
+    }
+  }, [isControlled, defaultValue, counterMode]);
 
   useIsomorphicEffect(() => {
     if (other.cols && textareaRef.current) {
@@ -251,7 +317,7 @@ const TextArea = frFn((props, forwardRef) => {
     resizeObserver.observe(wrapperRef.current);
 
     return () => resizeObserver && resizeObserver.disconnect();
-  }, [other.cols, invalid, warn]);
+  }, [other.cols, normalizedInvalid, normalizedWarn]);
 
   const textareaProps: {
     id: TextAreaProps['id'];
@@ -296,6 +362,11 @@ const TextArea = frFn((props, forwardRef) => {
           if (totalWords > maxCount) {
             evt.preventDefault();
 
+            // The consumer owns the value of a controlled field.
+            if (isControlled) {
+              return;
+            }
+
             const allowedWords = existingWords
               .concat(pastedWords)
               .slice(0, maxCount);
@@ -313,7 +384,7 @@ const TextArea = frFn((props, forwardRef) => {
       if (!disabled) {
         if (counterMode == 'character') {
           evt?.persist?.();
-          // delay textCount assignation to give the textarea element value time to catch up if is a controlled input
+          // Read the final DOM value after the change handler has run.
           setTimeout(() => {
             setTextCount(evt.target?.value?.length);
           }, 0);
@@ -357,8 +428,8 @@ const TextArea = frFn((props, forwardRef) => {
 
   const textAreaWrapperClasses = classNames(`${prefix}--text-area__wrapper`, {
     [`${prefix}--text-area__wrapper--cols`]: other.cols,
-    [`${prefix}--text-area__wrapper--readonly`]: other.readOnly,
-    [`${prefix}--text-area__wrapper--warn`]: warn,
+    [`${prefix}--text-area__wrapper--readonly`]: readOnly && !disabled,
+    [`${prefix}--text-area__wrapper--warn`]: normalizedWarn,
     [`${prefix}--text-area__wrapper--slug`]: slug,
     [`${prefix}--text-area__wrapper--decorator`]: decorator,
   });
@@ -370,8 +441,8 @@ const TextArea = frFn((props, forwardRef) => {
 
   const textareaClasses = classNames(`${prefix}--text-area`, {
     [`${prefix}--text-area--light`]: light,
-    [`${prefix}--text-area--invalid`]: invalid,
-    [`${prefix}--text-area--warn`]: warn,
+    [`${prefix}--text-area--invalid`]: normalizedInvalid,
+    [`${prefix}--text-area--warn`]: normalizedWarn,
   });
 
   const counterClasses = classNames(`${prefix}--label`, {
@@ -424,7 +495,7 @@ const TextArea = frFn((props, forwardRef) => {
 
   const errorId = id + '-error-msg';
 
-  const error = invalid ? (
+  const error = normalizedInvalid ? (
     <Text
       as="div"
       role="alert"
@@ -440,7 +511,7 @@ const TextArea = frFn((props, forwardRef) => {
 
   const warnId = id + '-warn-msg';
 
-  const warning = warn ? (
+  const warning = normalizedWarn ? (
     <Text
       as="div"
       role="alert"
@@ -458,9 +529,9 @@ const TextArea = frFn((props, forwardRef) => {
 
   let ariaDescribedBy;
   let ariaErrorMessage;
-  if (invalid) {
+  if (normalizedInvalid) {
     ariaErrorMessage = errorId;
-  } else if (warn && !isFluid) {
+  } else if (normalizedWarn && !isFluid) {
     ariaDescribedBy = warnId;
   } else {
     const ids: string[] = [];
@@ -481,8 +552,16 @@ const TextArea = frFn((props, forwardRef) => {
   const ariaAnnouncement = getAnnouncement(
     textCount,
     maxCount,
-    counterMode === 'word' ? 'word' : undefined,
-    counterMode === 'word' ? 'words' : undefined
+    counterMode === 'word'
+      ? {
+          remaining: 'carbon.text-area.counter.words.remaining',
+          maxReached: 'carbon.text-area.counter.words.max-reached',
+        }
+      : {
+          remaining: 'carbon.text-area.counter.characters.remaining',
+          maxReached: 'carbon.text-area.counter.characters.max-reached',
+        },
+    t
   );
   useEffect(() => {
     if (ariaAnnouncement && ariaAnnouncement !== prevAnnouncement) {
@@ -517,14 +596,14 @@ const TextArea = frFn((props, forwardRef) => {
       {...other}
       {...textareaProps}
       placeholder={placeholder}
-      aria-readonly={other.readOnly}
+      aria-readonly={readOnly && !disabled ? true : undefined}
       className={textareaClasses}
-      aria-invalid={invalid}
+      aria-invalid={normalizedInvalid}
       aria-describedby={ariaDescribedBy}
       aria-errormessage={ariaErrorMessage}
       disabled={disabled}
       rows={rows}
-      readOnly={other.readOnly}
+      readOnly={readOnly && !disabled}
       ref={ref}
     />
   );
@@ -547,18 +626,24 @@ const TextArea = frFn((props, forwardRef) => {
           id={counterDescriptionId}
           className={`${prefix}--visually-hidden`}>
           {counterMode === 'word'
-            ? `Word limit ${maxCount}`
-            : `Character limit ${maxCount}`}
+            ? t('carbon.text-area.counter.words.limit', {
+                count: maxCount,
+                maxCount,
+              })
+            : t('carbon.text-area.counter.characters.limit', {
+                count: maxCount,
+                maxCount,
+              })}
         </span>
       )}
       <div
         ref={wrapperRef}
         className={textAreaWrapperClasses}
-        data-invalid={invalid || null}>
-        {invalid && !isFluid && (
+        data-invalid={normalizedInvalid || null}>
+        {normalizedInvalid && !isFluid && (
           <WarningFilled className={`${prefix}--text-area__invalid-icon`} />
         )}
-        {warn && !invalid && !isFluid && (
+        {normalizedWarn && !isFluid && (
           <WarningAltFilled
             className={`${prefix}--text-area__invalid-icon ${prefix}--text-area__invalid-icon--warning`}
           />
@@ -582,12 +667,12 @@ const TextArea = frFn((props, forwardRef) => {
           {ariaAnnouncement}
         </span>
         {isFluid && <hr className={`${prefix}--text-area__divider`} />}
-        {isFluid && invalid ? error : null}
-        {isFluid && warn && !invalid ? warning : null}
+        {isFluid && normalizedInvalid ? error : null}
+        {isFluid && normalizedWarn ? warning : null}
       </div>
-      {!invalid && !warn && !isFluid ? helper : null}
-      {invalid && !isFluid ? error : null}
-      {warn && !invalid && !isFluid ? warning : null}
+      {!normalizedInvalid && !normalizedWarn && !isFluid ? helper : null}
+      {normalizedInvalid && !isFluid ? error : null}
+      {normalizedWarn && !isFluid ? warning : null}
     </div>
   );
 });
@@ -716,6 +801,11 @@ TextArea.propTypes = {
     'The `slug` prop for `TextArea` has ' +
       'been deprecated in favor of the new `decorator` prop. It will be removed in the next major release.'
   ),
+
+  /**
+   * Translates component strings using your i18n tool.
+   */
+  translateWithId: PropTypes.func,
 
   /**
    * Provide the current value of the `<textarea>`

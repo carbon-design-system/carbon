@@ -6,6 +6,7 @@
  */
 
 import React from 'react';
+import { Heading, Section } from '../../Heading';
 import DataTable, {
   Table,
   TableBody,
@@ -56,6 +57,9 @@ export default {
   parameters: {
     docs: {
       page: mdx,
+      source: {
+        type: 'code',
+      },
     },
   },
 };
@@ -182,7 +186,7 @@ export const AILabelWithSelection = (args) => (
           </TableHead>
           <TableBody>
             {rows.map((row, i) => (
-              <TableRow {...getRowProps({ row })}>
+              <TableRow key={row.id} {...getRowProps({ row })}>
                 {i === 3 || i === 4 || i === 1 ? (
                   <TableDecoratorRow decorator={aiLabel} />
                 ) : (
@@ -190,7 +194,7 @@ export const AILabelWithSelection = (args) => (
                 )}
                 <TableSelectRow {...getSelectionProps({ row })} />
                 {row.cells.map((cell) => (
-                  <TableCell {...getCellProps({ cell })}>
+                  <TableCell key={cell.id} {...getCellProps({ cell })}>
                     {cell.value}
                   </TableCell>
                 ))}
@@ -233,7 +237,7 @@ export const AILabelWithRadioSelection = (args) => (
           </TableHead>
           <TableBody>
             {rows.map((row, i) => (
-              <TableRow {...getRowProps({ row })}>
+              <TableRow key={row.id} {...getRowProps({ row })}>
                 {i === 3 || i === 4 || i === 1 ? (
                   <TableDecoratorRow decorator={aiLabel} />
                 ) : (
@@ -241,7 +245,7 @@ export const AILabelWithRadioSelection = (args) => (
                 )}
                 <TableSelectRow {...getSelectionProps({ row })} />
                 {row.cells.map((cell) => (
-                  <TableCell {...getCellProps({ cell })}>
+                  <TableCell key={cell.id} {...getCellProps({ cell })}>
                     {cell.value}
                   </TableCell>
                 ))}
@@ -304,7 +308,7 @@ export const AILabelWithSelectionAndExpansion = (args) => (
                   )}
                   <TableSelectRow {...getSelectionProps({ row })} />
                   {row.cells.map((cell) => (
-                    <TableCell {...getCellProps({ cell })}>
+                    <TableCell key={cell.id} {...getCellProps({ cell })}>
                       {cell.value}
                     </TableCell>
                   ))}
@@ -313,8 +317,12 @@ export const AILabelWithSelectionAndExpansion = (args) => (
                   colSpan={headers.length + 3}
                   className="demo-expanded-td"
                   {...getExpandedRowProps({ row })}>
-                  <h6>Expandable row content</h6>
-                  <div>Description here</div>
+                  <Section as="div">
+                    <Heading className="demo-expanded-row-heading">
+                      Expandable row content
+                    </Heading>
+                    <div>Description here</div>
+                  </Section>
                 </TableExpandedRow>
               </React.Fragment>
             ))}
@@ -367,7 +375,7 @@ export const AILabelWithExpansion = (args) => (
                     <TableDecoratorRow decorator={null} />
                   )}
                   {row.cells.map((cell) => (
-                    <TableCell {...getCellProps({ cell })}>
+                    <TableCell key={cell.id} {...getCellProps({ cell })}>
                       {cell.value}
                     </TableCell>
                   ))}
@@ -376,8 +384,12 @@ export const AILabelWithExpansion = (args) => (
                   colSpan={headers.length + 2}
                   className="demo-expanded-td"
                   {...getExpandedRowProps({ row })}>
-                  <h6>Expandable row content</h6>
-                  <div>Description here</div>
+                  <Section as="div">
+                    <Heading className="demo-expanded-row-heading">
+                      Expandable row content
+                    </Heading>
+                    <div>Description here</div>
+                  </Section>
                 </TableExpandedRow>
               </React.Fragment>
             ))}
@@ -436,7 +448,7 @@ export const ColumnAILabelWithSelectionAndExpansion = (args) => (
                     <TableSelectRow {...getSelectionProps({ row })} />
                     {row.cells.map((cell) => {
                       return (
-                        <TableCell {...getCellProps({ cell })}>
+                        <TableCell key={cell.id} {...getCellProps({ cell })}>
                           {cell.value}
                         </TableCell>
                       );
@@ -446,8 +458,12 @@ export const ColumnAILabelWithSelectionAndExpansion = (args) => (
                     colSpan={headers.length + 2}
                     className="demo-expanded-td"
                     {...getExpandedRowProps({ row })}>
-                    <h6>Expandable row content</h6>
-                    <div>Description here</div>
+                    <Section as="div">
+                      <Heading className="demo-expanded-row-heading">
+                        Expandable row content
+                      </Heading>
+                      <div>Description here</div>
+                    </Section>
                   </TableExpandedRow>
                 </React.Fragment>
               );
@@ -487,9 +503,9 @@ export const ColumnAILabelSort = (args) => (
           </TableHead>
           <TableBody>
             {rows.map((row) => (
-              <TableRow {...getRowProps({ row })}>
+              <TableRow key={row.id} {...getRowProps({ row })}>
                 {row.cells.map((cell) => (
-                  <TableCell {...getCellProps({ cell })}>
+                  <TableCell key={cell.id} {...getCellProps({ cell })}>
                     {cell.value}
                   </TableCell>
                 ))}
@@ -538,9 +554,9 @@ export const FullTableAI = (args) => (
           </TableHead>
           <TableBody>
             {rows.map((row) => (
-              <TableRow {...getRowProps({ row })}>
+              <TableRow key={row.id} {...getRowProps({ row })}>
                 {row.cells.map((cell) => (
-                  <TableCell {...getCellProps({ cell })}>
+                  <TableCell key={cell.id} {...getCellProps({ cell })}>
                     {cell.value}
                   </TableCell>
                 ))}

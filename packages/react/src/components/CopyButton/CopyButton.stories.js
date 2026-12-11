@@ -4,7 +4,6 @@
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
  */
-/* eslint-disable no-console */
 
 import React from 'react';
 import CopyButton from './CopyButton';
@@ -12,11 +11,12 @@ import mdx from './CopyButton.mdx';
 
 const defaultArgs = {
   align: 'bottom',
-  autoAlign: true,
   disabled: false,
   feedback: 'Copied!',
   feedbackTimeout: 2000,
   iconDescription: 'Copy to clipboard',
+  kind: '',
+  size: 'md',
 };
 
 const argTypes = {
@@ -51,6 +51,24 @@ const argTypes = {
   },
   iconDescription: {
     control: 'text',
+  },
+  kind: {
+    control: 'select',
+    options: [
+      ' ',
+      'primary',
+      'secondary',
+      'tertiary',
+      'ghost',
+      'danger',
+      'danger--primary',
+      'danger--ghost',
+      'danger--tertiary',
+    ],
+  },
+  size: {
+    control: 'select',
+    options: ['sm', 'md', 'lg'],
   },
   onClick: {
     action: 'onClick',
