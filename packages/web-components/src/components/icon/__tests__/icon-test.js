@@ -7,8 +7,8 @@ import { html } from 'lit';
 import '@carbon/web-components/es/components/icon/index.js';
 import Add16 from '@carbon/icons/es/add/16.js';
 
-describe('cds-icon', function () {
-  it('should render an empty icon', async function () {
+describe('cds-icon', () => {
+  it('should render an empty icon', async () => {
     const el = await fixture(html`<cds-icon></cds-icon>`);
 
     // Should render a slot when no icon is provided
@@ -16,14 +16,14 @@ describe('cds-icon', function () {
     expect(el.shadowRoot.querySelector('slot')).to.exist;
   });
 
-  it('should render a Carbon icon', async function () {
+  it('should render a Carbon icon', async () => {
     const el = await fixture(html`<cds-icon .icon=${Add16}></cds-icon>`);
 
     const svg = el.shadowRoot.querySelector('svg');
     expect(svg).to.exist;
   });
 
-  it('should render custom SVG content', async function () {
+  it('should render custom SVG content', async () => {
     const el = await fixture(html`
       <cds-icon>
         <svg width="16" height="16">
@@ -37,7 +37,7 @@ describe('cds-icon', function () {
     expect(svg.querySelector('circle')).to.exist;
   });
 
-  it('should apply custom classes', async function () {
+  it('should apply custom classes', async () => {
     const el = await fixture(
       html`<cds-icon .icon=${Add16} class="custom-class"></cds-icon>`
     );

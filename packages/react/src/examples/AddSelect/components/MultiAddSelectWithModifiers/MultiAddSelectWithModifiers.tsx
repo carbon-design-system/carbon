@@ -26,7 +26,7 @@ import {
   AddSelectItem,
 } from '@carbon/react';
 import { EmptyState } from '../../../EmptyState/components/EmptyState';
-import noDataIllustration from '../../../EmptyState/assets/no-data.svg';
+import noDataIllustration from '../../../EmptyState/assets/no-data-light.svg';
 import './MultiAddSelectWithModifiers.scss';
 
 const blockClass = `multi-add-select-with-modifiers-pattern`;

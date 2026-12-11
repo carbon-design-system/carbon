@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import React, { act } from 'react';
+import React from 'react';
 import { OverflowMenu } from '.';
 import { OverflowMenu as OverflowMenuWrapper } from '..';
 import { MenuItem } from '../../Menu';

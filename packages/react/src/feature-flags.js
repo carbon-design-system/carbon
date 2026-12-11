@@ -10,7 +10,6 @@ import { merge } from '@carbon/feature-flags';
 merge({
   'enable-css-custom-properties': true,
   'enable-css-grid': true,
-  'enable-v11-release': true,
   'enable-v12-release': true,
   'enable-experimental-tile-contrast': false,
   'enable-tile-contrast': false,

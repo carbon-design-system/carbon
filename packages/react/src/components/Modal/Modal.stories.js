@@ -309,9 +309,9 @@ export const DangerModal = (args) => {
         {...modalFooter(args.numberOfButtons)}>
         <p>
           Check for dependencies on the domain before deletion. For instance, if
-          the domain is used as a primary domain for users or if it's associated
-          with critical applications or services, those connections will need to
-          be removed or reconfigured first.
+          the domain is used as a primary domain for users or if it&apos;s
+          associated with critical applications or services, those connections
+          will need to be removed or reconfigured first.
         </p>
       </Modal>
     </>
@@ -601,9 +601,6 @@ export const withAILabel = {
     return (
       <div className="ai-label-modal">
         <Button onClick={() => setOpen(true)}>Launch modal</Button>
-        <Button onClick={() => setOpen2(true)}>
-          Launch modal decorator tooltip
-        </Button>
         <Modal
           open={open}
           onRequestClose={() => setOpen(false)}

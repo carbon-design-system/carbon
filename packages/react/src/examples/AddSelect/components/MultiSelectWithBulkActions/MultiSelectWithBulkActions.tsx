@@ -41,7 +41,7 @@ import {
   StackProvider,
 } from '@carbon/react';
 import { EmptyState } from '../../../EmptyState/components/EmptyState';
-import noDataIllustration from '../../../EmptyState/assets/no-data.svg';
+import noDataIllustration from '../../../EmptyState/assets/no-data-light.svg';
 import { Edit, TrashCan } from '@carbon/icons-react';
 import './MultiSelectWithBulkActions.scss';
 

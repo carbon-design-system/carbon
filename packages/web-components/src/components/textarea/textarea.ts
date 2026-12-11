@@ -181,17 +181,22 @@ class CDSTextarea extends CDSTextInput {
       class: `${prefix}--text-area__invalid-icon ${prefix}--text-area__invalid-icon--warning`,
     });
 
+    // Validation states are suppressed when the field is readonly or disabled
+    const isInteractive = !this.readonly && !this.disabled;
+    const normalizedInvalid = isInteractive && this.invalid;
+    const normalizedWarn = isInteractive && !this.invalid && this.warn;
+
     const textareaClasses = classMap({
       [`${prefix}--text-area`]: true,
-      [`${prefix}--text-area--warn`]: this.warn,
-      [`${prefix}--text-area--invalid`]: this.invalid,
+      [`${prefix}--text-area--warn`]: normalizedWarn,
+      [`${prefix}--text-area--invalid`]: normalizedInvalid,
       [`${prefix}--text-area__wrapper--decorator`]: this._hasAILabel,
     });
 
     const textareaWrapperClasses = classMap({
       [`${prefix}--text-area__wrapper`]: true,
       [`${prefix}--text-area__wrapper--cols`]: this.cols,
-      [`${prefix}--text-area__wrapper--warn`]: this.warn,
+      [`${prefix}--text-area__wrapper--warn`]: normalizedWarn,
       [`${prefix}--text-area__wrapper--readonly`]:
         this.readonly && !this.disabled,
     });
@@ -225,9 +230,9 @@ class CDSTextarea extends CDSTextInput {
         : null;
 
     const icon = () => {
-      if (this.invalid) {
+      if (normalizedInvalid) {
         return invalidIcon;
-      } else if (this.warn && !this.invalid) {
+      } else if (normalizedWarn) {
         return warnIcon;
       }
       return null;
@@ -240,10 +245,10 @@ class CDSTextarea extends CDSTextInput {
     `;
 
     const normalizedProps = {
-      invalid: this.invalid,
-      warn: this.warn,
-      'slot-name': this.invalid ? 'invalid-text' : 'warn-text',
-      'slot-text': this.invalid ? this.invalidText : this.warnText,
+      invalid: normalizedInvalid,
+      warn: normalizedWarn,
+      'slot-name': normalizedInvalid ? 'invalid-text' : 'warn-text',
+      'slot-text': normalizedInvalid ? this.invalidText : this.warnText,
     };
 
     const validationMessage = html`
@@ -271,7 +276,9 @@ class CDSTextarea extends CDSTextInput {
         </label>
         ${counter}
       </div>
-      <div class="${textareaWrapperClasses}" ?data-invalid="${this.invalid}">
+      <div
+        class="${textareaWrapperClasses}"
+        ?data-invalid="${normalizedInvalid}">
         ${!this.isFluid ? icon() : null}
         <textarea
           autocomplete="${this.autocomplete}"
@@ -279,7 +286,7 @@ class CDSTextarea extends CDSTextInput {
           ?autofocus="${this.autofocus}"
           class="${textareaClasses}"
           cols="${ifDefined(this.cols)}"
-          ?data-invalid="${this.invalid}"
+          ?data-invalid="${normalizedInvalid}"
           ?disabled="${this.disabled}"
           id="input"
           name="${ifNonEmpty(this.name)}"
