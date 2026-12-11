@@ -1026,7 +1026,6 @@ describe.each([
     expect(overflowMenuButton).toHaveAttribute('aria-expanded', 'true');
 
     fireEvent.keyDown(
-      // eslint-disable-next-line testing-library/no-node-access
       document.getElementById(overflowMenuButton.getAttribute('aria-controls')),
       {
         key: 'Escape',

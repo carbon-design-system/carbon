@@ -10,7 +10,7 @@ import { FeatureFlags } from '@carbon/web-components/es/packages/feature-flags/e
 import { isFeatureFlagEnabled } from '@carbon/web-components/es/components/feature-flags/index.js';
 import '@carbon/web-components/es/components/toggle/index.js';
 
-describe('feature-flag', function () {
+describe('feature-flag', () => {
   it('should render', async () => {
     const featureFlag = html`<feature-flags enable-dialog-element="true"
       ><div id="child"></div
@@ -273,7 +273,7 @@ describe('feature-flag', function () {
     expect(isFeatureFlagEnabled('enable-dialog-element', child)).to.be.true;
   });
 
-  describe('notification', function () {
+  describe('notification', () => {
     let originalConsoleInfo;
     let infoCalls;
 
@@ -327,7 +327,7 @@ describe('feature-flag', function () {
     });
   });
 
-  describe('each supported attribute', function () {
+  describe('each supported attribute', () => {
     // Turned on by the default-enabled enable-v12-release flag: every
     // enable-v12-* flag, plus enable-focus-wrap-without-sentinels.
     const v12Flags = [
@@ -401,7 +401,7 @@ describe('feature-flag', function () {
     });
   });
 
-  describe('global scope fallback', function () {
+  describe('global scope fallback', () => {
     const originalEnabled = FeatureFlags.enabled;
 
     afterEach(() => {

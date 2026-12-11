@@ -143,7 +143,7 @@ describe('IconButton', () => {
   });
 
   it('should set aria-pressed="true" if props.isSelected="true" and props.kind="ghost" ', () => {
-    const { rerender } = render(
+    render(
       <IconButton label="edit" kind="ghost" isSelected={true}>
         <Edit />
       </IconButton>
@@ -152,7 +152,7 @@ describe('IconButton', () => {
   });
 
   it('should set aria-pressed="false" if props.isSelected="false" and props.kind="ghost" ', () => {
-    const { rerender } = render(
+    render(
       <IconButton label="edit" kind="ghost" isSelected={false}>
         <Edit />
       </IconButton>
@@ -161,7 +161,7 @@ describe('IconButton', () => {
   });
 
   it('should not set aria-pressed if props.isSelected is provided but props.kind is not "ghost" ', () => {
-    const { rerender } = render(
+    render(
       <IconButton label="edit" kind="primary" isSelected={true}>
         <Edit />
       </IconButton>

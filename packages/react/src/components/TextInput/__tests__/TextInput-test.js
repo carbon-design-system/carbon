@@ -176,7 +176,6 @@ describe('TextInput', () => {
         />
       );
 
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const invalidIcon = container.querySelector(
         `svg.${prefix}--text-input__invalid-icon`
       );
@@ -320,7 +319,6 @@ describe('TextInput', () => {
         />
       );
 
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const warnIcon = container.querySelector(
         `svg.${prefix}--text-input__invalid-icon--warning`
       );
