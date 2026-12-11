@@ -2095,6 +2095,108 @@ describe('TabList', () => {
 
     expect(container.firstChild).not.toHaveClass(`${prefix}--tabs--full-width`);
   });
+
+  it('should prevent aria-hidden overflow buttons from retaining focus', () => {
+    const originalResizeObserver = window.ResizeObserver;
+    let resizeCallback;
+    window.ResizeObserver = jest.fn((cb) => {
+      resizeCallback = cb;
+      return {
+        observe: jest.fn(),
+        unobserve: jest.fn(),
+        disconnect: jest.fn(),
+      };
+    });
+
+    const originalRAF = window.requestAnimationFrame;
+    const originalCancelRAF = window.cancelAnimationFrame;
+    window.requestAnimationFrame = (cb) => {
+      cb(0);
+      return 0;
+    };
+    window.cancelAnimationFrame = jest.fn();
+
+    let containerWidth = 100;
+    const clientWidthSpy = jest
+      .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+      .mockImplementation(() => containerWidth);
+    const scrollWidthSpy = jest
+      .spyOn(HTMLElement.prototype, 'scrollWidth', 'get')
+      .mockReturnValue(300);
+
+    try {
+      const onLeftMouseDown = jest.fn();
+      const onLeftClick = jest.fn();
+      const onRightMouseDown = jest.fn();
+      const onRightClick = jest.fn();
+
+      render(
+        <Tabs>
+          <TabList
+            aria-label="List of tabs"
+            leftOverflowButtonProps={{
+              onMouseDown: onLeftMouseDown,
+              onClick: onLeftClick,
+            }}
+            rightOverflowButtonProps={{
+              onMouseDown: onRightMouseDown,
+              onClick: onRightClick,
+            }}>
+            <Tab>Tab Label 1</Tab>
+            <Tab>Tab Label 2</Tab>
+            <Tab>Tab Label 3</Tab>
+          </TabList>
+        </Tabs>
+      );
+
+      const previousButton = screen.getByLabelText('Scroll left');
+      const nextButton = screen.getByLabelText('Scroll right');
+
+      expect(previousButton).toHaveAttribute('inert');
+      expect(nextButton).not.toHaveAttribute('inert');
+
+      const nextMouseDown = new MouseEvent('mousedown', {
+        bubbles: true,
+        cancelable: true,
+      });
+      nextButton.dispatchEvent(nextMouseDown);
+      expect(nextMouseDown.defaultPrevented).toBe(true);
+      expect(onRightMouseDown).toHaveBeenCalledTimes(1);
+
+      nextButton.focus();
+      expect(document.activeElement).toBe(nextButton);
+      fireEvent.click(nextButton);
+      expect(onRightClick).toHaveBeenCalledTimes(1);
+      expect(document.activeElement).not.toBe(nextButton);
+
+      const prevMouseDown = new MouseEvent('mousedown', {
+        bubbles: true,
+        cancelable: true,
+      });
+      previousButton.dispatchEvent(prevMouseDown);
+      expect(prevMouseDown.defaultPrevented).toBe(true);
+      expect(onLeftMouseDown).toHaveBeenCalledTimes(1);
+
+      previousButton.focus();
+      fireEvent.click(previousButton);
+      expect(onLeftClick).toHaveBeenCalledTimes(1);
+      expect(document.activeElement).not.toBe(previousButton);
+
+      // Widening the container hides the next button and marks it inert.
+      containerWidth = 400;
+      act(() => {
+        resizeCallback();
+      });
+
+      expect(nextButton).toHaveAttribute('inert');
+    } finally {
+      window.ResizeObserver = originalResizeObserver;
+      window.requestAnimationFrame = originalRAF;
+      window.cancelAnimationFrame = originalCancelRAF;
+      clientWidthSpy.mockRestore();
+      scrollWidthSpy.mockRestore();
+    }
+  });
 });
 
 describe('TabListVertical', () => {

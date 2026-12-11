@@ -327,13 +327,25 @@ export default class CDSTabs extends HostListenerMixin(CDSContentSwitcher) {
   }
 
   /**
+   * Prevents mouse focus on aria-hidden overflow scroll buttons while preserving click scrolling.
+   *
+   * @param event Mouse event
+   */
+  protected _handleScrollButtonMouseDown(event: MouseEvent) {
+    event.preventDefault();
+  }
+
+  /**
    * Handles click on overflow scroll buttons.
    *
-   * @param _ Event object
+   * @param event Event object
    * @param [options] The options.
    * @param [options.direction] `-1` to scroll backward, `1` to scroll forward.
    */
-  protected _handleScrollButtonClick(_, { direction }) {
+  protected _handleScrollButtonClick(event, { direction }) {
+    if (event?.currentTarget instanceof HTMLElement) {
+      event.currentTarget.blur();
+    }
     const container = this._contentContainerNode;
     if (!this.tablist || !container) {
       return;
@@ -643,9 +655,11 @@ export default class CDSTabs extends HostListenerMixin(CDSContentSwitcher) {
         part="prev-button"
         tabindex="-1"
         aria-hidden="true"
+        ?inert=${this._isAtStart}
         class="${previousButtonClasses}"
-        @click=${(_) =>
-          this._handleScrollButtonClick(_, {
+        @mousedown=${this._handleScrollButtonMouseDown}
+        @click=${(event) =>
+          this._handleScrollButtonClick(event, {
             direction: NAVIGATION_DIRECTION.Left,
           })}>
         ${iconLoader(ChevronLeft16)}
@@ -668,9 +682,11 @@ export default class CDSTabs extends HostListenerMixin(CDSContentSwitcher) {
         part="next-button"
         tabindex="-1"
         aria-hidden="true"
+        ?inert=${this._isAtEnd}
         class="${nextButtonClasses}"
-        @click=${(_) =>
-          this._handleScrollButtonClick(_, {
+        @mousedown=${this._handleScrollButtonMouseDown}
+        @click=${(event) =>
+          this._handleScrollButtonClick(event, {
             direction: NAVIGATION_DIRECTION.Right,
           })}>
         ${iconLoader(ChevronRight16)}
