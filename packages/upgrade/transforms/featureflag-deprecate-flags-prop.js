@@ -29,6 +29,7 @@ const flagsToRemove = [
   'enable-v11-release',
   'enable-css-custom-properties',
   'enable-css-grid',
+  'enable-v12-autoalign',
 ];
 
 function transform(fileInfo, api, options) {

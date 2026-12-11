@@ -7,17 +7,9 @@
 
 import { describe, expect, it } from '@jest/globals';
 import { renderHook } from '@testing-library/react';
-import React, { type PropsWithChildren } from 'react';
-import {
-  FeatureFlags,
-  type FeatureFlagsProps,
-} from '../../components/FeatureFlags';
+import React from 'react';
+import { FeatureFlags } from '../../components/FeatureFlags';
 import { useAutoAlign } from '../useAutoAlign';
-
-const withFlags = (flags: FeatureFlagsProps) =>
-  function Wrapper({ children }: PropsWithChildren) {
-    return <FeatureFlags {...flags}>{children}</FeatureFlags>;
-  };
 
 describe('useAutoAlign', () => {
   it('should default to `true`', () => {
@@ -26,15 +18,23 @@ describe('useAutoAlign', () => {
     expect(result.current).toBe(true);
   });
 
-  it('should respect an explicit `false` when the flag is enabled', () => {
-    const { result } = renderHook(() => useAutoAlign(false), {
-      wrapper: withFlags({ enableV12Autoalign: true }),
+  it('should default to `true` when the release flag is disabled', () => {
+    const { result } = renderHook(() => useAutoAlign(), {
+      wrapper: ({ children }) => (
+        <FeatureFlags enableV12Release={false}>{children}</FeatureFlags>
+      ),
     });
+
+    expect(result.current).toBe(true);
+  });
+
+  it('should respect an explicit `false`', () => {
+    const { result } = renderHook(() => useAutoAlign(false));
 
     expect(result.current).toBe(false);
   });
 
-  it('should respect an explicit `true` when the flag is disabled', () => {
+  it('should respect an explicit `true`', () => {
     const { result } = renderHook(() => useAutoAlign(true));
 
     expect(result.current).toBe(true);
