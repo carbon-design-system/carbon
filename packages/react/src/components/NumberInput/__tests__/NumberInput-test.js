@@ -76,7 +76,6 @@ describe('NumberInput', () => {
       const { container } = render(
         <NumberInput id="number-input" label="Label" size="xs" />
       );
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const number = container.querySelector('.cds--number');
 
       expect(number).toHaveClass('cds--number--xs'); // TODO: V12 - Remove this check
@@ -87,7 +86,6 @@ describe('NumberInput', () => {
       const { container } = render(
         <NumberInput id="number-input" label="Label" />
       );
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const number = container.querySelector('.cds--number');
 
       expect(
@@ -158,6 +156,34 @@ describe('NumberInput', () => {
 
       await userEvent.click(screen.getByText('set to 10'));
       expect(input).toHaveValue(10);
+    });
+
+    it('should delete the characters before the cursor when deleting repeatedly in the middle of the input', async () => {
+      const ControlledNumberInput = () => {
+        const [value, setValue] = useState(12345);
+        return (
+          <NumberInput
+            type="number"
+            label="NumberInput label"
+            id="number-input"
+            value={value}
+            onChange={(_, state) => setValue(state.value)}
+          />
+        );
+      };
+
+      render(<ControlledNumberInput />);
+
+      const input = screen.getByLabelText('NumberInput label');
+
+      // Delete characters in input with the cursor between "3" and "4" (e.g. 123|45).
+      await userEvent.type(input, '{backspace}{backspace}', {
+        initialSelectionStart: 3,
+        initialSelectionEnd: 3,
+      });
+
+      // "3" and "2" should be removed from the input.
+      expect(input).toHaveValue(145);
     });
 
     it('formats decimals with formatOptions={{ maximumFractionDigits: 0 }} and passes the formatted number to onBlur (controlled, type="text")', async () => {
@@ -851,6 +877,44 @@ describe('NumberInput', () => {
         await userEvent.click(screen.getByLabelText('decrement'));
         expect(onClick).toHaveBeenCalledTimes(2);
         expect(screen.getByLabelText('test-label')).toHaveValue(10);
+      });
+      it('should step from 0 by the value of step', async () => {
+        render(
+          <NumberInput
+            label="test-label"
+            id="test"
+            defaultValue={0}
+            step={5}
+            translateWithId={translateWithId}
+          />
+        );
+
+        await userEvent.click(screen.getByLabelText('increment'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(5);
+        await userEvent.click(screen.getByLabelText('increment'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(10);
+        await userEvent.click(screen.getByLabelText('decrement'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(5);
+        await userEvent.click(screen.getByLabelText('decrement'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(0);
+        await userEvent.click(screen.getByLabelText('decrement'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(-5);
+      });
+
+      it('should begin incrementing from 1 when type="number" input is empty', async () => {
+        render(
+          <NumberInput
+            label="test-label"
+            id="test"
+            allowEmpty
+            defaultValue=""
+            step={5}
+            translateWithId={translateWithId}
+          />
+        );
+
+        await userEvent.click(screen.getByLabelText('increment'));
+        expect(screen.getByLabelText('test-label')).toHaveValue(1);
       });
 
       it('should set up and down arrows as disabled if `disabled` is true', () => {
@@ -2795,6 +2859,22 @@ describe('NumberInput', () => {
       expect(parseNumberWithLocale('1234', 'en-US')).toBe(1234);
 
       numberFormatSpy.mockRestore();
+    });
+
+    it('should prioritize disabled over readOnly when both are true', () => {
+      render(
+        <NumberInput
+          id="input-1"
+          label="NumberInput label"
+          disabled={true}
+          readOnly={true}
+        />
+      );
+
+      const input = screen.getByRole('spinbutton');
+      expect(input).toHaveAttribute('disabled', '');
+      expect(input.disabled).toBe(true);
+      expect(input.readOnly).toBe(false);
     });
   });
 

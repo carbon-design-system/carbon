@@ -14,9 +14,9 @@ import {
   HeaderName,
 } from '@carbon/react';
 import DocsPage from './CreateSidePanel.mdx';
-import { Default } from './example/preview-components/Default';
-import { WithValidation } from './example/preview-components/WithValidation';
-import './example/styles/_story-styles.scss';
+import { Default } from './preview-components/Default';
+import { WithValidation } from './preview-components/WithValidation';
+import './styles/_story-styles.scss';
 
 const prefix = 'create-side-panel-stories__';
 
@@ -47,7 +47,7 @@ export default {
   },
 };
 
-export const createSidePanel = () => {
+export const createSidePanel = function CreateSidePanel() {
   const [open, setOpen] = useState(false);
 
   return (
@@ -67,7 +67,7 @@ export const createSidePanel = () => {
 };
 createSidePanel.storyName = 'Default';
 
-export const withFormValidation = () => {
+export const withFormValidation = function WithFormValidation() {
   const [open, setOpen] = useState(false);
 
   return (

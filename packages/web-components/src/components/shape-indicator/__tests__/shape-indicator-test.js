@@ -8,7 +8,7 @@ import { expect, fixture, html } from '@open-wc/testing';
 import '@carbon/web-components/es/components/shape-indicator/index.js';
 import '@carbon/web-components/es/components/feature-flags/index.js';
 
-describe('cds-shape-indicator', function () {
+describe('cds-shape-indicator', () => {
   const shapeIndicator = html`<cds-shape-indicator
     kind="failed"
     label="test label"></cds-shape-indicator>`;

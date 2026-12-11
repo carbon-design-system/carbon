@@ -10,7 +10,6 @@ import { MenuItem } from '../Menu';
 import { MenuButton } from '../MenuButton';
 import { WithFeatureFlags } from '../../../.storybook/templates/WithFeatureFlags';
 
-// eslint-disable-next-line storybook/csf-component
 export default {
   title: 'Components/MenuButton/Feature Flag',
   component: MenuButton,

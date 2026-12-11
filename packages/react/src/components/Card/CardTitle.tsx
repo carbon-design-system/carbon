@@ -38,9 +38,6 @@ export interface CardTitleProps extends React.HTMLAttributes<HTMLDivElement> {
 
   /**
    * Icon, avatar, or image rendered to the left of the title text block.
-   * Uses the same `__title-media` slot as the standalone `Card.TitleMedia`
-   * component, but accepted as a prop so `CardTitle` can manage its own
-   * internal flex layout without needing to be a multi-column grid child.
    */
   titleMedia?: ReactNode;
 
@@ -129,7 +126,6 @@ export const CardTitle = forwardRef<HTMLDivElement, CardTitleProps>(
       [`${blockClass}__title-text-row--truncate`]: titleTruncate === true,
       [`${blockClass}__title-text-row--truncate-multi`]: isTitleMulti,
       [`${blockClass}__title-text-row--with-start-icon`]: titleStart,
-      [`${blockClass}__title-text-row--with-end-icon`]: titleEnd,
     });
 
     // Dynamic values passed as CSS custom properties so SCSS rules can read
@@ -164,12 +160,14 @@ export const CardTitle = forwardRef<HTMLDivElement, CardTitleProps>(
                 [`${blockClass}__label--truncate`]: labelTruncate === true,
                 [`${blockClass}__label--truncate-multi`]: isLabelMulti,
               })}
+              // eslint-disable-next-line react/forbid-dom-props -- https://github.com/carbon-design-system/carbon/issues/20452
               style={labelVars as React.CSSProperties}>
               {label}
             </div>
           )}
           <span
             className={textRowClasses}
+            // eslint-disable-next-line react/forbid-dom-props -- https://github.com/carbon-design-system/carbon/issues/20452
             style={titleVars as React.CSSProperties}>
             {titleStart && (
               <span className={`${blockClass}__title-start-icon`}>
@@ -190,6 +188,7 @@ export const CardTitle = forwardRef<HTMLDivElement, CardTitleProps>(
                   descriptionTruncate === true,
                 [`${blockClass}__description--truncate-multi`]: isDescMulti,
               })}
+              // eslint-disable-next-line react/forbid-dom-props -- https://github.com/carbon-design-system/carbon/issues/20452
               style={descVars as React.CSSProperties}>
               {description}
             </div>
