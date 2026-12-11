@@ -114,7 +114,7 @@ function withInputCompatibilityAndPlugins({ postCSSPlugins }) {
 }
 
 async function createLicenseBanner() {
-  const whitelist = /^(carbon-components|@carbon.*)$/i;
+  const whitelist = /^@carbon\//i;
   const thirdPartyDependencies = new Set([
     ...Object.keys(packageJson.default.dependencies || {}),
     // Transitive packages commonly bundled into dist artifacts.

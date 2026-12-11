@@ -11,19 +11,19 @@
 
 ## Installation
 
-This component comes with any installation of the `carbon-components-react`
-package on npm. You can install this package by running the following command in
-your terminal with [npm](https://www.npmjs.com/):
+This component comes with any installation of the `@carbon/react` package on
+npm. You can install this package by running the following command in your
+terminal with [npm](https://www.npmjs.com/):
 
 ```bash
-npm i carbon-components carbon-components-react carbon-icons --save
+npm i @carbon/react
 ```
 
 If you prefer [Yarn](https://yarnpkg.com/en/), use the following command
 instead:
 
 ```bash
-yarn add carbon-components-react carbon-components carbon-icons
+yarn add @carbon/react
 ```
 
 ## Usage
@@ -31,7 +31,7 @@ yarn add carbon-components-react carbon-components carbon-icons
 You can use `MultiSelect` by doing the following in your project:
 
 ```js
-import { MultiSelect } from 'carbon-components-react';
+import { MultiSelect } from '@carbon/react';
 ```
 
 You can then create the `MultiSelect` by the following:
