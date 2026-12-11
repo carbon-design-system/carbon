@@ -156,6 +156,69 @@ describe('cds-accordion', () => {
     });
   });
 
+  describe('Toggle transition state', () => {
+    it('should clear the transition state attributes when the transition ends', async () => {
+      const el = await fixture(accordion);
+      const firstItem = el.firstElementChild;
+      const heading = firstItem.shadowRoot.querySelector(
+        '.cds--accordion__heading'
+      );
+      const wrapper = firstItem.shadowRoot.querySelector(
+        '.cds--accordion__wrapper'
+      );
+
+      heading.click();
+      expect(firstItem.hasAttribute('expanding')).to.be.true;
+
+      wrapper.dispatchEvent(new Event('transitionend'));
+
+      expect(firstItem.hasAttribute('expanding')).to.be.false;
+      expect(firstItem.hasAttribute('collapsing')).to.be.false;
+    });
+
+    it('should not accumulate transition listeners across repeated toggles', async () => {
+      const el = await fixture(accordion);
+      const firstItem = el.firstElementChild;
+      const heading = firstItem.shadowRoot.querySelector(
+        '.cds--accordion__heading'
+      );
+      const wrapper = firstItem.shadowRoot.querySelector(
+        '.cds--accordion__wrapper'
+      );
+
+      let active = 0;
+      let maxActive = 0;
+      const registered = new Set();
+      const originalAddEventListener = wrapper.addEventListener.bind(wrapper);
+      const originalRemoveEventListener =
+        wrapper.removeEventListener.bind(wrapper);
+      wrapper.addEventListener = (type, listener, options) => {
+        if (type === 'transitionend') {
+          registered.add(listener);
+          active += 1;
+          maxActive = Math.max(maxActive, active);
+        }
+        return originalAddEventListener(type, listener, options);
+      };
+      wrapper.removeEventListener = (type, listener, options) => {
+        if (type === 'transitionend' && registered.has(listener)) {
+          registered.delete(listener);
+          active -= 1;
+        }
+        return originalRemoveEventListener(type, listener, options);
+      };
+
+      heading.click();
+      heading.click();
+      heading.click();
+
+      // Each toggle removes the listener from the previous toggle before
+      // adding its own, so only a single listener is ever registered.
+      expect(maxActive).to.equal(1);
+      expect(registered.size).to.equal(1);
+    });
+  });
+
   // The 'ordered' feature has not yet been added to the web component.
   // See the React component for more information.
   xdescribe('Ordered List', () => {
