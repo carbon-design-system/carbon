@@ -9,23 +9,7 @@ import { expect, fixture, html, oneEvent } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
 import '@carbon/web-components/es/components/multi-select/index.js';
 
-const generateItems = (count, itemGenerator) => {
-  return Array.from({ length: count }, (_, i) => itemGenerator(i));
-};
-
-const generateGenericItem = (index) => ({
-  value: `item-${index}`,
-  label: `Item ${index}`,
-  text: `Item ${index}`,
-});
-
-describe('cds-multi-select', function () {
-  let mockItems;
-
-  beforeEach(() => {
-    mockItems = generateItems(5, generateGenericItem);
-  });
-
+describe('cds-multi-select', () => {
   const multiSelect = html`
     <cds-multi-select label="Test label">
       <cds-multi-select-item value="item-0">Item 0</cds-multi-select-item>
@@ -441,6 +425,31 @@ describe('cds-multi-select', function () {
       const clearButton = el.shadowRoot.querySelector('#clear-button');
       expect(clearButton).to.exist;
       expect(clearButton.getAttribute('tabindex')).to.equal('-1');
+    });
+
+    it('should keep the filter value when the clear button is focused', async () => {
+      const el = await fixture(html`
+        <cds-multi-select label="test-label" filterable>
+          <cds-multi-select-item value="apple">Apple</cds-multi-select-item>
+          <cds-multi-select-item value="banana">Banana</cds-multi-select-item>
+        </cds-multi-select>
+      `);
+
+      const trigger = el.shadowRoot.querySelector('.cds--list-box__field');
+      trigger.click();
+      await el.updateComplete;
+
+      const filterInput = el.shadowRoot.querySelector('input');
+      filterInput.value = 'app';
+      filterInput.dispatchEvent(new Event('input', { bubbles: true }));
+      await el.updateComplete;
+
+      const clearButton = el.shadowRoot.querySelector('#clear-button');
+      clearButton.focus();
+      await el.updateComplete;
+
+      expect(el.shadowRoot.activeElement).to.equal(clearButton);
+      expect(filterInput.value).to.equal('app');
     });
 
     it('should clear the input on blur', async () => {
@@ -1998,7 +2007,7 @@ describe('cds-multi-select', function () {
       expect(selectAllItem.hasAttribute('indeterminate')).to.be.true;
     });
 
-    describe('Default sorting behavior', function () {
+    describe('Default sorting behavior', () => {
       it('should sort items by default on render', async () => {
         const el = await fixture(html`
           <cds-multi-select open>

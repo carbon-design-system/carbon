@@ -381,7 +381,14 @@ describe('Search', () => {
     });
 
     it('should respect role prop', () => {
-      render(<Search labelText="test-search" role="combobox" />);
+      render(
+        <Search
+          labelText="test-search"
+          role="combobox"
+          aria-expanded={false}
+          aria-controls="test-listbox"
+        />
+      );
 
       expect(screen.getByRole('combobox')).toBeInTheDocument();
     });

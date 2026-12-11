@@ -14,12 +14,12 @@ import React from 'react';
 import userEvent from '@testing-library/user-event';
 
 const MenuDivider = React.forwardRef(function MenuDivider(_props, ref) {
+  // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- matches the MenuDivider markup under test
   return <li ref={ref} data-testid="menu-divider" role="separator" />;
 });
 
 describe('OverflowMenu', () => {
   describe('Renders as expected', () => {
-    const closeMenuMock = jest.fn();
     it('should support a custom `className` prop on the button element', () => {
       render(
         <OverflowMenu open aria-label="Overflow menu" className="extra-class">
@@ -104,7 +104,6 @@ describe('OverflowMenu', () => {
       await userEvent.click(screen.getByRole('button'));
 
       expect(
-        // eslint-disable-next-line testing-library/no-node-access
         document.querySelector('.cds--overflow-menu--flip')
       ).toBeInTheDocument();
     });

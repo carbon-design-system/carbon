@@ -11,7 +11,7 @@ import '@carbon/web-components/es/components/checkbox/next/index.js';
 const entries = (form) =>
   [...new FormData(form)].map(([k, v]) => `${k}=${v}`).join('|');
 
-describe('cds-preview-checkbox', function () {
+describe('cds-preview-checkbox', () => {
   it('should submit its value when checked', async () => {
     const form = await fixture(
       html`<form>

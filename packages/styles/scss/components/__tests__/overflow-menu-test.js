@@ -32,7 +32,7 @@ describe('scss/components/overflow-menu', () => {
     `);
     const hoverRules = [];
     const triggerSelector =
-      /\.cds--overflow-menu(?=[.:#\s>+~,\[]).*:hover|\.cds--overflow-menu__trigger(?=[.:#\s>+~,\[]).*:hover/;
+      /\.cds--overflow-menu(?=[.:#\s>+~,[]).*:hover|\.cds--overflow-menu__trigger(?=[.:#\s>+~,[]).*:hover/;
 
     postcss.parse(result.css.toString()).walkRules((rule) => {
       if (triggerSelector.test(rule.selector)) {
