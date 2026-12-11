@@ -5,11 +5,15 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import React, { forwardRef, useContext } from 'react';
+import React, { forwardRef, useContext, cloneElement } from 'react';
 import cx from 'classnames';
+import { Close } from '@carbon/icons-react';
+import { AILabel } from '../../AILabel';
+import { IconButton } from '../../IconButton';
 import { Heading } from '../../Heading';
 import { TruncatedText } from '../../TruncatedText';
 import { usePrefix } from '../../../internal/usePrefix';
+import { isComponentElement } from '../../../internal/utils';
 import { SidePanelContext } from './context';
 import type { SidePanelHeaderContentProps } from './SidePanel.types';
 
@@ -33,7 +37,18 @@ const SidePanelHeaderContent = forwardRef<
   ) => {
     const prefix = usePrefix();
     const blockClass = `${prefix}--side-panel__next`;
-    const { titleId } = useContext(SidePanelContext);
+    const {
+      titleId,
+      decorator,
+      hideCloseButton,
+      closeIconDescription,
+      onRequestClose,
+    } = useContext(SidePanelContext);
+
+    // An `AILabel` decorator is always size `xs`.
+    const normalizedDecorator = isComponentElement(decorator, AILabel)
+      ? cloneElement(decorator, { size: 'xs' })
+      : decorator;
 
     return (
       <div
@@ -79,7 +94,23 @@ const SidePanelHeaderContent = forwardRef<
               )}
             </div>
           </div>
-          {headerActions}
+          {(headerActions || normalizedDecorator || !hideCloseButton) && (
+            <div className={`${blockClass}__header-actions-container`}>
+              {headerActions}
+              {normalizedDecorator}
+              {!hideCloseButton && (
+                <IconButton
+                  className={`${blockClass}__close-button`}
+                  kind="ghost"
+                  label={closeIconDescription || 'Close'}
+                  align="left"
+                  size="md"
+                  onClick={onRequestClose}>
+                  <Close aria-hidden="true" />
+                </IconButton>
+              )}
+            </div>
+          )}
         </div>
         {description && (
           <div className={`${blockClass}__header-description`}>

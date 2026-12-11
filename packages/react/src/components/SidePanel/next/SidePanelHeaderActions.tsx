@@ -51,6 +51,17 @@ export const SidePanelHeaderActionItem = ({
 };
 SidePanelHeaderActionItem.displayName = 'SidePanelHeaderActionItem';
 
+const isHeaderActionItem = (
+  child: unknown
+): child is ReactElement<SidePanelHeaderActionItemProps> => {
+  return (
+    isComponentElement(child, SidePanelHeaderActionItem) ||
+    (isValidElement(child) &&
+      (child.type as { displayName?: string })?.displayName ===
+        'SidePanelHeaderActionItem')
+  );
+};
+
 interface OverflowItem {
   id: string;
   label: string;
@@ -105,7 +116,7 @@ export const SidePanelHeaderActions = forwardRef<
     const items = useMemo(() => {
       const result: OverflowItem[] = [];
       Children.forEach(children, (child) => {
-        if (!isComponentElement(child, SidePanelHeaderActionItem)) {
+        if (!isHeaderActionItem(child)) {
           return;
         }
         const control = isValidElement<ActionControlProps>(child.props.children)
@@ -131,16 +142,15 @@ export const SidePanelHeaderActions = forwardRef<
       // The gap is a `gap` in the header and margins in a toolbar, so read it.
       const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
 
-      // Publish the width needed to show every action. The container sizes
-      // itself to this value (capped in CSS), so the title can use whatever the
-      // actions don't need. It is measured from all items, including folded
-      // ones, so it never depends on the current overflow state.
+      // Measure all action item elements (excluding the overflow menu trigger)
       const itemElements = Array.from(container.children).filter(
         (el): el is HTMLElement =>
           el instanceof HTMLElement && !el.hasAttribute('data-offset')
       );
       let active = true;
 
+      // Publish the width needed to show every action. The container uses this
+      // value to expand back to its natural width when space becomes available.
       const publishNaturalSize = () => {
         if (!active) {
           return;
@@ -155,15 +165,12 @@ export const SidePanelHeaderActions = forwardRef<
         );
       };
 
-      // The container keeps its width so the overflow handler can measure it,
-      // but once actions fold, the visible ones take less than that, and the
-      // rest sits before the first visible action. Publish that unused space so
-      // the CSS can pull the container back by that much.
+      const parent = container.parentElement;
       const offsetElement = container.querySelector<HTMLElement>(
         ':scope > [data-offset]'
       );
       const publishFreeSpace = () => {
-        if (!active) {
+        if (!active || !parent) {
           return;
         }
         const used = [
@@ -172,7 +179,7 @@ export const SidePanelHeaderActions = forwardRef<
         ]
           .filter((el) => !el.hasAttribute('data-hidden'))
           .reduce((sum, el) => sum + getSize(el, 'width', gap), -gap);
-        container.style.setProperty(
+        parent.style.setProperty(
           `--${blockClass}--actions-free-space`,
           `${Math.max(0, Math.floor(container.clientWidth - used))}px`
         );
@@ -198,10 +205,6 @@ export const SidePanelHeaderActions = forwardRef<
         },
       });
 
-      // `onChange` only fires when the set of folded actions changes. A resize,
-      // such as switching the panel size, can change the free space without
-      // that, so refresh it here. It is created after the overflow handler, so
-      // its frame runs after the handler has updated `data-hidden`.
       let frame: number | undefined;
       const resizeObserver = new ResizeObserver(() => {
         if (frame !== undefined) {
@@ -219,7 +222,7 @@ export const SidePanelHeaderActions = forwardRef<
           cancelAnimationFrame(frame);
         }
         container.style.removeProperty(`--${blockClass}--actions-inline-size`);
-        container.style.removeProperty(`--${blockClass}--actions-free-space`);
+        parent?.style.removeProperty(`--${blockClass}--actions-free-space`);
       };
     }, [items, blockClass]);
 
