@@ -11,11 +11,9 @@ import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { prefix } from '../../globals/settings';
 import SelectableTile from './selectable-tile';
-import CheckmarkFilled16 from '@carbon/icons/es/checkmark--filled/16.js';
 import RadioButton16 from '@carbon/icons/es/radio-button/16.js';
 import RadioButtonChecked16 from '@carbon/icons/es/radio-button--checked/16.js';
 import { iconLoader } from '../../globals/internal/icon-loader';
-import { isFeatureFlagEnabled } from '../feature-flags';
 
 /**
  * Radio tile.
@@ -27,24 +25,8 @@ import { isFeatureFlagEnabled } from '../feature-flags';
 class CDSRadioTile extends SelectableTile {
   static is = `${prefix}-radio-tile`;
 
-  private _hasRadioButtonIcons = false;
-
   @query('label')
   private _labelNode?: HTMLLabelElement;
-
-  connectedCallback() {
-    super.connectedCallback();
-    this._hasRadioButtonIcons = isFeatureFlagEnabled(
-      'enable-v12-tile-radio-icons',
-      this
-    );
-
-    if (this._hasRadioButtonIcons) {
-      this.setAttribute('enable-v12-tile-radio-icons', '');
-    } else {
-      this.removeAttribute('enable-v12-tile-radio-icons');
-    }
-  }
 
   /**
    * Handles `change` event on the `<input>` in the shadow DOM.
@@ -77,16 +59,9 @@ class CDSRadioTile extends SelectableTile {
   };
 
   protected _renderIcon() {
-    const { selected, checkmarkLabel, _hasRadioButtonIcons } = this;
+    const { selected, checkmarkLabel } = this;
 
-    let icon;
-    if (_hasRadioButtonIcons) {
-      icon = selected ? RadioButtonChecked16 : RadioButton16;
-    } else {
-      icon = CheckmarkFilled16;
-    }
-
-    return iconLoader(icon, {
+    return iconLoader(selected ? RadioButtonChecked16 : RadioButton16, {
       class: `${prefix}--tile__checkmark`,
       title: checkmarkLabel,
       'aria-hidden': 'true',
