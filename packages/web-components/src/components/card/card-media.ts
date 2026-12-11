@@ -46,9 +46,10 @@ class CDSCardMedia extends LitElement {
   /**
    * Aspect ratio of the media container in vertical layout.
    * E.g. `'16x9'`, `'4x3'`, `'1x1'`. Ignored in horizontal layout.
+   * @default '1x1'
    */
   @property({ type: String, reflect: true })
-  ratio: AspectRatio = '';
+  ratio: AspectRatio = '1x1';
 
   /**
    * Width of the media column in horizontal layout.
