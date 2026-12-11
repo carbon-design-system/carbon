@@ -142,4 +142,120 @@ describe('cds-layer', () => {
       await expect(el).to.be.accessible();
     });
   });
+
+  it('should keep an explicit level on a nested layer', async () => {
+    const el = await fixture(html`
+      <cds-layer>
+        <div>Level 0</div>
+        <cds-layer level="0">
+          <div>Level 1</div>
+          <cds-layer>
+            <div>Level 2</div>
+          </cds-layer>
+        </cds-layer>
+      </cds-layer>
+    `);
+
+    const nestedLayers = el.querySelectorAll('cds-layer');
+    expect(nestedLayers[0].getAttribute('level')).to.equal('0');
+    expect(nestedLayers[1].getAttribute('level')).to.equal('1');
+  });
+
+  it('should set the level on a layer added after first render', async () => {
+    const el = await fixture(html`
+      <cds-layer>
+        <div>Level 0</div>
+      </cds-layer>
+    `);
+
+    const newLayer = document.createElement('cds-layer');
+
+    el.append(newLayer);
+
+    await newLayer.updateComplete;
+    expect(el.getAttribute('level')).to.equal('0');
+    expect(newLayer.getAttribute('level')).to.equal('1');
+  });
+
+  it('should keep a level set as property before the layer is added', async () => {
+    const el = await fixture(html`
+      <cds-layer>
+        <div>Level 0</div>
+      </cds-layer>
+    `);
+
+    const newLayer = document.createElement('cds-layer');
+    newLayer.level = 2;
+    el.append(newLayer);
+    await newLayer.updateComplete;
+    expect(el.getAttribute('level')).to.equal('0');
+    expect(newLayer.getAttribute('level')).to.equal('2');
+  });
+
+  it('should update non-explicit children when the parent level changes', async () => {
+    const el = await fixture(html`
+      <cds-layer>
+        <div>Level 0</div>
+        <cds-layer id="plain">
+          <div>Child 1</div>
+        </cds-layer>
+        <cds-layer id="explicit" level="0">
+          <div>Child 2</div>
+        </cds-layer>
+      </cds-layer>
+    `);
+    const plain = el.querySelector('#plain');
+    const explicit = el.querySelector('#explicit');
+
+    // check both children before the change
+    expect(plain.getAttribute('level')).to.equal('1');
+    expect(explicit.getAttribute('level')).to.equal('0');
+
+    el.level = 1;
+    await el.updateComplete;
+    await plain.updateComplete;
+
+    // check both children after the change
+    expect(plain.getAttribute('level')).to.equal('2');
+    expect(explicit.getAttribute('level')).to.equal('0');
+  });
+
+  it('should keep a grandchild level when the outer layer updates', async () => {
+    const el = await fixture(html`
+      <cds-layer>
+        <div>Level 0</div>
+        <cds-layer>
+          <div>Level 1</div>
+          <cds-layer>
+            <div>Level 2</div>
+          </cds-layer>
+        </cds-layer>
+      </cds-layer>
+    `);
+
+    el.requestUpdate();
+    await el.updateComplete;
+
+    const nestedLayers = el.querySelectorAll('cds-layer');
+    expect(nestedLayers[0].getAttribute('level')).to.equal('1');
+    expect(nestedLayers[1].getAttribute('level')).to.equal('2');
+  });
+
+  it('should update the level of a layer that is moved', async () => {
+    const el = await fixture(html`
+      <cds-layer>
+        <cds-layer id="moving"></cds-layer>
+        <cds-layer id="destination"></cds-layer>
+      </cds-layer>
+    `);
+
+    const moving = el.querySelector('#moving');
+    const destination = el.querySelector('#destination');
+    expect(moving.getAttribute('level')).to.equal('1');
+
+    destination.append(moving);
+    await moving.updateComplete;
+
+    expect(moving.getAttribute('level')).to.equal('2');
+  });
 });
