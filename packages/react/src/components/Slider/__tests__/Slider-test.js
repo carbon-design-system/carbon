@@ -241,6 +241,33 @@ describe('Slider', () => {
       expect(onChange).toHaveBeenLastCalledWith({ value: 2.5 });
     });
 
+    it('should move a value between steps up to the next step', async () => {
+      const { keyboard, tab } = userEvent;
+      const onChange = jest.fn();
+      renderSlider({ value: 3, min: 0.5, max: 10.5, step: 1, onChange });
+      const theSlider = screen.getByRole('slider');
+      // Focus with Tab: a click would move the value to the pointer position
+      await tab();
+      expect(theSlider).toHaveFocus();
+      // 3 sits between the steps 2.5 and 3.5
+      await keyboard('{ArrowRight}');
+      expect(onChange).toHaveBeenLastCalledWith({ value: 3.5 });
+      expect(theSlider).toHaveAttribute('aria-valuenow', '3.5');
+    });
+
+    it('should move a value between steps down to the previous step', async () => {
+      const { keyboard, tab } = userEvent;
+      const onChange = jest.fn();
+      renderSlider({ value: 3, min: 0.5, max: 10.5, step: 1, onChange });
+      const theSlider = screen.getByRole('slider');
+      // Focus with Tab: a click would move the value to the pointer position
+      await tab();
+      expect(theSlider).toHaveFocus();
+      await keyboard('{ArrowLeft}');
+      expect(onChange).toHaveBeenLastCalledWith({ value: 2.5 });
+      expect(theSlider).toHaveAttribute('aria-valuenow', '2.5');
+    });
+
     it('should accurately position slider on mount', () => {
       const { container } = renderSlider({ value: 50, max: 100, min: 0 });
       const sliderWrapper = container.querySelector(
