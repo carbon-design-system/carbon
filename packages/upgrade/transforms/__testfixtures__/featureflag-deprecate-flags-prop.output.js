@@ -9,20 +9,7 @@ import {
   MenuItem,
 } from '@carbon/react';
 import { Document, Folder } from '@carbon/icons-react';
-export const EnableV12TileDefaultIconsFlag = () => {
-  return (
-    (<FeatureFlags enableV12TileDefaultIcons>
-      <TileGroup legend="TestGroup" name="test">
-        <RadioTile id="test-1" value="test-1">
-          Option 1
-        </RadioTile>
-        <RadioTile id="test-2" value="test-2">
-          Option 2
-        </RadioTile>
-      </TileGroup>
-    </FeatureFlags>)
-  );
-};
+
 export const EnableExperimentalFocusWrapWithoutSentinels = () => {
   return (
     // prettier-ignore
@@ -71,20 +58,7 @@ export const EnableV12Overflowmenu = () => {
     </FeatureFlags>)
   );
 };
-export const EnableV12TileRadioIcons = () => {
-  return (
-    (<FeatureFlags enableV12TileRadioIcons>
-      <TileGroup legend="TestGroup" name="test">
-        <RadioTile id="test-1" value="test-1">
-          Option 1
-        </RadioTile>
-        <RadioTile id="test-2" value="test-2">
-          Option 2
-        </RadioTile>
-      </TileGroup>
-    </FeatureFlags>)
-  );
-};
+
 export const TestRegularJsx = () => {
   return <div className={wrapperClasses}></div>;
 };
@@ -92,8 +66,6 @@ export const CombinedFlags = () => {
   return (
     // prettier-ignore
     (<FeatureFlags
-      enableV12TileDefaultIcons
-      enableV12TileRadioIcons
       enableV12Overflowmenu
       enableTreeviewControllable
       enableExperimentalFocusWrapWithoutSentinels>
