@@ -339,6 +339,20 @@ describe('cds-tag', () => {
 
       expect(tag.hasAttribute('has-custom-icon')).to.be.true;
     });
+
+    it('keeps the custom icon when a replaced slot reports no assigned nodes', async () => {
+      const el = await fixture(html`
+        <cds-operational-tag text="Tag content">
+          <span slot="icon"></span>
+        </cds-operational-tag>
+      `);
+      const replacedSlot = document.createElement('slot');
+
+      el._handleIconSlotChange({ target: replacedSlot });
+      await el.updateComplete;
+
+      expect(el.shadowRoot.querySelector('cds-tag slot[name="icon"]')).to.exist;
+    });
   });
 
   describe('cds-selectable-tag', () => {
@@ -362,6 +376,20 @@ describe('cds-tag', () => {
       await tag.updateComplete;
 
       expect(tag.hasAttribute('has-custom-icon')).to.be.true;
+    });
+
+    it('keeps the custom icon when a replaced slot reports no assigned nodes', async () => {
+      const el = await fixture(html`
+        <cds-selectable-tag text="Tag content">
+          <span slot="icon"></span>
+        </cds-selectable-tag>
+      `);
+      const replacedSlot = document.createElement('slot');
+
+      el._handleIconSlotChange({ target: replacedSlot });
+      await el.updateComplete;
+
+      expect(el.shadowRoot.querySelector('cds-tag slot[name="icon"]')).to.exist;
     });
   });
 
