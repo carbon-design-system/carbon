@@ -211,19 +211,17 @@ export const Clickable = {
     onClick,
   }) => html`
     <div class=${previewClassname}>
-      <feature-flags enable-v12-tile-default-icons>
-        <cds-clickable-tile
-          color-scheme="${colorScheme}"
-          enable-tile-contrast
-          ?disabled="${disabled}"
-          href="${href}"
-          link-role="${linkRole}"
-          rel="${rel}"
-          target="${target}"
-          @click="${onClick}">
-          Clickable Tile
-        </cds-clickable-tile>
-      </feature-flags>
+      <cds-clickable-tile
+        color-scheme="${colorScheme}"
+        enable-tile-contrast
+        ?disabled="${disabled}"
+        href="${href}"
+        link-role="${linkRole}"
+        rel="${rel}"
+        target="${target}"
+        @click="${onClick}">
+        Clickable Tile
+      </cds-clickable-tile>
     </div>
   `,
 };
@@ -246,19 +244,17 @@ export const ClickableWithLayer = {
     onClick,
   }) => html`
     <div class=${previewClassname}>
-      <feature-flags enable-v12-tile-default-icons>
-        <cds-clickable-tile
-          color-scheme="${colorScheme}"
-          enable-tile-contrast
-          ?disabled="${disabled}"
-          href="${href}"
-          link-role="${linkRole}"
-          rel="${rel}"
-          target="${target}"
-          @click="${onClick}">
-          Clickable Tile
-        </cds-clickable-tile>
-      </feature-flags>
+      <cds-clickable-tile
+        color-scheme="${colorScheme}"
+        enable-tile-contrast
+        ?disabled="${disabled}"
+        href="${href}"
+        link-role="${linkRole}"
+        rel="${rel}"
+        target="${target}"
+        @click="${onClick}">
+        Clickable Tile
+      </cds-clickable-tile>
     </div>
   `,
 };
