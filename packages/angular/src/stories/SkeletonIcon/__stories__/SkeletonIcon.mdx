@@ -1,0 +1,51 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as SkeletonIconStories from './SkeletonIcon.stories';
+
+<Meta of={SkeletonIconStories} />
+
+# Skeleton icon
+
+[Source code](https://github.com/carbon-design-system/carbon/tree/main/packages/angular/src/stories/SkeletonIcon)
+&nbsp;|&nbsp;
+[Usage guidelines](https://www.carbondesignsystem.com/components/skeleton-states/usage)
+&nbsp;|&nbsp;
+[Accessibility](https://www.carbondesignsystem.com/components/skeleton-states/accessibility)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Component API](#component-api)
+- [Angular-specific notes](#angular-specific-notes)
+- [Feedback](#feedback)
+
+## Overview
+
+Skeleton icon is a placeholder for an icon while it loads.
+
+```ts
+import { SkeletonIconComponent } from '@carbon/angular/skeleton-icon';
+
+@Component({
+  standalone: true,
+  imports: [SkeletonIconComponent],
+  template: `<cds-ng-skeleton-icon style="width: 24px; height: 24px" />`,
+})
+export class MyComponent {}
+```
+
+<Canvas of={SkeletonIconStories.Default} />
+
+## Component API
+
+<ArgTypes of={SkeletonIconStories.Default} />
+
+## Angular-specific notes
+
+- The skeleton icon has no inputs of its own. Size it with `width` and `height`
+  styles on the host element.
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/SkeletonIcon/__stories__/SkeletonIcon.mdx).

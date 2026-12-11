@@ -1,0 +1,104 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+<Meta isTemplate />
+
+# Notification
+
+[Source code](https://github.com/carbon-design-system/carbon/tree/main/packages/angular/src/stories/Notification)
+&nbsp;|&nbsp;
+[Usage guidelines](https://www.carbondesignsystem.com/components/notification/usage)
+&nbsp;|&nbsp;
+[Accessibility](https://www.carbondesignsystem.com/components/notification/accessibility)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Actionable notification](#actionable-notification)
+- [Inline notification and Toast notification](#inline-notification-and-toast-notification)
+- [Callout](#callout)
+- [Component API](#component-api)
+- [Angular-specific notes](#angular-specific-notes)
+- [Feedback](#feedback)
+
+## Overview
+
+There are 4 different types of notification components:
+`cds-ng-actionable-notification`, `cds-ng-inline-notification`,
+`cds-ng-toast-notification`, and `cds-ng-callout-notification`.
+
+```ts
+import {
+  ActionableNotificationComponent,
+  ActionableNotificationButtonComponent,
+  CalloutNotificationComponent,
+  InlineNotificationComponent,
+  ToastNotificationComponent,
+} from '@carbon/angular/notification';
+
+@Component({
+  standalone: true,
+  imports: [InlineNotificationComponent],
+  template: `
+    <cds-ng-inline-notification
+      kind="info"
+      title="Notification title"
+      subtitle="Subtitle text goes here" />
+  `,
+})
+export class MyComponent {}
+```
+
+<Canvas />
+
+### Actionable notification
+
+The `cds-ng-actionable-notification` component should be used when user action
+is required. It can include an action, other interactive elements or rich text.
+It uses Toast-like styling by default, but if you'd like it to be visually
+similar to a `cds-ng-inline-notification`, you can use the `inline` input. If no
+`cds-ng-actionable-notification-button` is projected into the `action` slot, an
+action button will not be rendered. This component grabs and traps focus until
+the action is acted upon or the notification is dismissed.
+
+### Inline notification and Toast notification
+
+The `cds-ng-inline-notification` and `cds-ng-toast-notification` components
+cannot contain interactive elements or rich text. These are announced by
+screenreaders when rendered. They don't grab focus. Use them to provide the user
+with an alert, status, or log.
+
+### Callout
+
+`cds-ng-callout-notification` is non-modal and should only be used inline with
+content on the initial render of the page or modal because it will not be
+announced to screenreader users like the other notification components.
+
+As such, this should not be used for real-time notifications or notifications
+responding to user input (unless the page is completely refreshing and bumping
+the users focus back to the first element in the dom/tab order). If a Callout is
+rendered after the initial render, screenreader users' focus may have already
+passed this portion of the DOM and they will not know that the notification has
+been rendered until they circle back to the beginning of the page.
+
+This is the most passive notification component and is essentially just a styled
+div. If you place actions or interactive elements within this component, place
+an `aria-describedby` on the interactive element with a value that matches the
+`titleId` input.
+
+## Component API
+
+<ArgTypes />
+
+## Angular-specific notes
+
+- Listen to `(notificationBeingclosed)` to intercept closing. Call
+  `event.preventDefault()` in the handler to keep the notification open.
+- Listen to `(notificationClosed)` to be notified once it has closed.
+- `role` is a plain attribute on the host element, set it with
+  `[attr.role]="..."`.
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/Notification/__stories__/Notification.mdx).

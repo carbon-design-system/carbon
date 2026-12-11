@@ -1,0 +1,103 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as ToggletipStories from './Toggletip.stories';
+
+<Meta of={ToggletipStories} />
+
+# Toggletip
+
+[Source code](https://github.com/carbon-design-system/carbon/tree/main/packages/angular/src/stories/Toggletip)
+&nbsp;|&nbsp;
+[Usage guidelines](https://www.carbondesignsystem.com/components/toggletip/usage)
+
+## Table of Contents
+
+- [Overview](#overview)
+  - [Toggletips vs Tooltips](#toggletips-vs-tooltips)
+- [Alignment](#alignment)
+- [Customizing content](#customizing-content)
+- [Actions](#actions)
+- [Component API](#component-api)
+- [Angular-specific notes](#angular-specific-notes)
+- [Feedback](#feedback)
+
+## Overview
+
+The `cds-ng-toggletip` component provides an accessible way to render
+interactive content within a popover. If you do not have any interactive content
+inside of your `cds-ng-toggletip`, consider using `cds-ng-tooltip` instead. To
+use this component, you can provide the label by passing it in as a child,
+include actions by using `slot="actions"` on a `cds-ng-button`, and to include
+the content you can use the `slot="body-text"`.
+
+```ts
+import { ToggletipComponent } from '@carbon/angular/toggle-tip';
+
+@Component({
+  standalone: true,
+  imports: [ToggletipComponent],
+  template: `
+    <cds-ng-toggletip buttonLabel="Show information">
+      Toggletip label
+      <p slot="body-text">Toggletip content</p>
+    </cds-ng-toggletip>
+  `,
+})
+export class MyComponent {}
+```
+
+<Canvas of={ToggletipStories.Default} />
+
+### Toggletips vs Tooltips
+
+Toggletips and tooltips are similar visually and both contain a popover and
+interactive trigger element. The two components differ in the way they are
+invoked and dismissed and if the user must interact with the contents. A tooltip
+is exposed on hover or focus when you need to expose brief, supplemental
+information that is not interactive. A toggletip is used on click or enter when
+you need to expose interactive elements, such as button, that a user needs to
+interact with.
+
+## Alignment
+
+The toggletip component provides four options for alignment: `top`, `bottom`,
+`left`, and `right`. These options will correspond to where the popover will
+render relative to the toggletip button. For example, when choosing
+`alignment="top"` the toggletip content will render above the toggletip button.
+
+## Customizing content
+
+You can customize the contents of a toggletip by using `slot="body-text"` on any
+kind of child element or component.
+
+## Actions
+
+If your toggletip includes actions, you can make use of the `slot="actions"` to
+render them underneath the content of your content. For example:
+
+```html
+<cds-ng-toggletip>
+  <p slot="body-text">
+    Lorem ipsum dolor sit amet, di os consectetur adipiscing elit, sed do
+    eiusmod tempor incididunt ut fsil labore et dolore magna aliqua.
+  </p>
+  <cds-ng-link href="custom-link" slot="actions">Custom link</cds-ng-link>
+  <cds-ng-button size="sm" slot="actions">Custom action</cds-ng-button>
+</cds-ng-toggletip>
+```
+
+<Canvas of={ToggletipStories.ExperimentalAutoAlign} />
+
+## Component API
+
+<ArgTypes of={ToggletipStories.Default} />
+
+## Angular-specific notes
+
+- Import `ButtonComponent` from `@carbon/angular/button` and `LinkComponent`
+  from `@carbon/angular/link` when projecting actions.
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/Toggletip/__stories__/Toggletip.mdx).

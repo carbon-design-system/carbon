@@ -1,0 +1,77 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as ProgressIndicatorStories from './ProgressIndicator.stories';
+
+<Meta of={ProgressIndicatorStories} />
+
+# Progress indicator
+
+[Source code](https://github.com/carbon-design-system/carbon/tree/main/packages/angular/src/stories/ProgressIndicator)
+&nbsp;|&nbsp;
+[Usage guidelines](https://www.carbondesignsystem.com/components/progress-indicator/usage)
+&nbsp;|&nbsp;
+[Accessibility](https://www.carbondesignsystem.com/components/progress-indicator/accessibility)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Interactive](#interactive)
+- [Skeleton](#skeleton)
+- [Component API](#component-api)
+- [Angular-specific notes](#angular-specific-notes)
+- [Feedback](#feedback)
+
+## Overview
+
+A progress indicator communicates the progress of a multi-step process. Each
+`cds-ng-progress-step` represents one step; the `currentIndex` input marks the
+active step.
+
+```ts
+import {
+  ProgressIndicatorComponent,
+  ProgressStepComponent,
+} from '@carbon/angular/progress-indicator';
+
+@Component({
+  standalone: true,
+  imports: [ProgressIndicatorComponent, ProgressStepComponent],
+  template: `
+    <cds-ng-progress-indicator [currentIndex]="1">
+      <cds-ng-progress-step label="First step" />
+      <cds-ng-progress-step label="Second step" />
+      <cds-ng-progress-step label="Third step" />
+    </cds-ng-progress-indicator>
+  `,
+})
+export class MyComponent {}
+```
+
+<Canvas of={ProgressIndicatorStories.Default} />
+
+## Interactive
+
+Bind a function to `[onChange]` to make the steps clickable. The handler is
+called with a `CustomEvent` whose `detail` is `{ index: number }`.
+
+<Canvas of={ProgressIndicatorStories.Interactive} />
+
+## Skeleton
+
+<Canvas of={ProgressIndicatorStories.Skeleton} />
+
+## Component API
+
+<ArgTypes of={ProgressIndicatorStories.Default} />
+
+## Angular-specific notes
+
+- `[onChange]` is a property handler (a function), not an event binding. Steps
+  are only clickable when it is set. The wrapper also exposes the
+  `(onChangeChange)` output, which emits the same event.
+- Import `ProgressStepComponent` alongside `ProgressIndicatorComponent`.
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/ProgressIndicator/__stories__/ProgressIndicator.mdx).
