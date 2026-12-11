@@ -182,7 +182,6 @@ describe('Checkbox', () => {
       />
     );
 
-    // eslint-disable-next-line testing-library/no-node-access, testing-library/no-container
     const invalidIcon = container.querySelector(
       `svg.${prefix}--checkbox__invalid-icon`
     );
@@ -205,7 +204,6 @@ describe('Checkbox', () => {
       />
     );
 
-    // eslint-disable-next-line testing-library/no-node-access, testing-library/no-container
     const invalidIcon = container.querySelector(
       `svg.${prefix}--checkbox__invalid-icon`
     );
@@ -276,7 +274,6 @@ describe('Checkbox', () => {
       />
     );
 
-    // eslint-disable-next-line testing-library/no-node-access, testing-library/no-container
     const warnIcon = container.querySelector(
       `svg.${prefix}--checkbox__invalid-icon--warning`
     );
@@ -298,7 +295,6 @@ describe('Checkbox', () => {
       />
     );
 
-    // eslint-disable-next-line testing-library/no-node-access, testing-library/no-container
     const warnIcon = container.querySelector(
       `svg.${prefix}--checkbox__invalid-icon--warning`
     );
@@ -320,7 +316,6 @@ describe('Checkbox', () => {
       />
     );
 
-    // eslint-disable-next-line testing-library/no-node-access, testing-library/no-container
     const warnIcon = container.querySelector(
       `svg.${prefix}--checkbox__invalid-icon--warning`
     );

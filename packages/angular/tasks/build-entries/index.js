@@ -16,7 +16,6 @@ import { join } from 'node:path';
 import {
   ENTRIES_ROOT,
   PKG_ROOT,
-  PREFIX,
   vendorPrefixedCopy,
   verifyVendorImports,
   WC_ROOT,
@@ -101,9 +100,7 @@ function main() {
 
   const { peerDependencies } = pkg;
 
-  const vendorFileCount = verifyVendorImports(
-    new Set(Object.keys(dependencies))
-  );
+  verifyVendorImports(new Set(Object.keys(dependencies)));
 
   // Primary entry: deliberately side-effect free (ADR 0020 constraint 4). It
   // only exports the shared runtime the wrappers import.
@@ -152,12 +149,6 @@ function main() {
     include: ['**/*.ts'],
     exclude: ['node_modules', 'dist', 'vendor'],
   });
-
-  const count = [...groups.values()].reduce((n, w) => n + w.length, 0);
-  console.log(
-    `Assembled ${groups.size} secondary entry points (${count} wrappers) and ` +
-      `${vendorFileCount} vendored files (${PREFIX}) in .entries/`
-  );
 }
 
 main();

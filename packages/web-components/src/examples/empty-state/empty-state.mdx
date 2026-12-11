@@ -11,6 +11,15 @@ import * as stories from './empty-state.stories';
 
 - [Overview](#overview)
 - [Example usage](#example-usage)
+- [Default](#default)
+- [Actions and links](#actions-and-links)
+- [Preset illustrations](#preset-illustrations)
+  - [Error empty state](#error-empty-state)
+  - [No data empty state](#no-data-empty-state)
+  - [No tags empty state](#no-tags-empty-state)
+  - [Not found empty state](#not-found-empty-state)
+  - [Notifications empty state](#notifications-empty-state)
+  - [Unauthorized empty state](#unauthorized-empty-state)
 - [Isometric illustration](#isometric-illustration)
 - [Pictogram illustration](#pictogram-illustration)
 - [Empty state in a UI](#empty-state-in-a-ui)
@@ -36,6 +45,56 @@ To build this pattern, you can use the `empty-state` recipe element from
 - [cds-link](https://web-components.carbondesignsystem.com/?path=/docs/components-link)
 
 ## Example usage
+
+## Default
+
+<Canvas of={stories.Default} />
+
+## Actions and links
+
+Use the Storybook controls on the default story to toggle variants:
+`WithTooltipInSubtitle`, `WithCustomIllustration`, `WithAction`,
+`WithActionIconButton`, `WithSecondaryAction`, `WithLink`, and
+`WithActionAndLink`.
+
+<Controls of={stories.Default} />
+
+## Preset illustrations
+
+Preset elements wrap `empty-state` with a matching illustration and default
+copy. Each supports `illustration-theme="light"` or `"dark"`, and has its own
+story in this file, with the same Storybook controls as the default story:
+
+- `no-data-empty-state`
+- `error-empty-state`
+- `not-found-empty-state`
+- `notifications-empty-state`
+- `unauthorized-empty-state`
+- `no-tags-empty-state`
+
+### Error empty state
+
+<Canvas of={stories.ErrorEmptyState} />
+
+### No data empty state
+
+<Canvas of={stories.NoDataEmptyState} />
+
+### No tags empty state
+
+<Canvas of={stories.NoTagsEmptyState} />
+
+### Not found empty state
+
+<Canvas of={stories.NotFoundEmptyState} />
+
+### Notifications empty state
+
+<Canvas of={stories.NotificationsEmptyState} />
+
+### Unauthorized empty state
+
+<Canvas of={stories.UnauthorizedEmptyState} />
 
 ## Isometric illustration
 

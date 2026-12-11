@@ -126,7 +126,7 @@ describe('GlobalTheme', () => {
       );
     }
 
-    const { container } = render(
+    render(
       <GlobalTheme theme="white">
         <TestComponent id="default" />
       </GlobalTheme>

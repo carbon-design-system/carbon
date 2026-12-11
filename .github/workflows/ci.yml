@@ -116,8 +116,6 @@ jobs:
         run: |
           yarn lerna run build \
             --ignore @carbon/web-components \
-            --ignore carbon-components \
-            --ignore carbon-components-react \
             --ignore @carbon/icons-vue \
             --ignore @carbon/elements
       - name: Check generated styles
@@ -451,7 +449,7 @@ jobs:
           path: packages/react/storybook-static
       - id: chromatic
         name: Run Chromatic
-        uses: chromaui/action@2bf39c5491a49e013e1be4f110a28999b2057601 # v18.17.0
+        uses: chromaui/action@fadcb6a5065f7ae06c433f5f13edd4aad5184bdd # v18.18.1
         with:
           # 👇 Token is intentionally plaintext
           # https://www.chromatic.com/docs/github-actions/#run-chromatic-on-external-forks-of-open-source-projects

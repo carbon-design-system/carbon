@@ -106,7 +106,6 @@ describe('ToastNotification', () => {
         <p>Sample text</p>
       </ToastNotification>
     );
-    // eslint-disable-next-line testing-library/prefer-presence-queries
     expect(screen.queryByText(/Sample text/i)).toBeInTheDocument();
   });
 
@@ -156,7 +155,6 @@ describe('ToastNotification', () => {
       hidden: true,
     });
     await userEvent.click(closeButton);
-    // eslint-disable-next-line testing-library/prefer-presence-queries
     expect(screen.queryByRole('status')).toBeInTheDocument();
   });
 
@@ -226,7 +224,6 @@ describe('InlineNotification', () => {
         <p>Sample text</p>
       </InlineNotification>
     );
-    // eslint-disable-next-line testing-library/prefer-presence-queries
     expect(screen.queryByText(/Sample text/i)).toBeInTheDocument();
   });
 
@@ -276,7 +273,6 @@ describe('InlineNotification', () => {
       hidden: true,
     });
     await userEvent.click(closeButton);
-    // eslint-disable-next-line testing-library/prefer-presence-queries
     expect(screen.queryByRole('status')).toBeInTheDocument();
   });
 
@@ -373,7 +369,6 @@ describe('ActionableNotification', () => {
         caption="00:00:00 AM"
         actionButtonLabel="My custom action"></ActionableNotification>
     );
-    // eslint-disable-next-line testing-library/prefer-presence-queries
     expect(screen.queryByText(/A title/i)).toBeInTheDocument();
     expect(screen.queryByText(/A subtitle/i)).toBeInTheDocument();
     expect(screen.queryByText(/00:00:00 AM/i)).toBeInTheDocument();
@@ -453,7 +448,6 @@ describe('Callout', () => {
         <p>Sample text</p>
       </Callout>
     );
-    // eslint-disable-next-line testing-library/prefer-presence-queries
     expect(screen.queryByText(/Sample text/i)).toBeInTheDocument();
   });
 
@@ -463,17 +457,15 @@ describe('Callout', () => {
         <button aria-describedby="interactive-test">Sample text</button>
       </Callout>
     );
-    // eslint-disable-next-line testing-library/prefer-presence-queries
     expect(screen.queryByText(/Sample text/i)).toBeInTheDocument();
   });
 
   it('supports `title`, `subtitle`, `titleId` props', () => {
-    const { container } = render(
+    render(
       <Callout title="A title" subtitle="A subtitle" titleId="aTitleID">
         <p>Sample text</p>
       </Callout>
     );
-    // eslint-disable-next-line testing-library/prefer-presence-queries
     expect(screen.queryByText(/A title/i)).toBeInTheDocument();
     expect(screen.queryByText(/A subtitle/i)).toBeInTheDocument();
     expect(screen.queryByText(/A title/i)).toHaveAttribute('id', 'aTitleID');

@@ -18,7 +18,7 @@ const fluidDropdown = html`
   </cds-fluid-dropdown>
 `;
 
-describe('cds-fluid-dropdown', function () {
+describe('cds-fluid-dropdown', () => {
   it('should render', async () => {
     const el = await fixture(fluidDropdown);
     expect(el).to.exist;
@@ -354,7 +354,7 @@ describe('Validation states with disabled/readonly', () => {
   });
 });
 
-describe('cds-fluid-dropdown-skeleton', function () {
+describe('cds-fluid-dropdown-skeleton', () => {
   describe('Renders as expected', () => {
     it('should render with the expected classes', async () => {
       const el = await fixture(
