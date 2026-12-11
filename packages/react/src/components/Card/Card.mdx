@@ -146,9 +146,12 @@ Override the default `ArrowRight` icon using `renderFooterIcon`:
 
 ## Disabled state
 
-Pass `disabled` to mute the card visually and prevent all interaction. Manually
-pass `disabled` to any interactive elements inside the card (buttons, inputs)
-since the card itself does not propagate the disabled state.
+Pass `disabled` to mute the card visually and expose its disabled state.
+Manually pass `disabled` to any interactive elements inside the card (buttons,
+inputs) since the card does not set their native disabled state. A disabled,
+non-clickable card using the default root element is exposed as a group with
+`aria-disabled="true"`. Provide `aria-label` or `aria-labelledby` so assistive
+technology can identify it.
 
 <Canvas of={CardStories.Disabled} />
 
@@ -183,6 +186,20 @@ Pass `horizontal` to the `Card` to render media and content side-by-side.
 `Card.Media` must be a direct child of `Card` (not nested in `Card.Header`). Use
 `mediaWidth` on `Card.Media` to control the media column width (default:
 `33.33%`).
+
+`mediaWidth` is applied after the component mounts, so in a server-rendered app
+the media column is first painted at the default width and then updates after
+hydration. To avoid that shift, set the `--cds--card--media-width` custom
+property in your own CSS instead, which is included in the server-rendered
+output and is compatible with a strict Content Security Policy:
+
+```scss
+.my-card-media {
+  --cds--card--media-width: 50%;
+}
+```
+
+Then pass the class to the media: `<Card.Media className="my-card-media" />`.
 
 <Canvas of={CardStories.WithHorizontalMedia} />
 
