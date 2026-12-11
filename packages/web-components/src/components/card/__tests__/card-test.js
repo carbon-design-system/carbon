@@ -11,7 +11,7 @@ import '@carbon/web-components/es/components/ai-label/index.js';
 
 // ─── cds-card ────────────────────────────────────────────────────────────────
 
-describe('cds-card', function () {
+describe('cds-card', () => {
   it('should render', async () => {
     const el = await fixture(html`
       <cds-card>
@@ -191,7 +191,7 @@ describe('cds-card', function () {
 
 // ─── cds-card-header ─────────────────────────────────────────────────────────
 
-describe('cds-card-header', function () {
+describe('cds-card-header', () => {
   it('should render children in the header container', async () => {
     const el = await fixture(html`
       <cds-card>
@@ -437,7 +437,7 @@ describe('cds-card-header', function () {
 
 // ─── cds-card-body ───────────────────────────────────────────────────────────
 
-describe('cds-card-body', function () {
+describe('cds-card-body', () => {
   it('should render default slot content', async () => {
     const el = await fixture(html`
       <cds-card-body><p>Content</p></cds-card-body>
@@ -460,7 +460,7 @@ describe('cds-card-body', function () {
 
 // ─── cds-card-footer ─────────────────────────────────────────────────────────
 
-describe('cds-card-footer', function () {
+describe('cds-card-footer', () => {
   describe('has-actions reflection (rule 17)', () => {
     it('should set has-actions when cds-card-action elements are slotted', async () => {
       const el = await fixture(html`
@@ -518,7 +518,7 @@ describe('cds-card-footer', function () {
 
 // ─── cds-card-title ──────────────────────────────────────────────────────────
 
-describe('cds-card-title', function () {
+describe('cds-card-title', () => {
   it('should render title text', async () => {
     const el = await fixture(html`
       <cds-card-title>My card title</cds-card-title>
@@ -616,7 +616,7 @@ describe('cds-card-title', function () {
 
 // ─── cds-card-media ──────────────────────────────────────────────────────────
 
-describe('cds-card-media', function () {
+describe('cds-card-media', () => {
   it('should apply aspect-ratio class in vertical mode', async () => {
     const el = await fixture(html`
       <cds-card-media ratio="16x9"></cds-card-media>
@@ -637,49 +637,112 @@ describe('cds-card-media', function () {
     const div = media.shadowRoot.querySelector('div');
     expect(div.classList.contains('cds--card__media--horizontal')).to.be.true;
   });
-});
 
-// ─── cds-card-header-media ───────────────────────────────────────────────────
-
-describe('cds-card-header-media', function () {
-  it('should render slot content', async () => {
+  it('should not set an inline media width on the host when media-width is unset', async () => {
     const el = await fixture(html`
-      <cds-card-header-media><span id="icon">★</span></cds-card-header-media>
+      <cds-card horizontal>
+        <cds-card-media id="media"></cds-card-media>
+      </cds-card>
     `);
-    expect(el.querySelector('#icon')).to.exist;
-  });
-
-  it('should render with header-media BEM class', async () => {
-    const el = await fixture(
-      html`<cds-card-header-media></cds-card-header-media>`
+    const media = el.querySelector('#media');
+    await media.updateComplete;
+    expect(media.getAttribute('slot')).to.equal('media');
+    expect(media.style.getPropertyValue('--cds--card--media-width')).to.equal(
+      ''
     );
-    const div = el.shadowRoot.querySelector('.cds--card__header-media');
-    expect(div).to.exist;
   });
-});
 
-// ─── cds-card-title-media ────────────────────────────────────────────────────
-
-describe('cds-card-title-media', function () {
-  it('should render slot content', async () => {
+  it('should allow a parent to customize the media width via custom property', async () => {
     const el = await fixture(html`
-      <cds-card-title-media><span id="icon">★</span></cds-card-title-media>
+      <cds-card horizontal style="width: 600px; --cds--card--media-width: 40%;">
+        <cds-card-media id="media"></cds-card-media>
+      </cds-card>
     `);
-    expect(el.querySelector('#icon')).to.exist;
+    const media = el.querySelector('#media');
+    await media.updateComplete;
+    expect(getComputedStyle(media).flexBasis).to.equal('40%');
   });
 
-  it('should render with title-media BEM class', async () => {
-    const el = await fixture(
-      html`<cds-card-title-media></cds-card-title-media>`
+  it('should forward a custom media-width to the host in a horizontal card', async () => {
+    const el = await fixture(html`
+      <cds-card horizontal>
+        <cds-card-media id="media" media-width="50%"></cds-card-media>
+      </cds-card>
+    `);
+    const media = el.querySelector('#media');
+    await media.updateComplete;
+    expect(media.style.getPropertyValue('--cds--card--media-width')).to.equal(
+      '50%'
     );
-    const div = el.shadowRoot.querySelector('.cds--card__title-media');
-    expect(div).to.exist;
+  });
+
+  it('should update the host media width when media-width changes', async () => {
+    const el = await fixture(html`
+      <cds-card horizontal>
+        <cds-card-media id="media" media-width="50%"></cds-card-media>
+      </cds-card>
+    `);
+    const media = el.querySelector('#media');
+    await media.updateComplete;
+    media.setAttribute('media-width', '200px');
+    await media.updateComplete;
+    expect(media.style.getPropertyValue('--cds--card--media-width')).to.equal(
+      '200px'
+    );
+  });
+
+  it('should size the host from the media width in a horizontal card', async () => {
+    const el = await fixture(html`
+      <cds-card horizontal style="width: 600px">
+        <cds-card-media id="media" media-width="50%"></cds-card-media>
+      </cds-card>
+    `);
+    const media = el.querySelector('#media');
+    await media.updateComplete;
+    const style = getComputedStyle(media);
+    expect(style.flexShrink).to.equal('0');
+    expect(style.flexBasis).to.equal('50%');
+  });
+
+  it('should not set the media width on the host in a vertical card', async () => {
+    const el = await fixture(html`
+      <cds-card>
+        <cds-card-media id="media" media-width="50%"></cds-card-media>
+      </cds-card>
+    `);
+    const media = el.querySelector('#media');
+    await media.updateComplete;
+    expect(media.hasAttribute('slot')).to.be.false;
+    expect(media.style.getPropertyValue('--cds--card--media-width')).to.equal(
+      ''
+    );
+  });
+
+  it('should remove the host media width and slot when horizontal is turned off', async () => {
+    const el = await fixture(html`
+      <cds-card horizontal>
+        <cds-card-media id="media" media-width="50%"></cds-card-media>
+      </cds-card>
+    `);
+    const media = el.querySelector('#media');
+    await media.updateComplete;
+    expect(media.style.getPropertyValue('--cds--card--media-width')).to.equal(
+      '50%'
+    );
+
+    el.horizontal = false;
+    await el.updateComplete;
+    await media.updateComplete;
+    expect(media.hasAttribute('slot')).to.be.false;
+    expect(media.style.getPropertyValue('--cds--card--media-width')).to.equal(
+      ''
+    );
   });
 });
 
 // ─── cds-card-action ─────────────────────────────────────────────────────────
 
-describe('cds-card-action', function () {
+describe('cds-card-action', () => {
   it('should render with action BEM class', async () => {
     const el = await fixture(html`<cds-card-action></cds-card-action>`);
     const div = el.shadowRoot.querySelector('.cds--card__action');
@@ -696,7 +759,7 @@ describe('cds-card-action', function () {
 
 // ─── cds-card-actions ────────────────────────────────────────────────────────
 
-describe('cds-card-actions', function () {
+describe('cds-card-actions', () => {
   it('should render slotted cds-card-action children', async () => {
     const el = await fixture(html`
       <cds-card-actions>

@@ -9,7 +9,7 @@ import { expect, fixture, html, oneEvent } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
 import '@carbon/web-components/es/components/content-switcher/index.js';
 
-describe('cds-content-switcher', function () {
+describe('cds-content-switcher', () => {
   it('should apply selectedIndex correctly', async () => {
     const el = await fixture(html`
       <cds-content-switcher selected-index="2">

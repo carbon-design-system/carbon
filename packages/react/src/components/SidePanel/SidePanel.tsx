@@ -8,6 +8,7 @@
 import { ArrowLeft, Close } from '@carbon/icons-react';
 // Carbon and package components we use.
 import Button, { type ButtonProps } from '../Button';
+import { useFeatureFlag } from '../FeatureFlags';
 import { Heading, Section } from '../Heading';
 import { IconButton } from '../IconButton';
 import { Layer } from '../Layer';
@@ -34,7 +35,7 @@ import { Resizer } from '../Resizer/Resizer';
 // Other standard imports.
 import { SIDE_PANEL_SIZES } from './constants';
 import cx from 'classnames';
-import { moderate02 } from '@carbon/motion';
+import { durationModerate02 } from '@carbon/motion';
 import { warning } from '../../internal/warning';
 
 const componentName = 'SidePanel';
@@ -301,6 +302,8 @@ export const SidePanel = React.forwardRef<HTMLDivElement, SidePanelProps>(
     const previousOpen = usePreviousValue(open);
     const sidePanelWidth = useRef<number | undefined>(undefined);
     const accumulatedDeltaRef = useRef(0);
+    const enableV12Release = useFeatureFlag('enable-v12-release');
+
     const shouldReduceMotion = usePrefersReducedMotion();
     const exitAnimationName = shouldReduceMotion
       ? 'side-panel-exit-reduced'
@@ -747,13 +750,13 @@ export const SidePanel = React.forwardRef<HTMLDivElement, SidePanelProps>(
         if (placement && placement === 'right' && pageContentElement) {
           pageContentElement.style.marginInlineEnd = '0';
           pageContentElement.style.transition = !shouldReduceMotion
-            ? `margin-inline-end ${moderate02}`
+            ? `margin-inline-end ${durationModerate02}`
             : '';
           pageContentElement.style.marginInlineEnd = SIDE_PANEL_SIZES[size];
         } else if (pageContentElement) {
           pageContentElement.style.marginInlineStart = '0';
           pageContentElement.style.transition = !shouldReduceMotion
-            ? `margin-inline-start ${moderate02}`
+            ? `margin-inline-start ${durationModerate02}`
             : '';
           pageContentElement.style.marginInlineStart = SIDE_PANEL_SIZES[size];
         }
@@ -847,7 +850,9 @@ export const SidePanel = React.forwardRef<HTMLDivElement, SidePanelProps>(
 
     const renderHeader = () => {
       const closeSize =
-        actions && actions.length && /l/.test(size) ? 'md' : 'sm';
+        enableV12Release || (actions && actions.length && /l/.test(size))
+          ? 'md'
+          : 'sm';
       let normalizedDecorator;
       /**
        * slug is deprecated
@@ -968,7 +973,7 @@ export const SidePanel = React.forwardRef<HTMLDivElement, SidePanelProps>(
                     {...rest}
                     key={label}
                     kind={kind || 'ghost'}
-                    size="sm"
+                    size={enableV12Release ? 'md' : 'sm'}
                     renderIcon={renderIcon || icon}
                     iconDescription={label}
                     {...(hasIconOnly && {

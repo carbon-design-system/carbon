@@ -5,8 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-/* eslint-disable no-console */
-
 import React from 'react';
 import ExampleDropContainerApp from './stories/drop-container';
 import ExampleDropContainerAppSingle from './stories/drag-and-drop-single';
@@ -67,7 +65,8 @@ const fileUploaderItemArgTypes = {
   },
   errorBody: {
     control: 'text',
-    description: 'Error message body for an invalid file upload',
+    description:
+      'Deprecated in v12. Error message body for an invalid file upload. Use errorSubject for new implementations.',
   },
   errorSubject: {
     control: 'text',

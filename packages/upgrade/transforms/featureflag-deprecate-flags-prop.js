@@ -31,6 +31,7 @@ const flagsToRemove = [
   'enable-css-grid',
   'enable-v12-tile-default-icons',
   'enable-v12-tile-radio-icons',
+  'enable-v12-toggle-reduced-label-spacing',
 ];
 
 function transform(fileInfo, api, options) {

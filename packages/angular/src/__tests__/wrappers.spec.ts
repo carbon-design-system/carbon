@@ -137,8 +137,8 @@ describe('generated wrappers mount', () => {
     expect(errors).toEqual([]);
     const definition = customElements.get(selector);
     expect(definition).toBeDefined();
-    expect(host).toBeInstanceOf(definition!);
-    expect(host!.renderRoot).toBeDefined();
+    expect(host).toBeInstanceOf(definition as CustomElementConstructor);
+    expect(host?.renderRoot).toBeDefined();
   });
 
   it.each(

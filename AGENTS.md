@@ -79,9 +79,6 @@ icons, pictograms, layout, motion, themes, type), and tooling.
   conventions should be prioritized over logic unification when beneficial to
   either/both packages in areas included, but not limited to, performance
   optimization and ease of maintenance.
-- `carbon-components` is a deprecated package that re-exports `@carbon/styles`
-- `carbon-components-react` is a deprecated package that re-exports
-  `@carbon/react`
 - `@carbon/colors` color values are defined in
   `packages/colors/tokens/colors.tokens.json` (DTCG format). Do not edit
   generated files under `packages/colors/js/generated/` or
@@ -95,6 +92,6 @@ external documentation focused towards end users of the system (designers,
 developers, product managers)
 
 - Detailed design and usage information for the system as a whole:
-  https://github.com/carbon-design-system/carbon-website/tree/main/src/pages
+  https://www.carbondesignsystem.com
 - Developer-focused, component-specific usage docs are surfaced through
   storybook and housed in colocated `.mdx` files.

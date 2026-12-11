@@ -7,7 +7,7 @@
 import { expect, fixture, html, oneEvent } from '@open-wc/testing';
 import '@carbon/web-components/es/components/inline-loading/index.js';
 
-describe('cds-inline-loading', function () {
+describe('cds-inline-loading', () => {
   const inlineLoading = html`<cds-inline-loading></cds-inline-loading>`;
 
   it('should render', async () => {

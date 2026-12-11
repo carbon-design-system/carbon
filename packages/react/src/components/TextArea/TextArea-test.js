@@ -187,7 +187,6 @@ describe('TextArea', () => {
         <TextArea id="textarea-1" labelText="TextArea" invalid />
       );
 
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const invalidIcon = container.querySelector(
         `svg.${prefix}--text-area__invalid-icon`
       );
@@ -196,6 +195,33 @@ describe('TextArea', () => {
         `${prefix}--text-area--invalid`
       );
       expect(invalidIcon).toBeInTheDocument();
+    });
+
+    it('should not show invalid state when disabled or readOnly', () => {
+      const states = ['disabled', 'readOnly'];
+
+      states.forEach((state) => {
+        const { container, unmount } = render(
+          <TextArea
+            id={`textarea-${state}`}
+            labelText="TextArea"
+            disabled={state === 'disabled'}
+            readOnly={state === 'readOnly'}
+            invalid
+            invalidText="Some error"
+          />
+        );
+
+        expect(screen.getByRole('textbox')).not.toHaveClass(
+          `${prefix}--text-area--invalid`
+        );
+        expect(screen.queryByText('Some error')).not.toBeInTheDocument();
+        expect(
+          container.querySelector(`svg.${prefix}--text-area__invalid-icon`)
+        ).not.toBeInTheDocument();
+
+        unmount();
+      });
     });
 
     it('should apply aria-invalid when invalid', () => {
@@ -307,7 +333,6 @@ describe('TextArea', () => {
         <TextArea id="textarea-1" labelText="TextArea label" warn />
       );
 
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const warnIcon = container.querySelector(
         `svg.${prefix}--text-area__invalid-icon--warning`
       );
@@ -316,6 +341,37 @@ describe('TextArea', () => {
         `${prefix}--text-area--warn`
       );
       expect(warnIcon).toBeInTheDocument();
+    });
+
+    it('should not show warning state when disabled or readOnly', () => {
+      const states = ['disabled', 'readOnly'];
+
+      states.forEach((state) => {
+        const { container, unmount } = render(
+          <TextArea
+            id={`textarea-${state}`}
+            labelText="TextArea label"
+            disabled={state === 'disabled'}
+            readOnly={state === 'readOnly'}
+            warn
+            warnText="This is warning text"
+          />
+        );
+
+        expect(screen.getByRole('textbox')).not.toHaveClass(
+          `${prefix}--text-area--warn`
+        );
+        expect(
+          screen.queryByText('This is warning text')
+        ).not.toBeInTheDocument();
+        expect(
+          container.querySelector(
+            `svg.${prefix}--text-area__invalid-icon--warning`
+          )
+        ).not.toBeInTheDocument();
+
+        unmount();
+      });
     });
 
     it('should respect `warnText` prop', () => {
@@ -520,6 +576,23 @@ describe('TextArea', () => {
         await userEvent.type(screen.getByRole('textbox'), 'x');
         expect(screen.getByRole('textbox')).not.toHaveValue('x');
         expect(onChange).toHaveBeenCalledTimes(0);
+      });
+
+      it('should prioritize disabled over readOnly when both are true', () => {
+        render(
+          <TextArea
+            id="textarea-1"
+            labelText="TextArea label"
+            disabled={true}
+            readOnly={true}
+          />
+        );
+
+        const textarea = screen.getByRole('textbox');
+        expect(textarea).toHaveAttribute('disabled', '');
+        expect(textarea.disabled).toBe(true);
+        expect(textarea.readOnly).toBe(false);
+        expect(textarea).not.toHaveAttribute('aria-readonly');
       });
 
       it('should not render counter with only `enableCounter` prop passed in', () => {

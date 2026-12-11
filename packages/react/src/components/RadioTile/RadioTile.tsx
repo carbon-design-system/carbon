@@ -152,13 +152,6 @@ const RadioTile = React.forwardRef(
       'aria-labelledby': ariaLabelledBy,
       ...labelProps
     } = rest;
-    function icon() {
-      if (checked) {
-        return <RadioButtonChecked />;
-      } else {
-        return <RadioButton />;
-      }
-    }
 
     function handleOnChange(
       evt:
@@ -173,6 +166,13 @@ const RadioTile = React.forwardRef(
         evt.preventDefault();
         onChange(value, name, evt);
       }
+    }
+
+    function handleOnFocus(evt: React.FocusEvent<HTMLInputElement>) {
+      evt.currentTarget.nextElementSibling?.scrollIntoView?.({
+        block: 'nearest',
+        inline: 'nearest',
+      });
     }
 
     // AILabel is always size `xs`
@@ -195,6 +195,7 @@ const RadioTile = React.forwardRef(
           id={inputId}
           name={name}
           onChange={!disabled ? handleOnChange : undefined}
+          onFocus={handleOnFocus}
           onKeyDown={!disabled ? handleOnKeyDown : undefined}
           tabIndex={!disabled ? tabIndex : undefined}
           type="radio"
@@ -209,7 +210,9 @@ const RadioTile = React.forwardRef(
           htmlFor={inputId}
           className={className}
           ref={labelRef}>
-          <span className={`${prefix}--tile__checkmark`}>{icon()}</span>
+          <span className={`${prefix}--tile__checkmark`}>
+            {checked ? <RadioButtonChecked /> : <RadioButton />}
+          </span>
           <Text className={`${prefix}--tile-content`}>{children}</Text>
         </label>
         {slug ? (

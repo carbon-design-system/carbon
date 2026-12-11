@@ -124,13 +124,6 @@ see the same v12 state.
 
 <!-- prettier-ignore-end -->
 
-Some Web Components Sass is selected through attributes on the component itself,
-for example `cds-toggle[enable-v12-toggle-reduced-label-spacing]`. The
-`feature-flags` element syncs enabled related flags onto nested components so a
-root v12 decorator is enough for those styles to apply. Keep that mapping in
-`FeatureFlagsElement.flagComponentMap` up to date when adding attribute-driven
-Web Components flags.
-
 ## Sass usage
 
 For v12 Storybook builds, the `.storybook-v12/main.ts` files add this Sass
@@ -319,7 +312,7 @@ package/version landing page.
 ## Publishing
 
 `.github/workflows/deploy-v12-storybooks.yml` publishes the v12 Storybooks on
-every `v12-alpha` release and can also be run manually. It follows the existing
+every `v12-beta` release and can also be run manually. It follows the existing
 Web Components Storybook publish flow:
 
 1. install dependencies;

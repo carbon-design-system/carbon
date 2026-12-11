@@ -17,16 +17,12 @@
   - [Verify package bumps are deployed](#verify-package-bumps-are-deployed)
   - [Post release](#post-release)
   - [Manual Patch Release](#manual-patch-release)
-- [Previous releases (v10)](#previous-releases-v10)
-  - [How to determine if the previous major version needs to be released](#how-to-determine-if-the-previous-major-version-needs-to-be-released)
-  - [Releasing the previous major version](#releasing-the-previous-major-version)
   - [Releasing a new major for a single package](#releasing-a-new-major-for-a-single-package)
+- [Previous major versions](#previous-major-versions)
 - [Troubleshooting](#troubleshooting)
   - [The Version workflow succeeded, but the PR was not created](#the-version-workflow-succeeded-but-the-pr-was-not-created)
   - [Something failed in the Version workflow](#something-failed-in-the-version-workflow)
   - [Something failed in the Release workflow](#something-failed-in-the-release-workflow)
-  - [We're getting reports of unpkg links not working](#were-getting-reports-of-unpkg-links-not-working)
-  - [When running the v10 storybook deploy manually, the v11 storybook is being published to v7-react.carbondesignsystem.com](#when-running-the-v10-storybook-deploy-manually-the-v11-storybook-is-being-published-to-v7-reactcarbondesignsystemcom)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -68,12 +64,12 @@ The release sidekick is responsible for:
 When going through a release, the release team will go through the following
 checkpoints:
 
-| Checkpoint                       | Description                                                                                                              |
-| :------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
-| [Prerelease](#prerelease)        | Publish a prerelease that will be used to test out the release candidate before becoming stabilized                      |
-| [Stable release](#stablerelease) | Graduate the prerelease into a stable release that is available through packages on NPM                                  |
-| [Post release](#postrelease)     | Support the latest stable release and address any issues that may come up as a result of promoting the release to stable |
-| [Previous release](#postrelease) | Determine if new changes to v10 are present and need published, and do so if needed.                                     |
+| Checkpoint                                          | Description                                                                                                              |
+| :-------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| [Prerelease](#prerelease)                           | Publish a prerelease that will be used to test out the release candidate before becoming stabilized                      |
+| [Stable release](#stablerelease)                    | Graduate the prerelease into a stable release that is available through packages on NPM                                  |
+| [Post release](#postrelease)                        | Support the latest stable release and address any issues that may come up as a result of promoting the release to stable |
+| [Previous major versions](#previous-major-versions) | Determine if an older major version has unreleased changes, and release it from its branch if needed.                    |
 
 ### Prerelease
 
@@ -197,8 +193,6 @@ Next you will need to:
 - [ ] Post the release announcement in slack
   - [ ] #carbon-announcements
   - [ ] #carbon-design-system
-  - [ ] #carbon-react
-  - [ ] #carbon-web-components
 
 <details>
   <summary>Click to view slack announcement template</summary>
@@ -338,15 +332,13 @@ cases, follow these steps below to ensure a proper patch release:
 
   Note:
 
-  - Do NOT do this for the <kbd>carbon-components</kbd> package.
   - You need to use the individual generated version number for the package
     here, not the released github tag version.
   - Ensure you log into the npm cli as `carbon-bot` to avoid auth issues
 
-- [ ] for each package (replace <kbd>carbon-components-react</kbd> with the
-      package name):
+- [ ] for each package (replace <kbd>@carbon/react</kbd> with the package name):
   ```bash
-  npm dist-tag add carbon-components-react@vX.Y.Z latest
+  npm dist-tag add @carbon/react@vX.Y.Z latest
   ```
 - [ ] Verify the packages have been promoted to latest on
       [NPM](https://www.npmjs.com)
@@ -355,140 +347,13 @@ cases, follow these steps below to ensure a proper patch release:
 
   `./packages/cli/bin/carbon-cli.js changelog vA.B.C..vX.Y.Z`
 
-## Previous releases (v10)
-
-From the initial v11 release in March 2022 until September 30, 2024 we supported
-the previous major version of the Design System (v10). During this time v10 only
-received bug fixes when requested, and critical security updates. All v10 code
-and assets reached end of support on September 30, 2024.
-
-The content below relating to the v10 release process is only kept here for
-posterity and should be removed from this document in the next major release.
-
-### How to determine if the previous major version needs to be released
-
-To help determine if there has been code merged into the v10 branch since the
-last v10 release:
-
-- [ ] Go to https://github.com/carbon-design-system/carbon/compare/
-- [ ] Open the "base" ref dropdown
-- [ ] Choose the "tags" tab
-- [ ] Select the most recent v10.x tag
-- [ ] Open the "compare" ref dropdown
-- [ ] Select the `v10` branch
-- [ ] View the diff
-  - [ ] If the diff is empty, v10 does not need released
-  - [ ] If the diff contains a list of commits, we need to release a new v10.x
-        version
-
-Additionally, check
-[the PR queue against the v10 base branch](https://github.com/carbon-design-system/carbon/pulls?q=is%3Apr+base%3Av10+sort%3Aupdated-desc).
-It might be that there is a PR open and waiting to merge that we could get in to
-include in the release.
-
-### Releasing the previous major version
-
-- [ ] Go to your local version of the monorepo
-- [ ] Checkout v10 `git checkout v10`
-- [ ] Run `git pull upstream v10 --tags`
-- [ ] Create a new release branch from main with the intended version to be
-      released. To find the previous release, view the
-      [tag list](https://github.com/carbon-design-system/carbon/tags).
-  - [ ] `git checkout -b release/vX.Y.Z`
-- [ ] Run `yarn install`
-- [ ] Ensure your working directory is clean via `git status`,
-- [ ] Run the following `lerna` command to version packages that have changed
-      since the last version
-
-```bash
-yarn lerna version patch \
-  --no-push \
-  --no-git-tag-version
-```
-
-- Double-check the version bumps to make sure they match what you're expecting.
-  As a patch, they should:
-  - NOT include a breaking change (e.g. it should not be v10.14.0 → v11.0.0)
-  - NOT include a minor change (e.g. it should not be v10.59.1 -> v10.60.0)
-- Hit `y` to confirm changes
-- [ ] For a quick sound check, run `yarn install --immutable` to make sure all
-      the versions have been correctly bumped
-  - Note: sometimes you will need to update the root `package.json` file
-    manually
-- [ ] Run `yarn install`
-- [ ] Commit the changes to the `package.json` files by running:
-
-```bash
-git add -A
-```
-
-```bash
-git commit -m 'chore(release): vX.Y.Z'
-```
-
-```bash
-git push --set-upstream origin release/vX.Y.Z
-```
-
-- [ ] Make a Pull Request with your branch
-  - [ ] Set the `base` branch of the PR to be `v10`
-  - [ ] Title of PR: chore(release): vX.Y.Z
-  - [ ] Description: Release PR for vX.Y.Z
-- [ ] 🛑 Wait for the Pull Request to be merged
-- [ ] Once merged, pull down the latest code from `upstream`
-
-```bash
-git checkout v10
-```
-
-```bash
-git pull upstream v10
-```
-
-- [ ] Run `git log` to view the most recent commits
-- [ ] Validate the most recent commit is the release commit from the PR. If it
-      is not, ensure the PR has been merged and try pulling again.
-
-```
-chore(release): v10.59.1
-```
-
-- [ ] Exit the log by pressing <kbd>q</kbd>
-- [ ] Tag the release commit, and push it to `upstream`
-  - [ ] Make sure you're setting the correct tag version number. To find the
-        previous release, view the
-        [tag list](https://github.com/carbon-design-system/carbon/tags).
-
-```bash
-git tag -a vX.Y.Z -m 'vX.Y.Z'
-```
-
-```bash
-git push upstream vX.Y.Z
-```
-
-- [ ] Verify that your push triggered a release action
-  - [https://github.com/carbon-design-system/carbon/actions?query=workflow%3ARelease](https://github.com/carbon-design-system/carbon/actions?query=workflow%3ARelease)
-- [ ] Verify that the action succeeded and the Release was published under the
-      `v10-next` tag on npm
-- [ ] Generate the changelog by running the following command from the root of
-      the monorepo
-
-```bash
-./packages/cli/bin/carbon-cli.js changelog vA.B.C..vX.Y.Z
-```
-
 ### Releasing a new major for a single package
 
 In some cases, a single package in the monorepo may need a major version bump.
 This can be done without having to do a major version bump across all packages.
 
-For instance:
-
-- `eslint-config-carbon` needs a new major
-- All other packages should only be bumped as a new patch
-- The tag for the release should remain at the current major `v11.x`, and not be
-  bumped to `v12.x`
+For example, if one package needs a major bump, bump only that package and patch
+the others. Keep the release tag at the current major version.
 
 To do this, packages must be versioned manually.
 
@@ -510,6 +375,12 @@ To do this, packages must be versioned manually.
    [Stable Release](#stable-release) after the
    `🛑 Wait for the Pull Request to be merged` step to tag the release commit
    and trigger the automated release workflows.
+
+## Previous major versions
+
+Older major versions are released from their own branch, not from `main`. See
+[Publishing older library versions](./developer-handbook.md#publishing-older-library-versions)
+for where to find each version's release instructions.
 
 ## Troubleshooting
 
@@ -584,37 +455,3 @@ git checkout vX.Y.X
 
 3. On success, manually create a GitHub release associated with the proper tag,
    and include the generated changelog.
-
-### We're getting reports of unpkg links not working
-
-Reports like
-[these](https://github.com/carbon-design-system/carbon/issues/12052#issuecomment-1238383908)
-can be the result of unpkg's default behavior of resolving
-`https://unpkg.com/carbon-components/*` to the version corresponding to the
-`latest` tag.
-
-It's likely that the `latest` tag was erroneously applied to a v11.x version,
-causing anyone using a non-versioned unpkg link to begin resolving to the v11
-package which does not contain a compiled stylesheet.
-
-To fix, re-apply the `latest` tag to `v10.x` instead of `v11.x`. Any
-non-versioned unpkg links should now resolve to `carbon-components@v10.x` again.
-
-- Ensure you log into the npm cli as `carbon-bot` to avoid auth issues.
-
-```bash
-npm dist-tag add carbon-components@10.X.Y latest
-```
-
-Instruct users to prevent this in the future by appending `@10` to the package
-name to ensure unpkg resolves to the latest v10 version:
-
-`https://unpkg.com/carbon-components@10/css/carbon-components.min.css`
-`https://unpkg.com/carbon-components@10/scripts/carbon-components.min.js`
-
-### When running the v10 storybook deploy manually, the v11 storybook is being published to v7-react.carbondesignsystem.com
-
-The workflow needs to be ran from the `v10` branch. Select `v10` from the
-dropdown when you run it.
-
-<img width="342" alt="image" src="https://user-images.githubusercontent.com/3360588/214062284-94065d87-5949-43a7-844b-0d1eb25aba16.png">

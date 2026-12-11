@@ -718,7 +718,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     const numberInputClasses = cx({
       [`${prefix}--number`]: true,
       [`${prefix}--number--helpertext`]: true,
-      [`${prefix}--number--readonly`]: readOnly,
+      [`${prefix}--number--readonly`]: readOnly && !disabled,
       [`${prefix}--number--light`]: light,
       [`${prefix}--number--nolabel`]: hideLabel,
       [`${prefix}--number--nosteppers`]: hideSteppers,
@@ -845,10 +845,14 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     const handleStep = (event, direction) => {
       if (inputRef.current) {
         const currentValue =
-          type === 'number' ? Number(inputRef.current.value) : numberValue;
+          type === 'number'
+            ? inputRef.current.value === ''
+              ? NaN
+              : Number(inputRef.current.value)
+            : numberValue;
 
         let rawValue;
-        if (Number.isNaN(currentValue) || !currentValue) {
+        if (Number.isNaN(currentValue)) {
           if (typeof stepStartValue === 'number' && stepStartValue) {
             rawValue = stepStartValue;
           } else if (
@@ -949,6 +953,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           data-invalid={normalizedProps.invalid ? true : undefined}>
           <Label
             disabled={normalizedProps.disabled}
+            readOnly={readOnly}
             hideLabel={hideLabel}
             id={id}
             label={label}
@@ -959,7 +964,9 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
               data-invalid={normalizedProps.invalid ? true : undefined}
               aria-invalid={normalizedProps.invalid}
               aria-describedby={ariaDescribedBy}
-              aria-readonly={readOnly}
+              aria-readonly={
+                readOnly && !normalizedProps.disabled ? true : undefined
+              }
               disabled={normalizedProps.disabled}
               ref={ref}
               id={id}
@@ -1070,7 +1077,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
               }}
               pattern={pattern}
               inputMode={inputMode}
-              readOnly={readOnly}
+              {...(readOnly && !disabled ? { readOnly: true } : {})}
               step={step}
               type={type}
               value={
@@ -1372,17 +1379,19 @@ NumberInput.propTypes = {
 
 interface LabelProps {
   disabled?: boolean;
+  readOnly?: boolean;
   hideLabel?: boolean;
   id?: string;
   label?: ReactNode;
 }
 
-const Label = ({ disabled, id, hideLabel, label }: LabelProps) => {
+const Label = ({ disabled, readOnly, id, hideLabel, label }: LabelProps) => {
   const prefix = usePrefix();
   const labelRef = useRef<HTMLLabelElement>(null);
   const className = cx({
     [`${prefix}--label`]: true,
     [`${prefix}--label--disabled`]: disabled,
+    [`${prefix}--label--readonly`]: readOnly && !disabled,
     [`${prefix}--visually-hidden`]: hideLabel,
   });
   useNoInteractiveChildrenForLabel(

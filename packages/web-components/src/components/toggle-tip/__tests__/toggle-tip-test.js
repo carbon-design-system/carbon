@@ -4,10 +4,10 @@
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import { expect, fixture, html, oneEvent } from '@open-wc/testing';
+import { expect, fixture, html } from '@open-wc/testing';
 import '@carbon/web-components/es/components/toggle-tip/index.js';
 
-describe('cds-toggletip', function () {
+describe('cds-toggletip', () => {
   it('should render', async () => {
     const el = await fixture(html`<cds-toggletip></cds-toggletip>`);
     expect(el).to.exist;

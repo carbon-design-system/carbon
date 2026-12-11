@@ -6,7 +6,7 @@
  */
 
 import { Component } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
 import { ButtonComponent } from '@carbon/angular/button';
 import { CheckboxComponent } from '@carbon/angular/checkbox';
@@ -21,13 +21,7 @@ import { render, settle } from '../testing/render';
  * These run against the real web components under jsdom.
  */
 
-// ─── Host-is-WC helper ───────────────────────────────────────────────────────
-// In the ADR 0015 / ADR 0020 design, the Angular component's host element IS the
-// web component (cds-ng-*).
-
-function host(fixture: ComponentFixture<unknown>): HTMLElement {
-  return fixture.nativeElement as HTMLElement;
-}
+type ValueElement = HTMLElement & { value: string; disabled: boolean };
 
 // ─── CVA host components ─────────────────────────────────────────────────────
 
@@ -69,6 +63,7 @@ class ReactiveHostComponent {
     </cds-ng-modal-footer>
   `,
 })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class -- Angular needs a class to attach @Component to
 class ModalFooterThreeButtonsHost {}
 
 describe('generated wrappers', () => {
@@ -78,8 +73,10 @@ describe('generated wrappers', () => {
       fixture.detectChanges();
       await fixture.whenStable();
       // Host IS the cds-ng-text-input element.
-      const el = fixture.nativeElement.querySelector('cds-ng-text-input');
-      expect((el as any).value).toBe('initial');
+      const el = fixture.nativeElement.querySelector(
+        'cds-ng-text-input'
+      ) as ValueElement;
+      expect(el.value).toBe('initial');
     });
 
     it('updates ngModel when the web component emits input', async () => {
@@ -89,7 +86,7 @@ describe('generated wrappers', () => {
 
       const el = fixture.nativeElement.querySelector(
         'cds-ng-text-input'
-      ) as any;
+      ) as ValueElement;
       el.value = 'typed';
       el.dispatchEvent(new Event('input', { bubbles: true }));
       fixture.detectChanges();
@@ -102,7 +99,9 @@ describe('generated wrappers', () => {
       fixture.detectChanges();
       await fixture.whenStable();
 
-      const el = fixture.nativeElement.querySelector('cds-ng-checkbox') as any;
+      const el = fixture.nativeElement.querySelector(
+        'cds-ng-checkbox'
+      ) as HTMLElement & { checked: boolean };
       el.checked = true;
       el.dispatchEvent(
         new CustomEvent('cds-ng-checkbox-changed', { bubbles: true })
@@ -119,7 +118,7 @@ describe('generated wrappers', () => {
 
       const el = fixture.nativeElement.querySelector(
         'cds-ng-text-input'
-      ) as any;
+      ) as ValueElement;
       expect(el.value).toBe('abc');
 
       fixture.componentInstance.control.setValue('xyz');
@@ -141,7 +140,7 @@ describe('generated wrappers', () => {
       // hasThreeButtons by counting matches('cds-ng-button').
       const footer = fixture.nativeElement.querySelector(
         'cds-ng-modal-footer'
-      ) as any;
+      ) as HTMLElement & { hasThreeButtons: boolean };
       expect(footer.hasThreeButtons).toBe(true);
     });
   });
@@ -154,11 +153,11 @@ describe('generated wrappers', () => {
         standalone: true,
         imports: [TextInputComponent],
         template: `<cds-ng-text-input
-          (change)="onChange($event)"></cds-ng-text-input>`,
+          (change)="onChange()"></cds-ng-text-input>`,
       })
       class ChangeCountHost {
         count = 0;
-        onChange(_e: Event) {
+        onChange() {
           this.count += 1;
         }
       }
@@ -181,11 +180,11 @@ describe('generated wrappers', () => {
         standalone: true,
         imports: [CheckboxComponent],
         template: `<cds-ng-checkbox
-          (checkboxChanged)="onToggled($event)"></cds-ng-checkbox>`,
+          (checkboxChanged)="onToggled()"></cds-ng-checkbox>`,
       })
       class OutputHost {
         count = 0;
-        onToggled(_e: Event) {
+        onToggled() {
           this.count += 1;
         }
       }
@@ -207,7 +206,7 @@ describe('generated wrappers', () => {
   describe('inputs', () => {
     it('does not expose Lit / form-associated internals as inputs', () => {
       const fixture = TestBed.createComponent(TextInputComponent);
-      const instance = fixture.componentInstance as any;
+      const instance = fixture.componentInstance;
       for (const internal of [
         'renderRoot',
         'isUpdatePending',
@@ -240,7 +239,9 @@ describe('generated wrappers', () => {
         `<cds-ng-accordion [disabled]="true"></cds-ng-accordion>`,
         [AccordionComponent]
       );
-      const el = fixture.nativeElement.querySelector('cds-ng-accordion') as any;
+      const el = fixture.nativeElement.querySelector(
+        'cds-ng-accordion'
+      ) as HTMLElement & { disabled: boolean };
       expect(el.disabled).toBe(true);
     });
   });

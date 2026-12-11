@@ -261,12 +261,8 @@
   - '(@carbon/cli-reporter)'
 'package: colors':
   - '(@carbon/colors)'
-'package: components':
-  - '(carbon-components)'
 'package: elements':
   - '(@carbon/elements)'
-'package: eslint-config-carbon':
-  - '(eslint-config-carbon)'
 'package: feature-flags':
   - '(@carbon/feature-flags)'
 'package: grid':
@@ -295,8 +291,6 @@
   - '(@carbon/pictograms)'
 'package: pictograms-react':
   - '(@carbon/pictograms-react)'
-'package: react':
-  - '(carbon-components-react)'
 'package: scss-generator':
   - '(@carbon/scss-generator)'
 'package: sketch':
