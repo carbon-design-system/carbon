@@ -3475,7 +3475,7 @@ __metadata:
     "@carbon/grid": "npm:^12.0.0-beta.0"
     "@carbon/icons": "npm:^12.0.0-alpha.8"
     "@carbon/layout": "npm:^12.0.0-beta.0"
-    "@carbon/motion": "npm:^12.0.0-beta.0"
+    "@carbon/motion": "npm:^12.0.0-beta.1"
     "@carbon/themes": "npm:^12.0.0-beta.0"
     "@carbon/type": "npm:^12.0.0-beta.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
@@ -3496,7 +3496,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/feature-flags@npm:^2.0.0-alpha.3, @carbon/feature-flags@workspace:packages/feature-flags":
+"@carbon/feature-flags@npm:^2.0.0-beta.0, @carbon/feature-flags@workspace:packages/feature-flags":
   version: 0.0.0-use.local
   resolution: "@carbon/feature-flags@workspace:packages/feature-flags"
   dependencies:
@@ -3705,7 +3705,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/motion@npm:^12.0.0-beta.0, @carbon/motion@workspace:packages/motion":
+"@carbon/motion@npm:^12.0.0-beta.1, @carbon/motion@workspace:packages/motion":
   version: 0.0.0-use.local
   resolution: "@carbon/motion@workspace:packages/motion"
   dependencies:
@@ -3757,7 +3757,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon/react@npm:^2.0.0-beta.0, @carbon/react@workspace:packages/react":
+"@carbon/react@npm:^2.0.0-beta.3, @carbon/react@workspace:packages/react":
   version: 0.0.0-use.local
   resolution: "@carbon/react@workspace:packages/react"
   dependencies:
@@ -3770,12 +3770,12 @@ __metadata:
     "@babel/preset-react": "npm:^8.0.0"
     "@babel/preset-typescript": "npm:^8.0.0"
     "@babel/runtime": "npm:^8.0.0"
-    "@carbon/feature-flags": "npm:^2.0.0-alpha.3"
+    "@carbon/feature-flags": "npm:^2.0.0-beta.0"
     "@carbon/icons-react": "npm:^12.0.0-alpha.8"
     "@carbon/layout": "npm:^12.0.0-beta.0"
-    "@carbon/motion": "npm:^12.0.0-beta.0"
+    "@carbon/motion": "npm:^12.0.0-beta.1"
     "@carbon/pictograms-react": "npm:^11.115.0"
-    "@carbon/styles": "npm:^2.0.0-beta.0"
+    "@carbon/styles": "npm:^2.0.0-beta.3"
     "@carbon/test-utils": "npm:^10.43.0-beta.0"
     "@carbon/themes": "npm:^12.0.0-beta.0"
     "@carbon/utilities": "npm:^1.0.0-beta.0"
@@ -3876,15 +3876,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/styles@npm:^2.0.0-beta.0, @carbon/styles@workspace:^, @carbon/styles@workspace:packages/styles":
+"@carbon/styles@npm:^2.0.0-beta.3, @carbon/styles@workspace:^, @carbon/styles@workspace:packages/styles":
   version: 0.0.0-use.local
   resolution: "@carbon/styles@workspace:packages/styles"
   dependencies:
     "@carbon/colors": "npm:^12.0.0-beta.0"
-    "@carbon/feature-flags": "npm:^2.0.0-alpha.3"
+    "@carbon/feature-flags": "npm:^2.0.0-beta.0"
     "@carbon/grid": "npm:^12.0.0-beta.0"
     "@carbon/layout": "npm:^12.0.0-beta.0"
-    "@carbon/motion": "npm:^12.0.0-beta.0"
+    "@carbon/motion": "npm:^12.0.0-beta.1"
     "@carbon/test-utils": "npm:^10.43.0-beta.0"
     "@carbon/themes": "npm:^12.0.0-beta.0"
     "@carbon/type": "npm:^12.0.0-beta.0"
@@ -4122,9 +4122,9 @@ __metadata:
     "@carbon/icon-helpers": "npm:^11.0.0-alpha.6"
     "@carbon/icons": "npm:^12.0.0-alpha.8"
     "@carbon/layout": "npm:^12.0.0-beta.0"
-    "@carbon/motion": "npm:^12.0.0-beta.0"
+    "@carbon/motion": "npm:^12.0.0-beta.1"
     "@carbon/pictograms": "npm:^13.0.0-alpha.9"
-    "@carbon/styles": "npm:^2.0.0-beta.0"
+    "@carbon/styles": "npm:^2.0.0-beta.3"
     "@carbon/utilities": "npm:^1.0.0-beta.0"
     "@custom-elements-manifest/analyzer": "npm:^0.11.0"
     "@floating-ui/dom": "npm:^1.6.3"
@@ -8790,14 +8790,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playwright/test@npm:1.65.1, @playwright/test@npm:^1.36.2":
-  version: 1.65.1
-  resolution: "@playwright/test@npm:1.65.1"
+"@playwright/test@npm:1.65.2, @playwright/test@npm:^1.36.2":
+  version: 1.65.2
+  resolution: "@playwright/test@npm:1.65.2"
   dependencies:
-    playwright: "npm:1.65.1"
+    playwright: "npm:1.65.2"
   bin:
     playwright: cli.js
-  checksum: 10/07ed24cf24c018e3f190a9d57efca3a131e8ad4ccbb5b1ec02d4bb5687edc6443a35b6bcac1139a03903add8b0cf33968422a6ca36ef50b929392748de8a423b
+  checksum: 10/11cdf6ae4068d5be0261ac5a685d25a6a2e9132768309169685738803da9daae5211dee0abb54a98454283fa5502e33f193378f02033d1a41dcbc29ad57e5445
   languageName: node
   linkType: hard
 
@@ -13500,8 +13500,8 @@ __metadata:
     "@babel/plugin-transform-react-constant-elements": "npm:^8.0.0"
     "@babel/preset-env": "npm:^8.0.0"
     "@babel/preset-react": "npm:^8.0.0"
-    "@carbon/react": "npm:^2.0.0-beta.0"
-    "@carbon/styles": "npm:^2.0.0-beta.0"
+    "@carbon/react": "npm:^2.0.0-beta.3"
+    "@carbon/styles": "npm:^2.0.0-beta.3"
     "@carbon/test-utils": "npm:^10.43.0-beta.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     babel-plugin-dev-expression: "npm:^0.2.3"
@@ -13524,7 +13524,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "carbon-components@workspace:packages/carbon-components"
   dependencies:
-    "@carbon/styles": "npm:^2.0.0-beta.0"
+    "@carbon/styles": "npm:^2.0.0-beta.3"
     "@carbon/test-utils": "npm:^10.43.0-beta.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     chalk: "npm:6.0.1"
@@ -13555,7 +13555,7 @@ __metadata:
     "@commitlint/cli": "npm:^21.0.0"
     "@commitlint/config-conventional": "npm:^21.0.0"
     "@figma/code-connect": "npm:2.1.1"
-    "@playwright/test": "npm:1.65.1"
+    "@playwright/test": "npm:1.65.2"
     "@storybook/angular": "npm:10.3.5"
     "@testing-library/dom": "npm:^10.1.0"
     "@testing-library/jest-dom": "npm:^8.0.0"
@@ -23883,23 +23883,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playwright-core@npm:1.65.1":
-  version: 1.65.1
-  resolution: "playwright-core@npm:1.65.1"
+"playwright-core@npm:1.65.2":
+  version: 1.65.2
+  resolution: "playwright-core@npm:1.65.2"
   bin:
     playwright-core: cli.js
-  checksum: 10/aa79963cd789367a2ad882cce60e74dd5006129651da8395106b8b1c1a718b95565501943dd35c9d71944698d4afd122f59a0a930635b634841a0b38fe66255d
+  checksum: 10/e48bdde4e248473231283b530ab90e95fd671e6e63a71676d73ec686aa92d9760ba21381beb84548079c264d836863f3a047df8d9604e716ba8f819a24f45b56
   languageName: node
   linkType: hard
 
-"playwright@npm:1.65.1, playwright@npm:^1.53.0":
-  version: 1.65.1
-  resolution: "playwright@npm:1.65.1"
+"playwright@npm:1.65.2, playwright@npm:^1.53.0":
+  version: 1.65.2
+  resolution: "playwright@npm:1.65.2"
   dependencies:
-    playwright-core: "npm:1.65.1"
+    playwright-core: "npm:1.65.2"
   bin:
     playwright: cli.js
-  checksum: 10/41ffd721fe18ddc907abbe61479aa0c1ecb16719d7a6840f4f530a61e6c737f757d8ba0935dac10d9e80f308fd3f2eba47e2e9a0a8ceb8fdc0588af08d08fcba
+  checksum: 10/b688daed233962af11b5f722f715330bb4db52cdfc6d9f5f760ce5614ca5adc0fa2663a4f122e3878859711d27cd59da51210907486f6c9db81379ec2eed3b8f
   languageName: node
   linkType: hard
 
@@ -26739,7 +26739,7 @@ __metadata:
     stylelint-order: "npm:^9.0.0"
     stylelint-prettier: "npm:^5.0.0"
     stylelint-scss: "npm:^7.0.0"
-    stylelint-use-logical: "npm:^2.1.0"
+    stylelint-use-logical: "npm:^3.0.0"
   peerDependencies:
     stylelint: ^18.0.0
   languageName: unknown
@@ -26890,12 +26890,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"stylelint-use-logical@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "stylelint-use-logical@npm:2.1.0"
+"stylelint-use-logical@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "stylelint-use-logical@npm:3.0.0"
   peerDependencies:
-    stylelint: ">= 11 < 16"
-  checksum: 10/91109a2d65ba801354cae79045f73e09365a20d547fe2e75db8a0c3f3e66a5d0ea3feb6033431be2cfa9f6f31cdc5bee1ce99786b3be974f21b2a187a7fd154e
+    stylelint: "> 18"
+  checksum: 10/d66a1c5572707b93f128e8d58c043f4791df262ccea3a847579189068fd461d372cb59e319fe4fabaa5f14743f74e7ac8201fd258e64af0f06ba7ae39e28ab96
   languageName: node
   linkType: hard
 
