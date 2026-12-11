@@ -1101,16 +1101,23 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
    * @param currentValue - The starting value from which the slider is moving.
    * @param delta - The amount to adjust the current value by.
    * @param step - The step. Defaults to `1`.
-   * @returns The new slider value, rounded to the decimal places of the step
-   *          and `min`.
+   * @returns The new slider value on the step grid that starts at `min`,
+   *          rounded to the decimal places of the step and `min`.
    */
   const calcValueForDelta = (currentValue: number, delta: number, step = 1) => {
-    // Steps are counted from `min`, so snap to that grid before adding the delta
-    const base =
-      delta > 0
-        ? min + Math.round((currentValue - min) / step) * step
-        : currentValue;
-    const newValue = base + delta;
+    // Steps are counted from `min`. A value on a step moves by `delta`. A value
+    // between two steps first moves to the neighboring step in the direction of
+    // `delta`, so the first key press never skips an allowed value.
+    const stepsFromMin = (currentValue - min) / step;
+    const nearest = Math.round(stepsFromMin);
+    const onStep =
+      Math.abs(stepsFromMin - nearest) <=
+      1e-9 * Math.max(1, Math.abs(stepsFromMin));
+    let index = nearest;
+    if (!onStep) {
+      index = delta > 0 ? Math.floor(stepsFromMin) : Math.ceil(stepsFromMin);
+    }
+    const newValue = min + (index + delta / step) * step;
 
     return Number(newValue.toFixed(getStepDecimals(step, min)));
   };
