@@ -5,7 +5,15 @@
  * LICENSE file in the root directory of this source tree.
  */
 import { expect, fixture, html, oneEvent } from '@open-wc/testing';
+import RadioButton16 from '@carbon/icons/es/radio-button/16.js';
+import RadioButtonChecked16 from '@carbon/icons/es/radio-button--checked/16.js';
 import '@carbon/web-components/es/components/tile/index.js';
+
+// The path data an icon descriptor draws, e.g. ['M16,2A14,...']
+const pathsOf = (descriptor) =>
+  descriptor.content
+    .filter(({ elem }) => elem === 'path')
+    .map(({ attrs }) => attrs.d);
 
 describe('cds-tile', () => {
   const tile = html`<cds-tile>Default tile</cds-tile>`;
@@ -541,6 +549,23 @@ describe('cds-radio-tile', () => {
 
     expect(icon.getAttribute('aria-hidden')).to.equal('true');
     expect(icon.getAttribute('aria-label') ?? '').to.equal('');
+  });
+
+  it('should render radio button icons', async () => {
+    const el = await fixture(html`
+      <cds-radio-tile name="options" value="a">Option A</cds-radio-tile>
+    `);
+    const renderedPaths = () =>
+      [...el.shadowRoot.querySelectorAll('svg.cds--tile__checkmark path')].map(
+        (path) => path.getAttribute('d')
+      );
+
+    expect(renderedPaths()).to.deep.equal(pathsOf(RadioButton16));
+
+    el.selected = true;
+    await el.updateComplete;
+
+    expect(renderedPaths()).to.deep.equal(pathsOf(RadioButtonChecked16));
   });
 
   it('should keep the icon decorative when checkmark-label is supplied', async () => {
