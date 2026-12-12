@@ -56,7 +56,7 @@
     "@carbon/ibm-products-web-components": "latest",
     "@commitlint/cli": "^21.0.0",
     "@commitlint/config-conventional": "^21.0.0",
-    "@figma/code-connect": "2.1.1",
+    "@figma/code-connect": "2.2.0",
     "@playwright/test": "1.65.2",
     "@testing-library/dom": "^10.1.0",
     "@testing-library/jest-dom": "^8.0.0",
