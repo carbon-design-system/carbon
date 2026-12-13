@@ -63,16 +63,10 @@ const SidePanelHeader = forwardRef<HTMLDivElement, SidePanelHeaderProps>(
       onHeaderCollapse,
     };
 
-    const hasHeaderContent = React.Children.toArray(children).some((child) => {
-      if (React.isValidElement(child)) {
-        return (
-          child.type === SidePanelHeaderContent ||
-          (child.type as { displayName?: string }).displayName ===
-            'SidePanelHeaderContent'
-        );
-      }
-      return false;
-    });
+    // `SidePanel.HeaderContent` renders the decorator and close button itself.
+    const hasHeaderContent = React.Children.toArray(children).some((child) =>
+      isComponentElement(child, SidePanelHeaderContent)
+    );
 
     return (
       <SidePanelContext.Provider value={enhancedContext}>
