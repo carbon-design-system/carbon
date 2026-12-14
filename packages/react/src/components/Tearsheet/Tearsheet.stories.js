@@ -259,7 +259,7 @@ export const Default = {
   args: {
     ...defaultArgs,
   },
-  render: (
+  render: function Render(
     {
       ariaLabel,
       closeIconDescription,
@@ -282,7 +282,7 @@ export const Default = {
       verticalGap,
     },
     context
-  ) => {
+  ) {
     const [open, setOpen] = useState(context?.viewMode !== 'docs');
     const [isCollapsed, setIsCollapsed] = useState(false);
     const getActionSize = useHeaderActionSize();
@@ -540,7 +540,7 @@ export const WithInfluencer = {
     ...defaultArgs,
     hasAILabel: true,
   },
-  render: (
+  render: function Render(
     {
       hasAILabel,
       isFlush,
@@ -554,7 +554,7 @@ export const WithInfluencer = {
       closeIconDescription,
     },
     context
-  ) => {
+  ) {
     const [open, setOpen] = useState(context?.viewMode !== 'docs');
     const [isCollapsed, setIsCollapsed] = useState(false);
     const getActionSize = useHeaderActionSize();
@@ -787,7 +787,7 @@ export const WithInfluencer = {
   },
 };
 export const WithTabs = {
-  render: (
+  render: function Render(
     {
       hasAILabel,
       isFlush,
@@ -801,11 +801,13 @@ export const WithTabs = {
       closeIconDescription,
     },
     context
-  ) => {
+  ) {
     const [open, setOpen] = useState(context?.viewMode !== 'docs');
     const [isCollapsed, setIsCollapsed] = useState(false);
     const getActionSize = useHeaderActionSize();
     const launcherButtonRef = useRef(null);
+    const [summaryPanelOpen, setSummaryPanelOpen] = useState(false);
+    const summaryPanelTriggerRef = useRef(null);
     const smMediaQuery = `(max-width: ${breakpoints.md.width})`;
     const isSm = useMatchMedia(smMediaQuery) || variant === 'narrow';
     const buttonSize = isSm ? 'xl' : '2xl';
@@ -877,6 +879,7 @@ export const WithTabs = {
               <Tearsheet.MainContent isFlush={isFlush}>
                 <div className="panelTriggers">
                   <Button
+                    ref={summaryPanelTriggerRef}
                     wrapperClasses="summaryPanelTrigger"
                     kind="ghost"
                     iconDescription="Open right panel"
@@ -884,6 +887,8 @@ export const WithTabs = {
                     size="md"
                     hasIconOnly
                     renderIcon={() => <RightPanelClose />}
+                    aria-expanded={summaryPanelOpen}
+                    aria-controls="summary-panel"
                   />
                 </div>
                 <TabPanels>
@@ -910,6 +915,26 @@ export const WithTabs = {
                   </TabPanel>
                 </TabPanels>
               </Tearsheet.MainContent>
+              <Tearsheet.SummaryContent
+                summaryPanelOpen={summaryPanelOpen}
+                onSummaryPanelClose={() => setSummaryPanelOpen(false)}
+                summaryPanelTriggerRef={summaryPanelTriggerRef}>
+                <h3 className="summaryPanelHeading">Summary details</h3>
+                <div className="rightDetailsBody">
+                  <div>
+                    <strong>item 1</strong>
+                    <p>item description</p>
+                  </div>
+                  <div>
+                    <strong>item 2</strong>
+                    <p>item description</p>
+                  </div>
+                  <div>
+                    <strong>item 3</strong>
+                    <p>item description</p>
+                  </div>
+                </div>
+              </Tearsheet.SummaryContent>
             </Tearsheet.Body>
             <Tearsheet.Footer
               actions={[
@@ -946,7 +971,7 @@ export const narrowTearsheet = {
     ...defaultArgs,
     variant: 'narrow',
   },
-  render: (
+  render: function Render(
     {
       hasAILabel,
       isFlush,
@@ -956,7 +981,7 @@ export const narrowTearsheet = {
       keepMounted,
     },
     context
-  ) => {
+  ) {
     const [open, setOpen] = useState(context?.viewMode !== 'docs');
     const [isCollapsed, setIsCollapsed] = useState(false);
     const getActionSize = useHeaderActionSize();
@@ -966,7 +991,6 @@ export const narrowTearsheet = {
     const summaryPanelTriggerRef = useRef(null);
     const influencerPanelTriggerRef = useRef(null);
     const currentStep = 1;
-    const buttonSize = 'xl'; // narrow variant always uses xl
     return (
       <>
         <Button
@@ -1226,7 +1250,7 @@ export const narrowTearsheet = {
   },
 };
 export const StackingTearsheet = {
-  render: (
+  render: function Render(
     {
       variant: variantProp = ['wide', 'wide', 'wide'],
       hasAILabel,
@@ -1236,7 +1260,7 @@ export const StackingTearsheet = {
       closeIconDescription,
     },
     context
-  ) => {
+  ) {
     // The story-level `variant` arg is a string ('wide' | 'narrow') from the
     // shared controls; the stacking stories pass one variant per tearsheet.
     const variant = Array.isArray(variantProp)
@@ -1627,7 +1651,7 @@ export const stackingNarrowTearsheets = {
 };
 
 export const WithCustomFooterActions = {
-  render: (
+  render: function Render(
     {
       hasAILabel,
       isFlush,
@@ -1641,7 +1665,7 @@ export const WithCustomFooterActions = {
       closeIconDescription,
     },
     context
-  ) => {
+  ) {
     const [open, setOpen] = useState(context?.viewMode !== 'docs');
     const [isCollapsed, setIsCollapsed] = useState(false);
     const getActionSize = useHeaderActionSize();
@@ -1832,7 +1856,7 @@ export const WithCustomFooterActions = {
 };
 
 export const withSteps = {
-  render: (
+  render: function Render(
     {
       hasAILabel,
       variant,
@@ -1843,7 +1867,7 @@ export const withSteps = {
       keepMounted,
     },
     context
-  ) => {
+  ) {
     const [open, setOpen] = React.useState(context?.viewMode !== 'docs');
     const launcherButtonRef = React.useRef(null);
     return (
@@ -1872,7 +1896,7 @@ export const withSteps = {
 };
 
 export const withStepsAndHorizontalProgressIndicator = {
-  render: (
+  render: function Render(
     {
       hasAILabel,
       variant,
@@ -1883,7 +1907,7 @@ export const withStepsAndHorizontalProgressIndicator = {
       keepMounted,
     },
     context
-  ) => {
+  ) {
     const [open, setOpen] = React.useState(context?.viewMode !== 'docs');
     const launcherButtonRef = React.useRef(null);
     return (

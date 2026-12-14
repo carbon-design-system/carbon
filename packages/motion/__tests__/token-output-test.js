@@ -575,9 +575,8 @@ describe('@carbon/motion — every surface generates a Sass variable', () => {
   });
 
   test('reveal surface enter/exit keyframe maps appear in the Sass output', () => {
-    for (const surface of revealSurfaces) {
-      expect(scssSource).toContain('enter: (');
-      expect(scssSource).toContain('exit: (');
-    }
+    expect(revealSurfaces.length).toBeGreaterThan(0);
+    expect(scssSource).toContain('enter: (');
+    expect(scssSource).toContain('exit: (');
   });
 });

@@ -9,7 +9,6 @@ import { LitElement, html } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { consume } from '@lit/context';
 import { classMap } from 'lit/directives/class-map.js';
-import { styleMap } from 'lit/directives/style-map.js';
 import { prefix } from '../../globals/settings';
 import { carbonElement as customElement } from '../../globals/decorators/carbon-element';
 import {
@@ -54,31 +53,39 @@ class CDSCardMedia extends LitElement {
   /**
    * Width of the media column in horizontal layout.
    * Accepts any valid CSS width value (e.g. `'200px'`, `'40%'`).
-   * Has no effect in vertical (default) layout.
-   * @default '33.33%'
+   * Has no effect in vertical (default) layout. When not set, the width falls
+   * back to `33.33%` via CSS and can be customized with the
+   * `--cds--card--media-width` custom property.
    */
   @property({ attribute: 'media-width', reflect: true })
-  mediaWidth = '33.33%';
+  mediaWidth?: string;
 
   updated() {
     if (this._cardContext.horizontal) {
       this.setAttribute('slot', 'media');
+      // Only forward the CSS custom property to the host when `media-width` is
+      // set, so the flex-basis fallback in card.scss stays overridable.
+      if (this.mediaWidth) {
+        this.style.setProperty(
+          `--${prefix}--card--media-width`,
+          this.mediaWidth
+        );
+      } else {
+        this.style.removeProperty(`--${prefix}--card--media-width`);
+      }
     } else {
       this.removeAttribute('slot');
+      this.style.removeProperty(`--${prefix}--card--media-width`);
     }
   }
 
   render() {
     const blockClass = `${prefix}--card`;
-    const { ratio, mediaWidth, _cardContext } = this;
+    const { ratio, _cardContext } = this;
 
     if (_cardContext.horizontal) {
       return html`
-        <div
-          class="${blockClass}__media ${blockClass}__media--horizontal"
-          style=${styleMap({
-            [`--${prefix}--card--media-width`]: mediaWidth,
-          })}>
+        <div class="${blockClass}__media ${blockClass}__media--horizontal">
           <slot></slot>
         </div>
       `;

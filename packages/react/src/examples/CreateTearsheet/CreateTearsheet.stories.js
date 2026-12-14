@@ -7,12 +7,12 @@
 
 import React, { useState } from 'react';
 import { Button } from '@carbon/react';
-import './example/styles/_create-tearsheet.scss';
-import './example/styles/_story-styles.scss';
+import './styles/_create-tearsheet.scss';
+import './styles/_story-styles.scss';
 import DocsPage from './CreateTearsheet.mdx';
-import { MultiStepTearsheet } from './example/preview-components/MultiStepTearsheet';
-import { MultiStepWithIntro } from './example/preview-components/MultiStepWithIntro';
-import { MultiStepWithStepInErrorState } from './example/preview-components/MultiStepWithStepInErrorState';
+import { MultiStepTearsheet } from './preview-components/MultiStepTearsheet';
+import { MultiStepWithIntro } from './preview-components/MultiStepWithIntro';
+import { MultiStepWithStepInErrorState } from './preview-components/MultiStepWithStepInErrorState';
 import { TruncatedText } from '../../components/TruncatedText';
 
 export default {
@@ -79,7 +79,7 @@ const createTearsheetProps = {
   label: '',
 };
 
-export const multiStepTearsheet = (args) => {
+export const multiStepTearsheet = function CreateTearsheetStory(args) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -97,7 +97,7 @@ multiStepTearsheet.args = {
   ...createTearsheetProps,
 };
 
-export const withIntroStep = (args) => {
+export const withIntroStep = function WithIntroStep(args) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -115,7 +115,7 @@ withIntroStep.args = {
   ...createTearsheetProps,
 };
 
-export const withErrorState = (args) => {
+export const withErrorState = function WithErrorState(args) {
   const [open, setOpen] = useState(false);
 
   return (
