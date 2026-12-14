@@ -57,7 +57,6 @@ for (const methodName of consoleMethods) {
     ]);
   };
 
-  // eslint-disable-next-line no-console
   console[methodName] = patchedConsoleMethod;
 
   beforeEach(() => {
@@ -68,7 +67,6 @@ for (const methodName of consoleMethods) {
   });
 
   afterEach(() => {
-    // eslint-disable-next-line no-console
     if (console[methodName] !== patchedConsoleMethod) {
       throw new Error(`Test did not restore a mock for console.${methodName}`);
     }

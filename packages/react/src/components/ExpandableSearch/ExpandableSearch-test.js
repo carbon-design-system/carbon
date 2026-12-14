@@ -119,9 +119,7 @@ describe('ExpandableSearch', () => {
 
     it('supports a ref on the underlying input element', () => {
       const ref = jest.fn();
-      const { container } = render(
-        <ExpandableSearch labelText="Search" ref={ref} />
-      );
+      render(<ExpandableSearch labelText="Search" ref={ref} />);
       expect(ref).toHaveBeenCalledWith(expect.any(HTMLInputElement));
     });
 

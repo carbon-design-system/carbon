@@ -14,7 +14,7 @@ import Bee32 from '@carbon/icons/es/bee/32.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import '@carbon/web-components/es/components/page-header-deprecated/index.js';
 
-describe('cds-page-header', function () {
+describe('cds-page-header', () => {
   it('should render', async () => {
     const el = await fixture(html`<cds-page-header></cds-page-header>`);
 
