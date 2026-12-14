@@ -49,6 +49,7 @@ import { deprecate } from '../../prop-types/deprecate';
 import { usePrefix } from '../../internal/usePrefix';
 import { FormContext } from '../FluidForm';
 import type { TranslateWithId } from '../../types/common';
+import { downshiftEnvironment } from '../../internal/downshiftEnvironment';
 import { useNormalizedInputProps } from '../../internal/useNormalizedInputProps';
 import {
   useFloating,
@@ -425,6 +426,7 @@ const Dropdown = React.forwardRef(
         stateReducer,
         isItemDisabled,
         onHighlightedIndexChange,
+        environment: downshiftEnvironment,
         ...downshiftProps,
       }),
       [
