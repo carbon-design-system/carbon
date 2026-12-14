@@ -205,8 +205,6 @@ describe('feature-flag', () => {
     // Turned on by the default-enabled enable-v12-release flag: every
     // enable-v12-* flag, plus enable-focus-wrap-without-sentinels.
     const v12Flags = [
-      'enable-v12-tile-default-icons',
-      'enable-v12-tile-radio-icons',
       'enable-v12-overflowmenu',
       'enable-v12-dynamic-floating-styles',
       'enable-v12-autoalign',

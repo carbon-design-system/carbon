@@ -9,7 +9,6 @@ import {
   MenuItem,
 } from '@carbon/react';
 import { Document, Folder } from '@carbon/icons-react';
-
 export const EnableExperimentalFocusWrapWithoutSentinels = () => {
   return (
     // prettier-ignore
@@ -58,7 +57,6 @@ export const EnableV12Overflowmenu = () => {
     </FeatureFlags>)
   );
 };
-
 export const TestRegularJsx = () => {
   return <div className={wrapperClasses}></div>;
 };
