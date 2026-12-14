@@ -29,11 +29,6 @@ export default {
   component: Search,
   args: sharedArgs,
   argTypes: {
-    light: {
-      table: {
-        disable: true,
-      },
-    },
     defaultWidth: {
       control: { type: 'range', min: 300, max: 800, step: 50 },
     },

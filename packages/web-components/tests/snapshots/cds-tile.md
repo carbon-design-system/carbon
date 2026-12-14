@@ -188,7 +188,7 @@
   value="value-foo"
 >
 <label
-  class="cds--tile cds--tile--is-selected cds--tile--light cds--tile--selectable"
+  class="cds--tile cds--tile--is-selected cds--tile--selectable"
   for="input"
   tabindex="0"
 >
@@ -241,7 +241,7 @@
   value="value-foo"
 >
 <label
-  class="cds--tile cds--tile--light cds--tile--selectable"
+  class="cds--tile cds--tile--selectable"
   for="input"
   tabindex="0"
 >
@@ -291,7 +291,7 @@
   value="value-foo"
 >
 <label
-  class="bx--tile bx--tile--light bx--tile--selectable"
+  class="bx--tile bx--tile--selectable"
   for="input"
   tabindex="0"
 >

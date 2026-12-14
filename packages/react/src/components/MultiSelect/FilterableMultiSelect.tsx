@@ -228,11 +228,6 @@ export interface FilterableMultiSelectProps<ItemType>
   items: ItemType[];
 
   /**
-   * @deprecated `true` to use the light version.
-   */
-  light?: boolean;
-
-  /**
    * Specify the locale of the control.
    * Used for the default `compareItems`,
    * which is used for sorting the list of items in the control.
@@ -352,7 +347,6 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
     items,
     itemToElement: ItemToElement, // needs to be capitalized for react to render it correctly
     itemToString = defaultItemToString,
-    light,
     locale = 'en',
     onInputValueChange,
     open = false,
@@ -596,7 +590,6 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
   const inputClasses = cx({
     [`${prefix}--text-input`]: true,
     [`${prefix}--text-input--empty`]: !inputValue,
-    [`${prefix}--text-input--light`]: light,
   });
   const helper = hasHelper && (
     <div id={helperId} className={helperClasses}>
@@ -1028,7 +1021,6 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
       <ListBox
         className={className}
         disabled={disabled}
-        light={light}
         ref={ref}
         id={id}
         invalid={normalizedProps.invalid}
@@ -1319,15 +1311,6 @@ FilterableMultiSelect.propTypes = {
    * in a collection of whatever kind of data structure they prefer
    */
   items: PropTypes.array.isRequired,
-
-  /**
-   * `true` to use the light version.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `FilterableMultiSelect` has ' +
-      'been deprecated in favor of the new `Layer` component. It will be removed in the next major release.'
-  ),
 
   /**
    * Specify the locale of the control. Used for the default `compareItems`

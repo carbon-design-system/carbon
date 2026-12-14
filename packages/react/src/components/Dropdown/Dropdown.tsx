@@ -183,13 +183,6 @@ export interface DropdownProps<ItemType>
   label: NonNullable<ReactNode>;
 
   /**
-   * `true` to use the light version.
-   * @deprecated The `light` prop for `Dropdown` has been deprecated
-   * in favor of the new `Layer` component. It will be removed in the next major release.
-   */
-  light?: boolean;
-
-  /**
    * `onChange` is a utility for this controlled component to communicate to a
    * consuming component what kind of internal state changes are occurring.
    */
@@ -311,7 +304,6 @@ const Dropdown = React.forwardRef(
       hideLabel,
       helperText = '',
       translateWithId,
-      light,
       invalid,
       invalidText,
       warn,
@@ -475,7 +467,6 @@ const Dropdown = React.forwardRef(
       [`${prefix}--dropdown--focus`]: isFocused,
       [`${prefix}--dropdown--inline`]: inline,
       [`${prefix}--dropdown--disabled`]: normalizedProps.disabled,
-      [`${prefix}--dropdown--light`]: light,
       [`${prefix}--dropdown--readonly`]: readOnly && !normalizedProps.disabled,
       [`${prefix}--dropdown--${size}`]: size,
       [`${prefix}--list-box--up`]: direction === 'top',
@@ -655,7 +646,6 @@ const Dropdown = React.forwardRef(
           warn={normalizedProps.warn}
           warnText={warnText}
           warnTextId={normalizedProps.warnId}
-          light={light}
           isOpen={isOpen}
           ref={enableFloatingStyles || autoAlign ? refs.setReference : null}
           id={id}>
@@ -873,15 +863,6 @@ Dropdown.propTypes = {
    * this field is for
    */
   label: PropTypes.node.isRequired,
-
-  /**
-   * `true` to use the light version.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `Dropdown` has ' +
-      'been deprecated in favor of the new `Layer` component. It will be removed in the next major release.'
-  ),
 
   /**
    * `onChange` is a utility for this controlled component to communicate to a

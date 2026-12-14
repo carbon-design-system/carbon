@@ -139,13 +139,6 @@ export interface TextAreaProps
   labelText: ReactNode;
 
   /**
-   * @deprecated
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   */
-  light?: boolean;
-
-  /**
    * Max entity count allowed for the textarea. This is needed in order for enableCounter to display
    */
   maxCount?: number;
@@ -236,7 +229,6 @@ const TextArea = frFn((props, forwardRef) => {
     invalid = false,
     invalidText = '',
     helperText,
-    light,
     placeholder = '',
     enableCounter = false,
     maxCount,
@@ -440,7 +432,6 @@ const TextArea = frFn((props, forwardRef) => {
   });
 
   const textareaClasses = classNames(`${prefix}--text-area`, {
-    [`${prefix}--text-area--light`]: light,
     [`${prefix}--text-area--invalid`]: normalizedInvalid,
     [`${prefix}--text-area--warn`]: normalizedWarn,
   });
@@ -744,16 +735,6 @@ TextArea.propTypes = {
    * control
    */
   labelText: PropTypes.node.isRequired,
-
-  /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `TextArea` has ' +
-      'been deprecated in favor of the new `Layer` component. It will be removed in the next major release.'
-  ),
 
   /**
    * Max entity count allowed for the textarea. This is needed in order for enableCounter to display

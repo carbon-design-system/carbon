@@ -99,15 +99,6 @@ export interface SelectProps
   labelText?: ReactNode;
 
   /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   *
-   * @deprecated The `light` prop for `Select` is no longer needed and has been deprecated in v11 in favor of the new `Layer` component.
-   * It will be moved in the next major release.
-   */
-  light?: boolean;
-
-  /**
    * Reserved for use with Pagination component. Will not render a label for the
    * select since Pagination renders one for us.
    */
@@ -161,7 +152,6 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
       invalid = false,
       invalidText = '',
       helperText,
-      light = false,
       readOnly,
       size,
       warn = false,
@@ -215,7 +205,6 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
     const selectClasses = classNames({
       [`${prefix}--select`]: true,
       [`${prefix}--select--inline`]: inline,
-      [`${prefix}--select--light`]: light,
       [`${prefix}--select--invalid`]: normalizedProps.invalid,
       [`${prefix}--select--disabled`]: normalizedProps.disabled,
       [`${prefix}--select--readonly`]: readOnly && !normalizedProps.disabled,
@@ -443,16 +432,6 @@ Select.propTypes = {
    * control
    */
   labelText: PropTypes.node,
-
-  /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `Select` is no longer needed and has ' +
-      'been deprecated in v11 in favor of the new `Layer` component. It will be moved in the next major release.'
-  ),
 
   /**
    * Reserved for use with Pagination component. Will not render a label for the
