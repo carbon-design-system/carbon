@@ -123,7 +123,7 @@ export default {
     },
   },
   args: {
-    open: false,
+    open: true,
     size: 'md',
     placement: 'right',
     variant: 'slideOver',
