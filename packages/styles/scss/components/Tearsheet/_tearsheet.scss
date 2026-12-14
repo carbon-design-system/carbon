@@ -793,6 +793,11 @@
     border-block-start: 1px solid $border-subtle-01;
     grid-area: footer;
 
+    // The button set has no padding of its own, so the footer insets it.
+    @if enabled('enable-v12-release') {
+      padding: $spacing-05;
+    }
+
     // @include breakpoint-down(md) {
     //   block-size: $spacing-10;
     // }

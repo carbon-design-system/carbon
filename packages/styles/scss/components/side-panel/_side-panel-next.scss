@@ -8,6 +8,7 @@
 @use 'sass:map';
 
 @use '../../config' as *;
+@use '../../feature-flags' as *;
 @use '../../theme' as *;
 @use '../../spacing' as *;
 @use '../../motion' as *;
@@ -458,5 +459,10 @@
 
   .#{$block-class}__footer {
     flex: none;
+
+    // The button set has no padding of its own, so the footer insets it.
+    @if enabled('enable-v12-release') {
+      padding: $spacing-05;
+    }
   }
 }
