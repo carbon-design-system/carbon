@@ -875,7 +875,8 @@ export const upgrades = [
       },
       {
         name: 'ibm-products-update-coachmark',
-        description: 'Rewrites old Coachmark to new composable Coachmark',
+        description:
+          'Rewrites old Coachmark to the composable Coachmark and moves it to @carbon/react',
         migrate: async (options) => {
           const transform = path.join(
             TRANSFORM_DIR,
@@ -934,9 +935,41 @@ export const upgrades = [
         },
       },
       {
+        name: 'ibm-products-to-carbon-react',
+        description:
+          'Moves AddSelect, TruncatedText, Tearsheet and Coachmark imports from @carbon/ibm-products to @carbon/react',
+        migrate: async (options) => {
+          const transform = path.join(
+            TRANSFORM_DIR,
+            'ibm-products-to-carbon-react.js'
+          );
+          const paths =
+            Array.isArray(options.paths) && options.paths.length > 0
+              ? options.paths
+              : await glob(['**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx'], {
+                  cwd: options.workspaceDir,
+                  ignore: [
+                    '**/es/**',
+                    '**/lib/**',
+                    '**/umd/**',
+                    '**/node_modules/**',
+                    '**/storybook-static/**',
+                  ],
+                });
+
+          await runCodemod(options, {
+            dry: !options.write,
+            transform,
+            paths,
+            verbose: options.verbose,
+            parser: 'tsx',
+          });
+        },
+      },
+      {
         name: 'ibm-products-update-tearsheet',
         description:
-          'Updates Tearsheet component to use preview__Tearsheet with composable API',
+          'Updates Tearsheet to the composable API and moves it to @carbon/react',
         migrate: async (options) => {
           const transform = path.join(
             TRANSFORM_DIR,

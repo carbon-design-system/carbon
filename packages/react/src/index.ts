@@ -12,9 +12,8 @@ import './feature-flags';
 import './internal/warnAboutDeprecatedReactVersion';
 
 export * from './components/Accordion';
-// TODO: uncomment in v12 — also remove from excludeProductsComponents
-// export { AddSelect } from './components/AddSelect';
-// export type { AddSelectProps } from './components/AddSelect';
+export { AddSelect } from './components/AddSelect';
+export type { AddSelectProps } from './components/AddSelect';
 // export { ActionSet } from './components/ActionSet';
 // export type { ActionSetProps } from './components/ActionSet';
 // export {
@@ -798,9 +797,10 @@ export type { BaseSwitcherProps } from './components/UIShell/Switcher';
 export type { SwitcherDividerProps } from './components/UIShell/SwitcherDivider';
 export type { SwitcherItemProps } from './components/UIShell/SwitcherItem';
 
+export { TruncatedText } from './components/TruncatedText';
+export type { TruncatedTextProps } from './components/TruncatedText';
+
 // TODO: ibm-products migration in progress — re-enable when component is ready
-// export { TruncatedText } from './components/TruncatedText';
-// export type { TruncatedTextProps } from './components/TruncatedText';
 // export * from './components/UserAvatar';
 // export type { TagOverflowItem, TagOverflowProps } from './components/TagOverflow';
 
@@ -809,13 +809,12 @@ export * from './components/Tearsheet';
 //unordered list
 export type { UnorderedListProps } from './components/UnorderedList/UnorderedList';
 
-// TODO: uncomment in v12 — also remove from excludeProductsComponents
 // Re-export AddSelect utilities from @carbon/utilities
-// export { AddSelectData } from '@carbon/utilities';
-// export type {
-//   AddSelectItem,
-//   ItemDetailEntry,
-//   ItemDetails,
-//   ItemStatus,
-//   SearchOptions,
-// } from '@carbon/utilities';
+export { AddSelectData } from '@carbon/utilities';
+export type {
+  AddSelectItem,
+  ItemDetailEntry,
+  ItemDetails,
+  ItemStatus,
+  SearchOptions,
+} from '@carbon/utilities';
