@@ -23,7 +23,7 @@ import DatePickerInput from '../DatePickerInput';
 import { FormContext } from '../FluidForm';
 import { appendToPlugin } from './plugins/appendToPlugin';
 import { fixEventsPlugin } from './plugins/fixEventsPlugin';
-import { rangePlugin } from './plugins/rangePlugin';
+import { rangePlugin, setDateAsFocusLeaves } from './plugins/rangePlugin';
 import { deprecate } from '../../prop-types/deprecate';
 import { match, keys } from '../../internal/keyboard';
 import { isComponentElement } from '../../internal';
@@ -443,11 +443,13 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
         !startInputField.current.value
       ) {
         startInputField.current.value = lastStartValue.current;
-        calendarRef.current?.setDate(
-          [startInputField.current.value, endInputField?.current?.value],
-          true,
-          calendarRef.current.config.dateFormat
-        );
+        if (calendarRef.current) {
+          setDateAsFocusLeaves(
+            calendarRef.current,
+            [startInputField.current.value, endInputField?.current?.value],
+            calendarRef.current.config.dateFormat
+          );
+        }
       }
       if (onClose) {
         onClose(selectedDates, dateStr, instance);
