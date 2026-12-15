@@ -147,38 +147,117 @@ describe('cds-actionable-notification', () => {
     expect(actionButton).to.have.attribute('kind', 'tertiary');
   });
 
-  it('wraps focus to the notification when no tabbable content receives focus', async () => {
-    const el = await createActionable();
-    const closeButton = el.shadowRoot.querySelector('button');
-    const details = el.shadowRoot.querySelector(
-      `.${prefix}--actionable-notification__details`
-    );
-    const startSentinel = el.shadowRoot.querySelector('#start-sentinel');
-    const endSentinel = el.shadowRoot.querySelector('#end-sentinel');
-    let focusCount = 0;
+  describe('focus wrap', () => {
+    const actionMarkup = `<a href="#" id="first-link">Link</a>`;
 
-    closeButton.focus = () => {};
-    el.focus = () => {
-      focusCount++;
-    };
-
-    details.dispatchEvent(
-      new FocusEvent('focusout', {
+    function pressTab(target, shiftKey = false) {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Tab',
+        shiftKey,
         bubbles: true,
-        relatedTarget: startSentinel,
-      })
-    );
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(focusCount).to.equal(1);
+        cancelable: true,
+        composed: true,
+      });
+      target.dispatchEvent(event);
+      return event;
+    }
 
-    details.dispatchEvent(
-      new FocusEvent('focusout', {
-        bubbles: true,
-        relatedTarget: endSentinel,
-      })
-    );
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    it('does not render focus sentinels', async () => {
+      const el = await createActionable();
 
-    expect(focusCount).to.equal(2);
+      expect(el.shadowRoot.querySelector('#start-sentinel')).to.not.exist;
+      expect(el.shadowRoot.querySelector('#end-sentinel')).to.not.exist;
+      expect(el.shadowRoot.textContent).to.not.contain('Focus sentinel');
+    });
+
+    it('wraps Tab from the close button to the first tabbable element', async () => {
+      const el = await createActionable({}, actionMarkup);
+      const closeButton = el.shadowRoot.querySelector('button');
+      const firstLink = el.querySelector('#first-link');
+      closeButton.focus();
+
+      const event = pressTab(closeButton);
+
+      expect(event.defaultPrevented).to.be.true;
+      expect(el.ownerDocument.activeElement).to.equal(firstLink);
+    });
+
+    it('wraps Shift+Tab from the first tabbable element to the close button', async () => {
+      const el = await createActionable({}, actionMarkup);
+      const closeButton = el.shadowRoot.querySelector('button');
+      const firstLink = el.querySelector('#first-link');
+      firstLink.focus();
+
+      const event = pressTab(firstLink, true);
+
+      expect(event.defaultPrevented).to.be.true;
+      expect(el.shadowRoot.activeElement).to.equal(closeButton);
+    });
+
+    it('wraps focus through a slotted action button', async () => {
+      const el = await createActionable(
+        {},
+        `<${prefix}-actionable-notification-button slot="action" id="action">
+          Action
+        </${prefix}-actionable-notification-button>`
+      );
+      const actionButton = el.querySelector('#action');
+      await actionButton.updateComplete;
+      const closeButton = el.shadowRoot.querySelector('button');
+
+      // Shift+Tab on the action button (first tabbable) wraps to the close button.
+      actionButton.focus();
+      const backward = pressTab(actionButton, true);
+      expect(backward.defaultPrevented).to.be.true;
+      expect(el.shadowRoot.activeElement).to.equal(closeButton);
+
+      // Tab on the close button (last tabbable) wraps to the action button,
+      // and its delegated focus lands on the inner button.
+      const forward = pressTab(closeButton);
+      expect(forward.defaultPrevented).to.be.true;
+      expect(el.ownerDocument.activeElement).to.equal(actionButton);
+      expect(actionButton.shadowRoot.activeElement).to.equal(
+        actionButton.shadowRoot.querySelector('button')
+      );
+    });
+
+    it('skips the hidden close button when hide-close-button is set', async () => {
+      const el = await createActionable(
+        { hideCloseButton: true },
+        `<${prefix}-actionable-notification-button slot="action" id="action">
+          Action
+        </${prefix}-actionable-notification-button>`
+      );
+      const actionButton = el.querySelector('#action');
+      await actionButton.updateComplete;
+
+      // The action button is the only visible tabbable element, so both
+      // directions wrap onto it.
+      actionButton.focus();
+      expect(pressTab(actionButton).defaultPrevented).to.be.true;
+      expect(pressTab(actionButton, true).defaultPrevented).to.be.true;
+      expect(el.ownerDocument.activeElement).to.equal(actionButton);
+    });
+
+    it('does not intercept Tab between inner tabbable elements', async () => {
+      const el = await createActionable({}, actionMarkup);
+      const firstLink = el.querySelector('#first-link');
+      firstLink.focus();
+
+      const event = pressTab(firstLink);
+
+      expect(event.defaultPrevented).to.be.false;
+    });
+
+    it('does not wrap focus when the role is not alertdialog', async () => {
+      const el = await createActionable({}, actionMarkup);
+      el.setAttribute('role', 'status');
+      const closeButton = el.shadowRoot.querySelector('button');
+      closeButton.focus();
+
+      const event = pressTab(closeButton);
+
+      expect(event.defaultPrevented).to.be.false;
+    });
   });
 });
