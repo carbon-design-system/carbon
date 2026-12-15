@@ -21,6 +21,7 @@ import * as SidePanelStories from './SidePanel.stories';
   - [With icon and title media](#with-icon-and-title-media)
   - [With toolbar](#with-toolbar)
   - [With navigation bar](#with-navigation-bar)
+  - [With multi-step navigation](#with-multi-step-navigation)
   - [Slide in](#slide-in)
 - [Header](#header)
   - [Collapsing header](#collapsing-header)
@@ -152,6 +153,22 @@ Use `titleStart` and `titleEnd` for an icon before or after the title text, and
 
 <Canvas of={SidePanelStories.WithNavBar} />
 
+### With multi-step navigation
+
+Slot a back button in `titleMedia` and change `label` or `title` as the user
+moves between steps. `titleMedia` does not collapse with the header, so the back
+button stays visible while the body scrolls.
+
+`SidePanel.HeaderContent` announces the new step to screen readers whenever the
+`label` or `title` changes. This example sets `announcement` to add the step
+count. See [Accessibility](#accessibility).
+
+Move focus yourself when the step changes. Going forward, focus the back button,
+as the control that was pressed is gone. Going back to the first step, the back
+button is removed, so focus the control that opened the step.
+
+<Canvas of={SidePanelStories.WithMultiStepNavigation} />
+
 ### Slide in
 
 Set `variant="slideIn"` and pass `selectorPageContent`, a CSS selector for the
@@ -269,6 +286,14 @@ control of the footer.
   `launcherButtonRef`. Focus returns to it when the panel closes.
 - **Trigger button.** Add `aria-haspopup="dialog"` to the control that opens a
   `slideOver` panel.
+- **Step changes.** `SidePanel.HeaderContent` has a visually hidden live region
+  (`aria-live="polite"`, `aria-atomic="true"`). When `label` or `title` changes,
+  it announces `label: title`. Nothing is announced when the panel first opens,
+  as the dialog name already covers it. Only plain strings are read from `label`
+  and `title`: set `announcement` when either is not a string, or to use your
+  own wording.
+- **Focus on step changes.** The panel does not move focus when content changes.
+  Move it to a control that still exists, so it is not lost to `document.body`.
 - **Reduced motion.** Enter, exit, and header collapse animations are disabled
   when the user prefers reduced motion.
 

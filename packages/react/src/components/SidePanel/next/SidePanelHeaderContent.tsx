@@ -5,7 +5,13 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import React, { forwardRef, useContext, cloneElement } from 'react';
+import React, {
+  forwardRef,
+  useContext,
+  useState,
+  cloneElement,
+  type ReactNode,
+} from 'react';
 import cx from 'classnames';
 import { Close } from '@carbon/icons-react';
 import { AILabel } from '../../AILabel';
@@ -17,12 +23,20 @@ import { isComponentElement } from '../../../internal/utils';
 import { SidePanelContext } from './context';
 import type { SidePanelHeaderContentProps } from './SidePanel.types';
 
+// Only plain text can be read out. A node, such as a title with an icon,
+// needs an explicit `announcement`.
+const getText = (node: ReactNode) =>
+  typeof node === 'string' || typeof node === 'number'
+    ? String(node)
+    : undefined;
+
 const SidePanelHeaderContent = forwardRef<
   HTMLDivElement,
   SidePanelHeaderContentProps
 >(
   (
     {
+      announcement,
       children,
       className,
       description,
@@ -50,6 +64,18 @@ const SidePanelHeaderContent = forwardRef<
       ? cloneElement(decorator, { size: 'xs' })
       : decorator;
 
+    // The text to announce is `announcement`, or else `label: title`. It is
+    // only announced when it changes, not when the panel opens: the dialog
+    // name already covers that. The change is detected while rendering, so the
+    // live region, which is always in the DOM, is updated in the same commit.
+    const text =
+      announcement ??
+      [getText(label), getText(title)].filter(Boolean).join(': ');
+    const [announced, setAnnounced] = useState({ source: text, message: '' });
+    if (announced.source !== text) {
+      setAnnounced({ source: text, message: text });
+    }
+
     return (
       <div
         ref={ref}
@@ -57,6 +83,15 @@ const SidePanelHeaderContent = forwardRef<
           [`${blockClass}__header-content--with-actions`]: !!headerActions,
           [`${blockClass}__header-content--with-media`]: !!titleMedia,
         })}>
+        <span
+          className={cx(
+            `${blockClass}__live-region`,
+            `${prefix}--visually-hidden`
+          )}
+          aria-live="polite"
+          aria-atomic="true">
+          {announced.message}
+        </span>
         <div className={`${blockClass}__header-content-top`}>
           <div className={`${blockClass}__header-text-container`}>
             {titleMedia && (
