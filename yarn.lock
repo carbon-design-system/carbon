@@ -9029,9 +9029,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"accessibility-checker@npm:4.0.35":
-  version: 4.0.35
-  resolution: "accessibility-checker@npm:4.0.35"
+"accessibility-checker@npm:4.0.36":
+  version: 4.0.36
+  resolution: "accessibility-checker@npm:4.0.36"
   dependencies:
     "@ibm/telemetry-js": "npm:^1.9.1"
     chromedriver: "npm:*"
@@ -9041,7 +9041,7 @@ __metadata:
     write-excel-file: "npm:^4.1.1"
   bin:
     achecker: bin/achecker.js
-  checksum: 10/d93070f52044ad690062afe46475712cc61202f4ae153fde523a0d91c546620eaab1360bfb9ebb22c0394ef307b8cd7988efa6cdfaaf58a05313d89716701706
+  checksum: 10/86421ec341bab5a541b63741824b884cd24736cc0c8368a503dcf9c999b9d412b648de964c223fb004122cbfa91d1390b5741d19fec71cd7663f940576df4f86
   languageName: node
   linkType: hard
 
@@ -10010,7 +10010,7 @@ __metadata:
     "@testing-library/user-event": "npm:^14.4.3"
     "@types/prop-types": "npm:^15.7.13"
     "@types/react-is": "npm:^19.0.0"
-    accessibility-checker: "npm:4.0.35"
+    accessibility-checker: "npm:4.0.36"
     cross-env: "npm:^10.0.0"
     cross-spawn: "npm:^8.0.0"
     doctoc: "npm:^2.0.0"
