@@ -108,9 +108,9 @@ class CDSActionableNotification extends HostListenerMixin(
       ...this.querySelectorAll<HTMLElement>(
         selectorTabbableForActionableNotification
       ),
-      ...(this.shadowRoot?.querySelectorAll<HTMLElement>(
+      ...this.renderRoot.querySelectorAll<HTMLElement>(
         selectorTabbableForActionableNotification
-      ) ?? []),
+      ),
     ]);
   };
 
