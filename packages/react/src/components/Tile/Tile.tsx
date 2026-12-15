@@ -42,7 +42,6 @@ import {
 } from '../../internal/useNoInteractiveChildren';
 import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
 import { useMergedRefs } from '../../internal/useMergedRefs';
-import { useFeatureFlag } from '../FeatureFlags';
 import { useId } from '../../internal/useId';
 import { Text } from '../Text';
 import { AILabel } from '../AILabel';
@@ -266,21 +265,17 @@ export const ClickableTile = React.forwardRef<
       onKeyDown(evt);
     }
 
-    const v12DefaultIcons = useFeatureFlag('enable-v12-tile-default-icons');
-    if (v12DefaultIcons) {
-      if (!Icon) {
-        Icon = ArrowRight;
-      }
+    if (!Icon) {
+      Icon = ArrowRight;
+    }
 
-      if (disabled) {
-        Icon = Error;
-      }
+    if (disabled) {
+      Icon = Error;
     }
 
     const iconClasses = cx({
-      [`${prefix}--tile--icon`]:
-        !v12DefaultIcons || (v12DefaultIcons && !disabled),
-      [`${prefix}--tile--disabled-icon`]: v12DefaultIcons && disabled,
+      [`${prefix}--tile--icon`]: !disabled,
+      [`${prefix}--tile--disabled-icon`]: disabled,
     });
 
     const hasElementDecorator = React.isValidElement(decorator);
@@ -302,7 +297,7 @@ export const ClickableTile = React.forwardRef<
         {(slug === true || decorator === true) && (
           <AiLabel size="24" className={`${prefix}--tile--ai-label-icon`} />
         )}
-        {Icon && <Icon className={iconClasses} aria-hidden="true" />}
+        <Icon className={iconClasses} aria-hidden="true" />
       </Link>
     );
 

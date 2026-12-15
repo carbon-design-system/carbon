@@ -11,7 +11,7 @@ import fs from 'fs-extra';
 import got from 'got';
 import path from 'path';
 
-const denylist = new Set(['carbon-components', '@carbon/icons-vue']);
+const denylist = new Set(['@carbon/icons-vue']);
 
 async function main() {
   const npmToken = core.getInput('NPM_TOKEN', {

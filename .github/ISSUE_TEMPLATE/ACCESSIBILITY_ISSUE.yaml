@@ -26,8 +26,6 @@ body:
       options:
         - '@carbon/react'
         - '@carbon/styles'
-        - 'carbon-components'
-        - 'carbon-components-react'
         - '@carbon/colors'
         - '@carbon/elements'
         - '@carbon/grid'

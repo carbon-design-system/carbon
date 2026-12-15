@@ -6,7 +6,7 @@
 ## Table of Contents
 
 - [Overview](#overview)
-- [`carbon-components-react`, `@carbon/react`](#carbon-components-react-carbonreact)
+- [`@carbon/react`](#carbonreact)
   - [Changes](#changes)
   - [Examples](#examples)
     - [A change is made to component typings/definitions](#a-change-is-made-to-component-typingsdefinitions)
@@ -199,7 +199,7 @@ ExampleComponent.propTypes = {
 semver bump: **major**
 
 ```diff
-import { SomeComponent } from 'carbon-components-react';
+import { SomeComponent } from '@carbon/react';
 
 function ExampleComponent() {
   function onChange(arg) {
@@ -217,7 +217,7 @@ function ExampleComponent() {
 semver bump: **minor**
 
 ```diff
-import { SomeComponent } from 'carbon-components-react';
+import { SomeComponent } from '@carbon/react';
 
 function ExampleComponent() {
 -  function onChange(a, b) {
@@ -234,7 +234,7 @@ function ExampleComponent() {
 semver bump: **major**
 
 ```diff
-import { SomeComponent } from 'carbon-components-react';
+import { SomeComponent } from '@carbon/react';
 
 function ExampleComponent() {
 -  function onChange(a, b, c) {

@@ -2,9 +2,9 @@ name: 'codeql'
 
 on:
   push:
-    branches: [main, v10]
+    branches: [main]
   pull_request:
-    branches: [main, v10]
+    branches: [main]
   merge_group:
     types: [checks_requested]
   schedule:

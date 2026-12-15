@@ -118,7 +118,6 @@ export default {
   overrides: [
     {
       files: [
-        './packages/components/**/*.scss',
         './packages/grid/scss/*.scss',
         './packages/layout/scss/*.scss',
         './packages/motion/**/*.scss',

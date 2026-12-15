@@ -11,7 +11,6 @@ import RadioTile from '../../RadioTile/RadioTile';
 import Button from '../../Button';
 import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/react';
-import { FeatureFlags } from '../../FeatureFlags';
 
 describe('TileGroup', () => {
   describe('renders as expected - Component API', () => {
@@ -207,19 +206,16 @@ describe('TileGroup', () => {
       );
     });
 
-    //Feature flag : enable-v12-tile-radio-icons
     it('should keep radio unselected if no `defaultSelected` is provided', () => {
       render(
-        <FeatureFlags enableV12TileRadioIcons>
-          <TileGroup legend="TestGroup" name="test">
-            <RadioTile id="test-1" value="test-1">
-              Option 1
-            </RadioTile>
-            <RadioTile id="test-2" value="test-2">
-              Option 2
-            </RadioTile>
-          </TileGroup>
-        </FeatureFlags>
+        <TileGroup legend="TestGroup" name="test">
+          <RadioTile id="test-1" value="test-1">
+            Option 1
+          </RadioTile>
+          <RadioTile id="test-2" value="test-2">
+            Option 2
+          </RadioTile>
+        </TileGroup>
       );
 
       expect(screen.getByDisplayValue('test-1')).toEqual(
