@@ -167,6 +167,20 @@ describe('cds-clickable-tile', () => {
   });
 });
 
+describe('cds-clickable-tile ai-label', () => {
+  it('should apply the ai-label rounded class when ai-label and has-rounded-corners are set', async () => {
+    const el = await fixture(html`
+      <cds-clickable-tile ai-label has-rounded-corners>
+        Clickable Tile
+      </cds-clickable-tile>
+    `);
+
+    expect(el.shadowRoot.querySelector('a')).to.have.class(
+      'cds--tile--ai-label-rounded'
+    );
+  });
+});
+
 describe('cds-selectable-tile', () => {
   it('does not invoke the click handler if SelectableTile is disabled', async () => {
     let changed = false;

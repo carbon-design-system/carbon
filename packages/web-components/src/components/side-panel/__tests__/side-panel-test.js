@@ -164,6 +164,16 @@ describe('cds-side-panel', () => {
     expect(aiLabel?.size).to.equal('xs');
   });
 
+  it('should set the has-ai-label attribute when an AI label is slotted', async () => {
+    const sidePanel = await fixture(template(defaultProps, getAILabel(1)));
+    const dialog = sidePanel.shadowRoot.querySelector(`.${blockClass}`);
+
+    expect(dialog.hasAttribute('has-ai-label')).to.be.true;
+    expect(
+      sidePanel.shadowRoot.querySelector(`.${blockClass}__ai-label-and-close`)
+    ).to.exist;
+  });
+
   it('should render action toolbar items', async () => {
     const sidePanel = await fixture(
       template(defaultProps, getActionToolbarItems(1))
