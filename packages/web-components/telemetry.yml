@@ -521,7 +521,6 @@ collect:
         - header-title
         - hideProgressIndicator
         # cds-layer
-        - layers
         - level
         - oncds-use-layer
         - with-background
