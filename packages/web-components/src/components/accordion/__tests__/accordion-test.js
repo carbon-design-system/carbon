@@ -217,6 +217,127 @@ describe('cds-accordion', () => {
       expect(maxActive).to.equal(1);
       expect(registered.size).to.equal(1);
     });
+
+    it('should keep expanding and collapsing mutually exclusive on rapid retoggle', async () => {
+      const el = await fixture(html`
+        <cds-accordion>
+          <cds-accordion-item title="Section 1">
+            <p>Content</p>
+          </cds-accordion-item>
+        </cds-accordion>
+      `);
+      const item = el.querySelector('cds-accordion-item');
+      const heading = item.shadowRoot.querySelector('button');
+
+      heading.click();
+      expect(item.hasAttribute('expanding')).to.be.true;
+      expect(item.hasAttribute('collapsing')).to.be.false;
+
+      heading.click();
+      expect(item.hasAttribute('expanding')).to.be.false;
+      expect(item.hasAttribute('collapsing')).to.be.true;
+
+      await item.updateComplete;
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve))
+      );
+
+      expect(item.open).to.be.false;
+      expect(item.hasAttribute('expanding')).to.be.false;
+      expect(item.hasAttribute('collapsing')).to.be.false;
+    });
+
+    it('should ignore child transitionend events until wrapper transition ends', async () => {
+      const el = await fixture(html`
+        <cds-accordion>
+          <cds-accordion-item title="Section 1">
+            <p>Content</p>
+          </cds-accordion-item>
+        </cds-accordion>
+      `);
+      const item = el.querySelector('cds-accordion-item');
+      const heading = item.shadowRoot.querySelector('button');
+      const wrapper = item.shadowRoot.querySelector('.cds--accordion__wrapper');
+      const child = item.shadowRoot.querySelector('.cds--accordion__content');
+
+      heading.click();
+      expect(item.hasAttribute('expanding')).to.be.true;
+
+      child.dispatchEvent(new Event('transitionend', { bubbles: true }));
+      expect(item.hasAttribute('expanding')).to.be.true;
+
+      wrapper.dispatchEvent(new Event('transitionend'));
+      expect(item.hasAttribute('expanding')).to.be.false;
+      expect(item.hasAttribute('collapsing')).to.be.false;
+    });
+
+    it('should clear transition state on wrapper transitioncancel', async () => {
+      const el = await fixture(html`
+        <cds-accordion>
+          <cds-accordion-item title="Section 1">
+            <p>Content</p>
+          </cds-accordion-item>
+        </cds-accordion>
+      `);
+      const item = el.querySelector('cds-accordion-item');
+      const heading = item.shadowRoot.querySelector('button');
+      const wrapper = item.shadowRoot.querySelector('.cds--accordion__wrapper');
+      const child = item.shadowRoot.querySelector('.cds--accordion__content');
+
+      heading.click();
+      expect(item.hasAttribute('expanding')).to.be.true;
+
+      child.dispatchEvent(new Event('transitioncancel', { bubbles: true }));
+      expect(item.hasAttribute('expanding')).to.be.true;
+
+      wrapper.dispatchEvent(new Event('transitioncancel'));
+      expect(item.hasAttribute('expanding')).to.be.false;
+      expect(item.hasAttribute('collapsing')).to.be.false;
+    });
+
+    it('should clear transition state when disconnected mid-transition', async () => {
+      const el = await fixture(html`
+        <cds-accordion>
+          <cds-accordion-item title="Section 1">
+            <p>Content</p>
+          </cds-accordion-item>
+        </cds-accordion>
+      `);
+      const item = el.querySelector('cds-accordion-item');
+      const heading = item.shadowRoot.querySelector('button');
+
+      heading.click();
+      expect(item.hasAttribute('expanding')).to.be.true;
+
+      item.remove();
+      expect(item.hasAttribute('expanding')).to.be.false;
+      expect(item.hasAttribute('collapsing')).to.be.false;
+    });
+
+    it('should clear collapsing after a collapse cycle without synthetic transition events', async () => {
+      const el = await fixture(html`
+        <cds-accordion>
+          <cds-accordion-item open title="Section 1">
+            <p>Content</p>
+          </cds-accordion-item>
+        </cds-accordion>
+      `);
+      const item = el.querySelector('cds-accordion-item');
+      const heading = item.shadowRoot.querySelector('button');
+      await item.updateComplete;
+
+      heading.click();
+      expect(item.open).to.be.false;
+      expect(item.hasAttribute('collapsing')).to.be.true;
+
+      const deadline = Date.now() + 1500;
+      while (item.hasAttribute('collapsing') && Date.now() < deadline) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+
+      expect(item.hasAttribute('expanding')).to.be.false;
+      expect(item.hasAttribute('collapsing')).to.be.false;
+    });
   });
 
   // The 'ordered' feature has not yet been added to the web component.
