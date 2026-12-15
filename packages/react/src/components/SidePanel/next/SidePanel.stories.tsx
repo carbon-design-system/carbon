@@ -503,6 +503,9 @@ const MultiStepPanel = ({
   triggerRef: React.RefObject<HTMLButtonElement | null>;
 }) => {
   const [step, setStep] = useState(0);
+  // Read out by the live region below. It stays empty until the step changes,
+  // so nothing is announced when the panel opens.
+  const [announcement, setAnnouncement] = useState('');
   const backButtonRef = useRef<HTMLButtonElement>(null);
   const viewAllButtonRef = useRef<HTMLButtonElement>(null);
   const previousStep = useRef(step);
@@ -517,9 +520,19 @@ const MultiStepPanel = ({
   const close = () => {
     setOpen(false);
     setStep(0);
+    setAnnouncement('');
   };
 
-  const view = step === 0 ? 'Main view' : 'Detail view';
+  const getView = (value: number) =>
+    value === 0 ? 'Main view' : 'Detail view';
+  const view = getView(step);
+
+  // Update the step and the announcement together, in one event handler, so the
+  // live region changes in the same render as the content.
+  const goToStep = (value: number) => {
+    setStep(value);
+    setAnnouncement(`Step ${value + 1} of 2: ${getView(value)}`);
+  };
 
   return (
     <>
@@ -534,7 +547,6 @@ const MultiStepPanel = ({
         <SidePanel.Header>
           <SidePanel.HeaderContent
             {...defaultHeaderContent}
-            announcement={`Step ${step + 1} of 2: ${view}`}
             titleMedia={
               step > 0 ? (
                 <IconButton
@@ -542,12 +554,18 @@ const MultiStepPanel = ({
                   kind="ghost"
                   size="md"
                   label="Back"
-                  onClick={() => setStep(0)}>
+                  onClick={() => goToStep(0)}>
                   <ArrowLeft />
                 </IconButton>
               ) : undefined
-            }
-          />
+            }>
+            <span
+              className="cds--visually-hidden"
+              aria-live="polite"
+              aria-atomic="true">
+              {announcement}
+            </span>
+          </SidePanel.HeaderContent>
         </SidePanel.Header>
         <SidePanel.Body>
           <div className={`${prefix}body-content`}>
@@ -559,21 +577,13 @@ const MultiStepPanel = ({
             </p>
             {renderDataTable()}
             {step === 0 && (
-              <>
-                <Button
-                  ref={viewAllButtonRef}
-                  kind="tertiary"
-                  aria-describedby="multi-step-view-all-hint"
-                  onClick={() => setStep(1)}>
-                  View all
-                </Button>
-                <span
-                  id="multi-step-view-all-hint"
-                  className="cds--visually-hidden">
-                  Opens the detail view in this panel and moves focus to the
-                  back button.
-                </span>
-              </>
+              <Button
+                ref={viewAllButtonRef}
+                kind="tertiary"
+                aria-description="Opens the detail view in this panel and moves focus to the back button."
+                onClick={() => goToStep(1)}>
+                View all
+              </Button>
             )}
           </div>
         </SidePanel.Body>

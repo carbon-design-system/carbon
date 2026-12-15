@@ -177,14 +177,6 @@ export interface SidePanelHeaderProps {
 
 export interface SidePanelHeaderContentProps {
   /**
-   * Text announced to screen readers when it changes, for example when the
-   * panel moves to another step. Defaults to `label: title` when both are
-   * strings, or the title alone. Set it when the title is not plain text, or to
-   * use your own wording. It is not announced when the panel opens.
-   */
-  announcement?: string;
-
-  /**
    * Additional custom content rendered in the header content area.
    */
   children?: ReactNode;
