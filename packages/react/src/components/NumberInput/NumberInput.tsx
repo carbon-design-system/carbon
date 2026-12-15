@@ -845,10 +845,14 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     const handleStep = (event, direction) => {
       if (inputRef.current) {
         const currentValue =
-          type === 'number' ? Number(inputRef.current.value) : numberValue;
+          type === 'number'
+            ? inputRef.current.value === ''
+              ? NaN
+              : Number(inputRef.current.value)
+            : numberValue;
 
         let rawValue;
-        if (Number.isNaN(currentValue) || !currentValue) {
+        if (Number.isNaN(currentValue)) {
           if (typeof stepStartValue === 'number' && stepStartValue) {
             rawValue = stepStartValue;
           } else if (

@@ -474,7 +474,7 @@ $sizes: (
     position: absolute;
     display: block;
     border: 1px solid $ai-border-start;
-    background: $background;
+    background: $ai-popover-background;
     block-size: convert.to-rem(12px);
     clip-path: polygon(98% 0, 0 0, -52% 150%) border-box;
     content: '';
@@ -588,8 +588,9 @@ $sizes: (
     > .#{$prefix}--popover-caret::after {
     position: absolute;
     display: block;
-    background: $background;
+    background: $ai-popover-background;
     block-size: convert.to-rem(14px);
+    clip-path: none;
     content: '';
     inline-size: convert.to-rem(2px);
   }
@@ -793,7 +794,7 @@ $sizes: (
       border-start-end-radius: 50%;
       border-start-start-radius: 50%;
       inline-size: convert.to-rem(14px);
-      inset-block-end: convert.to-rem(-2.5px);
+      inset-block-end: convert.to-rem(-2px);
       inset-inline-start: convert.to-rem(-1px);
     }
   }

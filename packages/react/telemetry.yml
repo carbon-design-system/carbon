@@ -80,6 +80,7 @@ collect:
         - dir
         - direction
         - disabled
+        - disableHeaderCollapse
         - disablePortal
         - disableWheel
         - downshiftActions
@@ -123,6 +124,7 @@ collect:
         - iconDescription
         - id
         - illustrationTheme
+        - includeOverlay
         - indeterminate
         - index
         - initialSelectedItem
@@ -174,6 +176,7 @@ collect:
         - maxCount
         - maxFileSize
         - menuAlignment
+        - menuButtonProps
         - menuOffset
         - menuOffsetFlip
         - menuOptionsClass
@@ -201,6 +204,7 @@ collect:
         - onDelete
         - onExpand
         - onFocus
+        - onHeaderCollapse
         - onInputChange
         - onInputValueChange
         - onKeyDown
@@ -224,10 +228,12 @@ collect:
         - onToggle
         - onToggleClick
         - onTogglePasswordVisibility
+        - onUnmount
         - open
         - ordered
         - orientation
         - overflowAlign
+        - overflowItemLabel
         - overflowMenuLabel
         - overflowType
         - page
@@ -236,6 +242,7 @@ collect:
         - passiveModal
         - pattern
         - placeholder
+        - placement
         - popOverSearchThreshold
         - portalTarget
         - prefix
@@ -249,6 +256,7 @@ collect:
         - renderItem
         - renderSelectedItem
         - required
+        - resizable
         - role
         - rowCount
         - rows
@@ -266,6 +274,7 @@ collect:
         - selectedItems
         - selection
         - selectionFeedback
+        - selectorPageContent
         - selectorPrimaryFocus
         - selectorsFloatingMenus
         - shouldFilterItem
@@ -294,6 +303,7 @@ collect:
         - title
         - titleEnd
         - titleId
+        - titleMedia
         - titleStart
         - titleText
         - titleTruncate
@@ -420,7 +430,6 @@ collect:
         - descriptionTruncate
         - labelTruncate
         - maxWidth
-        - titleMedia
         # ChatButton
         - isQuickAction
         # ClickableTile
@@ -846,12 +855,14 @@ collect:
         - closeIconTooltipAlignment
         - condensedActions
         - currentStep
-        - includeOverlay
         - navigationBackIconDescription
-        - placement
-        - resizable
-        - selectorPageContent
         - slideIn
+        # SidePanelHeaderActions
+        - overflowMenuProps
+        - overflowTrigger
+        - overflowWidth
+        # SidePanelToolbar
+        - stickyToolbar
         # Slider
         - ariaLabelInput
         - formatLabel
@@ -948,13 +959,6 @@ collect:
         - keepMounted
         - summaryContentWidth
         - verticalGap
-        # TearsheetHeader
-        - disableHeaderCollapse
-        - onHeaderCollapse
-        # TearsheetHeaderActionItem
-        - overflowItemLabel
-        # TearsheetHeaderActions
-        - menuButtonProps
         # TearsheetInfluencer
         - influencerPanelAriaLabel
         - influencerPanelOpen
@@ -1223,6 +1227,9 @@ collect:
         # General - overflowType
         - default
         - tag
+        # General - placement
+        - left
+        - right
         # General - role
         - alert
         - alertdialog
@@ -1312,6 +1319,8 @@ collect:
         - Hierarchical
         - narrow
         - Non-Hierarchical
+        - slideIn
+        - slideOver
         - wide
         # AddSelectBody - layout
         - horizontal
@@ -1417,9 +1426,9 @@ collect:
         # ShapeIndicator - textSize
         - "12"
         - "14"
-        # SidePanel - placement
-        - left
-        - right
+        # SidePanelHeaderActions - overflowTrigger
+        - button
+        - icon
         # StackProvider - stackStepSize
         - lg
         - md
