@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 /**
  * Copyright IBM Corp. 2020, 2023
  *
@@ -376,7 +375,7 @@ describe('SidePanel', () => {
   });
 
   it('should render navigation button', async () => {
-    const { container } = renderSidePanel({
+    renderSidePanel({
       currentStep: 1,
     });
     const navigationAction = screen.getByRole('button', { name: 'Back' });
@@ -497,7 +496,7 @@ describe('SidePanel', () => {
 
   it('should call the onRequestClose event handler', async () => {
     const { click } = userEvent;
-    const { container } = renderSidePanel();
+    renderSidePanel();
     const closeIconButton = screen.getByRole('button', { name: 'Close' });
     await click(closeIconButton);
     expect(onRequestCloseFn).toHaveBeenCalled();
@@ -596,9 +595,7 @@ describe('SidePanel', () => {
       );
     };
 
-    const { container, getByText, rerender } = render(
-      <DummyComponent open={true} />
-    );
+    const { getByText, rerender } = render(<DummyComponent open={true} />);
 
     const launchButtonEl = getByText('Open');
     expect(launchButtonEl).toBeInTheDocument();

@@ -6,7 +6,7 @@
  */
 
 import '@carbon/web-components/es/components/textarea/index.js';
-import { html, fixture, expect, oneEvent } from '@open-wc/testing';
+import { html, fixture, expect } from '@open-wc/testing';
 
 describe('cds-textarea', () => {
   it('should render correctly with label', async () => {

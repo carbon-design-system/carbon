@@ -82,7 +82,6 @@ describe('NumberInput', () => {
       const { container } = render(
         <NumberInput id="number-input" label="Label" size="xs" />
       );
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const number = container.querySelector('.cds--number');
 
       expect(number).toHaveClass('cds--number--xs'); // TODO: V12 - Remove this check
@@ -93,7 +92,6 @@ describe('NumberInput', () => {
       const { container } = render(
         <NumberInput id="number-input" label="Label" />
       );
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const number = container.querySelector('.cds--number');
 
       expect(

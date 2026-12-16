@@ -42,7 +42,7 @@ describe('scss/components/data-table', () => {
 
     postcss.parse(result.css.toString()).walkRules((rule) => {
       if (
-        /(?:^|[\s>+~,])tr(?=[.\[:\s])/.test(rule.selector) &&
+        /(?:^|[\s>+~,])tr(?=[.[:\s])/.test(rule.selector) &&
         rule.selector.includes(':hover')
       ) {
         hoverRules.push(rule);

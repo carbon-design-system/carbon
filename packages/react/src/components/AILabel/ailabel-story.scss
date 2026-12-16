@@ -190,10 +190,7 @@
 }
 
 .ai-label-preview-radio-tile-container {
-  @include tile.tile(
-    $enable-tile-contrast: true,
-    $enable-v12-tile-radio-icons: true
-  );
+  @include tile.tile($enable-tile-contrast: true);
 }
 
 .ai-label-heading {

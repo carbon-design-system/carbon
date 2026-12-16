@@ -8,7 +8,7 @@ import { expect, fixture, html } from '@open-wc/testing';
 import '@carbon/web-components/es/components/loading/index.js';
 import { LOADING_TYPE } from '@carbon/web-components/es/components/loading/defs.js';
 
-describe('cds-loading', function () {
+describe('cds-loading', () => {
   const loading = html`<cds-loading></cds-loading>`;
   const loadingWithDescription = html`<cds-loading
     description="Custom loading text"></cds-loading>`;

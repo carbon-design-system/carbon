@@ -35,29 +35,56 @@ class CDSLayer extends LitElement {
   @property({ type: Number, reflect: true })
   level = 0;
 
-  @property()
-  layers;
-
   @property({ type: Boolean, attribute: 'with-background' })
   withBackground;
 
-  updated() {
-    if (!this.layers) {
-      this.layers = this.querySelectorAll(
-        (this.constructor as typeof CDSLayer).selectorLayer
-      );
-    }
+  /**
+   * Whether the user set `level`, either as an attribute or as a non-default
+   * property, before the first connect. Such a level is never overwritten.
+   * Undefined until the element has connected once.
+   */
+  private isLevelProvided: boolean | undefined = undefined;
 
-    this.layers.forEach((item) => {
-      const nextLevel = Math.max(
-        MIN_LEVEL,
-        Math.min(this.level + 1, MAX_LEVEL)
-      );
-      (item as HTMLElement).setAttribute('level', nextLevel.toString());
+  private getNextLevel(currLevel: number): number {
+    return Math.max(MIN_LEVEL, Math.min(currLevel + 1, MAX_LEVEL));
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    const layerClass = this.constructor as typeof CDSLayer;
+    if (this.isLevelProvided === undefined) {
+      this.isLevelProvided = this.hasAttribute('level') || this.level !== 0;
+    }
+    if (!this.isLevelProvided) {
+      const parentLevel = this.parentElement?.closest<CDSLayer>(
+        layerClass.selectorLayer
+      )?.level;
+      this.level =
+        parentLevel !== undefined ? this.getNextLevel(parentLevel) : 0;
+    }
+  }
+
+  updated() {
+    const layerClass = this.constructor as typeof CDSLayer;
+    const nestedLayers = this.querySelectorAll<CDSLayer>(
+      layerClass.selectorLayer
+    );
+
+    nestedLayers.forEach((item) => {
+      if (item.isLevelProvided) {
+        return;
+      }
+
+      if (item.parentElement?.closest(layerClass.selectorLayer) !== this) {
+        return;
+      }
+
+      const nextLevel = this.getNextLevel(this.level);
+      item.setAttribute('level', nextLevel.toString());
     });
 
     this.dispatchEvent(
-      new CustomEvent((this.constructor as typeof CDSLayer).eventUseLayer, {
+      new CustomEvent(layerClass.eventUseLayer, {
         bubbles: true,
         cancelable: true,
         composed: true,

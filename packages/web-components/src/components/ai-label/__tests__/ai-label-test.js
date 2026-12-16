@@ -7,7 +7,7 @@
 import { expect, fixture, html, nextFrame } from '@open-wc/testing';
 import '@carbon/web-components/es/components/ai-label/index.js';
 
-describe('cds-ai-label', function () {
+describe('cds-ai-label', () => {
   it('should render', async () => {
     const el = await fixture(html`<cds-ai-label></cds-ai-label>`);
     expect(el).to.exist;
