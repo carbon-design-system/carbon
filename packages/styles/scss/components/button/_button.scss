@@ -616,12 +616,14 @@
   // v12: buttons in a set keep the default pill radius, padding and natural
   // width, sit in a row with a gap and have no separators. Modal and dialog
   // footers and action sets are left out because they set their own layout.
+  // Attribute selectors are used instead of classes because web components
+  // `@extend` those classes, and Sass can't extend a class inside `:not()`.
   @if enabled('enable-v12-release') {
     .#{$prefix}--btn-set:where(
         :not(
-            .#{$prefix}--modal-footer,
-            .#{$prefix}--dialog-footer,
-            .#{$prefix}--action-set
+            [class~='#{$prefix}--modal-footer'],
+            [class~='#{$prefix}--dialog-footer'],
+            [class~='#{$prefix}--action-set']
           )
       ) {
       @include custom-property.declaration('button-radius', initial);
