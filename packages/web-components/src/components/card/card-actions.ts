@@ -119,10 +119,12 @@ class CDSCardActions extends LitElement {
 
     const div = document.createElement('div');
     div.setAttribute('data-offset', '');
+    // The overflow handler toggles `data-hidden` on the offset element; start
+    // hidden so the spacer does not show before the handler's first pass.
+    div.setAttribute('data-hidden', '');
     div.style.inlineSize = `var(--${prefix}-spacing-07, 2rem)`;
     div.style.blockSize = `var(--${prefix}-spacing-07, 2rem)`;
     div.style.flexShrink = '0';
-    div.style.display = 'none';
     this._offsetEl = div;
     this.appendChild(div);
   }
@@ -181,7 +183,6 @@ class CDSCardActions extends LitElement {
     this._ensureOffsetEl();
 
     const idByEl = new Map(this._actionItems.map(({ el, id }) => [el, id]));
-    const offsetEl = this._offsetEl;
     const gap = parseFloat(getComputedStyle(this).columnGap) || 0;
 
     this._publishNaturalSize(gap);
@@ -199,9 +200,6 @@ class CDSCardActions extends LitElement {
       // flipped in and out every frame (same as the React CardActions).
       offsetValue: -1,
       onChange: (_, hidden: HTMLElement[]) => {
-        if (offsetEl) {
-          offsetEl.style.display = hidden.length > 0 ? 'block' : 'none';
-        }
         this._hiddenIds = new Set(
           hidden
             .map((el) => idByEl.get(el))
@@ -213,9 +211,9 @@ class CDSCardActions extends LitElement {
     // A new handler starts with no previously hidden items, so it only calls
     // `onChange` when something ends up hidden. Going from an overflowing set
     // of actions back to one that fits would therefore leave the stale hidden
-    // ids, the overflow menu and the offset spacer in place. This frame callback
-    // is queued after the handler's own first pass, which has already updated
-    // `data-hidden`, so it only clears state when nothing is hidden.
+    // ids and the overflow menu in place. This frame callback is queued after
+    // the handler's own first pass, which has already updated `data-hidden`,
+    // so it only clears state when nothing is hidden.
     const handler = this._overflowHandler;
     requestAnimationFrame(() => {
       if (this._overflowHandler !== handler) {
@@ -226,9 +224,6 @@ class CDSCardActions extends LitElement {
       );
       if (!anyHidden && this._hiddenIds.size > 0) {
         this._hiddenIds = new Set();
-        if (offsetEl) {
-          offsetEl.style.display = 'none';
-        }
       }
     });
   }

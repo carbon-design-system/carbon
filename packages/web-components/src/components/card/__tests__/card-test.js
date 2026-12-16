@@ -1586,8 +1586,7 @@ describe('cds-card-actions', function () {
 
     expect(actions.shadowRoot.querySelector('cds-overflow-menu')).to.not.exist;
     expect(actions._hiddenIds.size).to.equal(0);
-    expect(actions.querySelector('[data-offset]').style.display).to.equal(
-      'none'
-    );
+    expect(actions.querySelector('[data-offset]').hasAttribute('data-hidden'))
+      .to.be.true;
   });
 });

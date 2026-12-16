@@ -372,6 +372,11 @@ $css--plex: true !default;
   min-inline-size: 0;
 }
 
+// The overflow handler toggles `data-hidden` on the slotted offset spacer.
+:host(#{$prefix}-card-actions) ::slotted([data-offset][data-hidden]) {
+  display: none;
+}
+
 :host(#{$prefix}-card-actions) .#{$prefix}--card__actions-overflow-menu {
   position: absolute;
   inset-block-start: 0;
