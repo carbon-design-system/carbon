@@ -40,13 +40,7 @@ export default {
       exclude: ['defaultValue', 'id'],
     },
   },
-  argTypes: {
-    light: {
-      table: {
-        disable: true,
-      },
-    },
-  },
+  argTypes: {},
 };
 
 const sharedArgTypes = {

@@ -29,7 +29,6 @@ import * as DropdownStories from './Dropdown.stories';
   - [Dropdown `itemToElement`](#dropdown-itemtoelement)
   - [Dropdown `itemToString`](#dropdown-itemtostring)
   - [Dropdown `items`](#dropdown-items)
-  - [Dropdown `light` **deprecated**](#dropdown-light-deprecated)
   - [Dropdown `selectedItem`](#dropdown-selecteditem)
   - [Dropdown `size`](#dropdown-size)
   - [Dropdown `titleText`](#dropdown-titletext)
@@ -259,17 +258,6 @@ an array of objects, you'll need to pass in an `itemToString` function as well.
   ]}
   itemToString={(item) => (item ? item.text : '')}
 />
-```
-
-### Dropdown `light` **deprecated**
-
-In certain circumstances, a `Dropdown` will exist on a container element with
-the same background color. To improve contrast, you can use the `light` property
-to toggle the light variant of the `Dropdown`. `light` is now deprecated, we
-recommend using the new `Layer` component instead.
-
-```jsx
-<Dropdown light>...</Dropdown>
 ```
 
 ### Dropdown `selectedItem`

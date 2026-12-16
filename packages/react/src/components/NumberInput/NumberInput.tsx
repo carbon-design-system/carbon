@@ -186,15 +186,6 @@ export interface NumberInputProps
   label?: ReactNode;
 
   /**
-   * `true` to use the light version.
-   *
-   * @deprecated The `light` prop for `NumberInput` is no longer needed and has
-   * been deprecated in v11 in favor of the new `Layer` component. It will be
-   * removed in the next major release.
-   */
-  light?: boolean;
-
-  /**
    * **Experimental:** Specify a [BCP47](https://www.ietf.org/rfc/bcp/bcp47.txt)
    * language code for parsing and formatting. Use with `type="text"`, has no
    * effect when `type="number"`.
@@ -608,7 +599,6 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       invalid = false,
       invalidText,
       label,
-      light,
       locale = 'en-US',
       max,
       min,
@@ -719,7 +709,6 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       [`${prefix}--number`]: true,
       [`${prefix}--number--helpertext`]: true,
       [`${prefix}--number--readonly`]: readOnly && !disabled,
-      [`${prefix}--number--light`]: light,
       [`${prefix}--number--nolabel`]: hideLabel,
       [`${prefix}--number--nosteppers`]: hideSteppers,
       [`${prefix}--number--${size}`]: size, // TODO: V12 - Remove this class
@@ -1242,15 +1231,6 @@ NumberInput.propTypes = {
    * this field is for
    */
   label: PropTypes.node,
-
-  /**
-   * `true` to use the light version.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `NumberInput` is no longer needed and has ' +
-      'been deprecated in v11 in favor of the new `Layer` component. It will be moved in the next major release.'
-  ),
 
   /**
    * **Experimental:** Specify a [BCP47](https://www.ietf.org/rfc/bcp/bcp47.txt)

@@ -51,11 +51,6 @@ export default {
         disable: true,
       },
     },
-    light: {
-      table: {
-        disable: true,
-      },
-    },
   },
 };
 

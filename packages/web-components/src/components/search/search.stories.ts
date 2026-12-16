@@ -100,7 +100,6 @@ export const Default = {
       autoComplete,
       autofocus,
       closeButtonLabelText,
-      colorScheme,
       disabled,
       labelText,
       placeholder,
@@ -117,7 +116,6 @@ export const Default = {
           autocomplete="${autoComplete}"
           ?autofocus="${autofocus}"
           close-button-label-text="${ifDefined(closeButtonLabelText)}"
-          color-scheme="${ifDefined(colorScheme)}"
           ?disabled="${disabled}"
           label-text="${ifDefined(labelText)}"
           placeholder="${ifDefined(placeholder)}"
@@ -139,7 +137,6 @@ export const Expandable = {
       autoComplete,
       autofocus,
       closeButtonLabelText,
-      colorScheme,
       disabled,
       labelText,
       placeholder,
@@ -157,7 +154,6 @@ export const Expandable = {
           autocomplete="${autoComplete}"
           ?autofocus="${autofocus}"
           close-button-label-text="${ifDefined(closeButtonLabelText)}"
-          color-scheme="${ifDefined(colorScheme)}"
           ?disabled="${disabled}"
           label-text="${ifDefined(labelText)}"
           placeholder="${ifDefined(placeholder)}"
@@ -185,7 +181,6 @@ export const ExpandableWithLayer = {
       autoComplete,
       autofocus,
       closeButtonLabelText,
-      colorScheme,
       disabled,
       labelText,
       placeholder,
@@ -203,7 +198,6 @@ export const ExpandableWithLayer = {
           autocomplete="${autoComplete}"
           ?autofocus="${autofocus}"
           close-button-label-text="${ifDefined(closeButtonLabelText)}"
-          color-scheme="${ifDefined(colorScheme)}"
           ?disabled="${disabled}"
           label-text="${ifDefined(labelText)}"
           placeholder="${ifDefined(placeholder)}"
@@ -253,7 +247,6 @@ export const WithLayer = {
       autoComplete,
       autofocus,
       closeButtonLabelText,
-      colorScheme,
       disabled,
       labelText,
       placeholder,
@@ -270,7 +263,6 @@ export const WithLayer = {
           autocomplete="${autoComplete}"
           ?autofocus="${autofocus}"
           close-button-label-text="${ifDefined(closeButtonLabelText)}"
-          color-scheme="${ifDefined(colorScheme)}"
           ?disabled="${disabled}"
           label-text="${ifDefined(labelText)}"
           placeholder="${ifDefined(placeholder)}"

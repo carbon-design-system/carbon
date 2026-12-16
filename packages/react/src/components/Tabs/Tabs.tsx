@@ -44,7 +44,6 @@ import { useMergedRefs } from '../../internal/useMergedRefs';
 import { usePrefix } from '../../internal/usePrefix';
 import { keys, match, matches } from '../../internal/keyboard';
 import { usePressable } from './usePressable';
-import { deprecate } from '../../prop-types/deprecate';
 import { Close } from '@carbon/icons-react';
 import { useEvent } from '../../internal/useEvent';
 import { useMatchMedia } from '../../internal/useMatchMedia';
@@ -416,11 +415,6 @@ export interface TabListProps extends DivAttributes {
   leftOverflowButtonProps?: HTMLAttributes<HTMLButtonElement>;
 
   /**
-   * Specify whether to use the light component variant
-   */
-  light?: boolean;
-
-  /**
    * Provide the props that describe the right overflow button
    */
   rightOverflowButtonProps?: HTMLAttributes<HTMLButtonElement>;
@@ -457,7 +451,6 @@ function TabList({
   fullWidth = false,
   iconSize,
   leftOverflowButtonProps,
-  light,
   rightOverflowButtonProps,
   scrollDebounceWait = 200,
   scrollIntoView,
@@ -507,7 +500,6 @@ function TabList({
     `${prefix}--tabs`,
     {
       [`${prefix}--tabs--contained`]: contained,
-      [`${prefix}--tabs--light`]: light,
       [`${prefix}--tabs__icon--default`]: iconSize === 'default',
       [`${prefix}--tabs__icon--lg`]: iconSize === 'lg', // TODO: V12 - Remove this class
       [`${prefix}--layout--size-lg`]: iconSize === 'lg',
@@ -894,15 +886,6 @@ TabList.propTypes = {
    * Provide the props that describe the left overflow button
    */
   leftOverflowButtonProps: PropTypes.object,
-
-  /**
-   * Specify whether to use the light component variant
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `TabList` has ' +
-      'been deprecated in favor of the new `Layer` component. It will be removed in the next major release.'
-  ),
 
   /**
    * Provide the props that describe the right overflow button

@@ -78,11 +78,6 @@ export default {
     hideCopyButton: {
       table: { defaultValue: { summary: false } },
     },
-    light: {
-      table: {
-        disable: true,
-      },
-    },
     type: typeArgType,
     text: {
       control: 'text',
