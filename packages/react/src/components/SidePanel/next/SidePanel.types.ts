@@ -97,9 +97,10 @@ export interface SidePanelProps
   preventCloseOnClickOutside?: boolean;
 
   /**
-   * Not implemented yet. Intended to allow resizing the panel in the
-   * `slideOver` variant on viewports wider than 768px. Currently has no
-   * effect.
+   * Allows resizing the panel width via a draggable handle along the leading
+   * edge when `variant="slideOver"` and the viewport is wider than 768px.
+   * Supports keyboard resizing (`ArrowLeft`, `ArrowRight`, `Home`, `End`)
+   * and double-click to reset to the configured `size`.
    * @default false
    */
   resizable?: boolean;
