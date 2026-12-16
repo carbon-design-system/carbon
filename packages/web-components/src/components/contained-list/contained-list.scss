@@ -12,7 +12,6 @@ $css--plex: true !default;
 @use '@carbon/styles/scss/theme' as *;
 @use '@carbon/styles/scss/type' as *;
 @use '@carbon/styles/scss/border-radius' as *;
-@use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/utilities/high-contrast-mode' as *;
 @use '@carbon/styles/scss/utilities/layout' as *;
 @use '@carbon/styles/scss/components/button/radius' as button;
@@ -23,16 +22,13 @@ $css--plex: true !default;
 
 :host(#{$prefix}-contained-list) {
   @include emit-layout-tokens();
+  @include button.radius($border-radius-00);
 
   // CSS custom properties for slotted search component
   --cds-search-background: #{$background};
   --cds-search-border-bottom: 1px solid #{$border-subtle};
 
   display: block;
-
-  @if flags.enabled('enable-v12-release') {
-    @include button.radius($border-radius-00);
-  }
 }
 
 :host(#{$prefix}-contained-list-item) {
