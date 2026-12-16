@@ -14,8 +14,6 @@ import HostListener from '../../globals/decorators/host-listener';
 import ifNonEmpty from '../../globals/directives/if-non-empty';
 import styles from './file-uploader.scss?lit';
 
-export { FORM_ELEMENT_COLOR_SCHEME as TILE_COLOR_SCHEME } from '../../globals/shared-enums';
-
 const selectorInput = `.${prefix}--file-input`;
 
 /**

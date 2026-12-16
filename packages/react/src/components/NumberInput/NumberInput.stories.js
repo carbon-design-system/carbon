@@ -28,7 +28,7 @@ export default {
       page: mdx,
     },
     controls: {
-      exclude: ['id', 'defaultValue', 'light', 'translateWithId'],
+      exclude: ['id', 'defaultValue', 'translateWithId'],
     },
   },
 };

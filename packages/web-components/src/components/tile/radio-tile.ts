@@ -95,7 +95,6 @@ class CDSRadioTile extends SelectableTile {
 
   render() {
     const {
-      colorScheme,
       disabled,
       hasRoundedCorners,
       name,
@@ -112,7 +111,6 @@ class CDSRadioTile extends SelectableTile {
       [`${prefix}--tile--radio`]: true,
       [`${prefix}--tile--disabled`]: disabled,
       [`${prefix}--tile--is-selected`]: selected,
-      [`${prefix}--tile--${colorScheme}`]: colorScheme,
       [`${prefix}--tile--slug-rounded`]: hasAILabel && hasRoundedCorners,
     });
 
