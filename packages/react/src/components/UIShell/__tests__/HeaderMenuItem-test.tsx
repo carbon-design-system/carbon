@@ -82,8 +82,6 @@ describe('HeaderMenuItem', () => {
   });
 
   it('should be focusable via keyboard navigation within HeaderMenu', async () => {
-    const user = userEvent.setup();
-
     render(
       <HeaderMenu aria-label="test-menu" menuLinkName="Menu">
         <HeaderMenuItem data-testid="test-item-1">Item 1</HeaderMenuItem>

@@ -58,9 +58,7 @@ async function build() {
           overrideBrowserslist: 'extends browserslist-config-carbon',
         }),
         flexbugs(),
-        cssnano({
-          preset: 'default',
-        }),
+        cssnano(),
       ],
     },
   ];

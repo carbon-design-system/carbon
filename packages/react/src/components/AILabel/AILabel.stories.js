@@ -137,6 +137,7 @@ export const Default = (args) => {
       <hr />
       <p className="secondary">Model type</p>
       <p className="bold">Foundation model</p>
+      {/* eslint-disable-next-line jsx-a11y/anchor-is-valid -- placeholder link in demo content */}
       <a href="#" style={{ marginRight: '12px' }}>
         normal link
       </a>

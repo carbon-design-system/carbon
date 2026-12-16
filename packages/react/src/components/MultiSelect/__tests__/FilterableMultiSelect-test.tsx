@@ -7,7 +7,7 @@
 
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import React, { StrictMode, useState, type ComponentProps } from 'react';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useCombobox } from 'downshift';
 import userEvent from '@testing-library/user-event';
 import { FilterableMultiSelect } from '../';
@@ -138,7 +138,6 @@ describe('FilterableMultiSelect', () => {
     await userEvent.click(screen.getByRole('combobox'));
 
     expect(
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       container.querySelector('[aria-expanded="true"][aria-haspopup="listbox"]')
     ).toBeFalsy();
   });

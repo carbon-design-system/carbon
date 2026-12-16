@@ -11,7 +11,7 @@ import '@carbon/web-components/es/components/ai-label/index.js';
 
 // ─── cds-card ────────────────────────────────────────────────────────────────
 
-describe('cds-card', function () {
+describe('cds-card', () => {
   it('should render', async () => {
     const el = await fixture(html`
       <cds-card>
@@ -191,7 +191,7 @@ describe('cds-card', function () {
 
 // ─── cds-card-header ─────────────────────────────────────────────────────────
 
-describe('cds-card-header', function () {
+describe('cds-card-header', () => {
   it('should render children in the header container', async () => {
     const el = await fixture(html`
       <cds-card>
@@ -437,7 +437,7 @@ describe('cds-card-header', function () {
 
 // ─── cds-card-body ───────────────────────────────────────────────────────────
 
-describe('cds-card-body', function () {
+describe('cds-card-body', () => {
   it('should render default slot content', async () => {
     const el = await fixture(html`
       <cds-card-body><p>Content</p></cds-card-body>
@@ -460,7 +460,7 @@ describe('cds-card-body', function () {
 
 // ─── cds-card-footer ─────────────────────────────────────────────────────────
 
-describe('cds-card-footer', function () {
+describe('cds-card-footer', () => {
   describe('has-actions reflection (rule 17)', () => {
     it('should set has-actions when cds-card-action elements are slotted', async () => {
       const el = await fixture(html`
@@ -518,7 +518,7 @@ describe('cds-card-footer', function () {
 
 // ─── cds-card-title ──────────────────────────────────────────────────────────
 
-describe('cds-card-title', function () {
+describe('cds-card-title', () => {
   it('should render title text', async () => {
     const el = await fixture(html`
       <cds-card-title>My card title</cds-card-title>
@@ -616,7 +616,7 @@ describe('cds-card-title', function () {
 
 // ─── cds-card-media ──────────────────────────────────────────────────────────
 
-describe('cds-card-media', function () {
+describe('cds-card-media', () => {
   it('should apply aspect-ratio class in vertical mode', async () => {
     const el = await fixture(html`
       <cds-card-media ratio="16x9"></cds-card-media>
@@ -742,7 +742,7 @@ describe('cds-card-media', function () {
 
 // ─── cds-card-action ─────────────────────────────────────────────────────────
 
-describe('cds-card-action', function () {
+describe('cds-card-action', () => {
   it('should render with action BEM class', async () => {
     const el = await fixture(html`<cds-card-action></cds-card-action>`);
     const div = el.shadowRoot.querySelector('.cds--card__action');
@@ -759,7 +759,7 @@ describe('cds-card-action', function () {
 
 // ─── cds-card-actions ────────────────────────────────────────────────────────
 
-describe('cds-card-actions', function () {
+describe('cds-card-actions', () => {
   it('should render slotted cds-card-action children', async () => {
     const el = await fixture(html`
       <cds-card-actions>
