@@ -39,7 +39,7 @@
     "flatpickr@4.6.13": "patch:flatpickr@npm%3A4.6.13#./.yarn/patches/flatpickr-npm-4.6.13-06399933fc.patch",
     "@octokit/rest": "^22.0.0",
     "immutable": "^5.1.8",
-    "tar@7.5.20": "8.1.5",
+    "tar@7.5.20": "8.1.7",
     "vite@5.0.10": "6.4.6"
   },
   "devDependencies": {
@@ -64,7 +64,7 @@
     "@testing-library/user-event": "^14.4.3",
     "@types/prop-types": "^15.7.13",
     "@types/react-is": "^19.0.0",
-    "accessibility-checker": "4.0.35",
+    "accessibility-checker": "4.0.36",
     "cross-env": "^10.0.0",
     "cross-spawn": "^8.0.0",
     "doctoc": "^2.0.0",
