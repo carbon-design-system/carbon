@@ -31,7 +31,7 @@ describe('cds-ai-label', () => {
 
   it('should use the ai-text attribute to set the AI label text', async () => {
     const el = await fixture(html`<cds-ai-label ai-text="IA"></cds-ai-label>`);
-    const textSpan = el.shadowRoot.querySelector('.cds--slug__text');
+    const textSpan = el.shadowRoot.querySelector('.cds--ai-label__text');
     expect(textSpan.textContent).to.equal('IA');
   });
 
@@ -42,7 +42,7 @@ describe('cds-ai-label', () => {
         ai-text-label="Test text"></cds-ai-label>`
     );
     const additionalTextSpan = el.shadowRoot.querySelector(
-      '.cds--slug__additional-text'
+      '.cds--ai-label__additional-text'
     );
 
     expect(additionalTextSpan).to.exist;
@@ -54,21 +54,21 @@ describe('cds-ai-label', () => {
       html`<cds-ai-label ai-text-label="Test text"></cds-ai-label>`
     );
     const additionalTextSpan = el.shadowRoot.querySelector(
-      '.cds--slug__additional-text'
+      '.cds--ai-label__additional-text'
     );
     expect(additionalTextSpan).to.not.exist;
   });
 
   it('should set the appropriate class when kind is inline', async () => {
     const el = await fixture(html`<cds-ai-label kind="inline"></cds-ai-label>`);
-    const button = el.shadowRoot.querySelector('.cds--slug__button');
-    expect(button).to.have.class('cds--slug__button--inline');
+    const button = el.shadowRoot.querySelector('.cds--ai-label__button');
+    expect(button).to.have.class('cds--ai-label__button--inline');
   });
 
   it('should set the appropriate class for the given size', async () => {
     const el = await fixture(html`<cds-ai-label size="xl"></cds-ai-label>`);
-    const button = el.shadowRoot.querySelector('.cds--slug__button');
-    expect(button).to.have.class('cds--slug__button--xl');
+    const button = el.shadowRoot.querySelector('.cds--ai-label__button');
+    expect(button).to.have.class('cds--ai-label__button--xl');
   });
 
   it('should support different size values', async () => {
@@ -80,15 +80,15 @@ describe('cds-ai-label', () => {
       );
       expect(el.size).to.equal(size);
 
-      const button = el.shadowRoot.querySelector('.cds--slug__button');
-      expect(button).to.have.class(`cds--slug__button--${size}`);
+      const button = el.shadowRoot.querySelector('.cds--ai-label__button');
+      expect(button).to.have.class(`cds--ai-label__button--${size}`);
     }
   });
 
   it('should render icon button if revert-active attribute is true', async () => {
     const el = await fixture(html`<cds-ai-label revert-active></cds-ai-label>`);
     const iconButton = el.shadowRoot.querySelector('cds-icon-button');
-    const tooltipButton = el.shadowRoot.querySelector('.cds--slug__button');
+    const tooltipButton = el.shadowRoot.querySelector('.cds--ai-label__button');
 
     expect(el.revertActive).to.be.true;
     expect(iconButton).to.exist;
@@ -121,13 +121,13 @@ describe('cds-ai-label', () => {
         ai-text="AI"
         button-label="Custom info"></cds-ai-label>`
     );
-    const button = el.shadowRoot.querySelector('.cds--slug__button');
+    const button = el.shadowRoot.querySelector('.cds--ai-label__button');
     expect(button.getAttribute('aria-label')).to.equal('AI - Custom info');
   });
 
   it('should use default button label if button-label is not provided', async () => {
     const el = await fixture(html`<cds-ai-label ai-text="AI"></cds-ai-label>`);
-    const button = el.shadowRoot.querySelector('.cds--slug__button');
+    const button = el.shadowRoot.querySelector('.cds--ai-label__button');
     expect(button.getAttribute('aria-label')).to.equal('AI - Show information');
   });
 
@@ -137,8 +137,8 @@ describe('cds-ai-label', () => {
         kind="inline"
         ai-text-label="Text here"></cds-ai-label>`
     );
-    const button = el.shadowRoot.querySelector('.cds--slug__button');
-    expect(button).to.have.class('cds--slug__button--inline-with-content');
+    const button = el.shadowRoot.querySelector('.cds--ai-label__button');
+    expect(button).to.have.class('cds--ai-label__button--inline-with-content');
   });
 
   it('should render body text content when provided via body-text slot', async () => {
@@ -187,7 +187,7 @@ describe('cds-ai-label', () => {
     const el = await fixture(html`<cds-ai-label></cds-ai-label>`);
     document.body.appendChild(el);
 
-    const button = el.shadowRoot.querySelector('.cds--slug__button');
+    const button = el.shadowRoot.querySelector('.cds--ai-label__button');
     button.click();
     await el.updateComplete;
     expect(el.open).to.be.true;
@@ -217,7 +217,7 @@ describe('cds-ai-label', () => {
 
   it('should not close when clicking inside the component', async () => {
     const el = await fixture(html`<cds-ai-label></cds-ai-label>`);
-    const button = el.shadowRoot.querySelector('.cds--slug__button');
+    const button = el.shadowRoot.querySelector('.cds--ai-label__button');
 
     //Open
     button.click();
@@ -232,7 +232,7 @@ describe('cds-ai-label', () => {
     const el = await fixture(html`<cds-ai-label></cds-ai-label>`);
     document.body.appendChild(el);
 
-    const button = el.shadowRoot.querySelector('.cds--slug__button');
+    const button = el.shadowRoot.querySelector('.cds--ai-label__button');
     button.click();
     await el.updateComplete;
     expect(el.open).to.be.true;
@@ -266,7 +266,7 @@ describe('cds-ai-label', () => {
   // a11y
   it('should remain open when focus stays inside, and retains focus', async () => {
     const el = await fixture(html`<cds-ai-label></cds-ai-label>`);
-    const button = el.shadowRoot.querySelector('.cds--slug__button');
+    const button = el.shadowRoot.querySelector('.cds--ai-label__button');
     button.focus();
     button.click();
     expect(el.open).to.be.true;
@@ -275,7 +275,7 @@ describe('cds-ai-label', () => {
 
   it('should close when Escape is pressed', async () => {
     const el = await fixture(html`<cds-ai-label></cds-ai-label>`);
-    const button = el.shadowRoot.querySelector('.cds--slug__button');
+    const button = el.shadowRoot.querySelector('.cds--ai-label__button');
 
     // Open the label
     button.click();
@@ -294,7 +294,7 @@ describe('cds-ai-label', () => {
 
   it('should not close on Enter (but toggle works if coded that way)', async () => {
     const el = await fixture(html`<cds-ai-label></cds-ai-label>`);
-    const button = el.shadowRoot.querySelector('.cds--slug__button');
+    const button = el.shadowRoot.querySelector('.cds--ai-label__button');
 
     button.focus();
 
@@ -308,7 +308,7 @@ describe('cds-ai-label', () => {
     const el = await fixture(html`<cds-ai-label></cds-ai-label>`);
     document.body.appendChild(el);
 
-    const button = el.shadowRoot.querySelector('.cds--slug__button');
+    const button = el.shadowRoot.querySelector('.cds--ai-label__button');
     button.click();
     await el.updateComplete;
     expect(el.open).to.be.true;

@@ -7,7 +7,6 @@
 
 import '@carbon/web-components/es/components/date-picker/index.js';
 import '@carbon/web-components/es/components/ai-label/index.js';
-import '@carbon/web-components/es/components/slug/index.js';
 import { fixture, html, expect } from '@open-wc/testing';
 
 describe('cds-date-picker', () => {
@@ -371,7 +370,7 @@ describe('cds-date-picker', () => {
     });
   });
 
-  describe('AI label and slug slot', () => {
+  describe('AI label slot', () => {
     it('should set ai-label attribute when cds-ai-label is slotted', async () => {
       const el = await fixture(html`
         <cds-date-picker-input label-text="Date" placeholder="mm/dd/yyyy">
@@ -395,19 +394,7 @@ describe('cds-date-picker', () => {
       expect(slotNode).to.exist;
     });
 
-    it('should resolve slug slot node via @query decorator', async () => {
-      const el = await fixture(html`
-        <cds-date-picker-input label-text="Date" placeholder="mm/dd/yyyy">
-          <cds-slug slot="slug"></cds-slug>
-        </cds-date-picker-input>
-      `);
-      await el.updateComplete;
-
-      const slotNode = el.shadowRoot.querySelector("slot[name='slug']");
-      expect(slotNode).to.exist;
-    });
-
-    it('should toggle cds--slug--revert class on ai-label slot when revert-active is set', async () => {
+    it('should toggle cds--ai-label--revert class on ai-label slot when revert-active is set', async () => {
       const el = await fixture(html`
         <cds-date-picker-input label-text="Date" placeholder="mm/dd/yyyy">
           <cds-ai-label slot="ai-label" revert-active></cds-ai-label>
@@ -416,24 +403,11 @@ describe('cds-date-picker', () => {
       await el.updateComplete;
 
       const aiLabelSlot = el.shadowRoot.querySelector("slot[name='ai-label']");
-      expect(aiLabelSlot.classList.contains('cds--slug--revert')).to.be.true;
+      expect(aiLabelSlot.classList.contains('cds--ai-label--revert')).to.be
+        .true;
     });
 
-    it('should not add cds--slug--revert to slug slot when only cds-slug is present (ai-label slot takes precedence in shadow DOM)', async () => {
-      // The ai-label slot element always exists in shadow DOM, so the else-branch
-      // for the slug slot is never reached when only cds-slug is slotted.
-      const el = await fixture(html`
-        <cds-date-picker-input label-text="Date" placeholder="mm/dd/yyyy">
-          <cds-slug slot="slug" revert-active></cds-slug>
-        </cds-date-picker-input>
-      `);
-      await el.updateComplete;
-
-      const slugSlot = el.shadowRoot.querySelector("slot[name='slug']");
-      expect(slugSlot.classList.contains('cds--slug--revert')).to.be.false;
-    });
-
-    it('should not set cds--slug--revert on ai-label slot when revert-active is absent', async () => {
+    it('should not set cds--ai-label--revert on ai-label slot when revert-active is absent', async () => {
       const el = await fixture(html`
         <cds-date-picker-input label-text="Date" placeholder="mm/dd/yyyy">
           <cds-ai-label slot="ai-label"></cds-ai-label>
@@ -442,27 +416,8 @@ describe('cds-date-picker', () => {
       await el.updateComplete;
 
       const aiLabelSlot = el.shadowRoot.querySelector("slot[name='ai-label']");
-      expect(aiLabelSlot.classList.contains('cds--slug--revert')).to.be.false;
-    });
-
-    it('should toggle cds--slug--revert on slug slot when ai-label slot node is absent', async () => {
-      const el = await fixture(html`
-        <cds-date-picker-input label-text="Date" placeholder="mm/dd/yyyy">
-          <cds-slug slot="slug" revert-active></cds-slug>
-        </cds-date-picker-input>
-      `);
-      await el.updateComplete;
-
-      // Remove the ai-label slot from shadow DOM so _slotAILabelNode returns null,
-      // forcing the else-branch in updated() to run for the slug slot.
-      const aiLabelSlot = el.shadowRoot.querySelector("slot[name='ai-label']");
-      aiLabelSlot.remove();
-
-      el.requestUpdate();
-      await el.updateComplete;
-
-      const slugSlot = el.shadowRoot.querySelector("slot[name='slug']");
-      expect(slugSlot.classList.contains('cds--slug--revert')).to.be.true;
+      expect(aiLabelSlot.classList.contains('cds--ai-label--revert')).to.be
+        .false;
     });
   });
 });

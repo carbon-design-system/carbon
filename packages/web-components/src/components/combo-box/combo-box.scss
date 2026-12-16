@@ -260,7 +260,7 @@ $css--plex: true !default;
 }
 
 :host(#{$prefix}-combo-box[ai-label]) {
-  @extend .#{$prefix}--list-box__wrapper--slug;
+  @extend .#{$prefix}--list-box__wrapper--ai-label;
 
   .#{$prefix}--list-box__wrapper--decorator {
     @include ai-gradient;
@@ -298,8 +298,7 @@ $css--plex: true !default;
     inset-inline-end: to-rem(83px) !important;
   }
 
-  ::slotted(#{$prefix}-ai-label)::after,
-  ::slotted(#{$prefix}-slug)::after {
+  ::slotted(#{$prefix}-ai-label)::after {
     position: absolute;
     display: block;
     background-color: $border-subtle-01;
@@ -310,22 +309,19 @@ $css--plex: true !default;
     inset-inline-end: to-rem(-9px);
   }
 
-  ::slotted(#{$prefix}-ai-label),
-  ::slotted(#{$prefix}-slug) {
+  ::slotted(#{$prefix}-ai-label) {
     position: absolute;
     inset-block-start: 50%;
     inset-inline-end: calc($spacing-08 + 9px);
   }
 
-  ::slotted(#{$prefix}-ai-label:not([revert-active])),
-  ::slotted(#{$prefix}-slug:not([revert-active])) {
+  ::slotted(#{$prefix}-ai-label:not([revert-active])) {
     transform: translateY(-50%);
   }
 }
 
 :host(#{$prefix}-combo-box[ai-label][isClosable]) {
-  ::slotted(#{$prefix}-ai-label),
-  ::slotted(#{$prefix}-slug) {
+  ::slotted(#{$prefix}-ai-label) {
     inset-inline-end: calc($spacing-10 + 18px);
   }
 
@@ -336,13 +332,11 @@ $css--plex: true !default;
 
 :host(#{$prefix}-combo-box[warn]),
 :host(#{$prefix}-combo-box[invalid]) {
-  ::slotted(#{$prefix}-ai-label),
-  ::slotted(#{$prefix}-slug) {
+  ::slotted(#{$prefix}-ai-label) {
     inset-inline-end: calc($spacing-08 + 9px);
   }
 
-  ::slotted(#{$prefix}-ai-label)::before,
-  ::slotted(#{$prefix}-slug)::before {
+  ::slotted(#{$prefix}-ai-label)::before {
     position: absolute;
     display: block;
     background-color: $border-subtle-01;

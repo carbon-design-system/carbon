@@ -284,7 +284,6 @@ collect:
         - showPasswordLabel
         - showToolTip
         - size
-        - slug
         - small
         - sortItems
         - startActive
@@ -396,7 +395,6 @@ collect:
         - onRevertClick
         - revertActive
         - revertLabel
-        - slugLabel
         - textLabel
         # AISkeletonIcon
         - style

@@ -269,7 +269,6 @@ export const MultiStepWithIntro = ({
   influencerWidth = undefined,
   label = '',
   nextButtonText = 'Next',
-  slug = undefined,
   decorator = undefined,
   submitButtonText = 'Create',
   title = 'Create',

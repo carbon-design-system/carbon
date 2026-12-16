@@ -279,15 +279,6 @@ export {
   ShapeIndicator as unstable__ShapeIndicator,
   ShapeIndicator as preview__ShapeIndicator,
 } from './components/ShapeIndicator';
-// Keep until V12
-export {
-  AILabel as unstable__Slug,
-  AILabelContent as unstable__SlugContent,
-  AILabelActions as unstable__SlugActions,
-  AILabel as preview__Slug,
-  AILabelContent as preview__SlugContent,
-  AILabelActions as preview__SlugActions,
-} from './components/AILabel';
 export {
   ChatButton as unstable__ChatButton,
   ChatButtonSkeleton as unstable__ChatButtonSkeleton,

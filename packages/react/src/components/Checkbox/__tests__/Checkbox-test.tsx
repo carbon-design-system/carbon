@@ -381,26 +381,6 @@ describe('Checkbox', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('should respect deprecated slug prop', () => {
-    const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    const { container } = render(
-      <Checkbox
-        defaultChecked
-        labelText="Checkbox label"
-        id="checkbox-label-1"
-        slug={<AILabel />}
-      />
-    );
-
-    expect(container.firstChild).toHaveClass(
-      `${prefix}--checkbox-wrapper--slug`
-    );
-    expect(container.querySelector('label')).not.toContainElement(
-      screen.getByRole('button')
-    );
-    spy.mockRestore();
-  });
-
   it('should respect decorator prop', () => {
     const { container } = render(
       <Checkbox

@@ -75,20 +75,6 @@ describe('Tag', () => {
       );
       expect(screen.getByText('AI')).toBeInTheDocument();
     });
-
-    it('should respect deprecated slug prop', () => {
-      const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-      render(
-        <DismissibleTag
-          type="red"
-          title="Close tag"
-          text="Tag content"
-          slug={<AILabel aiText="AI" />}
-        />
-      );
-      expect(screen.getByText('AI')).toBeInTheDocument();
-      spy.mockRestore();
-    });
   });
 
   it('should allow for a custom label', () => {
@@ -117,13 +103,6 @@ describe('Tag', () => {
   it('should respect decorator prop', () => {
     render(<Tag type="red" decorator={<AILabel aiText="AI" />} />);
     expect(screen.getByText('AI')).toBeInTheDocument();
-  });
-
-  it('should respect deprecated slug prop', () => {
-    const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    render(<Tag type="red" slug={<AILabel aiText="AI" />} />);
-    expect(screen.getByText('AI')).toBeInTheDocument();
-    spy.mockRestore();
   });
 
   describe('Selectable Tag', () => {

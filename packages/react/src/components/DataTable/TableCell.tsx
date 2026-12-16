@@ -44,7 +44,7 @@ const TableCell = frFn((props, ref) => {
   const prefix = usePrefix();
 
   const tableCellClassNames = classNames(className, {
-    [`${prefix}--table-cell--column-slug`]: hasAILabelHeader,
+    [`${prefix}--table-cell--column-ai-label`]: hasAILabelHeader,
   });
   return (
     <td

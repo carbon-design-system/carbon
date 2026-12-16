@@ -254,11 +254,8 @@
     .#{$prefix}--text-input__field-inner-wrapper--decorator
     > *,
   .#{$prefix}--text-input--fluid
-    .#{$prefix}--text-input__field-wrapper--slug
-    .#{$prefix}--ai-label,
-  .#{$prefix}--text-input--fluid
-    .#{$prefix}--text-input__field-wrapper--slug
-    .#{$prefix}--slug {
+    .#{$prefix}--text-input__field-wrapper--ai-label
+    .#{$prefix}--ai-label {
     inset-block-start: convert.to-rem(42px);
   }
 
@@ -275,13 +272,7 @@
     ~ .#{$prefix}--ai-label,
   .#{$prefix}--text-input--fluid
     .#{$prefix}--text-input--warning
-    ~ .#{$prefix}--ai-label,
-  .#{$prefix}--text-input--fluid
-    .#{$prefix}--text-input--invalid
-    ~ .#{$prefix}--slug,
-  .#{$prefix}--text-input--fluid
-    .#{$prefix}--text-input--warning
-    ~ .#{$prefix}--slug {
+    ~ .#{$prefix}--ai-label {
     inset-inline-end: $spacing-05;
   }
 
@@ -295,13 +286,13 @@
     .#{$prefix}--text-input__field-wrapper--decorator
     .#{$prefix}--text-input--warning,
   .#{$prefix}--text-input--fluid
-    .#{$prefix}--text-input__field-wrapper--slug
+    .#{$prefix}--text-input__field-wrapper--ai-label
     .#{$prefix}--text-input,
   .#{$prefix}--text-input--fluid
-    .#{$prefix}--text-input__field-wrapper--slug
+    .#{$prefix}--text-input__field-wrapper--ai-label
     .#{$prefix}--text-input--invalid,
   .#{$prefix}--text-input--fluid
-    .#{$prefix}--text-input__field-wrapper--slug
+    .#{$prefix}--text-input__field-wrapper--ai-label
     .#{$prefix}--text-input--warning {
     padding-inline-end: $spacing-08;
   }

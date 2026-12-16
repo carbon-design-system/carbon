@@ -159,11 +159,6 @@ export default {
         disable: true,
       },
     },
-    slug: {
-      table: {
-        disable: true,
-      },
-    },
     defaultWidth: {
       control: { type: 'range', min: 300, max: 800, step: 50 },
     },

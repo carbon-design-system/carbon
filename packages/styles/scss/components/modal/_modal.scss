@@ -303,7 +303,7 @@
       linear-gradient(to top, $layer 0, 2px, transparent 2px);
   }
 
-  .#{$prefix}--modal--slug
+  .#{$prefix}--modal--ai-label
     .#{$prefix}--modal-content.#{$prefix}--modal-scroll-content.#{$prefix}--modal-scroll-content--no-fade,
   .#{$prefix}--modal--decorator
     .#{$prefix}--modal-content.#{$prefix}--modal-scroll-content.#{$prefix}--modal-scroll-content--no-fade,
@@ -458,12 +458,12 @@
   }
 
   // AIlabel styles
-  .#{$prefix}--modal--slug.#{$prefix}--modal,
+  .#{$prefix}--modal--ai-label.#{$prefix}--modal,
   .#{$prefix}--modal--decorator:has(.#{$prefix}--ai-label).#{$prefix}--modal {
     background-color: $ai-overlay;
   }
 
-  .#{$prefix}--modal--slug .#{$prefix}--modal-container,
+  .#{$prefix}--modal--ai-label .#{$prefix}--modal-container,
   .#{$prefix}--modal--decorator:has(.#{$prefix}--ai-label)
     .#{$prefix}--modal-container {
     @include ai-popover-gradient('default', 0, 'layer');
@@ -475,7 +475,7 @@
       0 24px 40px -24px $ai-drop-shadow;
   }
 
-  .#{$prefix}--modal--slug
+  .#{$prefix}--modal--ai-label
     .#{$prefix}--modal-container:has(.#{$prefix}--modal-footer),
   .#{$prefix}--modal--decorator:has(.#{$prefix}--ai-label)
     .#{$prefix}--modal-container:has(.#{$prefix}--modal-footer) {
@@ -487,7 +487,7 @@
       0 24px 40px -24px $ai-drop-shadow;
   }
 
-  .#{$prefix}--modal--slug
+  .#{$prefix}--modal--ai-label
     .#{$prefix}--modal-content.#{$prefix}--modal-scroll-content,
   .#{$prefix}--modal--decorator
     .#{$prefix}--modal-content.#{$prefix}--modal-scroll-content {
@@ -520,17 +520,9 @@
   .#{$prefix}--modal-header
     > .#{$prefix}--modal-close-button
     ~ .#{$prefix}--ai-label,
-  .#{$prefix}--modal--slug
+  .#{$prefix}--modal--ai-label
     .#{$prefix}--modal-container-body
-    > .#{$prefix}--ai-label,
-  .#{$prefix}--modal-header
-    > .#{$prefix}--slug:has(+ .#{$prefix}--modal-close-button),
-  .#{$prefix}--modal-header
-    > .#{$prefix}--modal-close-button
-    ~ .#{$prefix}--slug,
-  .#{$prefix}--modal--slug
-    .#{$prefix}--modal-container-body
-    > .#{$prefix}--slug {
+    > .#{$prefix}--ai-label {
     position: absolute;
     inset-block-start: convert.to-rem(10px);
     inset-inline-end: $header-padding-end;

@@ -9,7 +9,6 @@ import PropTypes from 'prop-types';
 import React, { cloneElement, forwardRef, useRef, type ReactNode } from 'react';
 import classNames from 'classnames';
 import { Text } from '../Text';
-import { deprecate } from '../../prop-types/deprecate';
 import { usePrefix } from '../../internal/usePrefix';
 import { WarningFilled, WarningAltFilled } from '@carbon/icons-react';
 import { useId } from '../../internal/useId';
@@ -79,12 +78,6 @@ export interface CheckboxProps
   invalidText?: ReactNode;
 
   /**
-   * @deprecated please use decorator instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `Checkbox` component
-   */
-  slug?: ReactNode;
-
-  /**
    * Specify whether the Checkbox is currently invalid
    */
   warn?: boolean;
@@ -129,7 +122,6 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       warn,
       warnText,
       disabled,
-      slug,
       ...other
     },
     ref
@@ -171,7 +163,6 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
         [`${prefix}--checkbox-wrapper--readonly`]: readOnly && !disabled,
         [`${prefix}--checkbox-wrapper--invalid`]: normalizedProps.invalid,
         [`${prefix}--checkbox-wrapper--warning`]: showWarning,
-        [`${prefix}--checkbox-wrapper--slug`]: slug,
         [`${prefix}--checkbox-wrapper--decorator`]: decorator,
       }
     );
@@ -179,7 +170,7 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       [`${prefix}--visually-hidden`]: hideLabel,
     });
 
-    const candidate = slug ?? decorator;
+    const candidate = decorator;
     const candidateIsAILabel = isComponentElement(candidate, AILabel);
     const normalizedDecorator = candidateIsAILabel
       ? cloneElement(candidate, {
@@ -238,9 +229,7 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             {labelText}
           </Text>
         </label>
-        {slug ? (
-          normalizedDecorator
-        ) : decorator ? (
+        {decorator ? (
           <div className={`${prefix}--checkbox-wrapper-inner--decorator`}>
             {normalizedDecorator}
           </div>
@@ -340,14 +329,6 @@ Checkbox.propTypes = {
    * Specify whether the Checkbox is read-only
    */
   readOnly: PropTypes.bool,
-
-  /**
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `Checkbox` component
-   */
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop has been deprecated and will be removed in the next major version. Use the decorator prop instead.'
-  ),
 
   /**
    * Specify a title for the <label> node for the Checkbox

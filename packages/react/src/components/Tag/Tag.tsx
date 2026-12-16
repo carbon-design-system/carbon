@@ -99,12 +99,6 @@ export interface TagBaseProps {
   size?: keyof typeof SIZES;
 
   /**
-   * @deprecated please use `decorator` instead.
-   * **Experimental:** Provide a `Slug` component to be rendered inside the `Tag` component
-   */
-  slug?: ReactNode;
-
-  /**
    * Specify the tab index of the `Tag`. When a `DefinitionTooltip` is rendered
    * for a truncated label, `tabIndex` is applied to the tooltip trigger.
    */
@@ -154,7 +148,6 @@ const TagBase = React.forwardRef<
       onClose, // remove onClose in next major release - V12
       size,
       as: BaseComponent,
-      slug,
       tabIndex,
       ...other
     },
@@ -218,7 +211,7 @@ const TagBase = React.forwardRef<
     };
 
     // AILabel is always size `sm` and `inline`
-    const candidate = slug ?? decorator;
+    const candidate = decorator;
     const candidateIsAILabel = isComponentElement(candidate, AILabel);
     const normalizedDecorator =
       candidateIsAILabel && !isInteractiveTag
@@ -307,9 +300,7 @@ const TagBase = React.forwardRef<
             {children ?? ''}
           </Text>
         )}
-        {slug ? (
-          normalizedDecorator
-        ) : decorator ? (
+        {decorator ? (
           <div className={`${prefix}--tag__decorator`}>
             {normalizedDecorator}
           </div>
@@ -383,14 +374,6 @@ Tag.propTypes = {
    * `md` (default) or `lg` sizes.
    */
   size: PropTypes.oneOf(Object.keys(SIZES)),
-
-  /**
-   * **Experimental:** Provide a `Slug` component to be rendered inside the `Tag` component
-   */
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop has been deprecated and will be removed in the next major version. Use the decorator prop instead.'
-  ),
 
   /**
    * Specify the tab index of the `Tag`. When a `DefinitionTooltip` is rendered

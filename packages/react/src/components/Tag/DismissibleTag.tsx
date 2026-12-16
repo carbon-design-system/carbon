@@ -18,7 +18,6 @@ import classNames from 'classnames';
 import { useId } from '../../internal/useId';
 import { usePrefix } from '../../internal/usePrefix';
 import { PolymorphicProps } from '../../types/common';
-import { deprecate } from '../../prop-types/deprecate';
 import Tag, { SIZES, TYPES } from './Tag';
 import { Close } from '@carbon/icons-react';
 import { Tooltip } from '../Tooltip';
@@ -78,12 +77,6 @@ export interface DismissibleTagBaseProps {
   size?: keyof typeof SIZES;
 
   /**
-   * @deprecated please use `decorator` instead.
-   * **Experimental:** Provide a `Slug` component to be rendered inside the `DismissibleTag` component
-   */
-  slug?: ReactNode;
-
-  /**
    * Provide text to be rendered inside of a the tag.
    */
   text?: string;
@@ -119,7 +112,6 @@ const DismissibleTag = forwardRef(
       renderIcon,
       title = 'Dismiss',
       onClose,
-      slug,
       size,
       text,
       tagTitle,
@@ -156,7 +148,7 @@ const DismissibleTag = forwardRef(
       }
     };
 
-    const candidate = slug ?? decorator;
+    const candidate = decorator;
     const candidateIsAILabel = isComponentElement(candidate, AILabel);
     const normalizedDecorator = candidateIsAILabel
       ? cloneElement(candidate, { size: 'sm', kind: 'inline' })
@@ -188,9 +180,7 @@ const DismissibleTag = forwardRef(
             className={`${prefix}--tag__label`}>
             {text}
           </Text>
-          {slug ? (
-            normalizedDecorator
-          ) : decorator ? (
+          {decorator ? (
             <div className={`${prefix}--tag__decorator`}>
               {normalizedDecorator}
             </div>
@@ -278,14 +268,6 @@ DismissibleTag.propTypes = {
    * `md` (default) or `lg` sizes.
    */
   size: PropTypes.oneOf(Object.keys(SIZES)),
-
-  /**
-   * **Experimental:** Provide a `Slug` component to be rendered inside the `DismissibleTag` component
-   */
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop has been deprecated and will be removed in the next major version. Use the decorator prop instead.'
-  ),
 
   /**
    * Provide text to be rendered inside of a the tag.

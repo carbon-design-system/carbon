@@ -345,12 +345,6 @@ export interface ComboBoxProps<ItemType>
   size?: ListBoxSize;
 
   /**
-   * @deprecated please use decorator instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `ComboBox` component
-   */
-  slug?: ReactNode;
-
-  /**
    * Provide text to be used in a `<label>` element that is tied to the
    * combobox via ARIA attributes.
    */
@@ -421,7 +415,6 @@ const ComboBox = forwardRef(
       warn,
       warnText,
       allowCustomValue = false,
-      slug,
       inputProps,
       ...rest
     } = props;
@@ -884,7 +877,6 @@ const ComboBox = forwardRef(
       containerClassName,
       {
         [`${prefix}--list-box__wrapper--fluid--invalid`]: isFluid && invalid,
-        [`${prefix}--list-box__wrapper--slug`]: slug,
         [`${prefix}--list-box__wrapper--decorator`]: decorator,
       },
     ]);
@@ -895,7 +887,7 @@ const ComboBox = forwardRef(
     });
 
     // AILabel always size `mini`
-    const candidate = slug ?? decorator;
+    const candidate = decorator;
     const candidateIsAILabel = isComponentElement(candidate, AILabel);
     const normalizedDecorator = candidateIsAILabel
       ? cloneElement(candidate, { size: 'mini' })
@@ -1308,9 +1300,7 @@ const ComboBox = forwardRef(
               translateWithId={translateWithId}
             />
           </div>
-          {slug ? (
-            normalizedDecorator
-          ) : decorator ? (
+          {decorator ? (
             <div className={`${prefix}--list-box__inner-wrapper--decorator`}>
               {/* wrap only when NOT an AILabel */}
               {candidateIsAILabel ? (
@@ -1575,11 +1565,6 @@ ComboBox.propTypes = {
    * Specify the size of the ListBox. Currently supports either `xs`, `sm`, `md` or `lg` as an option.
    */
   size: ListBoxSizePropType,
-
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop has been deprecated and will be removed in the next major version. Use the decorator prop instead.'
-  ),
 
   /**
    * Provide text to be used in a `<label>` element that is tied to the

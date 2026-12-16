@@ -363,23 +363,6 @@ describe('CheckboxGroup', () => {
     );
   });
 
-  it('should respect deprecated slug prop', () => {
-    const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    const { container } = render(
-      <CheckboxGroup
-        className="some-class"
-        legendText="Checkbox heading"
-        slug={<AILabel />}
-      />
-    );
-
-    expect(container.firstChild).toHaveClass(`${prefix}--checkbox-group--slug`);
-    expect(container.querySelector('legend')).not.toContainElement(
-      screen.getByRole('button')
-    );
-    spy.mockRestore();
-  });
-
   it('should respect decorator prop', () => {
     const { container } = render(
       <CheckboxGroup

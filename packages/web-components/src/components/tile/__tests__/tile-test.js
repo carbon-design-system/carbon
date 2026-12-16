@@ -62,25 +62,6 @@ describe('cds-tile', () => {
 
     expect(aiLabel).to.exist;
   });
-
-  it('should respect deprecated slug slot', async () => {
-    const el = await fixture(html`
-      <cds-tile>
-        Default tile
-        <cds-ai-label slot="slug"></cds-ai-label>
-      </cds-tile>
-    `);
-
-    const slugSlot = el.shadowRoot.querySelector('slot[name="slug"]');
-    const assigned = slugSlot.assignedNodes({ flatten: true });
-    const aiLabel = assigned.find(
-      (node) =>
-        node.nodeType === Node.ELEMENT_NODE &&
-        node.tagName.toLowerCase() === 'cds-ai-label'
-    );
-
-    expect(aiLabel).to.exist;
-  });
 });
 
 describe('cds-clickable-tile', () => {
@@ -157,15 +138,6 @@ describe('cds-clickable-tile', () => {
     expect(aiLabel).to.exist;
   });
 
-  it('should respect deprecated slug attribute', async () => {
-    const el = await fixture(
-      html`<cds-clickable-tile slug>Default tile</cds-clickable-tile>`
-    );
-
-    expect(el.hasAttribute('slug')).to.be.true;
-    expect(el.hasAttribute('ai-label')).to.be.true;
-  });
-
   describe('Render default icons', () => {
     it('should render ArrowRight icon', async () => {
       const el = await fixture(html`
@@ -192,6 +164,20 @@ describe('cds-clickable-tile', () => {
       const icon = el.shadowRoot.querySelector('.cds--tile--disabled-icon');
       expect(icon).to.exist;
     });
+  });
+});
+
+describe('cds-clickable-tile ai-label', () => {
+  it('should apply the ai-label rounded class when ai-label and has-rounded-corners are set', async () => {
+    const el = await fixture(html`
+      <cds-clickable-tile ai-label has-rounded-corners>
+        Clickable Tile
+      </cds-clickable-tile>
+    `);
+
+    expect(el.shadowRoot.querySelector('a')).to.have.class(
+      'cds--tile--ai-label-rounded'
+    );
   });
 });
 
@@ -339,26 +325,6 @@ describe('cds-expandable-tile', () => {
     );
 
     expect(aiLabel).to.exist;
-  });
-
-  it('should respect deprecated slug slot', async () => {
-    const el = await fixture(html`
-      <cds-expandable-tile>
-        <div slot="above-the-fold-content">TestAbove</div>
-        <div>TestBelow</div>
-        <cds-ai-label slot="slug"></cds-ai-label>
-      </cds-expandable-tile>
-    `);
-
-    const slugSlot = el.shadowRoot.querySelector('slot[name="slug"]');
-    const assigned = slugSlot.assignedNodes({ flatten: true });
-    const slug = assigned.find(
-      (node) =>
-        node.nodeType === Node.ELEMENT_NODE &&
-        node.tagName.toLowerCase() === 'cds-ai-label'
-    );
-
-    expect(slug).to.exist;
   });
 
   it('should handle with-interactive attribute', async () => {

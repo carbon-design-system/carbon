@@ -304,7 +304,6 @@ class CDSTextarea extends CDSTextInput {
           @input="${this._handleInput}"
           @change="${this._handleChange}"></textarea>
         <slot name="ai-label" @slotchange="${this._handleSlotChange}"></slot>
-        <slot name="slug" @slotchange="${this._handleSlotChange}"></slot>
         ${this.isFluid
           ? html`
               <hr class="${prefix}--text-area__divider" />

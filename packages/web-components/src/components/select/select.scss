@@ -34,15 +34,13 @@ $divider-width: 1px;
 
   outline: none;
 
-  ::slotted(#{$prefix}-ai-label),
-  ::slotted(#{$prefix}-slug) {
+  ::slotted(#{$prefix}-ai-label) {
     position: absolute;
     inset-block-start: 50%;
     inset-inline-end: $spacing-09;
   }
 
-  ::slotted(#{$prefix}-ai-label:not([revert-active])),
-  ::slotted(#{$prefix}-slug:not([revert-active])) {
+  ::slotted(#{$prefix}-ai-label:not([revert-active])) {
     transform: translateY(-50%);
   }
 
@@ -80,8 +78,8 @@ $divider-width: 1px;
   @extend .#{$prefix}--select--warning;
 }
 
-:host(#{$prefix}-select[slug]) {
-  @extend .#{$prefix}--select--slug;
+:host(#{$prefix}-select[ai-label]) {
+  @extend .#{$prefix}--select--ai-label;
 }
 
 :host(#{$prefix}-select[readonly]) {
@@ -132,8 +130,7 @@ $divider-width: 1px;
 
 :host(#{$prefix}-select[warn]),
 :host(#{$prefix}-select[invalid]) {
-  ::slotted(#{$prefix}-ai-label),
-  ::slotted(#{$prefix}-slug) {
+  ::slotted(#{$prefix}-ai-label) {
     inset-inline-end: $spacing-09;
   }
 }

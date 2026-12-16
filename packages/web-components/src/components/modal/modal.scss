@@ -235,8 +235,7 @@
   display: none;
 }
 
-:host(#{$prefix}-modal-header) ::slotted(#{$prefix}-ai-label),
-:host(#{$prefix}-modal-header) ::slotted(#{$prefix}-slug) {
+:host(#{$prefix}-modal-header) ::slotted(#{$prefix}-ai-label) {
   position: absolute;
   inset-block-start: 0;
   inset-inline-end: 0;
@@ -247,8 +246,7 @@
 // v12 header-padding-end: 16 + 40 + 8 = 64px (== $spacing-09).
 // Non-v12 header-padding-end: $spacing-09 (48px).
 
-:host(#{$prefix}-modal-header[close-button]) ::slotted(#{$prefix}-ai-label),
-:host(#{$prefix}-modal-header[close-button]) ::slotted(#{$prefix}-slug) {
+:host(#{$prefix}-modal-header[close-button]) ::slotted(#{$prefix}-ai-label) {
   position: absolute;
   inset-block-start: to-rem(10px);
   // Non-v12: same 48px as before (to-rem(48px) == $spacing-09)

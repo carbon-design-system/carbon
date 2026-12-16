@@ -17,7 +17,6 @@ import React, {
 import { ChevronRight } from '@carbon/icons-react';
 import TableCell from './TableCell';
 import { usePrefix } from '../../internal/usePrefix';
-import TableSlugRow from './TableSlugRow';
 import TableDecoratorRow from './TableDecoratorRow';
 import { AILabel } from '../AILabel';
 import { isComponentElement } from '../../internal';
@@ -123,13 +122,7 @@ const TableExpandRow = forwardRef<HTMLTableCellElement, TableExpandRowProps>(
     // We need to put the AILabel and Decorator before the expansion arrow and all other table cells after the arrow.
     let rowHasAILabel;
     const decorator = Children.toArray(children).map((child) => {
-      if (isComponentElement(child, TableSlugRow)) {
-        if (child.props.slug) {
-          rowHasAILabel = true;
-        }
-
-        return child;
-      } else if (isComponentElement(child, TableDecoratorRow)) {
+      if (isComponentElement(child, TableDecoratorRow)) {
         if (isComponentElement(child.props.decorator, AILabel)) {
           rowHasAILabel = true;
         }
@@ -139,10 +132,7 @@ const TableExpandRow = forwardRef<HTMLTableCellElement, TableExpandRowProps>(
     });
 
     const normalizedChildren = Children.toArray(children).map((child) => {
-      if (
-        !isComponentElement(child, TableSlugRow) &&
-        !isComponentElement(child, TableDecoratorRow)
-      ) {
+      if (!isComponentElement(child, TableDecoratorRow)) {
         return child;
       }
     });
@@ -152,8 +142,7 @@ const TableExpandRow = forwardRef<HTMLTableCellElement, TableExpandRowProps>(
         [`${prefix}--parent-row`]: true,
         [`${prefix}--expandable-row`]: isExpanded,
         [`${prefix}--data-table--selected`]: isSelected,
-        [`${prefix}--data-table--slug-row ${prefix}--data-table--ai-label-row`]:
-          rowHasAILabel,
+        [`${prefix}--data-table--ai-label-row`]: rowHasAILabel,
       },
       rowClassName
     );

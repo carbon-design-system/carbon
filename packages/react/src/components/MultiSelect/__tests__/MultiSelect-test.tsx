@@ -1011,21 +1011,6 @@ describe('MultiSelect', () => {
       expect(ref.current).toHaveAttribute('aria-haspopup', 'listbox');
     });
 
-    it('should respect slug prop', async () => {
-      const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-      const items = generateItems(4, generateGenericItem);
-      const label = 'test-label';
-      const { container } = render(
-        <MultiSelect id="test" label={label} items={items} slug={<AILabel />} />
-      );
-      await waitForPosition();
-
-      expect(container.firstChild).toHaveClass(
-        `${prefix}--list-box__wrapper--slug`
-      );
-      spy.mockRestore();
-    });
-
     it('should respect decorator prop', async () => {
       const items = generateItems(4, generateGenericItem);
       const label = 'test-label';
@@ -1357,7 +1342,7 @@ describe('MultiSelect', () => {
     }
   });
 
-  it('should not throw an error when slug is not defined', () => {
+  it('should not throw an error when decorator is not defined', () => {
     render(<MultiSelect id="test" label="Test Label" items={[]} />);
 
     const combobox = screen.getByRole('combobox');

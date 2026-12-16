@@ -104,10 +104,10 @@ class CDSAILabel extends CDSToggleTip {
     const ariaLabel = `${aiText} - ${buttonLabel}`;
     const classes = classMap({
       [`${prefix}--toggletip-button`]: true,
-      [`${prefix}--slug__button`]: true,
-      [`${prefix}--slug__button--${size}`]: size,
-      [`${prefix}--slug__button--${kind}`]: kind,
-      [`${prefix}--slug__button--inline-with-content`]:
+      [`${prefix}--ai-label__button`]: true,
+      [`${prefix}--ai-label__button--${size}`]: size,
+      [`${prefix}--ai-label__button--${kind}`]: kind,
+      [`${prefix}--ai-label__button--inline-with-content`]:
         kind === AI_LABEL_KIND.INLINE && aiTextLabel,
     });
     return html`
@@ -116,10 +116,10 @@ class CDSAILabel extends CDSToggleTip {
         @click="${this._handleClick}"
         class=${classes}
         aria-label="${ariaLabel}">
-        <span class="${prefix}--slug__text">${aiText}</span>
+        <span class="${prefix}--ai-label__text">${aiText}</span>
         ${aiTextLabel && kind === AI_LABEL_KIND.INLINE
           ? html`
-              <span class="${prefix}--slug__additional-text">
+              <span class="${prefix}--ai-label__additional-text">
                 ${aiTextLabel}
               </span>
             `

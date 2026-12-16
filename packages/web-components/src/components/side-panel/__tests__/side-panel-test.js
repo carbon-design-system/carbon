@@ -17,12 +17,12 @@ import {
   getActionItems,
   getActionToolbarItems,
   getContent,
-  getSlug,
+  getAILabel,
   getSubTitle,
 } from '@carbon/web-components/es/components/side-panel/_story-assets/index.js';
 
 import '@carbon/web-components/es/components/text-input/index.js';
-import '@carbon/web-components/es/components/slug/index.js';
+import '@carbon/web-components/es/components/ai-label/index.js';
 
 const defaultProps = {
   animateTitle: true,
@@ -153,15 +153,25 @@ describe('cds-side-panel', () => {
     expect(sidePanel.open).to.be.false;
   });
 
-  it('should render a slug', async () => {
-    const sidePanel = await fixture(template(defaultProps, getSlug(1)));
+  it('should render an AI label', async () => {
+    const sidePanel = await fixture(template(defaultProps, getAILabel(1)));
 
     expect(sidePanel.open).to.be.true;
-    expect(sidePanel._hasSlug).to.be.true;
+    expect(sidePanel._hasAILabel).to.be.true;
 
-    const slug = sidePanel.querySelector('cds-slug');
-    expect(slug).to.exist;
-    expect(slug?.size).to.equal('xs');
+    const aiLabel = sidePanel.querySelector('cds-ai-label');
+    expect(aiLabel).to.exist;
+    expect(aiLabel?.size).to.equal('xs');
+  });
+
+  it('should set the has-ai-label attribute when an AI label is slotted', async () => {
+    const sidePanel = await fixture(template(defaultProps, getAILabel(1)));
+    const dialog = sidePanel.shadowRoot.querySelector(`.${blockClass}`);
+
+    expect(dialog.hasAttribute('has-ai-label')).to.be.true;
+    expect(
+      sidePanel.shadowRoot.querySelector(`.${blockClass}__ai-label-and-close`)
+    ).to.exist;
   });
 
   it('should render action toolbar items', async () => {

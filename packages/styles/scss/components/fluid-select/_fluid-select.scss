@@ -234,14 +234,15 @@
     .#{$prefix}--select--decorator
     .#{$prefix}--select__inner-wrapper--decorator
     > *,
-  .#{$prefix}--select--fluid .#{$prefix}--select--slug .#{$prefix}--ai-label,
-  .#{$prefix}--select--fluid .#{$prefix}--select--slug .#{$prefix}--slug {
+  .#{$prefix}--select--fluid
+    .#{$prefix}--select--ai-label
+    .#{$prefix}--ai-label {
     inset-block-start: convert.to-rem(42px);
     inset-inline-end: $spacing-09;
   }
 
   .#{$prefix}--select--fluid
-    .#{$prefix}--select--slug
+    .#{$prefix}--select--ai-label
     .#{$prefix}--select-input {
     padding-inline-end: $spacing-10;
   }
@@ -252,11 +253,8 @@
     .#{$prefix}--select__inner-wrapper--decorator
     > .#{$prefix}--ai-label::before,
   .#{$prefix}--select--fluid
-    .#{$prefix}--select--slug:has(.#{$prefix}--select__invalid-icon)
-    .#{$prefix}--ai-label::before,
-  .#{$prefix}--select--fluid
-    .#{$prefix}--select--slug:has(.#{$prefix}--select__invalid-icon)
-    .#{$prefix}--slug::before {
+    .#{$prefix}--select--ai-label:has(.#{$prefix}--select__invalid-icon)
+    .#{$prefix}--ai-label::before {
     display: none;
   }
 

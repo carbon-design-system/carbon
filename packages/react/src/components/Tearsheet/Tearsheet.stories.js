@@ -220,7 +220,6 @@ export default {
     danger: { table: { disable: true } },
     // deprecated, use decorator instead
     decorator: { table: { disable: true } },
-    slug: { table: { disable: true } },
     // low-level event / handlers, not part of tearsheet controls
     onClose: { table: { disable: true } },
     onKeyDown: { table: { disable: true } },

@@ -47,7 +47,7 @@ export interface RadioTileProps {
 
   /**
    * **Experimental**: Specify if the `ExpandableTile` component should be rendered with rounded corners.
-   * Only valid when `slug` prop is present
+   * Only valid when a `decorator` prop is present
    */
   hasRoundedCorners?: boolean;
 
@@ -82,12 +82,6 @@ export interface RadioTileProps {
   ) => void;
 
   /**
-   * @deprecated please use `decorator` instead.
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `RadioTile` component
-   */
-  slug?: React.ReactNode;
-
-  /**
    * Specify the tab index of the underlying `<input>`.
    */
   tabIndex?: number;
@@ -119,7 +113,6 @@ const RadioTile = React.forwardRef(
       onChange = noopFn,
       tabIndex = 0,
       hasRoundedCorners,
-      slug,
       required,
       ...rest
     }: RadioTileProps & AriaSupportedProps,
@@ -129,7 +122,6 @@ const RadioTile = React.forwardRef(
     const inputId = useFallbackId(id);
     const labelRef = useRef<HTMLLabelElement>(null);
     const wrapperClassName = cx(`${prefix}--radio-tile__wrapper`, {
-      [`${prefix}--radio-tile__wrapper--slug`]: slug,
       [`${prefix}--radio-tile__wrapper--decorator`]: decorator,
     });
     const className = cx(
@@ -141,8 +133,6 @@ const RadioTile = React.forwardRef(
         [`${prefix}--tile--is-selected`]: checked,
         [`${prefix}--tile--light`]: light,
         [`${prefix}--tile--disabled`]: disabled,
-        [`${prefix}--tile--slug`]: slug,
-        [`${prefix}--tile--slug-rounded`]: slug && hasRoundedCorners,
         [`${prefix}--tile--decorator`]: decorator,
         [`${prefix}--tile--decorator-rounded`]: decorator && hasRoundedCorners,
       }
@@ -176,7 +166,7 @@ const RadioTile = React.forwardRef(
     }
 
     // AILabel is always size `xs`
-    const candidate = slug ?? decorator;
+    const candidate = decorator;
     const candidateIsAILabel = isComponentElement(candidate, AILabel);
     const normalizedDecorator = candidateIsAILabel
       ? cloneElement(candidate, { size: 'xs' })
@@ -215,9 +205,7 @@ const RadioTile = React.forwardRef(
           </span>
           <Text className={`${prefix}--tile-content`}>{children}</Text>
         </label>
-        {slug ? (
-          normalizedDecorator
-        ) : decorator ? (
+        {decorator ? (
           <div className={`${prefix}--tile--inner-decorator`}>
             {normalizedDecorator}
           </div>
@@ -257,7 +245,7 @@ RadioTile.propTypes = {
 
   /**
    * Specify if the `ExpandableTile` component should be rendered with rounded corners.
-   * Only valid when `slug` prop is present
+   * Only valid when a `decorator` prop is present
    */
   hasRoundedCorners: PropTypes.bool,
 
@@ -291,15 +279,6 @@ RadioTile.propTypes = {
    * `true` to specify if the control is required.
    */
   required: PropTypes.bool,
-
-  /**
-   * **Experimental**: Provide a `Slug` component to be rendered inside the `RadioTile` component
-   */
-  slug: deprecate(
-    PropTypes.node,
-    'The `slug` prop for `RadioTile` has ' +
-      'been deprecated in favor of the new `decorator` prop. It will be removed in the next major release.'
-  ),
 
   /**
    * Specify the tab index of the underlying `<input>`.
