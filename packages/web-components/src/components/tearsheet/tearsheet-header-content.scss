@@ -7,7 +7,6 @@
  */
 @use '@carbon/styles/scss/breakpoint' as *;
 @use '@carbon/styles/scss/config' as *;
-@use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/motion' as *;
 @use '@carbon/styles/scss/spacing' as *;
 @use '@carbon/styles/scss/type';
@@ -24,11 +23,9 @@
   display: flex;
   flex-direction: column;
 
-  @if flags.enabled('enable-v12-release') {
-    justify-content: center;
-    gap: 0;
-    padding-inline-start: 0;
-  }
+  justify-content: center;
+  gap: 0;
+  padding-inline-start: 0;
 
   .#{$block-class}__header-title {
     @include type.type-style('heading-03');
@@ -64,6 +61,7 @@
   // placed early in DOM order for correct keyboard tab sequence.
   // full width — close/decorator are abs-positioned, no offset needed
   display: grid;
+  box-sizing: border-box;
   flex-basis: unset;
   gap: $spacing-05;
   grid-template-columns: minmax(auto, 40rem) minmax(
@@ -71,11 +69,7 @@
       1fr
     );
   inline-size: 100%;
-
-  @if flags.enabled('enable-v12-release') {
-    box-sizing: border-box;
-    padding-inline-start: $spacing-05;
-  }
+  padding-inline-start: $spacing-05;
 
   .#{$block-class}__header-actions,
   .#{$block-class}__header-content
@@ -98,10 +92,8 @@
     flex-direction: column;
     justify-content: center;
 
-    @if flags.enabled('enable-v12-release') {
-      gap: 0;
-      padding-inline-start: 0;
-    }
+    gap: 0;
+    padding-inline-start: 0;
 
     .#{$block-class}__header-actions {
       justify-content: flex-start;
@@ -117,31 +109,15 @@
   position: absolute;
   z-index: 1;
 
-  @if flags.enabled('enable-v12-release') {
-    inset-block-start: convert.to-rem(20px);
-    // Sit to the left of the close button: 16px edge offset + 40px (md)
-    // button + 8px gap = 64px.
-    inset-inline-end: $spacing-10;
+  inset-block-start: convert.to-rem(20px);
+  // Sit to the left of the close button: 16px edge offset + 40px (md)
+  // button + 8px gap = 64px.
+  inset-inline-end: $spacing-10;
 
-    // When there is no close button, align to the same edge the close button
-    // would have occupied.
-    :host-context(#{$prefix}-tearsheet-header[hide-close-button]) & {
-      inset-inline-end: $spacing-05;
-    }
-  } @else {
-    inset-block-start: convert.to-rem(10px);
-    inset-inline-end: $spacing-09;
-    // Transition on base state so it animates in both directions (expand + collapse)
-    transition: inset-block-start $motion-duration motion(entrance, expressive);
-
-    @media screen and (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
-
-    // When header is collapsed, shift slightly down — matches React
-    :host-context(#{$prefix}-tearsheet-header[collapsed]) & {
-      inset-block-start: $spacing-03;
-    }
+  // When there is no close button, align to the same edge the close button
+  // would have occupied.
+  :host-context(#{$prefix}-tearsheet-header[hide-close-button]) & {
+    inset-inline-end: $spacing-05;
   }
 }
 
@@ -152,37 +128,15 @@
   position: absolute;
   z-index: 1;
 
-  @if flags.enabled('enable-v12-release') {
-    inset-block-start: $spacing-05;
-    inset-inline-end: $spacing-05;
-  } @else {
-    inset-block-start: 0;
-    inset-inline-end: 0;
-  }
-
-  // v11 only: animate size change (lg → md on collapse) — matches React.
-  // v12 keeps a fixed `md` size.
-  @if not flags.enabled('enable-v12-release') {
-    .#{$prefix}--modal-close {
-      transition: all $motion-duration ease;
-
-      @media screen and (prefers-reduced-motion: reduce) {
-        transition: none;
-      }
-    }
-  }
+  inset-block-start: $spacing-05;
+  inset-inline-end: $spacing-05;
 }
 
 .#{$block-class}__header-actions {
   display: flex;
+  align-items: flex-start;
   justify-content: flex-end;
   order: 2; /* Visual order: appears on the right on desktop */
-
-  @if flags.enabled('enable-v12-release') {
-    align-items: flex-start;
-  } @else {
-    margin-block-start: -14px;
-  }
 
   @include breakpoint-down(md) {
     order: 0; /* Reset to DOM order on mobile (header-actions first) */
@@ -222,18 +176,10 @@
 
   // Header title styling when collapsed
   .#{$block-class}__header-title {
-    @if flags.enabled('enable-v12-release') {
-      @include type.type-style('heading-03');
-    } @else {
-      @include type.type-style('label-02');
-    }
+    @include type.type-style('heading-03');
 
     align-items: center;
 
-    @if not flags.enabled('enable-v12-release') {
-      // Fixed block-size keeps the title row at the same height as the close button
-      block-size: $spacing-08;
-    }
     // Gap between title-start icon and title text when collapsed
     gap: $spacing-03;
     margin-block-start: $spacing-02;
@@ -282,13 +228,8 @@
   @include breakpoint(md) {
     .#{$block-class}__header-actions {
       display: flex;
+      align-items: flex-start;
       margin-block: 0;
-
-      @if flags.enabled('enable-v12-release') {
-        align-items: flex-start;
-      } @else {
-        align-items: center;
-      }
 
       transition: margin-block $motion-duration ease;
 
@@ -304,13 +245,8 @@
     align-items: center;
 
     ::slotted(*) {
-      @if flags.enabled('enable-v12-release') {
-        block-size: $spacing-06;
-        inline-size: $spacing-06;
-      } @else {
-        block-size: $spacing-05;
-        inline-size: $spacing-05;
-      }
+      block-size: $spacing-06;
+      inline-size: $spacing-06;
     }
   }
 }
