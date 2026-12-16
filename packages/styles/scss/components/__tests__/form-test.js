@@ -9,6 +9,7 @@
 
 'use strict';
 
+const postcss = require('postcss');
 const { SassRenderer } = require('@carbon/test-utils/scss');
 
 const { render } = SassRenderer.create(__dirname);
@@ -39,5 +40,24 @@ describe('scss/components/form', () => {
       $_: get('font-weight', form.$input-label-weight);
     `);
     expect(unwrap('font-weight')).toBe(600);
+  });
+
+  test('buttons retain border-box sizing inside a fieldset', async () => {
+    const { result } = await render(`
+      @use '../form';
+      @include form.form();
+    `);
+
+    let buttonRule;
+    postcss.parse(result.css.toString()).walkRules((rule) => {
+      if (rule.selector === '.cds--fieldset .cds--btn') {
+        buttonRule = rule;
+      }
+    });
+
+    expect(buttonRule).toBeDefined();
+    expect(
+      buttonRule.nodes.find((node) => node.prop === 'box-sizing').value
+    ).toBe('border-box');
   });
 });
