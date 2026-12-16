@@ -3775,7 +3775,7 @@ __metadata:
     "@carbon/layout": "npm:^12.0.0-beta.1"
     "@carbon/motion": "npm:^12.0.0-beta.2"
     "@carbon/pictograms-react": "npm:^11.115.0"
-    "@carbon/styles": "npm:^2.0.0-beta.6"
+    "@carbon/styles": "npm:^2.0.0-beta.9"
     "@carbon/test-utils": "npm:^10.43.0-beta.0"
     "@carbon/themes": "npm:^12.0.0-beta.1"
     "@carbon/utilities": "npm:^1.0.0-beta.0"
@@ -3798,7 +3798,7 @@ __metadata:
     browserslist-config-carbon: "npm:^11.2.0"
     classnames: "npm:2.5.1"
     copy-to-clipboard: "npm:^4.0.0"
-    downshift: "npm:9.5.0"
+    downshift: "npm:9.5.1"
     enquirer: "npm:^2.3.6"
     es-toolkit: "npm:^1.27.0"
     fast-glob: "npm:^3.3.3"
@@ -3876,7 +3876,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/styles@npm:^2.0.0-beta.6, @carbon/styles@workspace:^, @carbon/styles@workspace:packages/styles":
+"@carbon/styles@npm:^2.0.0-beta.9, @carbon/styles@workspace:^, @carbon/styles@workspace:packages/styles":
   version: 0.0.0-use.local
   resolution: "@carbon/styles@workspace:packages/styles"
   dependencies:
@@ -4124,7 +4124,7 @@ __metadata:
     "@carbon/layout": "npm:^12.0.0-beta.1"
     "@carbon/motion": "npm:^12.0.0-beta.2"
     "@carbon/pictograms": "npm:^13.0.0-beta.0"
-    "@carbon/styles": "npm:^2.0.0-beta.6"
+    "@carbon/styles": "npm:^2.0.0-beta.9"
     "@carbon/utilities": "npm:^1.0.0-beta.0"
     "@custom-elements-manifest/analyzer": "npm:^0.11.0"
     "@floating-ui/dom": "npm:^1.6.3"
@@ -5460,9 +5460,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@figma/code-connect@npm:2.1.1":
-  version: 2.1.1
-  resolution: "@figma/code-connect@npm:2.1.1"
+"@figma/code-connect@npm:2.2.0":
+  version: 2.2.0
+  resolution: "@figma/code-connect@npm:2.2.0"
   dependencies:
     chalk: "npm:^4.1.2"
     commander: "npm:^11.1.0"
@@ -5477,14 +5477,14 @@ __metadata:
     minimatch: "npm:^11.0.5"
     parse5: "npm:^7.1.2"
     prettier: "npm:^2.8.8"
-    ts-morph: "npm:^27.0.0"
+    ts-morph: "npm:^28.0.0"
     typescript: "npm:6.0.3"
     undici: "npm:^7.19.1"
     zod: "npm:4.6.7"
     zod-validation-error: "npm:^4.0.2"
   bin:
     figma: bin/figma
-  checksum: 10/92ff5258deaaab85ba84beb8c942427cf2b7823b074da74819494dc3e9a5a24cb8f0b43375e6881fd153cf9bb3561d9832a314e747f23f5a86d4b93d5472d009
+  checksum: 10/314b8e50bf5d0c45ce0ab5a6e2a83e6a88e031410bbabdf85c8ed3516475290ed99dcd1e5c898f283bb13980436138589fecf0303c8b466c42611fe71a122165
   languageName: node
   linkType: hard
 
@@ -10203,14 +10203,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ts-morph/common@npm:~0.28.1":
-  version: 0.28.1
-  resolution: "@ts-morph/common@npm:0.28.1"
+"@ts-morph/common@npm:~0.29.0":
+  version: 0.29.1
+  resolution: "@ts-morph/common@npm:0.29.1"
   dependencies:
-    minimatch: "npm:^10.0.1"
+    minimatch: "npm:^11.0.1"
     path-browserify: "npm:^1.0.1"
     tinyglobby: "npm:^0.2.14"
-  checksum: 10/d5c6ed11cf046c186c7263c28c7e9b5fbefb61c65b99f66cfe6a3b249f70f3fbf116b5aace2980602a7ceabecdc399065d5a7f14aabe5475eb43fd573a3cc665
+  checksum: 10/25fbd25881be18fbc2f166cf3cf4f340cd04f82c5e2d5aa476082145923fe848e4d4abf279388dfc9cf445e7d1e4de4403b484c18bb30fb7c8f95cd144481d4a
   languageName: node
   linkType: hard
 
@@ -12213,9 +12213,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"accessibility-checker@npm:4.0.35":
-  version: 4.0.35
-  resolution: "accessibility-checker@npm:4.0.35"
+"accessibility-checker@npm:4.0.36":
+  version: 4.0.36
+  resolution: "accessibility-checker@npm:4.0.36"
   dependencies:
     "@ibm/telemetry-js": "npm:^1.9.1"
     chromedriver: "npm:*"
@@ -12225,7 +12225,7 @@ __metadata:
     write-excel-file: "npm:^4.1.1"
   bin:
     achecker: bin/achecker.js
-  checksum: 10/d93070f52044ad690062afe46475712cc61202f4ae153fde523a0d91c546620eaab1360bfb9ebb22c0394ef307b8cd7988efa6cdfaaf58a05313d89716701706
+  checksum: 10/86421ec341bab5a541b63741824b884cd24736cc0c8368a503dcf9c999b9d412b648de964c223fb004122cbfa91d1390b5741d19fec71cd7663f940576df4f86
   languageName: node
   linkType: hard
 
@@ -13508,7 +13508,7 @@ __metadata:
     "@carbon/ibm-products-web-components": "npm:latest"
     "@commitlint/cli": "npm:^21.0.0"
     "@commitlint/config-conventional": "npm:^21.0.0"
-    "@figma/code-connect": "npm:2.1.1"
+    "@figma/code-connect": "npm:2.2.0"
     "@playwright/test": "npm:1.65.2"
     "@storybook/angular": "npm:10.3.5"
     "@testing-library/dom": "npm:^10.1.0"
@@ -13517,7 +13517,7 @@ __metadata:
     "@testing-library/user-event": "npm:^14.4.3"
     "@types/prop-types": "npm:^15.7.13"
     "@types/react-is": "npm:^19.0.0"
-    accessibility-checker: "npm:4.0.35"
+    accessibility-checker: "npm:4.0.36"
     cross-env: "npm:^10.0.0"
     cross-spawn: "npm:^8.0.0"
     doctoc: "npm:^2.0.0"
@@ -15538,9 +15538,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"downshift@npm:9.5.0":
-  version: 9.5.0
-  resolution: "downshift@npm:9.5.0"
+"downshift@npm:9.5.1":
+  version: 9.5.1
+  resolution: "downshift@npm:9.5.1"
   dependencies:
     "@babel/runtime": "npm:^7.28.6"
     compute-scroll-into-view: "npm:^3.1.1"
@@ -15549,7 +15549,7 @@ __metadata:
     tslib: "npm:^2.8.1"
   peerDependencies:
     react: ">=16.12.0"
-  checksum: 10/f525729a0d1a9b0f5e7a0f4624515f4a62995c6172be7a7a5eed0bef1bb947a9899739e1daadbba1aa965918ab99b08766f2275636b73f55a235a07a7aeb5ac3
+  checksum: 10/0f9ec0614d8c278cc36d899a576f1c03cab07803c26d4893e044e00b360514b9fd0b642aceec518b0476bf7bdb057c4a3c75931dcc8c235cb311a3d15d559ff0
   languageName: node
   linkType: hard
 
@@ -21535,7 +21535,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^10.0.1, minimatch@npm:^10.0.3, minimatch@npm:^10.1.1, minimatch@npm:^10.2.2":
+"minimatch@npm:^10.0.3, minimatch@npm:^10.1.1, minimatch@npm:^10.2.2":
   version: 10.2.6
   resolution: "minimatch@npm:10.2.6"
   dependencies:
@@ -21544,13 +21544,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^11.0.10, minimatch@npm:^11.0.2, minimatch@npm:^11.0.5":
-  version: 11.0.11
-  resolution: "minimatch@npm:11.0.11"
+"minimatch@npm:^11.0.1, minimatch@npm:^11.0.10, minimatch@npm:^11.0.2, minimatch@npm:^11.0.5":
+  version: 11.0.13
+  resolution: "minimatch@npm:11.0.13"
   dependencies:
     "@isaacs/nonrecursive-glob-match": "npm:^1.1.0"
     brace-expansion: "npm:^5.0.12"
-  checksum: 10/9858319e2b9e916005a35b332f833fcbcc5541b1b82b8fc97ac24119f16b3028121c5b8000a33bc3a606254ca7606885e16fff45e575eef6b6c7d2ad5f2b5a04
+  checksum: 10/346d13e4cfe73ea23a0f4a83923ed43e1c9e7cf2e64fa5c1d39fc95626a8cbf95735bc95fab6d40c19f047701224b7070317518ef972edd0e617ad2439618bd4
   languageName: node
   linkType: hard
 
@@ -27046,10 +27046,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:8.0.2":
-  version: 8.0.2
-  resolution: "tar@npm:8.0.2"
-  checksum: 10/18b840fa41443597a2d0e372550336e95f1aef4cea7618ca8832b279361cfbe5b3048ddec32f8a7361ca18a8deedad8ddedf4f8c168f5062017ad8d6dc629f53
+"tar@npm:8.1.7":
+  version: 8.1.7
+  resolution: "tar@npm:8.1.7"
+  checksum: 10/52b9bb313ac434d18c765ca0af53210d50dbb58f893c9124e228c69bfd9590413f4aea4d0282c82b9d1745b93d86a4927cec024f036a9d3e6b2eb5194e100b01
   languageName: node
   linkType: hard
 
@@ -27068,15 +27068,15 @@ __metadata:
   linkType: hard
 
 "tar@npm:^7.4.3, tar@npm:^7.5.4":
-  version: 7.5.24
-  resolution: "tar@npm:7.5.24"
+  version: 7.5.23
+  resolution: "tar@npm:7.5.23"
   dependencies:
     "@isaacs/fs-minipass": "npm:^4.0.0"
     chownr: "npm:^3.0.0"
     minipass: "npm:^7.1.2"
     minizlib: "npm:^3.1.0"
     yallist: "npm:^5.0.0"
-  checksum: 10/9156541c8e99f5bc491aa7fbf5fa778095c774353cc610c9caa65845b3b911000aa3d781a10e649dd57869b6a93270504cac26ec81e58b05b5b2ea828dd8d1db
+  checksum: 10/b8550890576aa494ae1e3bfa85040bb302fb592fd9c64de9972c937ee9a54b3302cac5906d4c81cc0855eabd23b8ef3d0f0d90e499d9d7bc8d17fed3aa81d4f1
   languageName: node
   linkType: hard
 
@@ -27493,13 +27493,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ts-morph@npm:^27.0.0":
-  version: 27.0.2
-  resolution: "ts-morph@npm:27.0.2"
+"ts-morph@npm:^28.0.0":
+  version: 28.0.0
+  resolution: "ts-morph@npm:28.0.0"
   dependencies:
-    "@ts-morph/common": "npm:~0.28.1"
+    "@ts-morph/common": "npm:~0.29.0"
     code-block-writer: "npm:^13.0.3"
-  checksum: 10/b9bd8ed86d4b76ca23446d3f808787cfe95a3bcb2316769a2f3fa262ea9ab4043bb76bf8aef677f9be0d758576f074df2926e701a535f84fd21946fdbf465148
+  checksum: 10/fb5541c2c5b25386ae85346203046cc136d4afa2821a9b7b5ea9ffdbcff6d8867eccf98a3d7d50dd86f64428f80cf4ae9e609bd8f02f99cef902ba2760ecd5d9
   languageName: node
   linkType: hard
 

@@ -99,13 +99,6 @@ export interface CodeSnippetProps {
   hideCopyButton?: boolean;
 
   /**
-   * Specify whether you are using the light variant of the Code Snippet,
-   * typically used for inline snippet to display an alternate color
-   */
-
-  light?: boolean;
-
-  /**
    * Specify the maximum number of rows to be shown when in collapsed view
    */
   maxCollapsedNumberOfRows?: number;
@@ -167,7 +160,6 @@ function CodeSnippet({
   ariaLabel: deprecatedAriaLabel,
   copyText,
   copyButtonDescription,
-  light,
   showMoreText = 'Show more',
   showLessText = 'Show less',
   hideCopyButton,
@@ -237,7 +229,6 @@ function CodeSnippet({
     [`${prefix}--snippet--${type}`]: type,
     [`${prefix}--snippet--disabled`]: type !== 'inline' && disabled,
     [`${prefix}--snippet--expand`]: expandedCode,
-    [`${prefix}--snippet--light`]: light,
     [`${prefix}--snippet--no-copy`]: hideCopyButton,
     [`${prefix}--snippet--wraptext`]: wrapText,
   });
@@ -471,17 +462,6 @@ CodeSnippet.propTypes = {
    * Specify whether or not a copy button should be used/rendered.
    */
   hideCopyButton: PropTypes.bool,
-
-  /**
-   * Specify whether you are using the light variant of the Code Snippet,
-   * typically used for inline snippet to display an alternate color
-   */
-
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `CodeSnippet` has ' +
-      'been deprecated in favor of the new `Layer` component. It will be removed in the next major release.'
-  ),
 
   /**
    * Specify the maximum number of rows to be shown when in collapsed view

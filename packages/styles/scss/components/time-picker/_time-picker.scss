@@ -81,23 +81,6 @@
     padding-inline-end: $spacing-08;
   }
 
-  // V11: Possibly deprecate
-  .#{$prefix}--time-picker--light .#{$prefix}--select-input {
-    background-color: $field-02;
-
-    &:hover {
-      background-color: $field-hover;
-    }
-
-    &:disabled,
-    &:hover:disabled {
-      background-color: transparent;
-      border-block-end: 1px solid transparent;
-      color: $text-disabled;
-      cursor: not-allowed;
-    }
-  }
-
   .#{$prefix}--time-picker--sm .#{$prefix}--select-input,
   .#{$prefix}--time-picker--sm .#{$prefix}--time-picker__input-field {
     block-size: convert.to-rem(32px);

@@ -146,8 +146,6 @@ const Search = React.forwardRef<HTMLInputElement, SearchProps>(
       inert,
       id,
       labelText,
-      // @ts-expect-error: deprecated prop
-      light,
       onChange = () => {},
       onClear = () => {},
       onKeyDown,
@@ -182,7 +180,6 @@ const Search = React.forwardRef<HTMLInputElement, SearchProps>(
         [`${prefix}--search`]: true,
         [`${prefix}--search--${size}`]: size, // TODO: V12 - Remove this class
         [`${prefix}--layout--size-${size}`]: size,
-        [`${prefix}--search--light`]: light,
         [`${prefix}--search--disabled`]: disabled,
         [`${prefix}--search--fluid`]: isFluid,
       },
@@ -391,15 +388,6 @@ Search.propTypes = {
    * Provide the label text for the Search icon
    */
   labelText: PropTypes.node.isRequired,
-
-  /**
-   * Specify light version or default version of this control
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `Search` is no longer needed and has ' +
-      'been deprecated in v11 in favor of the new `Layer` component. It will be moved in the next major release.'
-  ),
 
   /**
    * Optional callback called when the search value changes.

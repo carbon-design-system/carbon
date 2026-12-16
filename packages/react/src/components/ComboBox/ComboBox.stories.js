@@ -49,11 +49,6 @@ export default {
       options: ['xs', 'sm', 'md', 'lg'],
       control: { type: 'select' },
     },
-    light: {
-      table: {
-        disable: true,
-      },
-    },
     onChange: { action: 'onChange' },
   },
   parameters: {

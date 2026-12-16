@@ -185,11 +185,6 @@ $css--plex: true !default;
   }
 }
 
-:host(#{$prefix}-tile[color-scheme='light']),
-:host(#{$prefix}-expandable-tile[color-scheme='light']) {
-  @extend .#{$prefix}--tile--light;
-}
-
 // AI Label styles
 :host(#{$prefix}-tile[ai-label]),
 :host(#{$prefix}-expandable-tile[ai-label]),
