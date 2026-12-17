@@ -8,7 +8,7 @@
 import React, { createRef, useState } from 'react';
 import DatePicker from './DatePicker';
 import DatePickerInput from '../DatePickerInput';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AILabel } from '../AILabel';
 import { FormContext } from '../FluidForm';
@@ -1534,6 +1534,118 @@ describe('Range date picker', () => {
     await userEvent.click(outside);
 
     expect(outside).toHaveFocus();
+  });
+
+  const clickOutsideTypedRange = async () => {
+    render(
+      <>
+        <DatePicker
+          dateFormat="m/d/Y"
+          onChange={() => {}}
+          datePickerType="range">
+          <DatePickerInput id="start-date-input-id" labelText="Start date" />
+          <DatePickerInput id="end-date-input-id" labelText="End date" />
+        </DatePicker>
+        <input id="outside-input-id" aria-label="Outside input" />
+      </>
+    );
+
+    const start = screen.getByLabelText('Start date');
+    const end = screen.getByLabelText('End date');
+    const outside = screen.getByLabelText('Outside input');
+
+    await userEvent.click(start);
+    await userEvent.type(start, '01/10/2024');
+    await userEvent.click(end);
+    await userEvent.type(end, '01/20/2024');
+    await userEvent.click(outside);
+    // Flatpickr's range plugin focuses the end date on a timer
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+
+    expect(outside).toHaveFocus();
+    expect(screen.getByRole('application')).not.toHaveClass('open');
+    expect(start).toHaveValue('01/10/2024');
+    expect(end).toHaveValue('01/20/2024');
+  };
+
+  it('should leave focus outside after a click outside a range with typed dates', async () => {
+    await clickOutsideTypedRange();
+  });
+
+  it('should leave focus outside after a click outside a range with typed dates, with a mouse', async () => {
+    // Without `ontouchstart`, as on a desktop browser, Flatpickr clears the
+    // dates as a `mousedown` outside closes the calendar, and DatePicker puts
+    // them back
+    const ontouchstart = Object.getOwnPropertyDescriptor(
+      window,
+      'ontouchstart'
+    );
+    delete window.ontouchstart;
+    try {
+      await clickOutsideTypedRange();
+    } finally {
+      Object.defineProperty(window, 'ontouchstart', ontouchstart);
+    }
+  });
+
+  it('should keep focus in the date picker after Tab from a typed end date', async () => {
+    const onChange = jest.fn();
+    render(
+      <DatePicker
+        dateFormat="m/d/Y"
+        onChange={onChange}
+        datePickerType="range"
+        value={['01/10/2024', '01/20/2024']}>
+        <DatePickerInput id="start-date-input-id" labelText="Start date" />
+        <DatePickerInput id="end-date-input-id" labelText="End date" />
+      </DatePicker>
+    );
+
+    const end = screen.getByLabelText('End date');
+
+    await userEvent.click(end);
+    await userEvent.clear(end);
+    await userEvent.type(end, '01/25/2024');
+    // Setting the date redraws the day focus goes to
+    await userEvent.tab();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).not.toBeNull();
+    expect(document.activeElement.isConnected).toBe(true);
+    expect(onChange.mock.lastCall[0]).toEqual([
+      new Date(2024, 0, 10),
+      new Date(2024, 0, 25),
+    ]);
+  });
+
+  it('should leave focus on the start date after Shift+Tab from a typed end date', async () => {
+    const onChange = jest.fn();
+    render(
+      <DatePicker
+        dateFormat="m/d/Y"
+        onChange={onChange}
+        datePickerType="range"
+        value={['01/10/2024', '01/20/2024']}>
+        <DatePickerInput id="start-date-input-id" labelText="Start date" />
+        <DatePickerInput id="end-date-input-id" labelText="End date" />
+      </DatePicker>
+    );
+
+    const start = screen.getByLabelText('Start date');
+    const end = screen.getByLabelText('End date');
+
+    await userEvent.click(end);
+    await userEvent.clear(end);
+    await userEvent.type(end, '01/25/2024');
+    await userEvent.tab({ shift: true });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+
+    expect(start).toHaveFocus();
+    expect(onChange.mock.lastCall[0]).toEqual([
+      new Date(2024, 0, 10),
+      new Date(2024, 0, 25),
+    ]);
   });
 
   it('clearing end date should not cause console warnings', async () => {
