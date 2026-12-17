@@ -21,6 +21,7 @@ import * as SidePanelStories from './SidePanel.stories';
   - [With icon and title media](#with-icon-and-title-media)
   - [With toolbar](#with-toolbar)
   - [With navigation bar](#with-navigation-bar)
+  - [With multi-step navigation](#with-multi-step-navigation)
   - [Slide in](#slide-in)
 - [Header](#header)
   - [Collapsing header](#collapsing-header)
@@ -152,6 +153,22 @@ Use `titleStart` and `titleEnd` for an icon before or after the title text, and
 
 <Canvas of={SidePanelStories.WithNavBar} />
 
+### With multi-step navigation
+
+Slot a back button in `titleMedia` and change `label` or `title` as the user
+moves between steps. `titleMedia` does not collapse with the header, so the back
+button stays visible while the body scrolls.
+
+The panel does not announce step changes. This example renders a visually hidden
+live region in the header and updates it when the step changes. See
+[Accessibility](#accessibility).
+
+Move focus yourself when the step changes. Going forward, focus the back button,
+as the control that was pressed is gone. Going back to the first step, the back
+button is removed, so focus the control that opened the step.
+
+<Canvas of={SidePanelStories.WithMultiStepNavigation} />
+
 ### Slide in
 
 Set `variant="slideIn"` and pass `selectorPageContent`, a CSS selector for the
@@ -269,6 +286,13 @@ control of the footer.
   `launcherButtonRef`. Focus returns to it when the panel closes.
 - **Trigger button.** Add `aria-haspopup="dialog"` to the control that opens a
   `slideOver` panel.
+- **Step changes.** The panel does not announce changes to its content. When the
+  panel moves between steps, add a visually hidden live region
+  (`aria-live="polite"`, `aria-atomic="true"`) that is always rendered, and
+  update its text in the same event handler that changes the step. Leave it
+  empty until the first change, so nothing is announced when the panel opens.
+- **Focus on step changes.** The panel does not move focus when content changes.
+  Move it to a control that still exists, so it is not lost to `document.body`.
 - **Reduced motion.** Enter, exit, and header collapse animations are disabled
   when the user prefers reduced motion.
 

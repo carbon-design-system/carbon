@@ -578,6 +578,17 @@ describe('Dropdown', () => {
     expect(screen.getByTestId('mario-item')).toBeInTheDocument();
     expect(screen.getByTestId('luigi-item')).toBeInTheDocument();
   });
+
+  it('should mark the list box disabled when disabled', async () => {
+    const { container } = render(
+      <Dropdown {...mockProps} type="inline" disabled />
+    );
+    await waitForPosition();
+
+    expect(container.querySelector(`.${prefix}--list-box`)).toHaveClass(
+      `${prefix}--list-box--disabled`
+    );
+  });
 });
 
 describe('Validation states with disabled/readonly', () => {
