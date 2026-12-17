@@ -201,3 +201,50 @@ export const Floating = (args, context) => {
 Floating.args = {
   align: 'bottom',
 };
+
+// Coachmark anchored to an element it does not render, using `target`. Use this
+// when the trigger is owned elsewhere, such as a button in a shared header.
+// Coachmark does not open itself: toggle `open` from your own handler.
+export const WithExternalTarget = (args, context) => {
+  const sbDocs = context.viewMode !== 'docs';
+  const theme = useCarbonTheme();
+  const carbonTheme = sbDocs ? theme : 'white';
+  const [isOpen, setIsOpen] = useState(true);
+  const [target, setTarget] = useState(null);
+
+  return (
+    <Theme theme={carbonTheme}>
+      <main style={{ marginLeft: '100px', paddingBlockStart: '20vh' }}>
+        {/* Rendered outside of Coachmark, standing in for an element you do
+            not own. The element itself is what gets passed as `target`. */}
+        <Button
+          ref={setTarget}
+          kind="tertiary"
+          size="md"
+          renderIcon={Crossroads}
+          onClick={() => setIsOpen((prev) => !prev)}>
+          Show information
+        </Button>
+        <Coachmark
+          target={target}
+          open={isOpen}
+          onClose={() => setIsOpen(false)}
+          {...args}>
+          <Coachmark.Content>
+            <Coachmark.ContentHeader closeIconDescription="Close" />
+            <Coachmark.ContentBody>
+              <h2>Hello World</h2>
+              <p>this is a description test</p>
+              <Button size="sm" onClick={action('Done button clicked')}>
+                Done
+              </Button>
+            </Coachmark.ContentBody>
+          </Coachmark.Content>
+        </Coachmark>
+      </main>
+    </Theme>
+  );
+};
+WithExternalTarget.args = {
+  align: 'bottom',
+};
