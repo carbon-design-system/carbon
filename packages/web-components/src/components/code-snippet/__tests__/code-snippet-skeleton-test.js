@@ -9,7 +9,7 @@ import '@carbon/web-components/es/components/code-snippet/index.js';
 
 const snippetTypes = ['single', 'multi'];
 
-describe('cds-code-snippet-skeleton', function () {
+describe('cds-code-snippet-skeleton', () => {
   it('should render', async () => {
     const el = await fixture(html`
       <cds-code-snippet-skeleton></cds-code-snippet-skeleton>

@@ -182,9 +182,11 @@ describe('Accordion', () => {
           </Button>
           <Button
             onClick={() => {
-              expandAll || expandAll === null
-                ? setExpandAll(false)
-                : setExpandAll(null as unknown as boolean);
+              if (expandAll || expandAll === null) {
+                setExpandAll(false);
+              } else {
+                setExpandAll(null as unknown as boolean);
+              }
             }}>
             Click to collapse all
           </Button>

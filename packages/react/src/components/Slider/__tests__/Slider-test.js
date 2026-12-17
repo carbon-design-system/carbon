@@ -218,7 +218,6 @@ describe('Slider', () => {
 
     it('should accurately position slider on mount', () => {
       const { container } = renderSlider({ value: 50, max: 100, min: 0 });
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const sliderWrapper = container.querySelector(
         `.${prefix}--slider__thumb-wrapper`
       );
@@ -286,7 +285,6 @@ describe('Slider', () => {
         ariaLabelInput: inputAriaValue,
         hideTextInput: true,
       });
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const inputElement = container.querySelector(
         `.${prefix}--text-input.${prefix}--slider-text-input`
       );
@@ -700,10 +698,8 @@ describe('Slider', () => {
       const sliderInput = screen.getByRole('spinbutton');
       expect(sliderInput).toBeDisabled();
       expect(sliderInput).not.toHaveAttribute('readonly');
-      // eslint-disable-next-line testing-library/no-node-access
       expect(document.querySelector(`.${prefix}--slider--readonly`)).toBeNull();
       expect(
-        // eslint-disable-next-line testing-library/no-node-access
         document.querySelector(`.${prefix}--text-input-wrapper--readonly`)
       ).toBeNull();
     });
@@ -885,7 +881,6 @@ describe('Slider', () => {
           maxLabel: 'max',
           value: 50,
         });
-        // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
         const rangeLabels = container.querySelectorAll(
           `.${prefix}--slider__range-label`
         );
@@ -902,7 +897,6 @@ describe('Slider', () => {
           value: 50,
           formatLabel: (value, label) => `${value}-${label}`,
         });
-        // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
         const rangeLabels = container.querySelectorAll(
           `.${prefix}--slider__range-label`
         );
@@ -1256,11 +1250,9 @@ describe('Slider', () => {
         min: 0,
         max: 100,
       });
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const sliderWrapperLower = container.querySelector(
         `.${prefix}--slider__thumb-wrapper--lower`
       );
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const sliderWrapperUpper = container.querySelector(
         `.${prefix}--slider__thumb-wrapper--upper`
       );
@@ -1323,7 +1315,6 @@ describe('Slider', () => {
       const { container } = renderTwoHandleSlider({
         hideTextInput: true,
       });
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const [lowerInput, upperInput] = container.querySelectorAll(
         `.${prefix}--text-input.${prefix}--slider-text-input`
       );
@@ -1659,7 +1650,6 @@ describe('Slider', () => {
       expect(lowerInput).not.toHaveAttribute('readonly');
       expect(upperInput).not.toHaveAttribute('readonly');
       expect(
-        // eslint-disable-next-line testing-library/no-node-access
         document.querySelector(`.${prefix}--slider-container--readonly`)
       ).toBeNull();
     });

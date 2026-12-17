@@ -409,12 +409,19 @@ export function findUnregisteredTags(file) {
     .map((tag) => ({ tag, module: declared.get(tag) }));
 }
 
-// Stories modules that get a StackBlitz action.
+// Stories modules that get a StackBlitz action: component stories, plus the
+// Storybook-level docs stories (e.g. `.storybook/registration`)
+const STORY_DIRS = [SRC, path.join(PACKAGE_ROOT, '.storybook')];
+
 export function isStackBlitzStory(file) {
-  return file.startsWith(SRC + path.sep) && file.endsWith('.stories.ts');
+  return (
+    file.endsWith('.stories.ts') &&
+    STORY_DIRS.some((dir) => file.startsWith(dir + path.sep))
+  );
 }
 
-export const listStoryFiles = () => listFiles(SRC, isStackBlitzStory);
+export const listStoryFiles = () =>
+  STORY_DIRS.flatMap((dir) => listFiles(dir, isStackBlitzStory)).sort();
 
 // Everything the Vite plugin needs for web components stories.
 export const webComponentsStackBlitz = {

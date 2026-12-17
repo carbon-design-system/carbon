@@ -7,3 +7,10 @@ react-docgen.json
 
 # Typescript
 tsconfig.tsbuildinfo
+
+# Generated `@carbon/react/icons` entrypoints. Keep these rules here, not in
+# `icons/.gitignore`: npm-packlist >= 11 applies nested ignore files over the
+# `files` field, which drops these from the published package.
+/icons/index.js
+/icons/index.esm.js
+/icons/index.d.ts
