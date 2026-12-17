@@ -646,6 +646,7 @@ const Dropdown = React.forwardRef(
           warn={normalizedProps.warn}
           warnText={warnText}
           warnTextId={normalizedProps.warnId}
+          disabled={normalizedProps.disabled}
           isOpen={isOpen}
           ref={enableFloatingStyles || autoAlign ? refs.setReference : null}
           id={id}>

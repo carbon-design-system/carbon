@@ -10,44 +10,12 @@ import { Meta } from '@storybook/addon-docs/blocks';
 &nbsp;|&nbsp;
 [Accessibility](https://www.carbondesignsystem.com/components/modal/accessibility)
 
-## `enable-focus-wrap-without-sentinels`
-
-`ComposedModal` supports the `enable-focus-wrap-without-sentinels` feature flag.
-When enabled, the hidden "sentinel nodes" used for focus wrap are no longer
-emitted to the DOM. These were previously used to mark the beginning and end of
-the area where focus should wrap within.
-
-The new behavior looks at all interactive child nodes and wraps focus based on
-tabbable order of those nodes. The focus direction is determined whether `tab`
-is being pressed (forward) or `shift`+`tab` is being pressed (backwards).
-
-Note: The native dialog element handles focus, so `enable-dialog-element` must
-be off for `enable-focus-wrap-without-sentinels` to have any effect.
-
-This flag was previously called
-`enable-experimental-focus-wrap-without-sentinels`.
-
-### Enabling the flag
-
-To enable the flag, use the `FeatureFlags` component and set the prop:
-
-```js
-<FeatureFlags enableFocusWrapWithoutSentinels>
-  <ComposedModal ... />
-</FeatureFlags>
-```
-
 ## `enable-dialog-element`
 
 `ComposedModal` supports the `enable-dialog-element` feature flag. When enabled,
 ComposedModal will use the native `<dialog>` element instead of `role="dialog"`.
-With the `<dialog>` element, the browser natively controls the focus wrap
-behavior. This means that:
-
-- The DOM no longer includes the "sentinel nodes" previously needed for the
-  ComposedModal to manage focus wrap.
-- `enable-focus-wrap-without-sentinels` has no effect and can be removed when
-  using `enable-dialog-element`
+With the `<dialog>` element, the browser natively controls focus, so
+ComposedModal does not trap focus itself.
 
 ### Enabling the flag
 
