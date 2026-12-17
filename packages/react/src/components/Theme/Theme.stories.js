@@ -6,7 +6,7 @@
  */
 
 import './Theme-story.scss';
-import React, { useEffect } from 'react';
+import React from 'react';
 
 import { WithLayer } from '../../../.storybook/templates/WithLayer';
 import { VStack } from '../Stack';

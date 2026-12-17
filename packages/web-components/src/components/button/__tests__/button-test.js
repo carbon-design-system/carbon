@@ -193,20 +193,6 @@ describe('cds-button', () => {
 
       await el.updateComplete;
 
-      // Check that the badge shows "999+" for counts over 999
-      const shadowRoot = el.shadowRoot;
-      const badgeSlot = shadowRoot?.querySelector(
-        'slot[name="badge-indicator"]'
-      );
-
-      let foundBadgeText = false;
-      let badgeText = '';
-
-      const assignedElements = badgeSlot?.assignedElements?.();
-      if (assignedElements && assignedElements.length > 0) {
-        badgeText = assignedElements[0].textContent?.trim() || '';
-        foundBadgeText = badgeText === '999+';
-      }
       expect(el).to.have.attribute('badge-count', '1200');
       await expect(el).shadowDom.to.equalSnapshot();
     });

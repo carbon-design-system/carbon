@@ -70,6 +70,7 @@ describe('useResizeObserver', () => {
     class MockResizeObserver implements ResizeObserver {
       constructor(callback: ResizeObserverCallback) {
         savedObserverCb = callback;
+        // eslint-disable-next-line typescript/no-this-alias -- the test captures the observer instance
         resizeObserver = this;
       }
 

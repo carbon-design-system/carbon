@@ -73,7 +73,6 @@ describe('DataTableSkeleton', () => {
     it('should respect the showHeader prop', () => {
       const { container } = render(<DataTableSkeleton showHeader={false} />);
 
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const header = container.querySelector(`.${prefix}--data-table-header`);
       expect(header).not.toBeInTheDocument();
     });

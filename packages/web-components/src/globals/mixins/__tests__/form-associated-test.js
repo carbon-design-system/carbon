@@ -66,9 +66,9 @@ const TAGS = [
   { tag: 'cds-preview-checkbox', value: 'v', needsChecked: true },
 ];
 
-describe('FormAssociatedMixin contract', function () {
+describe('FormAssociatedMixin contract', () => {
   TAGS.forEach(({ tag, value, needsChecked, children = '' }) => {
-    describe(tag, function () {
+    describe(tag, () => {
       const one = async (attrs = '') => {
         const form = await fixture(
           `<form><${tag} name="a" value="${value}" ${
@@ -191,7 +191,7 @@ describe('FormAssociatedMixin contract', function () {
 });
 
 // `ces-preview-multi-select` derives value from its selection instead of `value`
-describe('cds-preview-multi-select', function () {
+describe('cds-preview-multi-select', () => {
   const one = () =>
     fixture(
       `<form><cds-preview-multi-select name="m">` +
@@ -260,10 +260,10 @@ const NATIVE_PAIRS = [
   },
 ];
 
-describe('parity with native form controls', function () {
+describe('parity with native form controls', () => {
   NATIVE_PAIRS.forEach(
     ({ label, native, preview, edit, submitted, comparesRequired }) => {
-      describe(label, function () {
+      describe(label, () => {
         const both = (form) => [
           form.querySelector('[name="native"]'),
           form.querySelector('[name="preview"]'),

@@ -1,7 +1,7 @@
-name: Next release (v12 alpha)
+name: Next release (v12 beta)
 
-# On every push to next, bump prerelease versions and push a v12 alpha git tag.
-# The git tag push starts release.yml, which publishes the v12-alpha
+# On every push to next, bump prerelease versions and push a v12 beta git tag.
+# The git tag push starts release.yml, which publishes the v12-beta
 # dist-tag. The git tag is also the baseline Lerna uses to detect changed packages.
 #
 # The version bump commit starts with "chore(release):". For those commits, we don't want to trigger a new release. 
@@ -98,7 +98,7 @@ jobs:
         if: steps.sync.outputs.status == 'proceed'
         run: |
           yarn lerna version prerelease \
-            --preid alpha \
+            --preid beta \
             --no-git-tag-version \
             --yes
           if [ -z "$(git status --porcelain)" ]; then
@@ -136,15 +136,22 @@ jobs:
       - name: Commit version bump and tag
         if: steps.tip.outputs.status == 'proceed'
         run: |
-          latest=$(git tag --list 'v12.*-alpha.*' --sort=-version:refname | grep -E '^v12\.[0-9]+\.[0-9]+-alpha\.[0-9]+$' | head -n 1 || true)
+          latest=$(git tag --list 'v12.*-beta.*' --sort=-version:refname | grep -E '^v12\.[0-9]+\.[0-9]+-beta\.[0-9]+$' | head -n 1 || true)
           if [ -z "$latest" ]; then
-            echo "No existing alpha tag found"
-            exit 1
+            # First beta after alpha: convert v12.X.Y-alpha.N → v12.X.Y-beta.0
+            latest_alpha=$(git tag --list 'v12.*-alpha.*' --sort=-version:refname | grep -E '^v12\.[0-9]+\.[0-9]+-alpha\.[0-9]+$' | head -n 1 || true)
+            if [ -z "$latest_alpha" ]; then
+              echo "No existing beta or alpha tag found"
+              exit 1
+            fi
+            tag="${latest_alpha%-alpha.*}-beta.0"
+            echo "First beta tag (from ${latest_alpha}): $tag"
+          else
+            prefix="${latest%.*}"
+            number="${latest##*.}"
+            tag="${prefix}.$((number + 1))"
+            echo "Next beta tag: $tag"
           fi
-          prefix="${latest%.*}"
-          number="${latest##*.}"
-          tag="${prefix}.$((number + 1))"
-          echo "Next alpha tag: $tag"
 
           if git diff --cached --quiet; then
             echo "No staged version changes to commit"

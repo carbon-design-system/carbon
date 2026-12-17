@@ -47,7 +47,7 @@ export default {
   },
 };
 
-export const createSidePanel = () => {
+export const createSidePanel = function CreateSidePanel() {
   const [open, setOpen] = useState(false);
 
   return (
@@ -67,7 +67,7 @@ export const createSidePanel = () => {
 };
 createSidePanel.storyName = 'Default';
 
-export const withFormValidation = () => {
+export const withFormValidation = function WithFormValidation() {
   const [open, setOpen] = useState(false);
 
   return (

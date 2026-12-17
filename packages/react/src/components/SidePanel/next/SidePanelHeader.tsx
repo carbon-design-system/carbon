@@ -13,6 +13,7 @@ import { IconButton } from '../../IconButton';
 import { usePrefix } from '../../../internal/usePrefix';
 import { isComponentElement } from '../../../internal/utils';
 import { SidePanelContext } from './context';
+import SidePanelHeaderContent from './SidePanelHeaderContent';
 import type { SidePanelHeaderProps } from './SidePanel.types';
 
 /**
@@ -62,6 +63,11 @@ const SidePanelHeader = forwardRef<HTMLDivElement, SidePanelHeaderProps>(
       onHeaderCollapse,
     };
 
+    // `SidePanel.HeaderContent` renders the decorator and close button itself.
+    const hasHeaderContent = React.Children.toArray(children).some((child) =>
+      isComponentElement(child, SidePanelHeaderContent)
+    );
+
     return (
       <SidePanelContext.Provider value={enhancedContext}>
         <div
@@ -72,7 +78,7 @@ const SidePanelHeader = forwardRef<HTMLDivElement, SidePanelHeaderProps>(
             [`${blockClass}__header--static`]: disableHeaderCollapse,
           })}>
           {children}
-          {(normalizedDecorator || !hideCloseButton) && (
+          {!hasHeaderContent && (normalizedDecorator || !hideCloseButton) && (
             <div className={`${blockClass}__decorator-and-close`}>
               {normalizedDecorator}
               {!hideCloseButton && (
