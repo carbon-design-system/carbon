@@ -21,7 +21,7 @@ import ComposedModal, {
   type ComposedModalProps,
   ModalBody,
 } from '../ComposedModal';
-import { FeatureFlags, useFeatureFlag } from '../FeatureFlags';
+import { useFeatureFlag } from '../FeatureFlags';
 import { usePrefix } from '../../internal/usePrefix';
 import { TearsheetContext } from './context';
 import TearsheetHeader, {
@@ -413,65 +413,63 @@ const TearsheetInternal: React.ForwardRefExoticComponent<
           decorator,
           titleId: titleId.current,
         }}>
-        <FeatureFlags enable-focus-wrap-without-sentinels>
-          <ComposedModal
-            {...rest}
-            aria-label={ariaLabel}
-            aria-labelledby={!ariaLabel ? titleId.current : undefined}
-            className={cx(blockClass, className, {
-              [`${blockClass}--wide`]: variant === 'wide',
-              [`${blockClass}--narrow`]: variant === 'narrow',
-              [`${blockClass}--stacked`]: depth > 0,
-              [`${blockClass}--stack-activated`]: stack.length > 1,
-              [`${blockClass}--has-ai-label`]:
-                !!decorator &&
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                (decorator as any)['type']?.displayName === 'AILabel',
-              [`${blockClass}--has-decorator`]:
-                !!decorator &&
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                (decorator as any)['type']?.displayName !== 'AILabel',
-              ['is-visible']: keepMounted ? open : true, // When keepMounted, use open prop; otherwise always visible
-              [`${blockClass}--keep-mounted`]: keepMounted,
+        <ComposedModal
+          {...rest}
+          aria-label={ariaLabel}
+          aria-labelledby={!ariaLabel ? titleId.current : undefined}
+          className={cx(blockClass, className, {
+            [`${blockClass}--wide`]: variant === 'wide',
+            [`${blockClass}--narrow`]: variant === 'narrow',
+            [`${blockClass}--stacked`]: depth > 0,
+            [`${blockClass}--stack-activated`]: stack.length > 1,
+            [`${blockClass}--has-ai-label`]:
+              !!decorator &&
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              (decorator as any)['type']?.displayName === 'AILabel',
+            [`${blockClass}--has-decorator`]:
+              !!decorator &&
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              (decorator as any)['type']?.displayName !== 'AILabel',
+            ['is-visible']: keepMounted ? open : true, // When keepMounted, use open prop; otherwise always visible
+            [`${blockClass}--keep-mounted`]: keepMounted,
+          })}
+          containerClassName={cx(
+            `${blockClass}__container`,
+            containerClassName
+          )}
+          {...{
+            onClose,
+            open: keepMounted ? open : true, // When keepMounted, use actual open; otherwise always open
+            selectorPrimaryFocus,
+          }}
+          ref={mergedRefs}
+          selectorsFloatingMenus={[
+            `.${carbonPrefix}--overflow-menu-options`,
+            `.${carbonPrefix}--tooltip`,
+            '.flatpickr-calendar',
+            `.${blockClass}__container`,
+            `.${carbonPrefix}--menu`,
+            ...selectorsFloatingMenus,
+          ]}
+          isFullWidth={true}
+          size={variant === 'narrow' ? 'sm' : undefined}
+          data-tearsheet-exiting={isExiting ? true : undefined}>
+          {header}
+          <ModalBody
+            className={cx(`${blockClass}__body-layout`, {
+              [`${blockClass}__body-layout--has-influencer`]:
+                influencer && !isSm,
             })}
-            containerClassName={cx(
-              `${blockClass}__container`,
-              containerClassName
-            )}
-            {...{
-              onClose,
-              open: keepMounted ? open : true, // When keepMounted, use actual open; otherwise always open
-              selectorPrimaryFocus,
-            }}
-            ref={mergedRefs}
-            selectorsFloatingMenus={[
-              `.${carbonPrefix}--overflow-menu-options`,
-              `.${carbonPrefix}--tooltip`,
-              '.flatpickr-calendar',
-              `.${blockClass}__container`,
-              `.${carbonPrefix}--menu`,
-              ...selectorsFloatingMenus,
-            ]}
-            isFullWidth={true}
-            size={variant === 'narrow' ? 'sm' : undefined}
-            data-tearsheet-exiting={isExiting ? true : undefined}>
-            {header}
-            <ModalBody
-              className={cx(`${blockClass}__body-layout`, {
-                [`${blockClass}__body-layout--has-influencer`]:
-                  influencer && !isSm,
-              })}
-              ref={bodyRef}
-              // @ts-expect-error ModalBody passes rest props to Layer which accepts level
-              level={0}>
-              {influencer}
+            ref={bodyRef}
+            // @ts-expect-error ModalBody passes rest props to Layer which accepts level
+            level={0}>
+            {influencer}
 
-              {body}
+            {body}
 
-              {footer}
-            </ModalBody>
-          </ComposedModal>
-        </FeatureFlags>
+            {footer}
+          </ModalBody>
+        </ComposedModal>
       </TearsheetContext.Provider>
     );
 
