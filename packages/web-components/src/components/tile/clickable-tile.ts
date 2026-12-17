@@ -15,7 +15,6 @@ import AILabel24 from '@carbon/icons/es/ai-label/24.js';
 import ArrowRight16 from '@carbon/icons/es/arrow--right/16.js';
 import Error16 from '@carbon/icons/es/error/16.js';
 import { iconLoader } from '../../globals/internal/icon-loader';
-import { isFeatureFlagEnabled } from '../feature-flags';
 
 /**
  * Clickable tile.
@@ -76,17 +75,17 @@ class CDSClickableTile extends CDSLink {
    * @returns The inner content.
    */
   protected _renderInner() {
-    const v12DefaultIcons = isFeatureFlagEnabled(
-      'enable-v12-tile-default-icons',
-      this
-    );
-
-    const defaultIcon =
-      v12DefaultIcons && !this._hasIcon
-        ? this.disabled
-          ? iconLoader(Error16, { class: `${prefix}--tile--disabled-icon` })
-          : iconLoader(ArrowRight16, { class: `${prefix}--tile--icon` })
-        : '';
+    let defaultIcon;
+    if (this.disabled) {
+      // Replaces any slotted icon, which is hidden in `tile.scss`.
+      defaultIcon = iconLoader(Error16, {
+        class: `${prefix}--tile--disabled-icon`,
+      });
+    } else if (!this._hasIcon) {
+      defaultIcon = iconLoader(ArrowRight16, {
+        class: `${prefix}--tile--icon`,
+      });
+    }
 
     return html`
       ${super._renderInner()}
@@ -94,7 +93,7 @@ class CDSClickableTile extends CDSLink {
         ? iconLoader(AILabel24, { class: `${prefix}--tile--ai-label-icon` })
         : ''}
       <slot name="decorator"></slot>
-      ${defaultIcon}
+      ${defaultIcon ?? ''}
     `;
   }
 

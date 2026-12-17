@@ -82,6 +82,11 @@ $css--plex: true !default;
   }
 }
 
+// The `Error` icon replaces a custom icon when the tile is disabled
+:host(#{$prefix}-clickable-tile[disabled]) .#{$prefix}--link__icon {
+  display: none;
+}
+
 :host(#{$prefix}-radio-tile) {
   @include emit-layout-tokens();
 

@@ -4,7 +4,7 @@
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import { expect, fixture, html, oneEvent } from '@open-wc/testing';
+import { expect, fixture, html, oneEvent, waitUntil } from '@open-wc/testing';
 import RadioButton16 from '@carbon/icons/es/radio-button/16.js';
 import RadioButtonChecked16 from '@carbon/icons/es/radio-button--checked/16.js';
 import '@carbon/web-components/es/components/tile/index.js';
@@ -199,6 +199,35 @@ describe('cds-clickable-tile', () => {
 
       const icon = el.shadowRoot.querySelector('.cds--tile--disabled-icon');
       expect(icon).to.exist;
+    });
+
+    it('should replace a custom icon with the Error icon only while disabled', async () => {
+      const el = await fixture(html`
+        <cds-clickable-tile disabled href="https://www.carbondesignsystem.com/">
+          Clickable Tile
+          <svg slot="icon" width="16" height="16"></svg>
+        </cds-clickable-tile>
+      `);
+      const customIcon = el.querySelector('[slot="icon"]');
+      const getIcon = (name) =>
+        el.shadowRoot.querySelector(`.cds--tile--${name}`);
+
+      await el.updateComplete;
+      expect(getIcon('disabled-icon')).to.exist;
+      expect(customIcon.getBoundingClientRect().width).to.equal(0);
+
+      el.disabled = false;
+      await waitUntil(
+        () => customIcon.getBoundingClientRect().width > 0,
+        'custom icon should be visible when the tile is enabled'
+      );
+      expect(getIcon('disabled-icon')).to.not.exist;
+      expect(getIcon('icon')).to.not.exist;
+
+      el.disabled = true;
+      await el.updateComplete;
+      expect(getIcon('disabled-icon')).to.exist;
+      expect(customIcon.getBoundingClientRect().width).to.equal(0);
     });
   });
 });
