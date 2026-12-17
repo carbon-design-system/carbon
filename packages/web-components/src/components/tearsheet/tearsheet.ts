@@ -227,8 +227,15 @@ class CDSTearsheet extends HostListenerMixin(LitElement) {
     );
   }
 
-  private handlePanelToggle = (event: CustomEvent<{ open: boolean }>) => {
-    this._updateState({ hasOpenPanel: event.detail?.open ?? false });
+  private _openPanels: Record<string, boolean> = {};
+
+  private handlePanelToggle = (
+    event: CustomEvent<{ open: boolean; panelType?: string }>
+  ) => {
+    const key = event.detail?.panelType || 'default';
+    this._openPanels[key] = event.detail?.open ?? false;
+    const hasOpenPanel = Object.values(this._openPanels).some(Boolean);
+    this._updateState({ hasOpenPanel });
   };
 
   protected override firstUpdated(): void {

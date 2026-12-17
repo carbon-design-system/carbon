@@ -241,7 +241,7 @@ describe(Tearsheet.displayName, () => {
     expect(onSummaryClose).toHaveBeenCalledTimes(1);
 
     // ESC keypress closes open panel
-    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.keyDown(influencerCloseBtn, { key: 'Escape' });
     expect(onInfluencerClose).toHaveBeenCalledTimes(2);
   });
 

@@ -8,6 +8,7 @@
 import { html, LitElement, PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import HostListener from '../../globals/decorators/host-listener';
 import HostListenerMixin from '../../globals/mixins/host-listener';
 import { classMap } from 'lit-html/directives/class-map.js';
 import Close20 from '@carbon/icons/es/close/20.js';
@@ -73,34 +74,34 @@ export abstract class CDSTearsheetPanel extends HostListenerMixin(LitElement) {
     }
   };
 
-  private _handleEscapeKey = (event: KeyboardEvent) => {
+  @HostListener('keydown')
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- https://github.com/carbon-design-system/carbon/issues/20452
+  // @ts-ignore
+  private _handleKeyDown = (event: KeyboardEvent) => {
+    if (event.defaultPrevented) {
+      return;
+    }
     const { isSm } = this._tearsheetCtx?.state ?? defaultTearsheetState;
     if (isSm && this.isOpen && event.key === 'Escape') {
       event.stopPropagation();
-      event.stopImmediatePropagation();
       event.preventDefault();
       this.handleClose();
     }
   };
 
-  override connectedCallback(): void {
-    super.connectedCallback();
-    document.addEventListener('keydown', this._handleEscapeKey, true);
-  }
-
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    document.removeEventListener('keydown', this._handleEscapeKey, true);
     if (this._focusTimer) {
       clearTimeout(this._focusTimer);
       this._focusTimer = null;
     }
     if (this._prevOpen) {
+      this._tearsheetCtx?.setState({ hasOpenPanel: false });
       this.dispatchEvent(
         new CustomEvent(`${prefix}-tearsheet-panel-toggle`, {
           bubbles: true,
           composed: true,
-          detail: { open: false },
+          detail: { open: false, panelType: this.panelType },
         })
       );
     }
@@ -117,7 +118,7 @@ export abstract class CDSTearsheetPanel extends HostListenerMixin(LitElement) {
         new CustomEvent(`${prefix}-tearsheet-panel-toggle`, {
           bubbles: true,
           composed: true,
-          detail: { open: isPanelOpen },
+          detail: { open: isPanelOpen, panelType: this.panelType },
         })
       );
     }
