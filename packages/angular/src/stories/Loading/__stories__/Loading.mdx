@@ -1,0 +1,55 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as LoadingStories from './Loading.stories';
+
+<Meta of={LoadingStories} />
+
+# Loading
+
+[Source code](https://github.com/carbon-design-system/carbon/tree/main/packages/angular/src/stories/Loading)
+&nbsp;|&nbsp;
+[Usage guidelines](https://www.carbondesignsystem.com/components/loading/usage)
+&nbsp;|&nbsp;
+[Accessibility](https://www.carbondesignsystem.com/components/loading/accessibility)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Component API](#component-api)
+- [Angular-specific notes](#angular-specific-notes)
+- [Feedback](#feedback)
+
+## Overview
+
+Loading spinners indicate that an operation is in progress and that the user
+should wait.
+
+```ts
+import { LoadingComponent } from '@carbon/angular/loading';
+
+@Component({
+  standalone: true,
+  imports: [LoadingComponent],
+  template: `<cds-ng-loading
+    [active]="true"
+    description="Loading account settings" />`,
+})
+export class MyComponent {}
+```
+
+<Canvas of={LoadingStories.Default} />
+
+## Component API
+
+<ArgTypes of={LoadingStories.Default} />
+
+## Angular-specific notes
+
+- Use `[overlay]="true"` to cover the surrounding container with a translucent
+  overlay while loading.
+- Use `[small]="true"` for the small spinner variant.
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/Loading/__stories__/Loading.mdx).

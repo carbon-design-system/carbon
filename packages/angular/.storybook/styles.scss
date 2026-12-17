@@ -53,6 +53,196 @@ body {
   padding: 2rem;
 }
 
+// AI label story helpers (parity with web-components ai-label-story.scss)
+.ai-label-container {
+  display: flex;
+  align-items: flex-start;
+  margin-block-end: spacing.$spacing-12;
+}
+
+.ai-label-container > * {
+  margin-inline-start: spacing.$spacing-07;
+}
+
+.ai-label-container p,
+cds-ng-ai-label p,
+cds-ng-toggletip p {
+  @include type.type-style('body-compact-01');
+}
+
+cds-ng-ai-label .bold {
+  font-weight: 600;
+}
+
+cds-ng-ai-label .secondary {
+  color: theme.$text-secondary;
+}
+
+cds-ng-ai-label .ai-label-heading {
+  font-size: 2.625rem;
+  font-weight: 300;
+  margin-block-end: spacing.$spacing-05;
+}
+
+cds-ng-ai-label hr {
+  border: 0;
+  background: theme.$border-subtle;
+  block-size: 1px;
+  margin-block: spacing.$spacing-07;
+}
+
+// Tile story helpers (parity with web-components tile-story.scss)
+cds-ng-selectable-tile {
+  margin-block-end: spacing.$spacing-05;
+}
+
+.ai-label-tile-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.ai-label-tile-container cds-ng-expandable-tile,
+.ai-label-tile-container cds-ng-selectable-tile,
+.ai-label-tile-container cds-ng-clickable-tile,
+.ai-label-tile-container cds-ng-tile {
+  margin-block-end: spacing.$spacing-09;
+  margin-inline-end: spacing.$spacing-09;
+  max-inline-size: 320px;
+}
+
+.ai-label-tile-container cds-ng-expandable-tile,
+.ai-label-tile-container cds-ng-selectable-tile::part(link),
+.ai-label-tile-container cds-ng-clickable-tile::part(link),
+.ai-label-tile-container cds-ng-tile {
+  padding-block-end: 90px;
+}
+
+.ai-label-tile-container h4 {
+  margin-block-end: spacing.$spacing-05;
+}
+
+.ai-label-tile-container .bold {
+  font-weight: 600;
+}
+
+.ai-label-tile-container .ai-data {
+  display: flex;
+  padding: spacing.$spacing-05 0;
+  margin-block-start: spacing.$spacing-05;
+}
+
+.ai-label-tile-container .data-container {
+  inline-size: 126px;
+}
+
+.ai-label-tile-container .data-container:first-of-type {
+  margin-inline-end: spacing.$spacing-05;
+}
+
+.ai-label-tile-container p {
+  @include type.type-style('body-01');
+}
+
+.ai-label-tile-container .data-container p {
+  @include type.type-style('label-02');
+}
+
+.ai-label-selectable-tile-container cds-ng-tile-group > div {
+  display: flex;
+}
+
+.ai-label-selectable-tile-container cds-ng-tile-group > div > * {
+  inline-size: 33%;
+}
+
+.ai-label-selectable-tile-container cds-ng-tile-group cds-ng-radio-tile,
+.ai-label-selectable-tile-container cds-ng-tile-group cds-ng-selectable-tile {
+  block-size: 200px;
+  margin-inline-end: spacing.$spacing-05;
+}
+
+// Popover story helpers (parity with web-components popover-story.scss)
+.sb-flex {
+  display: flex;
+}
+
+.sb-justify-center {
+  justify-content: center;
+}
+
+.sb-mt-10 {
+  padding-block-start: spacing.$spacing-10;
+}
+
+.sb-p-3 {
+  padding: spacing.$spacing-05;
+}
+
+cds-ng-popover .playground-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid theme.$border-subtle;
+  background: theme.$background;
+  block-size: spacing.$spacing-07;
+  inline-size: spacing.$spacing-07;
+}
+
+cds-ng-popover .playground-trigger svg {
+  fill: theme.$background-inverse;
+}
+
+cds-ng-popover .popover-title {
+  @include type.type-style('heading-compact-01');
+
+  margin-block-end: spacing.$spacing-01;
+  text-align: start;
+}
+
+cds-ng-popover .popover-details {
+  @include type.type-style('body-compact-01');
+}
+
+.popover-tabtip-story .sb-p-3 {
+  inline-size: 16rem;
+}
+
+.popover-tabtip-story hr {
+  border: none;
+  margin: spacing.$spacing-03 0 spacing.$spacing-05;
+  background: theme.$border-subtle;
+  block-size: 1px;
+}
+
+.popover-tabtip-story cds-ng-popover:last-of-type {
+  margin-inline-start: 15rem;
+}
+
+// Tabs story helpers (parity with web-components tabs-story.scss)
+.#{$prefix}-ce-demo-devenv--tab-panels {
+  flex: 1;
+  align-self: stretch;
+}
+
+[role='tabpanel'] {
+  padding: spacing.$spacing-05;
+}
+
+.#{$prefix}--tab-content {
+  padding: spacing.$spacing-05;
+}
+
+cds-ng-tabs[type='contained'] ~ .#{$prefix}--tab-content,
+cds-ng-tabs[type='contained'] ~ * [role='tabpanel'] {
+  background: theme.$layer;
+}
+
+.#{$prefix}-ce-demo-devenv--tab-story-button {
+  display: inline-block;
+  inline-size: auto;
+}
+
 .docs-story {
   background-color: theme.$background;
 }

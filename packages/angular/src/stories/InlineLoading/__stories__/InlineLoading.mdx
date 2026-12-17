@@ -1,0 +1,66 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as InlineLoadingStories from './InlineLoading.stories';
+
+<Meta of={InlineLoadingStories} />
+
+# Inline loading
+
+[Source code](https://github.com/carbon-design-system/carbon/tree/main/packages/angular/src/stories/InlineLoading)
+&nbsp;|&nbsp;
+[Usage guidelines](https://www.carbondesignsystem.com/components/inline-loading/usage)
+&nbsp;|&nbsp;
+[Accessibility](https://www.carbondesignsystem.com/components/inline-loading/accessibility)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [UX example](#ux-example)
+- [Component API](#component-api)
+- [Angular-specific notes](#angular-specific-notes)
+- [Feedback](#feedback)
+
+## Overview
+
+Inline loading spinners are used when performing actions. They show the status
+of an action (active, finished or error) next to the control that triggered it.
+
+```ts
+import { InlineLoadingComponent } from '@carbon/angular/inline-loading';
+
+@Component({
+  standalone: true,
+  imports: [InlineLoadingComponent],
+  template: `
+    <cds-ng-inline-loading status="active"
+      >Loading data...</cds-ng-inline-loading
+    >
+  `,
+})
+export class MyComponent {}
+```
+
+<Canvas of={InlineLoadingStories.Default} />
+
+## UX example
+
+A common pattern is to swap a submit button for an inline loading indicator
+while a request is in flight, then show a finished state before restoring the
+button.
+
+<Canvas of={InlineLoadingStories.UxExample} />
+
+## Component API
+
+<ArgTypes of={InlineLoadingStories.Default} />
+
+## Angular-specific notes
+
+- Listen to `(inlineLoadingOnsuccess)` to be notified after the `finished`
+  status has been displayed for `successDelay` milliseconds.
+- Bind `[status]` to your own state to drive the indicator.
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/InlineLoading/__stories__/InlineLoading.mdx).

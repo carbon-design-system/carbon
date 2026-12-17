@@ -1,0 +1,108 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as TileStories from './Tile.stories';
+
+<Meta of={TileStories} />
+
+# Tile
+
+[Source code](https://github.com/carbon-design-system/carbon/tree/main/packages/angular/src/stories/Tile)
+&nbsp;|&nbsp;
+[Usage guidelines](https://www.carbondesignsystem.com/components/tile/usage)
+&nbsp;|&nbsp;
+[Accessibility](https://www.carbondesignsystem.com/components/tile/accessibility)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Clickable](#clickable)
+- [Expandable](#expandable)
+- [Expandable with Interactive](#expandable-with-interactive)
+- [Selectable](#selectable)
+- [Radio](#radio)
+- [Component API](#component-api)
+- [Angular-specific notes](#angular-specific-notes)
+- [Feedback](#feedback)
+
+## Overview
+
+```ts
+import { TileComponent } from '@carbon/angular/tile';
+
+@Component({
+  standalone: true,
+  imports: [TileComponent],
+  template: `<cds-ng-tile>Default tile</cds-ng-tile>`,
+})
+export class MyComponent {}
+```
+
+<Canvas of={TileStories.Default} />
+
+## Clickable
+
+<Canvas of={TileStories.clickable} />
+
+#### With Custom Icon
+
+<Canvas of={TileStories.clickableWithCustomIcon} />
+
+## Expandable
+
+<Canvas of={TileStories.expandable} />
+
+## Expandable with Interactive
+
+<Canvas of={TileStories.ExpandableWithInteractive} />
+
+## Selectable
+
+<Canvas of={TileStories.Selectable} />
+
+## Multi Select
+
+<Canvas of={TileStories.MultiSelect} />
+
+## Radio
+
+<Canvas of={TileStories.Radio} />
+
+## Component API
+
+### `cds-ng-tile`
+
+<ArgTypes of={TileStories.Default} />
+
+### `cds-ng-clickable-tile`
+
+<ArgTypes of={TileStories.clickable} />
+
+### `cds-ng-expandable-tile`
+
+<ArgTypes of={TileStories.expandable} />
+
+### `cds-ng-radio-tile`
+
+<ArgTypes of={TileStories.Radio} />
+
+### `cds-ng-selectable-tile`
+
+<ArgTypes of={TileStories.Selectable} />
+
+## Angular-specific notes
+
+- Expandable tiles project the always-visible content with
+  `slot="above-the-fold-content"` and the collapsible content as the default
+  slot. Use plain elements such as `<div>` for both.
+- Use `(expandableTileBeingtoggled)` to cancel a toggle with
+  `event.preventDefault()`, and `(expandableTileToggled)` for the result.
+- Selectable and radio tiles emit `(selectableTileChanged)` and
+  `(radioTileSelected)`.
+- The WC feature-flag stories (`enable-tile-contrast`,
+  `enable-v12-tile-default-icons`, `enable-v12-tile-radio-icons`) have no
+  Angular counterpart yet because there is no feature-flags wrapper.
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/Tile/__stories__/Tile.mdx).
