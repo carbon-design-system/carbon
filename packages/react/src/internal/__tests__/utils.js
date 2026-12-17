@@ -26,6 +26,7 @@ describe('isComponentElement', () => {
       true,
       new Date(),
       function () {},
+      // eslint-disable-next-line typescript/no-extraneous-class -- sample value of every type
       class {},
       Symbol('symbol'),
       /regex/,

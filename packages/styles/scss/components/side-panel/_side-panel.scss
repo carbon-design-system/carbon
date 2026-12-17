@@ -78,6 +78,12 @@ $resizer-class: #{$prefix}--resizer;
     --#{$block-class}--title-padding-right: #{$spacing-07};
     --#{$block-class}--actions-height: #{$spacing-10};
 
+    // v12: the title keeps $spacing-05 clear of the $spacing-08 close button
+    // (the header already provides $spacing-05 of inline padding)
+    @if enabled('enable-v12-release') {
+      --#{$block-class}--title-padding-right: #{$spacing-05 + $spacing-08};
+    }
+
     position: fixed;
     z-index: utilities.z('modal');
     display: grid;
@@ -85,7 +91,7 @@ $resizer-class: #{$prefix}--resizer;
     background-color: $layer-01;
 
     @if enabled('enable-v12-release') {
-      @include button.radius($border-radius-00);
+      border-radius: $border-radius-08;
     }
 
     block-size: calc(100% - 3rem);
@@ -192,6 +198,15 @@ $resizer-class: #{$prefix}--resizer;
       --#{$block-class}--actions-height: #{$spacing-09};
     }
 
+    // v12: inset footer buttons are 48px, or 40px when condensed
+    @if enabled('enable-v12-release') {
+      --#{$block-class}--actions-height: #{$spacing-09};
+
+      &.#{$block-class}--condensed-actions {
+        --#{$block-class}--actions-height: #{$spacing-08};
+      }
+    }
+
     &:not(.#{$block-class}--has-overlay) {
       box-shadow: 0 $spacing-01 $spacing-02 $overlay;
     }
@@ -208,6 +223,11 @@ $resizer-class: #{$prefix}--resizer;
     &.#{$block-class}--right-placement {
       border-inline-start: 1px solid $border-subtle-01;
       inset-inline-end: 0;
+
+      // Rounded corners need a border on every edge to read as a closed shape
+      @if enabled('enable-v12-release') {
+        border: 1px solid $border-subtle-01;
+      }
     }
     &.#{$block-class}--left-placement {
       .#{$resizer-class} {
@@ -232,6 +252,10 @@ $resizer-class: #{$prefix}--resizer;
 
       border-inline-end: 1px solid $border-subtle-01;
       inset-inline-start: 0;
+
+      @if enabled('enable-v12-release') {
+        border: 1px solid $border-subtle-01;
+      }
     }
     &.#{$block-class}.#{$block-class}--has-slug,
     &.#{$block-class}.#{$block-class}--has-ai-label,
@@ -284,10 +308,29 @@ $resizer-class: #{$prefix}--resizer;
     .#{$block-class}__header {
       --#{$block-class}--title-padding-bottom: #{$spacing-05};
 
+      // v12: the space below the title grows to $spacing-06 as the header
+      // collapses
+      @if enabled('enable-v12-release') {
+        --#{$block-class}--title-padding-bottom: calc(
+          #{$spacing-05} +
+            #{$spacing-06 -
+            $spacing-05} *
+            var(--#{$block-class}--scroll-animation-progress)
+        );
+      }
+
       position: sticky;
       z-index: 4;
       padding: $spacing-05;
       background-color: $layer-01;
+
+      // Follow the panel's rounded top corners (panel radius minus its 1px
+      // border) so the header background does not square them off.
+      @if enabled('enable-v12-release') {
+        border-start-end-radius: calc(#{$border-radius-08} - 1px);
+        border-start-start-radius: calc(#{$border-radius-08} - 1px);
+      }
+
       inset-block-start: calc(
         -1px * var(--#{$block-class}--scroll-animation-distance)
       );
@@ -301,6 +344,20 @@ $resizer-class: #{$prefix}--resizer;
       &:has(.#{$block-class}__subtitle-text),
       &.#{$block-class}__header--has-subtitle {
         --#{$block-class}--title-padding-bottom: #{$spacing-03};
+
+        @if enabled('enable-v12-release') {
+          --#{$block-class}--title-padding-bottom: calc(
+            #{$spacing-02} +
+              #{$spacing-06 -
+              $spacing-02} *
+              var(--#{$block-class}--scroll-animation-progress)
+          );
+        }
+      }
+
+      // v12: $spacing-03 extra above the label/title inside the outer padding
+      @if enabled('enable-v12-release') {
+        padding-block-start: $spacing-06;
       }
 
       &:has(.#{$block-class}__navigation-back-button),
@@ -309,6 +366,7 @@ $resizer-class: #{$prefix}--resizer;
       }
 
       &:has(.#{$block-class}__navigation-back-button.#{$prefix}--btn--md),
+      &:has(.#{$block-class}__navigation-back-button[size='md']),
       &.#{$block-class}__header--has-navigation-back.#{$prefix}--btn--md {
         padding-block-start: $spacing-08;
       }
@@ -368,6 +426,14 @@ $resizer-class: #{$prefix}--resizer;
     &.#{$block-class}--has-ai-label,
     &.#{$block-class}--has-decorator {
       --#{$block-class}--title-padding-right: #{$spacing-10};
+
+      // v12: close button ($spacing-08) + $spacing-02 + AI label (xs) + gap
+      @if enabled('enable-v12-release') {
+        --#{$block-class}--title-padding-right: #{$spacing-05 +
+          $spacing-08 +
+          $spacing-02 +
+          $spacing-06};
+      }
     }
 
     &.#{$block-class}:has(.#{$block-class}__action-toolbar),
@@ -420,6 +486,10 @@ $resizer-class: #{$prefix}--resizer;
 
       opacity: calc(1 - var(--#{$block-class}--scroll-animation-progress));
       padding-inline-end: var(--#{$block-class}--title-padding-right);
+
+      @if enabled('enable-v12-release') {
+        padding-block-end: $spacing-02;
+      }
     }
 
     .#{$block-class}__collapsed-title-text {
@@ -457,6 +527,11 @@ $resizer-class: #{$prefix}--resizer;
 
     .#{$block-class}__title-text + .#{$block-class}__subtitle-text {
       padding-block-start: $spacing-05;
+
+      // v12: the gap below the title comes from the title's bottom spacing
+      @if enabled('enable-v12-release') {
+        padding-block-start: 0;
+      }
     }
     .#{$block-class}__inner-content {
       padding: 0 $spacing-05 $spacing-05;
@@ -490,10 +565,24 @@ $resizer-class: #{$prefix}--resizer;
       align-items: center;
       justify-content: flex-start;
       background-color: $layer-01;
+
+      // v12: pill buttons, $spacing-05 above the toolbar and $spacing-02
+      // between buttons
+      @if enabled('enable-v12-release') {
+        @include button.radius($border-radius-max);
+
+        gap: $spacing-02;
+        padding-block-start: $spacing-05;
+      }
     }
 
     .#{$block-class}__action-toolbar-leading-button {
       margin-inline-end: $spacing-03;
+
+      // v12: the toolbar `gap` already provides $spacing-02 of the space
+      @if enabled('enable-v12-release') {
+        margin-inline-end: $spacing-03 - $spacing-02;
+      }
     }
 
     .#{$prefix}--btn.#{$block-class}__navigation-back-button {
@@ -528,6 +617,17 @@ $resizer-class: #{$prefix}--resizer;
       inline-size: $spacing-08;
     }
 
+    // v12: the close and back buttons are $spacing-08 and round
+    @if enabled('enable-v12-release') {
+      .#{$prefix}--btn.#{$block-class}__close-button,
+      .#{$prefix}--btn.#{$block-class}__navigation-back-button {
+        @include button.radius($border-radius-max);
+
+        block-size: $spacing-08;
+        inline-size: $spacing-08;
+      }
+    }
+
     .#{$block-class}__slug-and-close,
     .#{$block-class}__ai-label-and-close,
     .#{$block-class}__decorator-and-close {
@@ -538,12 +638,26 @@ $resizer-class: #{$prefix}--resizer;
       inset-block-start: 0;
       inset-inline-end: 0;
 
+      // v12: $spacing-05 inset from the panel's top and end edges
+      @if enabled('enable-v12-release') {
+        align-items: center;
+        block-size: $spacing-08;
+        gap: $spacing-02;
+        inset-block-start: $spacing-05;
+        inset-inline-end: $spacing-05;
+      }
+
       @media (prefers-reduced-motion) {
         position: absolute;
       }
     }
     .#{$block-class}__decorator-and-close .#{$prefix}--ai-label__button--xs {
       margin: $spacing-02;
+
+      // v12: the wrapper `gap` sets the $spacing-02 space to the close button
+      @if enabled('enable-v12-release') {
+        margin: 0;
+      }
     }
 
     .#{$block-class}__actions-container {
@@ -552,6 +666,45 @@ $resizer-class: #{$prefix}--resizer;
       background-color: $layer-01;
       border-block-start: 1px solid $border-subtle-01;
       inset-block-end: 0;
+
+      // v12: inset pill buttons. The footer has $spacing-05 of padding and
+      // $spacing-05 between buttons instead of flush, separated buttons. The
+      // container follows the panel's rounded bottom corners (panel radius
+      // minus its 1px border).
+      @if enabled('enable-v12-release') {
+        @include button.radius($border-radius-max);
+
+        box-sizing: border-box;
+        padding: $spacing-05;
+        border-end-end-radius: calc(#{$border-radius-08} - 1px);
+        border-end-start-radius: calc(#{$border-radius-08} - 1px);
+        gap: $spacing-05;
+
+        // The gap replaces the 1px separator between flush buttons
+        .#{$prefix}--btn:not(:focus) {
+          box-shadow: none;
+        }
+
+        // Inset buttons are 48px (40px when condensed), centered vertically
+        .#{$action-set-block-class}__action-button.#{$action-set-block-class}__action-button {
+          padding-block: 0;
+        }
+
+        // Buttons hug their content (at least 144px) and sit at the end of
+        // the footer, instead of sharing the width of the panel. When the
+        // set stacks, the buttons stretch to the full width.
+        &.#{$action-set-block-class}.#{$prefix}--btn-set:not(
+            .#{$action-set-block-class}--stacking
+          )
+          .#{$action-set-block-class}__action-button.#{$prefix}--btn:not(
+            .#{$action-set-block-class}__action-button--ghost
+          ) {
+          flex: 0 1 auto;
+          inline-size: auto;
+          max-inline-size: none;
+          min-inline-size: 9rem;
+        }
+      }
 
       &.#{$action-set-block-class}--2xl {
         .#{$action-set-block-class}__action-button {
