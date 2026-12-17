@@ -52,8 +52,6 @@ const hasOwn = <T extends object>(obj: T, key: PropertyKey): key is keyof T =>
  * once, as well as `enable-focus-wrap-without-sentinels`.
  * @attr {boolean} enable-v12-tile-default-icons - Enable rendering of default
  * icons in the tile components. Becomes the default behavior in v12.
- * @attr {boolean} enable-v12-tile-radio-icons - Enable rendering of radio icons
- * in the `cds-radio-tile` component. Becomes the default behavior in v12.
  * @attr {boolean} enable-v12-overflowmenu - Enable the use of the v12
  * `cds-overflow-menu` leveraging the menu subcomponents. Becomes the default
  * behavior in v12.
@@ -90,7 +88,6 @@ class FeatureFlagsElement extends LitElement {
   private static readonly flagComponentMap = {
     'enable-v12-release': null,
     'enable-v12-tile-default-icons': 'CDS-CLICKABLE-TILE',
-    'enable-v12-tile-radio-icons': 'CDS-TILE',
     'enable-v12-overflowmenu': 'CDS-OVERFLOW-MENU',
     'enable-treeview-controllable': 'CDS-TREEVIEW',
     'enable-experimental-focus-wrap-without-sentinels': 'CDS-FOCUS-WRAP',
