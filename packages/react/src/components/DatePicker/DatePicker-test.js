@@ -1233,6 +1233,35 @@ describe('Single date picker', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('should close the calendar on a click outside after Escape and Tab', async () => {
+    const onOpen = jest.fn();
+    render(
+      <>
+        <DatePicker datePickerType="single" onOpen={onOpen}>
+          <DatePickerInput
+            placeholder="mm/dd/yyyy"
+            labelText="Date Picker label"
+            id="date-picker-escape-tab"
+          />
+        </DatePicker>
+        <button type="button">Outside</button>
+      </>
+    );
+    const input = screen.getByLabelText('Date Picker label');
+    const calendar = screen.getByRole('application');
+
+    await userEvent.click(input);
+    await userEvent.keyboard('{escape}');
+    expect(calendar).not.toHaveClass('open');
+
+    await userEvent.tab();
+    expect(calendar).toHaveClass('open');
+    expect(onOpen).toHaveBeenCalledTimes(2);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Outside' }));
+    expect(calendar).not.toHaveClass('open');
+  });
+
   it('should close calendar with single type on focus loss', async () => {
     const onClose = jest.fn();
     render(
@@ -1847,6 +1876,35 @@ describe('Range date picker', () => {
     // focus shouldn't stay stuck on start input when end input can't
     // receive focus
     expect(startInput).not.toHaveFocus();
+  });
+
+  it('should let Tab leave the end input when the start input is disabled', async () => {
+    render(
+      <>
+        <DatePicker datePickerType="range">
+          <DatePickerInput
+            id="date-picker-disabled-start"
+            placeholder="mm/dd/yyyy"
+            labelText="Start date"
+            disabled
+          />
+          <DatePickerInput
+            id="date-picker-enabled-end"
+            placeholder="mm/dd/yyyy"
+            labelText="End date"
+          />
+        </DatePicker>
+        <button type="button">After</button>
+      </>
+    );
+    const endDateInput = screen.getByLabelText('End date');
+
+    await userEvent.click(endDateInput);
+    expect(screen.getByRole('application')).not.toHaveClass('open');
+
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+    expect(screen.getByRole('application')).not.toHaveClass('open');
   });
 
   it('should close calendar with range type on focus loss', async () => {

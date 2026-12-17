@@ -727,8 +727,12 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
         }
 
         if (!event.shiftKey) {
+          // Opened, not only shown, so that a click outside closes it.
+          // Flatpickr keeps it closed while the start input is disabled, and
+          // Tab leaves the picker then.
+          calendar.open();
+          if (!calendar.isOpen && !calendar.config.inline) return;
           event.preventDefault();
-          calendarContainer.classList.add('open');
           const selectedDateElem =
             calendarContainer.querySelector('.selected') && fpSelectedDateElem;
           const todayDateElem =
