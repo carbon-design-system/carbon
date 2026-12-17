@@ -5,10 +5,11 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import {
   ArrowDown,
+  ArrowLeft,
   Cloud,
   Copy,
   Download,
@@ -484,6 +485,131 @@ export const WithNavBar = (args: SidePanelProps) => {
 
 WithNavBar.args = {
   size: 'sm',
+};
+
+// ============================================================================
+// 8. With multi-step navigation (back button in `titleMedia`)
+// ============================================================================
+
+const MultiStepPanel = ({
+  args,
+  open,
+  setOpen,
+  triggerRef,
+}: {
+  args: SidePanelProps;
+  open: boolean;
+  setOpen: (value: boolean) => void;
+  triggerRef: React.RefObject<HTMLButtonElement | null>;
+}) => {
+  const [step, setStep] = useState(0);
+  // Read out by the live region below. It stays empty until the step changes,
+  // so nothing is announced when the panel opens.
+  const [announcement, setAnnouncement] = useState('');
+  const backButtonRef = useRef<HTMLButtonElement>(null);
+  const viewAllButtonRef = useRef<HTMLButtonElement>(null);
+  const previousStep = useRef(step);
+
+  useEffect(() => {
+    if (previousStep.current !== step) {
+      (step > 0 ? backButtonRef : viewAllButtonRef).current?.focus();
+      previousStep.current = step;
+    }
+  }, [step]);
+
+  const close = () => {
+    setOpen(false);
+    setStep(0);
+    setAnnouncement('');
+  };
+
+  const getView = (value: number) =>
+    value === 0 ? 'Main view' : 'Detail view';
+  const view = getView(step);
+
+  // Update the step and the announcement together, in one event handler, so the
+  // live region changes in the same render as the content.
+  const goToStep = (value: number) => {
+    setStep(value);
+    setAnnouncement(`Step ${value + 1} of 2: ${getView(value)}`);
+  };
+
+  return (
+    <>
+      <Button ref={triggerRef} onClick={() => (open ? close() : setOpen(true))}>
+        {open ? 'Close SidePanel' : 'Open SidePanel'}
+      </Button>
+      <SidePanel
+        {...args}
+        open={open}
+        launcherButtonRef={triggerRef}
+        onRequestClose={close}>
+        <SidePanel.Header>
+          <SidePanel.HeaderContent
+            {...defaultHeaderContent}
+            titleMedia={
+              step > 0 ? (
+                <IconButton
+                  ref={backButtonRef}
+                  kind="ghost"
+                  size="md"
+                  label="Back"
+                  onClick={() => goToStep(0)}>
+                  <ArrowLeft />
+                </IconButton>
+              ) : undefined
+            }>
+            <span
+              className="cds--visually-hidden"
+              aria-live="polite"
+              aria-atomic="true">
+              {announcement}
+            </span>
+          </SidePanel.HeaderContent>
+        </SidePanel.Header>
+        <SidePanel.Body>
+          <div className={`${prefix}body-content`}>
+            <h3 className={`${prefix}body-subheading`}>{view}</h3>
+            <p>
+              {step === 0
+                ? 'This is the first step of the panel. The table below contains sample data. Select View all to go to the detail view.'
+                : 'This is the second step of the panel. The table below contains sample data. Use the back button next to the title to return to the main view.'}
+            </p>
+            {renderDataTable()}
+            {step === 0 && (
+              <Button
+                ref={viewAllButtonRef}
+                kind="tertiary"
+                aria-description="Opens the detail view in this panel and moves focus to the back button."
+                onClick={() => goToStep(1)}>
+                View all
+              </Button>
+            )}
+          </div>
+        </SidePanel.Body>
+        <SidePanel.Footer
+          actions={[{ label: 'Submit', kind: 'primary', onClick: close }]}
+        />
+      </SidePanel>
+    </>
+  );
+};
+
+export const WithMultiStepNavigation = (args: SidePanelProps) => {
+  const { open, setOpen, triggerRef } = useSidePanelState();
+
+  return (
+    <MultiStepPanel
+      args={args}
+      open={open}
+      setOpen={setOpen}
+      triggerRef={triggerRef}
+    />
+  );
+};
+
+WithMultiStepNavigation.args = {
+  size: 'md',
 };
 
 export const WithAILabel = (args: SidePanelProps) => {
