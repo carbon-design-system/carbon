@@ -232,6 +232,127 @@ describe('<cds-number-input>', () => {
     expect(input.value).to.equal('1');
   });
 
+  describe('mouse wheel', () => {
+    const wheel = (input, deltaY) => {
+      const event = new WheelEvent('wheel', {
+        deltaY,
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      });
+      input.dispatchEvent(event);
+      return event;
+    };
+
+    it('should step the value on wheel while focused', async () => {
+      const el = await fixture(
+        html`<cds-number-input
+          value="1"
+          min="0"
+          max="3"
+          label="Label"></cds-number-input>`
+      );
+      const input = el.shadowRoot.querySelector('input');
+      input.focus();
+
+      const up = wheel(input, -100);
+      expect(input.value).to.equal('2');
+      // The browser must not step the value a second time
+      expect(up.defaultPrevented).to.be.true;
+
+      wheel(input, 100);
+      expect(input.value).to.equal('1');
+    });
+
+    it('should emit cds-number-input event with the direction', async () => {
+      const el = await fixture(
+        html`<cds-number-input value="5" label="Label"></cds-number-input>`
+      );
+      const input = el.shadowRoot.querySelector('input');
+      input.focus();
+
+      setTimeout(() => wheel(input, -100));
+      const event = await oneEvent(el, 'cds-number-input');
+      expect(event.detail.value).to.equal('6');
+      expect(event.detail.direction).to.equal('up');
+    });
+
+    it('should not go past max or emit an event', async () => {
+      const el = await fixture(
+        html`<cds-number-input
+          value="3"
+          max="3"
+          label="Label"></cds-number-input>`
+      );
+      const input = el.shadowRoot.querySelector('input');
+      let fired = false;
+      el.addEventListener('cds-number-input', () => (fired = true));
+      input.focus();
+
+      wheel(input, -100);
+      expect(input.value).to.equal('3');
+      expect(fired).to.be.false;
+    });
+
+    it('should ignore the wheel when not focused or after blur', async () => {
+      const el = await fixture(
+        html`<cds-number-input value="1" label="Label"></cds-number-input>`
+      );
+      const input = el.shadowRoot.querySelector('input');
+
+      wheel(input, -100);
+      expect(input.value).to.equal('1');
+
+      input.focus();
+      input.blur();
+      wheel(input, -100);
+      expect(input.value).to.equal('1');
+    });
+
+    it('should ignore the wheel when readonly', async () => {
+      const el = await fixture(
+        html`<cds-number-input
+          value="1"
+          readonly
+          label="Label"></cds-number-input>`
+      );
+      const input = el.shadowRoot.querySelector('input');
+      input.focus();
+
+      wheel(input, -100);
+      expect(input.value).to.equal('1');
+    });
+
+    it('should block the wheel when disable-wheel is set', async () => {
+      const el = await fixture(
+        html`<cds-number-input
+          value="1"
+          disable-wheel
+          label="Label"></cds-number-input>`
+      );
+      const input = el.shadowRoot.querySelector('input');
+      input.focus();
+
+      const event = wheel(input, -100);
+      expect(input.value).to.equal('1');
+      expect(event.defaultPrevented).to.be.true;
+    });
+
+    it('should step the value on wheel with type="text"', async () => {
+      const el = await fixture(
+        html`<cds-number-input type="text" label="Label"></cds-number-input>`
+      );
+      el.value = '10';
+      await el.updateComplete;
+      const input = el.shadowRoot.querySelector('input');
+      input.focus();
+
+      setTimeout(() => wheel(input, -100));
+      const event = await oneEvent(el, 'cds-number-input');
+      expect(event.detail.value).to.equal(11);
+    });
+  });
+
   // Ensures step decimal precision works as expected
   it('should support decimal step values accurately', async () => {
     const el = await fixture(
