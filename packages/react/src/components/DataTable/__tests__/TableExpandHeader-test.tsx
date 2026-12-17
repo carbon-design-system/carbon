@@ -173,7 +173,9 @@ describe('TableExpandHeader', () => {
                       {...getExpandHeaderProps({ onExpand })}
                     />
                     {headers.map((header) => (
-                      <TableHeader {...getHeaderProps({ header })}>
+                      <TableHeader
+                        {...getHeaderProps({ header })}
+                        key={header.key}>
                         {header.header}
                       </TableHeader>
                     ))}
@@ -276,7 +278,9 @@ describe('TableExpandHeader', () => {
                         {...getExpandHeaderProps()}
                       />
                       {headers.map((header) => (
-                        <TableHeader {...getHeaderProps({ header })}>
+                        <TableHeader
+                          {...getHeaderProps({ header })}
+                          key={header.key}>
                           {header.header}
                         </TableHeader>
                       ))}
@@ -287,7 +291,9 @@ describe('TableExpandHeader', () => {
                       <React.Fragment key={row.id}>
                         <TableExpandRow {...getRowProps({ row })}>
                           {row.cells.map((cell) => (
-                            <TableCell {...getCellProps({ cell })}>
+                            <TableCell
+                              {...getCellProps({ cell })}
+                              key={cell.id}>
                               {cell.value}
                             </TableCell>
                           ))}

@@ -27,7 +27,6 @@ import { Layer } from '../Layer';
 import { requiredIfGivenPropIsTruthy } from '../../prop-types/requiredIfGivenPropIsTruthy';
 import {
   elementOrParentIsFloatingMenu,
-  wrapFocus,
   wrapFocusWithoutSentinels,
 } from '../../internal/wrapFocus';
 import { useResizeObserver } from '../../internal/useResizeObserver';
@@ -330,9 +329,6 @@ const ModalDialog = React.forwardRef(function ModalDialog(
   const contentRef = useRef<HTMLDivElement>(null);
   const innerModal = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
-  const startTrap = useRef<HTMLSpanElement>(null);
-  const endTrap = useRef<HTMLSpanElement>(null);
-  const wrapFocusTimeout = useRef<NodeJS.Timeout>(null);
   const modalInstanceId = `modal-${useId()}`;
   const modalLabelId = `${prefix}--modal-header__label--${modalInstanceId}`;
   const modalHeadingId = `${prefix}--modal-header__heading--${modalInstanceId}`;
@@ -356,23 +352,8 @@ const ModalDialog = React.forwardRef(function ModalDialog(
   const open = externalOpen || enablePresence;
   const prevOpen = usePreviousValue(open);
 
-  const deprecatedFlag = useFeatureFlag(
-    'enable-experimental-focus-wrap-without-sentinels'
-  );
-  const focusTrapWithoutSentinelsFlag = useFeatureFlag(
-    'enable-focus-wrap-without-sentinels'
-  );
-  const focusTrapWithoutSentinels =
-    focusTrapWithoutSentinelsFlag || deprecatedFlag;
   const enableDialogElement = useFeatureFlag('enable-dialog-element');
   const enableV12Release = useFeatureFlag('enable-v12-release');
-  warning(
-    !(focusTrapWithoutSentinels && enableDialogElement),
-    '`<Modal>` detected both `focusTrapWithoutSentinels` and ' +
-      '`enableDialogElement` feature flags are enabled. The native dialog ' +
-      'element handles focus, so `enableDialogElement` must be off for ' +
-      '`focusTrapWithoutSentinels` to have any effect.'
-  );
   warning(
     !(!passiveModal && preventCloseOnClickOutside === false),
     invalidOutsideClickMessage
@@ -399,12 +380,7 @@ const ModalDialog = React.forwardRef(function ModalDialog(
         onRequestSubmit(evt);
       }
 
-      if (
-        focusTrapWithoutSentinels &&
-        !enableDialogElement &&
-        match(evt, keys.Tab) &&
-        innerModal.current
-      ) {
+      if (!enableDialogElement && match(evt, keys.Tab) && innerModal.current) {
         evt.stopPropagation();
         wrapFocusWithoutSentinels({
           containerNode: innerModal.current,
@@ -439,36 +415,8 @@ const ModalDialog = React.forwardRef(function ModalDialog(
   }
 
   function handleBlur({
-    target: oldActiveNode,
     relatedTarget: currentActiveNode,
   }: React.FocusEvent<HTMLDivElement>) {
-    if (
-      !enableDialogElement &&
-      open &&
-      oldActiveNode instanceof HTMLElement &&
-      currentActiveNode instanceof HTMLElement
-    ) {
-      const { current: bodyNode } = innerModal;
-      const { current: startTrapNode } = startTrap;
-      const { current: endTrapNode } = endTrap;
-      // use setTimeout to ensure focus is set after all browser default focus behavior. Fixes issue of
-      // focus not wrapping in Firefox
-      wrapFocusTimeout.current = setTimeout(() => {
-        wrapFocus({
-          bodyNode,
-          startTrapNode,
-          endTrapNode,
-          currentActiveNode,
-          oldActiveNode,
-          selectorsFloatingMenus,
-          prefix,
-        });
-        if (wrapFocusTimeout.current) {
-          clearTimeout(wrapFocusTimeout.current);
-        }
-      });
-    }
-
     // Adjust scroll if needed so that element with focus is not obscured by gradient
     const modalContent = document.querySelector(`.${prefix}--modal-content`);
     if (
@@ -842,16 +790,6 @@ const ModalDialog = React.forwardRef(function ModalDialog(
     </Dialog>
   ) : (
     <>
-      {/* Non-translatable: Focus-wrap code makes this `<span>` not actually read by screen readers */}
-      {!enableDialogElement && !focusTrapWithoutSentinels && (
-        <span
-          ref={startTrap}
-          tabIndex={0}
-          role="link"
-          className={`${prefix}--visually-hidden`}>
-          Focus sentinel
-        </span>
-      )}
       <div
         ref={innerModal}
         role="dialog"
@@ -938,16 +876,6 @@ const ModalDialog = React.forwardRef(function ModalDialog(
           </ButtonSet>
         )}
       </div>
-      {/* Non-translatable: Focus-wrap code makes this `<span>` not actually read by screen readers */}
-      {!enableDialogElement && !focusTrapWithoutSentinels && (
-        <span
-          ref={endTrap}
-          tabIndex={0}
-          role="link"
-          className={`${prefix}--visually-hidden`}>
-          Focus sentinel
-        </span>
-      )}
     </>
   );
 

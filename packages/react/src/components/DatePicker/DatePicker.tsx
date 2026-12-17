@@ -302,11 +302,6 @@ export interface DatePickerProps {
   invalid?: boolean;
 
   /**
-   * `true` to use the light version.
-   */
-  light?: boolean;
-
-  /**
    *  The language locale used to format the days of the week, months, and numbers. The full list of supported locales can be found here https://github.com/flatpickr/flatpickr/tree/master/src/l10n
    */
   locale?:
@@ -397,7 +392,6 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     inline,
     invalid,
     warn,
-    light = false,
     locale = 'en',
     maxDate,
     minDate,
@@ -483,7 +477,6 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
 
   const datePickerClasses = cx(`${prefix}--date-picker`, {
     [`${prefix}--date-picker--short`]: short,
-    [`${prefix}--date-picker--light`]: light,
     [`${prefix}--date-picker--simple`]: datePickerType === 'simple',
     [`${prefix}--date-picker--single`]: datePickerType === 'single',
     [`${prefix}--date-picker--range`]: datePickerType === 'range',
@@ -1039,14 +1032,11 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     }
   }, [value, prefix, startInputField, isFluid]);
 
-  let fluidError;
-
   return (
     <div className={wrapperClasses} ref={ref} {...rest}>
       <div className={datePickerClasses} ref={wrapperRef}>
         {childrenWithProps}
       </div>
-      {fluidError}
     </div>
   );
 });
@@ -1114,14 +1104,6 @@ DatePicker.propTypes = {
    */
   invalid: PropTypes.bool,
 
-  /**
-   * `true` to use the light version.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `DatePicker` has ' +
-      'been deprecated in favor of the new `Layer` component. It will be removed in the next major release.'
-  ),
   /**
    *  The language locale used to format the days of the week, months, and numbers. The full list of supported locales can be found here https://github.com/flatpickr/flatpickr/tree/master/src/l10n
    */

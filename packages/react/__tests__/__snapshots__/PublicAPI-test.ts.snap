@@ -935,7 +935,6 @@ Map {
       "href": {
         "type": "string",
       },
-      "light": [Function],
       "onClick": {
         "type": "func",
       },
@@ -1019,7 +1018,6 @@ Map {
       "hideCopyButton": {
         "type": "bool",
       },
-      "light": [Function],
       "maxCollapsedNumberOfRows": {
         "type": "number",
       },
@@ -1532,7 +1530,6 @@ Map {
         "isRequired": true,
         "type": "array",
       },
-      "light": [Function],
       "onChange": {
         "isRequired": true,
         "type": "func",
@@ -1883,7 +1880,6 @@ Map {
       "className": {
         "type": "string",
       },
-      "light": [Function],
       "lowContrast": {
         "type": "bool",
       },
@@ -1960,7 +1956,6 @@ Map {
         "isRequired": true,
         "type": "node",
       },
-      "light": [Function],
       "onChange": {
         "type": "func",
       },
@@ -2858,7 +2853,6 @@ Map {
       "invalid": {
         "type": "bool",
       },
-      "light": [Function],
       "locale": {
         "args": [
           [
@@ -3361,7 +3355,6 @@ Map {
         "isRequired": true,
         "type": "node",
       },
-      "light": [Function],
       "onChange": {
         "type": "func",
       },
@@ -3505,7 +3498,6 @@ Map {
         "isRequired": true,
         "type": "node",
       },
-      "light": [Function],
       "onChange": {
         "type": "func",
       },
@@ -3605,7 +3597,6 @@ Map {
       "id": {
         "type": "string",
       },
-      "light": [Function],
       "onClick": {
         "type": "func",
       },
@@ -4194,7 +4185,6 @@ Map {
         "isRequired": true,
         "type": "array",
       },
-      "light": [Function],
       "locale": {
         "type": "string",
       },
@@ -5299,7 +5289,6 @@ Map {
         "isRequired": true,
         "type": "node",
       },
-      "light": [Function],
       "maxCount": {
         "type": "number",
       },
@@ -7211,7 +7200,6 @@ Map {
         "isRequired": true,
         "type": "node",
       },
-      "light": [Function],
       "locale": {
         "type": "string",
       },
@@ -7573,7 +7561,6 @@ Map {
       "label": {
         "type": "node",
       },
-      "light": [Function],
       "locale": {
         "type": "string",
       },
@@ -7799,7 +7786,6 @@ Map {
       "id": {
         "type": "string",
       },
-      "light": [Function],
       "menuOffset": {
         "args": [
           [
@@ -8353,7 +8339,6 @@ Map {
         "isRequired": true,
         "type": "node",
       },
-      "light": [Function],
       "onChange": {
         "type": "func",
       },
@@ -8899,7 +8884,6 @@ Map {
       "id": {
         "type": "string",
       },
-      "light": [Function],
       "name": {
         "type": "string",
       },
@@ -9001,7 +8985,6 @@ Map {
         "isRequired": true,
         "type": "node",
       },
-      "light": [Function],
       "onChange": {
         "type": "func",
       },
@@ -9158,7 +9141,6 @@ Map {
       "labelText": {
         "type": "node",
       },
-      "light": [Function],
       "noLabel": {
         "type": "bool",
       },
@@ -9311,7 +9293,6 @@ Map {
       "id": {
         "type": "string",
       },
-      "light": [Function],
       "name": [Function],
       "onChange": {
         "type": "func",
@@ -9732,7 +9713,6 @@ Map {
       "labelText": {
         "type": "node",
       },
-      "light": [Function],
       "max": {
         "isRequired": true,
         "type": "number",
@@ -10209,7 +10189,6 @@ Map {
       "leftOverflowButtonProps": {
         "type": "object",
       },
-      "light": [Function],
       "rightOverflowButtonProps": {
         "type": "object",
       },
@@ -11124,7 +11103,6 @@ Map {
         "isRequired": true,
         "type": "node",
       },
-      "light": [Function],
       "maxCount": {
         "type": "number",
       },
@@ -11233,7 +11211,6 @@ Map {
         "isRequired": true,
         "type": "node",
       },
-      "light": [Function],
       "maxCount": {
         "type": "number",
       },
@@ -11367,7 +11344,6 @@ Map {
       "hasRoundedCorners": {
         "type": "bool",
       },
-      "light": [Function],
       "slug": [Function],
     },
     "render": [Function],
@@ -11471,7 +11447,6 @@ Map {
       "labelText": {
         "type": "node",
       },
-      "light": [Function],
       "maxLength": {
         "type": "number",
       },
@@ -13663,7 +13638,6 @@ Map {
         "isRequired": true,
         "type": "node",
       },
-      "light": [Function],
       "maxCount": {
         "type": "number",
       },
@@ -15414,7 +15388,6 @@ Map {
         "isRequired": true,
         "type": "node",
       },
-      "light": [Function],
       "maxCount": {
         "type": "number",
       },

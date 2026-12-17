@@ -7,7 +7,6 @@
 
 import { render } from 'lit';
 import EventManager from '../utils/event-manager';
-import { TILE_COLOR_SCHEME } from '../../src/components/tile/tile';
 import CDSExpandableTile from '../../src/components/tile/expandable-tile';
 import CDSSelectableTile from '../../src/components/tile/selectable-tile';
 import CDSRadioTile from '../../src/components/tile/radio-tile';
@@ -49,7 +48,6 @@ xdescribe('cds-tile', () => {
       it('should render with various attributes', async () => {
         render(
           clickableTemplate({
-            colorScheme: TILE_COLOR_SCHEME.LIGHT,
             download: 'file-name-foo',
             href: 'about:blank',
             hreflang: 'en',
@@ -70,7 +68,6 @@ xdescribe('cds-tile', () => {
       it('should render disabled state', async () => {
         render(
           clickableTemplate({
-            colorScheme: TILE_COLOR_SCHEME.LIGHT,
             disabled: true,
             download: 'file-name-foo',
             href: 'about:blank',
@@ -105,7 +102,6 @@ xdescribe('cds-tile', () => {
       it('should render with various attributes', async () => {
         render(
           expandableTemplate({
-            colorScheme: TILE_COLOR_SCHEME.LIGHT,
             expanded: true,
           }),
           document.body
@@ -210,7 +206,6 @@ xdescribe('cds-tile', () => {
         render(
           clickableTemplate({
             checkmarkLabel: 'checkmark-label-foo',
-            colorScheme: TILE_COLOR_SCHEME.LIGHT,
             name: 'name-foo',
             value: 'value-foo',
           }),
@@ -261,7 +256,6 @@ xdescribe('cds-tile', () => {
         render(
           multiSelectableTemplate({
             checkmarkLabel: 'checkmark-label-foo',
-            colorScheme: TILE_COLOR_SCHEME.LIGHT,
             name: 'name-foo',
             selected: true,
             value: 'value-foo',

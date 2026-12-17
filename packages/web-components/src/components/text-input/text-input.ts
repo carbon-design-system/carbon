@@ -22,7 +22,6 @@ import FormAssociatedMixin, {
 import { uniqueId } from '../../globals/internal/unique-id';
 import ValidityMixin from '../../globals/mixins/validity';
 import {
-  INPUT_COLOR_SCHEME,
   INPUT_SIZE,
   INPUT_TOOLTIP_ALIGNMENT,
   INPUT_TOOLTIP_DIRECTION,
@@ -31,7 +30,6 @@ import {
 import styles from './text-input.scss?lit';
 
 export {
-  INPUT_COLOR_SCHEME,
   INPUT_SIZE,
   INPUT_TOOLTIP_ALIGNMENT,
   INPUT_TOOLTIP_DIRECTION,

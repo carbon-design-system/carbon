@@ -107,6 +107,33 @@ describe('Column', () => {
     }
   );
 
+  it.each(['50%', { span: '50%', offset: 1 }])(
+    'should accept CSS Grid percentage span %p when the flag is disabled',
+    (span) => {
+      jest.resetModules();
+      const { disable, enable } = require('@carbon/feature-flags');
+      disable('enable-css-grid');
+      const Column = require('../Column').default;
+      const PropTypes = require('prop-types');
+      const consoleError = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
+
+      try {
+        PropTypes.checkPropTypes(
+          Column.propTypes,
+          { lg: span },
+          'prop',
+          'Column'
+        );
+        expect(consoleError).not.toHaveBeenCalled();
+      } finally {
+        consoleError.mockRestore();
+        enable('enable-css-grid');
+      }
+    }
+  );
+
   describe('next', () => {
     let Column;
     let Grid;

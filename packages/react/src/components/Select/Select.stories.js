@@ -20,13 +20,7 @@ import mdx from './Select.mdx';
 export default {
   title: 'Components/Select',
   component: Select,
-  argTypes: {
-    light: {
-      table: {
-        disable: true,
-      },
-    },
-  },
+  argTypes: {},
   decorators: [(story) => <div style={{ width: '400px' }}>{story()}</div>],
   subcomponents: {
     SelectItem,

@@ -21,7 +21,6 @@ import { getTextInputProps } from './util';
 import { FormContext } from '../FluidForm';
 import { Tooltip } from '../Tooltip';
 import { PopoverAlignment } from '../Popover';
-import { deprecate } from '../../prop-types/deprecate';
 import { usePrefix } from '../../internal/usePrefix';
 import { hasHelperText } from '../../internal/hasHelperText';
 import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
@@ -89,13 +88,6 @@ export interface PasswordInputProps
    * Provide the text that will be read by a screen reader when visiting this control
    */
   labelText: ReactNode;
-
-  /**
-   * @deprecated The `light` prop for `PasswordInput` has been deprecated in favor of the new `Layer` component. It will be removed in the next major release.
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   */
-  light?: boolean;
 
   /**
    * Max character count allowed for the input. This is needed in order for enableCounter to display
@@ -191,7 +183,6 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
       invalid = false,
       invalidText,
       labelText,
-      light,
       onChange = () => {},
       onClick = () => {},
       onTogglePasswordVisibility,
@@ -232,7 +223,6 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
       `${prefix}--password-input`,
       className,
       {
-        [`${prefix}--text-input--light`]: light,
         [`${prefix}--text-input--invalid`]: normalizedProps.invalid,
         [`${prefix}--text-input--warning`]: normalizedProps.warn,
         [`${prefix}--text-input--${size}`]: size, // TODO: V12 - Remove this class
@@ -264,7 +254,6 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
       {
         [`${prefix}--text-input-wrapper--readonly`]:
           readOnly && !normalizedProps.disabled,
-        [`${prefix}--text-input-wrapper--light`]: light,
         [`${prefix}--text-input-wrapper--inline`]: inline,
         [`${prefix}--text-input-wrapper--inline--invalid`]:
           inline && normalizedProps.invalid,
@@ -497,16 +486,6 @@ PasswordInput.propTypes = {
    * control
    */
   labelText: PropTypes.node.isRequired,
-
-  /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `PasswordInput` has ' +
-      'been deprecated in favor of the new `Layer` component. It will be removed in the next major release.'
-  ),
 
   /**
    * Optionally provide an `onChange` handler that is called whenever `<input>`

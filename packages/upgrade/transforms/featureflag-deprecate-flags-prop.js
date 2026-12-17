@@ -30,6 +30,7 @@ const flagsToRemove = [
   'enable-css-custom-properties',
   'enable-css-grid',
   'enable-v12-autoalign',
+  'enable-v12-toggle-reduced-label-spacing',
 ];
 
 function transform(fileInfo, api, options) {

@@ -5,8 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-export { FORM_ELEMENT_COLOR_SCHEME as TIME_PICKER_COLOR_SCHEME } from '../../globals/shared-enums';
-
 /**
  * Time picker size.
  */

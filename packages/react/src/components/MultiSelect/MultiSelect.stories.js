@@ -28,11 +28,6 @@ export default {
       options: ['xs', 'sm', 'md', 'lg'],
       control: { type: 'select' },
     },
-    light: {
-      table: {
-        disable: true,
-      },
-    },
     selectionFeedback: {
       options: ['top', 'fixed', 'top-after-reopen'],
       control: { type: 'select' },
@@ -495,7 +490,7 @@ _FilterableWithLayer.parameters = {
     exclude: ['label'],
   },
 };
-export const _Controlled = (args) => {
+export const _Controlled = function Controlled(args) {
   const [selectedItems, setSelectedItems] = useState(
     items.filter((item) => item.id === 'downshift-1-item-0')
   );

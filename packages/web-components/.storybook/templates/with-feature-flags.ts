@@ -6,7 +6,7 @@
  */
 
 import { LitElement, html } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement } from 'lit/decorators.js';
 import { iconLoader } from '../../src/globals/internal/icon-loader';
 import Chemistry16 from '@carbon/icons/es/chemistry/16.js';
 import { prefix } from '../../src/globals/settings';
