@@ -206,7 +206,6 @@ describe('feature-flag', () => {
     // enable-v12-* flag.
     const v12Flags = [
       'enable-v12-tile-default-icons',
-      'enable-v12-tile-radio-icons',
       'enable-v12-overflowmenu',
       'enable-v12-dynamic-floating-styles',
       'enable-v12-autoalign',

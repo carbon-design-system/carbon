@@ -373,41 +373,39 @@ export const Radio = {
   parameters: withControls(radioControls),
   render: ({ checkmarkLabel, disabled, name, selectedValue, onChange }) => html`
     <div class=${previewClassname}>
-      <feature-flags enable-v12-tile-radio-icons>
-        <cds-tile-group>
-          <legend slot="legend">Radio tile group</legend>
-          <cds-radio-tile
-            enable-tile-contrast
-            checkmark-label="${ifDefined(checkmarkLabel)}"
-            name="${ifDefined(name)}"
-            value="option-1"
-            ?disabled=${disabled}
-            ?selected="${selectedValue === 'option-1'}"
-            @cds-radio-tile-selected="${onChange}">
-            Option 1
-          </cds-radio-tile>
-          <cds-radio-tile
-            enable-tile-contrast
-            checkmark-label="${ifDefined(checkmarkLabel)}"
-            name="${ifDefined(name)}"
-            value="option-2"
-            ?disabled=${disabled}
-            ?selected="${selectedValue === 'option-2'}"
-            @cds-radio-tile-selected="${onChange}">
-            Option 2
-          </cds-radio-tile>
-          <cds-radio-tile
-            enable-tile-contrast
-            checkmark-label="${ifDefined(checkmarkLabel)}"
-            name="${ifDefined(name)}"
-            value="option-3"
-            ?disabled=${disabled}
-            ?selected="${selectedValue === 'option-3'}"
-            @cds-radio-tile-selected="${onChange}">
-            Option 3
-          </cds-radio-tile>
-        </cds-tile-group>
-      </feature-flags>
+      <cds-tile-group>
+        <legend slot="legend">Radio tile group</legend>
+        <cds-radio-tile
+          enable-tile-contrast
+          checkmark-label="${ifDefined(checkmarkLabel)}"
+          name="${ifDefined(name)}"
+          value="option-1"
+          ?disabled=${disabled}
+          ?selected="${selectedValue === 'option-1'}"
+          @cds-radio-tile-selected="${onChange}">
+          Option 1
+        </cds-radio-tile>
+        <cds-radio-tile
+          enable-tile-contrast
+          checkmark-label="${ifDefined(checkmarkLabel)}"
+          name="${ifDefined(name)}"
+          value="option-2"
+          ?disabled=${disabled}
+          ?selected="${selectedValue === 'option-2'}"
+          @cds-radio-tile-selected="${onChange}">
+          Option 2
+        </cds-radio-tile>
+        <cds-radio-tile
+          enable-tile-contrast
+          checkmark-label="${ifDefined(checkmarkLabel)}"
+          name="${ifDefined(name)}"
+          value="option-3"
+          ?disabled=${disabled}
+          ?selected="${selectedValue === 'option-3'}"
+          @cds-radio-tile-selected="${onChange}">
+          Option 3
+        </cds-radio-tile>
+      </cds-tile-group>
     </div>
   `,
 };
@@ -428,31 +426,29 @@ export const RadioWithLayer = {
   },
   render: ({ checkmarkLabel, disabled, name, selectedValue, onChange }) => html`
     <div class=${previewClassname}>
-      <feature-flags enable-v12-tile-radio-icons="true">
-        <cds-tile-group>
-          <legend slot="legend">Radio tile group</legend>
-          <cds-radio-tile
-            checkmark-label="${ifDefined(checkmarkLabel)}"
-            enable-tile-contrast
-            name="${ifDefined(name)}"
-            value="option-1"
-            ?disabled=${disabled}
-            ?selected="${selectedValue === 'option-1'}"
-            @cds-radio-tile-selected="${onChange}">
-            Option 1
-          </cds-radio-tile>
-          <cds-radio-tile
-            checkmark-label="${ifDefined(checkmarkLabel)}"
-            enable-tile-contrast
-            name="${ifDefined(name)}"
-            value="option-2"
-            ?disabled=${disabled}
-            ?selected="${selectedValue === 'option-2'}"
-            @cds-radio-tile-selected="${onChange}">
-            Option 2
-          </cds-radio-tile>
-        </cds-tile-group>
-      </feature-flags>
+      <cds-tile-group>
+        <legend slot="legend">Radio tile group</legend>
+        <cds-radio-tile
+          checkmark-label="${ifDefined(checkmarkLabel)}"
+          enable-tile-contrast
+          name="${ifDefined(name)}"
+          value="option-1"
+          ?disabled=${disabled}
+          ?selected="${selectedValue === 'option-1'}"
+          @cds-radio-tile-selected="${onChange}">
+          Option 1
+        </cds-radio-tile>
+        <cds-radio-tile
+          checkmark-label="${ifDefined(checkmarkLabel)}"
+          enable-tile-contrast
+          name="${ifDefined(name)}"
+          value="option-2"
+          ?disabled=${disabled}
+          ?selected="${selectedValue === 'option-2'}"
+          @cds-radio-tile-selected="${onChange}">
+          Option 2
+        </cds-radio-tile>
+      </cds-tile-group>
     </div>
   `,
 };
@@ -491,42 +487,40 @@ export const WithAILabel = {
         ${styles}
       </style>
       <div class=${previewClassname}>
-        <feature-flags enable-v12-tile-radio-icons="true">
-          <div class="ai-label-selectable-tile-container">
-            <cds-tile-group>
-              <legend slot="legend">Radio tile group</legend>
-              <div>
-                <cds-radio-tile
-                  name="options"
-                  ?has-rounded-corners="${hasRoundedCorners}">
-                  <span>Option 1</span>
-                  <cds-ai-label alignment="bottom-left">
-                    ${content}${actions}</cds-ai-label
-                  >
-                </cds-radio-tile>
+        <div class="ai-label-selectable-tile-container">
+          <cds-tile-group>
+            <legend slot="legend">Radio tile group</legend>
+            <div>
+              <cds-radio-tile
+                name="options"
+                ?has-rounded-corners="${hasRoundedCorners}">
+                <span>Option 1</span>
+                <cds-ai-label alignment="bottom-left">
+                  ${content}${actions}</cds-ai-label
+                >
+              </cds-radio-tile>
 
-                <cds-radio-tile
-                  name="options"
-                  selected
-                  ?has-rounded-corners="${hasRoundedCorners}">
-                  <span>Option 2</span>
-                  <cds-ai-label alignment="bottom-left">
-                    ${content}${actions}</cds-ai-label
-                  >
-                </cds-radio-tile>
+              <cds-radio-tile
+                name="options"
+                selected
+                ?has-rounded-corners="${hasRoundedCorners}">
+                <span>Option 2</span>
+                <cds-ai-label alignment="bottom-left">
+                  ${content}${actions}</cds-ai-label
+                >
+              </cds-radio-tile>
 
-                <cds-radio-tile
-                  name="options"
-                  ?has-rounded-corners="${hasRoundedCorners}">
-                  <span>Option 3</span>
-                  <cds-ai-label alignment="bottom-left">
-                    ${content}${actions}</cds-ai-label
-                  >
-                </cds-radio-tile>
-              </div>
-            </cds-tile-group>
-          </div>
-        </feature-flags>
+              <cds-radio-tile
+                name="options"
+                ?has-rounded-corners="${hasRoundedCorners}">
+                <span>Option 3</span>
+                <cds-ai-label alignment="bottom-left">
+                  ${content}${actions}</cds-ai-label
+                >
+              </cds-radio-tile>
+            </div>
+          </cds-tile-group>
+        </div>
       </div> `;
   },
 };
