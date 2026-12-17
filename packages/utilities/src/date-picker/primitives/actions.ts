@@ -282,6 +282,29 @@ function commitRange(
   };
 }
 
+/**
+ * Commit a range end date. Honours `closeOnSelect` and queues focus back to the
+ * end input the user came from.
+ *
+ * @param {DatePickerContext} context - Current context
+ * @param {Temporal.PlainDate} startDate - The pending start date
+ * @param {Temporal.PlainDate} endDate - The selected end date
+ * @returns {Partial<DatePickerContext>} Updated context
+ */
+function commitRangeEnd(
+  context: DatePickerContext,
+  startDate: Temporal.PlainDate,
+  endDate: Temporal.PlainDate
+): Partial<DatePickerContext> {
+  return {
+    ...commitRange(startDate, endDate),
+    isOpen: context.closeOnSelect ? false : context.isOpen,
+    lastFocusedInput: 'to',
+    restoreFocusTo: 'to',
+    shouldRestoreFocus: context.closeOnSelect,
+  };
+}
+
 // Record which input took focus
 const focusInput: StateAction = (_context, event: DatePickerEvent) => {
   const payload = event.payload as InputFocusPayload;
@@ -474,13 +497,7 @@ export const actions: ActionMap = {
         return {};
       }
 
-      return {
-        ...commitRange(startDate, endDate),
-        isOpen: false,
-        lastFocusedInput: 'to',
-        restoreFocusTo: 'to',
-        shouldRestoreFocus: true,
-      };
+      return commitRangeEnd(context, startDate, endDate);
     },
     /**
      * Enter commits the focused date as the range end.
@@ -494,12 +511,7 @@ export const actions: ActionMap = {
         return {};
       }
 
-      return {
-        ...commitRange(startDate, focusedDate),
-        isOpen: false,
-        restoreFocusTo: 'to',
-        shouldRestoreFocus: true,
-      };
+      return commitRangeEnd(context, startDate, focusedDate);
     },
     ESCAPE_KEY: closeCalendarAndCancelRestore,
     TAB_KEY: closeCalendarAndCancelRestore,
@@ -526,6 +538,27 @@ export const actions: ActionMap = {
       return commitSingleDate(context, date);
     },
     /**
+     * Starting a new range while the calendar stayed open after a completed
+     * selection (closeOnSelect false).
+     *
+     * @param {DatePickerContext} _context - Current context (unused)
+     * @param {DatePickerEvent} event - The event
+     * @returns {Partial<DatePickerContext>} Updated context
+     */
+    RANGE_START_SELECT: (_context, event) => {
+      const startDate = (event.payload as DateSelectPayload)?.date;
+      if (!startDate) {
+        return {};
+      }
+
+      return {
+        ...beginRange(startDate),
+        viewDate: startDate,
+        focusedDate: startDate,
+        isOpen: true,
+      };
+    },
+    /**
      * Re-picking an end date after a selection respects `closeOnSelect`
      *
      * @param {DatePickerContext} context - Current context
@@ -539,17 +572,19 @@ export const actions: ActionMap = {
         return {};
       }
 
-      return {
-        ...commitRange(startDate, endDate),
-        isOpen: context.closeOnSelect ? false : context.isOpen,
-        restoreFocusTo: 'to',
-        shouldRestoreFocus: context.closeOnSelect,
-      };
+      return commitRangeEnd(context, startDate, endDate);
     },
     OUTSIDE_CLICK: dismissCalendar,
     ESCAPE_KEY: closeCalendarAndCancelRestore,
     TAB_KEY: closeCalendarAndCancelRestore,
     CALENDAR_CLOSE: closeCalendarRestoringFocus,
+    ...monthNavigation,
+    PREV_YEAR: shiftView({ years: -1 }),
+    NEXT_YEAR: shiftView({ years: 1 }),
+    GO_TO_TODAY: () => ({ viewDate: Temporal.Now.plainDateISO() }),
+    ...gridNavigation,
+    PAGE_UP: shiftView({ months: -1 }, { carryFocus: true, bound: 'min' }),
+    PAGE_DOWN: shiftView({ months: 1 }, { carryFocus: true, bound: 'max' }),
   },
 
   [DatePickerState.DISABLED]: {

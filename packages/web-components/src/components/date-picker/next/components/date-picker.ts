@@ -279,9 +279,10 @@ class CDSDatePicker extends FormAssociatedMixin(
         this.open = context.isOpen ?? false;
       }
     } else if (newState === DatePickerState.DATE_SELECTED) {
-      // Update open property based on context
+      // Update open property based on context (honours closeOnSelect)
       this.open = context.isOpen ?? false;
-      // Trigger re-render to update the calendar visibility
+      // Re-render for selection and for navigation that stays in DATE_SELECTED
+      // when closeOnSelect is false (month/year/keyboard).
       this.requestUpdate();
     }
 
@@ -1004,24 +1005,30 @@ class CDSDatePicker extends FormAssociatedMixin(
       }
 
       if (changedProperties.has('value') && this.value) {
-        const dates = this.value.split('/').filter(Boolean);
-        if (dates.length > 0) {
-          // Convert ISO string to Temporal.PlainDate
-          const startDate = parseISOToPlainDate(dates[0]);
-          if (startDate) {
-            this._adapter.send(
-              this._mode === DATE_PICKER_MODE.RANGE
-                ? DatePickerEvent.RANGE_START_SELECT
-                : DatePickerEvent.DATE_SELECT,
-              { date: startDate }
-            );
+        // Skip when value was synced from the machine. Echoing it back as
+        // RANGE_START_SELECT + RANGE_END_SELECT from DATE_SELECTED (with
+        // closeOnSelect false) would clear and re-commit the range forever.
+        const contextValue = this._adapter.getContext().value;
+        if (this.value !== contextValue) {
+          const dates = this.value.split('/').filter(Boolean);
+          if (dates.length > 0) {
+            // Convert ISO string to Temporal.PlainDate
+            const startDate = parseISOToPlainDate(dates[0]);
+            if (startDate) {
+              this._adapter.send(
+                this._mode === DATE_PICKER_MODE.RANGE
+                  ? DatePickerEvent.RANGE_START_SELECT
+                  : DatePickerEvent.DATE_SELECT,
+                { date: startDate }
+              );
 
-            if (this._mode === DATE_PICKER_MODE.RANGE && dates.length > 1) {
-              const endDate = parseISOToPlainDate(dates[1]);
-              if (endDate) {
-                this._adapter.send(DatePickerEvent.RANGE_END_SELECT, {
-                  date: endDate,
-                });
+              if (this._mode === DATE_PICKER_MODE.RANGE && dates.length > 1) {
+                const endDate = parseISOToPlainDate(dates[1]);
+                if (endDate) {
+                  this._adapter.send(DatePickerEvent.RANGE_END_SELECT, {
+                    date: endDate,
+                  });
+                }
               }
             }
           }
