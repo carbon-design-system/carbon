@@ -6,10 +6,18 @@
 
 import { render, screen, act } from '@testing-library/react';
 import React, { type RefCallback } from 'react';
-import { describe, it, expect, jest } from '@jest/globals';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  it,
+  expect,
+  jest,
+} from '@jest/globals';
 import '@testing-library/jest-dom/jest-globals';
 import ButtonSet from '../ButtonSet';
 import Button from '../Button';
+import { FeatureFlags } from '../FeatureFlags';
 
 describe('ButtonSet', () => {
   it('should support rendering elements through the `children` prop', () => {
@@ -152,6 +160,176 @@ describe('ButtonSet', () => {
       expect(buttons[0]).toHaveAttribute('data-testid', 'primary');
       expect(buttons[1]).toHaveAttribute('data-testid', 'tertiary');
       expect(buttons[2]).toHaveAttribute('data-testid', 'ghost');
+    });
+  });
+
+  describe('auto layout with `enable-v12-release`', () => {
+    // jsdom has no layout, so widths are mocked. Each button reports the
+    // `data-width` it renders with as its natural `offsetWidth`, and the
+    // observed container reports `containerWidth` as its `clientWidth`.
+    const GAP = 16;
+    let containerWidth: number;
+    let resizeCallback: ResizeObserverCallback | undefined;
+    let disconnect: jest.Mock;
+
+    beforeEach(() => {
+      containerWidth = 300;
+      resizeCallback = undefined;
+      disconnect = jest.fn();
+
+      jest.spyOn(global, 'ResizeObserver').mockImplementation((callback) => {
+        resizeCallback = callback;
+        return {
+          observe: jest.fn(),
+          disconnect,
+          unobserve: jest.fn(),
+          takeRecords: jest.fn(() => []),
+        };
+      });
+      jest
+        .spyOn(window, 'getComputedStyle')
+        .mockImplementation(
+          () => ({ columnGap: `${GAP}px` }) as CSSStyleDeclaration
+        );
+      jest
+        .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+        .mockImplementation(function (this: HTMLElement) {
+          return Number(this.getAttribute('data-width') ?? 0);
+        });
+      jest
+        .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+        .mockImplementation(function (this: HTMLElement) {
+          return this.classList.contains('cds--btn-set__fluid-inner')
+            ? containerWidth
+            : 0;
+        });
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    const renderSet = (
+      props: React.ComponentProps<typeof ButtonSet> = {},
+      widths: [number, number] = [100, 100],
+      flag = true
+    ) => {
+      const ui = (secondWidth = widths[1], firstLabel = 'Cancel') => (
+        <FeatureFlags enableV12Release={flag}>
+          <ButtonSet data-testid="test" fluid {...props}>
+            <Button kind="secondary" data-width={widths[0]}>
+              {firstLabel}
+            </Button>
+            <Button kind="primary" data-width={secondWidth}>
+              Save
+            </Button>
+          </ButtonSet>
+        </FeatureFlags>
+      );
+      const result = render(ui());
+      return { ...result, ui };
+    };
+
+    const resize = async (width: number) => {
+      containerWidth = width;
+      await act(async () => {
+        resizeCallback?.([], {} as ResizeObserver);
+      });
+    };
+
+    it('should stay horizontal when the natural widths fit', () => {
+      renderSet();
+      // 100 + 100 + one 16px gap = 216, which fits in 300.
+      expect(screen.getByTestId('test')).not.toHaveClass(
+        'cds--btn-set--stacked'
+      );
+    });
+
+    it('should stack when the natural widths do not fit', () => {
+      containerWidth = 200;
+      renderSet();
+      expect(screen.getByTestId('test')).toHaveClass('cds--btn-set--stacked');
+    });
+
+    it('should stay horizontal when the buttons exactly fit', () => {
+      containerWidth = 216;
+      renderSet();
+      expect(screen.getByTestId('test')).not.toHaveClass(
+        'cds--btn-set--stacked'
+      );
+    });
+
+    it('should stack when the container becomes narrower', async () => {
+      renderSet();
+      await resize(215);
+      expect(screen.getByTestId('test')).toHaveClass('cds--btn-set--stacked');
+    });
+
+    it('should return to horizontal when the container becomes wider', async () => {
+      containerWidth = 200;
+      renderSet();
+      expect(screen.getByTestId('test')).toHaveClass('cds--btn-set--stacked');
+
+      await resize(300);
+      expect(screen.getByTestId('test')).not.toHaveClass(
+        'cds--btn-set--stacked'
+      );
+    });
+
+    it('should re-measure when a button label changes', () => {
+      const { rerender, ui } = renderSet({}, [100, 100]);
+      expect(screen.getByTestId('test')).not.toHaveClass(
+        'cds--btn-set--stacked'
+      );
+
+      // A longer second button needs 100 + 250 + 16 = 366, more than 300.
+      rerender(ui(250));
+      expect(screen.getByTestId('test')).toHaveClass('cds--btn-set--stacked');
+    });
+
+    it('should reverse the order of the buttons when stacked', () => {
+      containerWidth = 200;
+      const { container } = renderSet();
+      const buttons = container.querySelectorAll('button');
+      expect(buttons[0]).toHaveClass('cds--btn--primary');
+      expect(buttons[1]).toHaveClass('cds--btn--secondary');
+    });
+
+    it('should keep the order of the buttons when horizontal', () => {
+      const { container } = renderSet();
+      const buttons = container.querySelectorAll('button');
+      expect(buttons[0]).toHaveClass('cds--btn--secondary');
+      expect(buttons[1]).toHaveClass('cds--btn--primary');
+    });
+
+    it('should let `stacked={false}` win over a narrow container', () => {
+      containerWidth = 100;
+      renderSet({ stacked: false });
+      expect(screen.getByTestId('test')).not.toHaveClass(
+        'cds--btn-set--stacked'
+      );
+    });
+
+    it('should let `stacked` win over a wide container', () => {
+      containerWidth = 1000;
+      renderSet({ stacked: true });
+      expect(screen.getByTestId('test')).toHaveClass('cds--btn-set--stacked');
+    });
+
+    it('should disconnect the observer on unmount', () => {
+      const { unmount } = renderSet();
+      expect(disconnect).not.toHaveBeenCalled();
+      unmount();
+      expect(disconnect).toHaveBeenCalled();
+    });
+
+    it('should not use auto layout when the flag is off', async () => {
+      containerWidth = 100;
+      renderSet({}, [100, 100], false);
+      await resize(100);
+      expect(screen.getByTestId('test')).not.toHaveClass(
+        'cds--btn-set--stacked'
+      );
     });
   });
 });

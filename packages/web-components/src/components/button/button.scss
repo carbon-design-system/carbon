@@ -17,6 +17,8 @@ $css--plex: true !default;
 @use '@carbon/styles/scss/utilities/layout' as *;
 @use '@carbon/styles/scss/motion' as *;
 @use '@carbon/styles/scss/components/button/tokens' as button-tokens;
+@use '@carbon/styles/scss/feature-flags' as flags;
+@use '@carbon/styles/scss/utilities/custom-property';
 
 @include emit-layout-context-classes();
 @include code-snippet;
@@ -192,6 +194,61 @@ $css--plex: true !default;
 
   ::slotted(#{$prefix}-button:not(:first-of-type)[hide-margin]) {
     box-shadow: inherit;
+  }
+}
+
+// v12: buttons keep their default width in a row at the end of the set, with a
+// gap instead of separators. `cds-button-set` stacks them in a full width
+// column when the row does not fit. The class on the slot and the host
+// attribute are set from the available width, so there are no container
+// queries or minimum widths here.
+@if flags.enabled('enable-v12-release') {
+  :host(#{$prefix}-button-set) {
+    // The slot is the flex container and carries `.cds--btn-set`, and slotted
+    // buttons inherit from it rather than from the host. Reset the radius and
+    // padding there, so buttons get the default pill radius and padding instead
+    // of the square, inset values the button set sets for its other uses.
+    .#{$prefix}--btn-set {
+      @include custom-property.declaration('button-radius', initial);
+      @include custom-property.declaration('button-padding-inline', initial);
+
+      justify-content: flex-end;
+      gap: $spacing-05;
+    }
+
+    .#{$prefix}--btn-set--stacked {
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    // Natural width, so each button's `offsetWidth` is what it needs to fit.
+    ::slotted(#{$prefix}-button) {
+      flex: none;
+      inline-size: auto;
+      max-inline-size: none;
+    }
+
+    ::slotted(#{$prefix}-button:not(:first-of-type)),
+    ::slotted(#{$prefix}-button:focus-within),
+    ::slotted(#{$prefix}-button:not(:first-of-type)[hide-margin]) {
+      box-shadow: none;
+    }
+  }
+
+  // Stacked from the `stacked` attribute, or from the available width.
+  :host(#{$prefix}-button-set[stacked]),
+  :host(#{$prefix}-button-set[data-auto-stacked]) {
+    @extend .#{$prefix}--btn-set--stacked;
+
+    ::slotted(#{$prefix}-button) {
+      inline-size: 100%;
+    }
+
+    ::slotted(#{$prefix}-button:not(:first-of-type)),
+    ::slotted(#{$prefix}-button:focus-within),
+    ::slotted(#{$prefix}-button:not(:first-of-type)[hide-margin]) {
+      box-shadow: none;
+    }
   }
 }
 

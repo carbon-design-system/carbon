@@ -46,13 +46,63 @@
   }
 }
 
+/// Emit the v12 fluid layout rules for a ButtonSet. Buttons keep their default
+/// size and sit in a row at the end of the set. Stacking is decided in
+/// `ButtonSet` from the buttons' natural widths and the available width, so
+/// there are no container queries or minimum widths here.
+/// @access private
+/// @group button
+@mixin button-set-fluid-layout-v12 {
+  .#{$prefix}--btn-set__fluid-inner {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: $spacing-05;
+    inline-size: 100%;
+  }
+
+  .#{$prefix}--btn-set__fluid-inner .#{$prefix}--btn {
+    // Natural width, so each button's `offsetWidth` is what it needs to fit.
+    flex: none;
+    inline-size: max-content;
+    max-inline-size: convert.to-rem(320px);
+
+    &:not(:focus) {
+      box-shadow: none;
+    }
+  }
+
+  &.#{$prefix}--btn-set--stacked .#{$prefix}--btn-set__fluid-inner {
+    flex-direction: column;
+    align-items: stretch;
+
+    .#{$prefix}--btn {
+      inline-size: 100%;
+      max-inline-size: none;
+    }
+  }
+}
+
 /// Emit all fluid layout rules for a ButtonSet.
 ///
 /// @param {Number} $min-inline-size [$button-min-inline-size] - The minimum
 ///   inline size per button used as the container-query stacking threshold.
 ///   Pass a smaller value (e.g. `7.5rem` / 120px) for contexts with narrower
 ///   footers (Tearsheet, narrow SidePanel) so buttons don't stack too early.
+///   Ignored when `enable-v12-release` is on.
 @mixin button-set-fluid-layout($min-inline-size: $button-min-inline-size) {
+  @if enabled('enable-v12-release') {
+    @include button-set-fluid-layout-v12;
+  } @else {
+    @include button-set-fluid-layout-v11($min-inline-size);
+  }
+}
+
+/// The v11 fluid layout, stacked by container queries.
+/// @access private
+/// @group button
+@mixin button-set-fluid-layout-v11($min-inline-size) {
   container-type: inline-size;
 
   .#{$prefix}--btn-set__fluid-inner {
@@ -561,6 +611,43 @@
     border-color: transparent;
     background-color: transparent;
     box-shadow: none;
+  }
+
+  // v12: buttons in a set keep the default pill radius, padding and natural
+  // width, sit in a row with a gap and have no separators. Modal and dialog
+  // footers and action sets are left out because they set their own layout.
+  // Attribute selectors are used instead of classes because web components
+  // `@extend` those classes, and Sass can't extend a class inside `:not()`.
+  @if enabled('enable-v12-release') {
+    .#{$prefix}--btn-set:where(
+        :not(
+            [class~='#{$prefix}--modal-footer'],
+            [class~='#{$prefix}--dialog-footer'],
+            [class~='#{$prefix}--action-set']
+          )
+      ) {
+      @include custom-property.declaration('button-radius', initial);
+      @include custom-property.declaration('button-justify-content', initial);
+      @include custom-property.declaration('button-text-align', initial);
+      @include custom-property.declaration('button-padding-inline', initial);
+
+      gap: $spacing-05;
+
+      .#{$prefix}--btn {
+        flex: none;
+        inline-size: max-content;
+        max-inline-size: convert.to-rem(320px);
+
+        &:not(:focus) {
+          box-shadow: none;
+        }
+      }
+
+      &.#{$prefix}--btn-set--stacked .#{$prefix}--btn {
+        inline-size: 100%;
+        max-inline-size: none;
+      }
+    }
   }
 
   // badge indicator
