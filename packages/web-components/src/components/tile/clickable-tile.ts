@@ -10,7 +10,6 @@ import { classMap } from 'lit/directives/class-map.js';
 import { property } from 'lit/decorators.js';
 import { prefix } from '../../globals/settings';
 import CDSLink from '../link/link';
-import { TILE_COLOR_SCHEME } from './defs';
 import styles from './tile.scss?lit';
 import AILabel24 from '@carbon/icons/es/ai-label/24.js';
 import ArrowRight16 from '@carbon/icons/es/arrow--right/16.js';
@@ -26,24 +25,15 @@ class CDSClickableTile extends CDSLink {
   static is = `${prefix}-clickable-tile`;
 
   protected get _classes(): ReturnType<typeof classMap> {
-    const { colorScheme, disabled, hasRoundedCorners, aiLabel, slug } = this;
+    const { disabled, hasRoundedCorners, aiLabel, slug } = this;
     return classMap({
       [`${prefix}--link`]: true,
       [`${prefix}--link--disabled`]: disabled,
       [`${prefix}--tile`]: true,
       [`${prefix}--tile--clickable`]: true,
-      [`${prefix}--tile--${colorScheme}`]: colorScheme,
       [`${prefix}--tile--slug-rounded`]: (aiLabel || slug) && hasRoundedCorners,
     });
   }
-
-  /**
-   * The color scheme.
-   *
-   * @default
-   */
-  @property({ attribute: 'color-scheme', reflect: true })
-  colorScheme = TILE_COLOR_SCHEME.REGULAR;
 
   /**
    * The a11y role for `<a>`.

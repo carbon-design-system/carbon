@@ -98,7 +98,6 @@ export default {
         'direction',
         'iconClass',
         'id',
-        'light',
         'menuOffset',
         'menuOffsetFlip',
         'menuOptionsClass',

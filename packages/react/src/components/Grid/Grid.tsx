@@ -7,17 +7,11 @@
 
 import PropTypes from 'prop-types';
 import React from 'react';
-import { useFeatureFlag } from '../FeatureFlags';
 import { CSSGrid } from './CSSGrid';
-import { FlexGrid } from './FlexGrid';
 import { GridComponent, GridProps } from './GridTypes';
 
 function Grid<T extends React.ElementType>(props: GridProps<T>) {
-  const enableCSSGrid = useFeatureFlag('enable-css-grid');
-  if (enableCSSGrid) {
-    return <CSSGrid {...props} />;
-  }
-  return <FlexGrid {...props} />;
+  return <CSSGrid {...props} />;
 }
 
 Grid.propTypes = {

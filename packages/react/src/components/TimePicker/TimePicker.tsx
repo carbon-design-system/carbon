@@ -9,7 +9,6 @@ import cx from 'classnames';
 import PropTypes from 'prop-types';
 import React, { forwardRef, useRef, type HTMLAttributes } from 'react';
 import { usePrefix } from '../../internal/usePrefix';
-import { deprecate } from '../../prop-types/deprecate';
 import { useNormalizedInputProps } from '../../internal/useNormalizedInputProps';
 import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
 
@@ -77,13 +76,6 @@ export interface TimePickerProps
    * control
    */
   labelText?: React.ReactNode;
-
-  /**
-   * The `light` prop for `TimePicker` has been deprecated. It will be removed in v12. Use the `Layer` component instead.
-   *
-   * @deprecated The `light` prop for `TimePicker` is no longer needed and has been deprecated. It will be removed in the next major release. Use the `Layer` component instead.
-   */
-  light?: boolean;
 
   /**
    * Specify the maximum length of the time string in `<input>`
@@ -156,7 +148,6 @@ const TimePicker = frFn((props, ref) => {
     warningText = 'Warning message goes here',
     warning = false,
     labelText,
-    light = false,
     maxLength = 5,
     onChange = () => {},
     onClick = () => {},
@@ -205,7 +196,6 @@ const TimePicker = frFn((props, ref) => {
     `${prefix}--text-input`,
     [inputClassName],
     {
-      [`${prefix}--text-input--light`]: light,
       [`${prefix}--time-picker__input-field-error`]:
         normalizedProps.invalid || normalizedProps.warn,
     }
@@ -213,7 +203,6 @@ const TimePicker = frFn((props, ref) => {
 
   const timePickerClasses = cx({
     [`${prefix}--time-picker`]: true,
-    [`${prefix}--time-picker--light`]: light,
     [`${prefix}--time-picker--invalid`]: normalizedProps.invalid,
     [`${prefix}--time-picker--warning`]: normalizedProps.warn,
     [`${prefix}--time-picker--readonly`]: readOnly && !disabled,
@@ -374,14 +363,6 @@ TimePicker.propTypes = {
    * control
    */
   labelText: PropTypes.node,
-
-  /**
-   * The `light` prop for `TimePicker` has been deprecated. It will be removed in v12. Use the `Layer` component instead.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `TimePicker` is no longer needed and has been deprecated. It will be removed in the next major release. Use the `Layer` component instead.'
-  ),
 
   /**
    * Specify the maximum length of the time string in `<input>`

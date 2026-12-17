@@ -49,11 +49,6 @@ export interface DatePickerProps {
   readOnly?: boolean;
 
   /**
-   * Whether to use the light variant
-   */
-  light?: boolean;
-
-  /**
    * Whether to use the short variant
    */
   short?: boolean;
@@ -111,7 +106,6 @@ export function DatePicker({
   maxDate,
   locale = 'en',
   readOnly = false,
-  light = false,
   short = false,
   allowInput = true,
   closeOnSelect = true,
@@ -269,7 +263,6 @@ export function DatePicker({
       [`${prefix}--date-picker--simple`]: datePickerType === 'simple',
       [`${prefix}--date-picker--single`]: datePickerType === 'single',
       [`${prefix}--date-picker--range`]: datePickerType === 'range',
-      [`${prefix}--date-picker--light`]: light,
       [`${prefix}--date-picker--short`]: short,
       [`${prefix}--date-picker--open`]: isOpen,
     },

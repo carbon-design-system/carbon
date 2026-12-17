@@ -6,7 +6,7 @@
  */
 
 import { action } from 'storybook/actions';
-import { INPUT_COLOR_SCHEME, INPUT_SIZE, INPUT_TYPE } from '../text-input';
+import { INPUT_SIZE, INPUT_TYPE } from '../text-input';
 
 const inputTypes = Object.entries(INPUT_TYPE).reduce(
   (acc, [key, val]) => ({
@@ -22,15 +22,9 @@ const sizes = {
   [`Large size (${INPUT_SIZE.LARGE})`]: INPUT_SIZE.LARGE,
 };
 
-const colorSchemes = {
-  [`Regular`]: null,
-  [`Light (${INPUT_COLOR_SCHEME.LIGHT})`]: INPUT_COLOR_SCHEME.LIGHT,
-};
-
 const createProps = ({ boolean, textNonEmpty, select }) => {
   const type = select('Input type (type)', inputTypes, INPUT_TYPE.TEXT);
   return {
-    colorScheme: select('Color scheme (color-scheme)', colorSchemes, null),
     disabled: boolean('Disabled (disabled)', false),
     value: textNonEmpty('Input value (value)', ''),
     placeholder: textNonEmpty(

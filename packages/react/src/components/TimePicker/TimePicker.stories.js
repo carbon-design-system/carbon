@@ -26,7 +26,7 @@ export default {
       page: mdx,
     },
     controls: {
-      exclude: ['inputClassName', 'pickerClassName', 'id', 'light', 'pattern'],
+      exclude: ['inputClassName', 'pickerClassName', 'id', 'pattern'],
     },
   },
 };

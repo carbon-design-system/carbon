@@ -53,11 +53,6 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     }
   }
 
-  // V11: Possibly deprecate
-  .#{$prefix}--tile--light {
-    background-color: $layer-02;
-  }
-
   .#{$prefix}--tile--clickable,
   .#{$prefix}--tile--selectable {
     @include component-reset.reset;
@@ -363,11 +358,6 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     ) {
       border: 1px solid $border-disabled;
     }
-  }
-
-  // V11: Possibly deprecate
-  .#{$prefix}--tile--disabled.#{$prefix}--tile--selectable.#{$prefix}--tile--light {
-    background-color: $layer-02;
   }
 
   .#{$prefix}--tile--disabled.#{$prefix}--tile--is-selected {

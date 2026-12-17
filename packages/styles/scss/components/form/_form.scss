@@ -26,6 +26,10 @@ $input-label-weight: 400 !default;
     @include component-reset.reset;
   }
 
+  .#{$prefix}--fieldset .#{$prefix}--btn {
+    box-sizing: border-box;
+  }
+
   .#{$prefix}--form-item {
     @include type-style('body-compact-01');
 

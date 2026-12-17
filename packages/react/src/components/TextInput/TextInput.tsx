@@ -122,14 +122,6 @@ export interface TextInputProps
   labelText: ReactNode;
 
   /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   * 'The `light` prop for `TextInput` has ' +
-      'been deprecated in favor of the new `Layer` component. It will be removed in the next major release.'
-   */
-  light?: boolean;
-
-  /**
    * Max character count allowed for the input. This is needed in order for enableCounter to display
    */
   maxCount?: number;
@@ -201,7 +193,6 @@ const TextInput = forwardRef<unknown, TextInputProps>(
       invalid = false,
       invalidText,
       labelText,
-      light,
       onChange = () => {},
       onClick = () => {},
       placeholder,
@@ -252,7 +243,6 @@ const TextInput = forwardRef<unknown, TextInputProps>(
     });
 
     const textInputClasses = classNames(`${prefix}--text-input`, {
-      [`${prefix}--text-input--light`]: light,
       [`${prefix}--text-input--invalid`]: normalizedProps.invalid,
       [`${prefix}--text-input--warning`]: normalizedProps.warn,
       [`${prefix}--text-input--${size}`]: size, // TODO: V12 - Remove this class
@@ -297,7 +287,6 @@ const TextInput = forwardRef<unknown, TextInputProps>(
       {
         [`${prefix}--text-input-wrapper--readonly`]:
           readOnly && !normalizedProps.disabled,
-        [`${prefix}--text-input-wrapper--light`]: light,
         [`${prefix}--text-input-wrapper--inline`]: inline,
         [`${prefix}--text-input-wrapper--inline--invalid`]:
           inline && normalizedProps.invalid,
@@ -539,16 +528,6 @@ TextInput.propTypes = {
    * control
    */
   labelText: PropTypes.node.isRequired,
-
-  /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `TextInput` has ' +
-      'been deprecated in favor of the new `Layer` component. It will be removed in the next major release.'
-  ),
 
   /**
    * Max character count allowed for the input. This is needed in order for enableCounter to display

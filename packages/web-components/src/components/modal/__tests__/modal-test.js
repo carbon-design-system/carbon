@@ -1099,4 +1099,106 @@ describe('cds-modal', () => {
       expect(document.activeElement).to.equal(input);
     });
   });
+
+  describe('focus wrap', () => {
+    function pressTab(target, shiftKey = false) {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Tab',
+        shiftKey,
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      });
+      target.dispatchEvent(event);
+      return event;
+    }
+
+    it('wraps Tab and Shift+Tab between the first and last tabbable elements', async () => {
+      const el = await fixture(html`
+        <cds-modal open>
+          <cds-modal-body>
+            <button id="first">First</button>
+            <button id="last">Last</button>
+          </cds-modal-body>
+        </cds-modal>
+      `);
+      const first = el.querySelector('#first');
+      const last = el.querySelector('#last');
+
+      last.focus();
+      expect(pressTab(last).defaultPrevented).to.be.true;
+      expect(document.activeElement).to.equal(first);
+
+      expect(pressTab(first, true).defaultPrevented).to.be.true;
+      expect(document.activeElement).to.equal(last);
+    });
+
+    it('does not wrap focus when enable-dialog-element is set', async () => {
+      const el = await fixture(html`
+        <cds-modal open enable-dialog-element>
+          <cds-modal-body>
+            <button id="first">First</button>
+            <button id="last">Last</button>
+          </cds-modal-body>
+        </cds-modal>
+      `);
+      const last = el.querySelector('#last');
+      last.focus();
+
+      expect(pressTab(last).defaultPrevented).to.be.false;
+    });
+
+    it('wraps in the outer modal when a nested modal is closed', async () => {
+      const outer = await fixture(html`
+        <cds-modal open>
+          <cds-modal-body>
+            <button id="outer-first">Outer first</button>
+            <button id="outer-last">Outer last</button>
+            <cds-modal id="inner">
+              <cds-modal-body>
+                <button id="inner-a">Inner A</button>
+                <button id="inner-b">Inner B</button>
+              </cds-modal-body>
+            </cds-modal>
+          </cds-modal-body>
+        </cds-modal>
+      `);
+      const first = outer.querySelector('#outer-first');
+      const last = outer.querySelector('#outer-last');
+
+      // The closed inner modal's buttons are in the DOM but can't take focus,
+      // so `outer-last` is still where the outer modal wraps.
+      last.focus();
+      const event = pressTab(last);
+
+      expect(event.defaultPrevented).to.be.true;
+      expect(document.activeElement).to.equal(first);
+    });
+
+    it('does not let an outer modal wrap focus a second time for a nested modal', async () => {
+      const outer = await fixture(html`
+        <cds-modal open>
+          <cds-modal-body>
+            <button id="outer-first">Outer first</button>
+            <cds-modal open id="inner">
+              <cds-modal-body>
+                <button id="inner-a">Inner A</button>
+                <button id="inner-b">Inner B</button>
+              </cds-modal-body>
+            </cds-modal>
+          </cds-modal-body>
+        </cds-modal>
+      `);
+      const innerA = outer.querySelector('#inner-a');
+      const innerB = outer.querySelector('#inner-b');
+
+      // Inner modal wraps from its last element to its first. The outer modal
+      // would otherwise treat `inner-b` as its own last element, and move
+      // focus again to `outer-first`.
+      innerB.focus();
+      pressTab(innerB);
+
+      expect(document.activeElement).to.equal(innerA);
+    });
+  });
 });

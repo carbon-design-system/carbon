@@ -166,11 +166,6 @@ $list-box-menu-width: convert.to-rem(300px);
     background-color: $field;
   }
 
-  // V11: Possibly deprecate
-  .#{$prefix}--list-box--expanded:hover.#{$prefix}--list-box--light:hover {
-    background-color: $field-02;
-  }
-
   .#{$prefix}--list-box .#{$prefix}--text-input {
     block-size: 100%;
     min-inline-size: 0;
@@ -208,38 +203,9 @@ $list-box-menu-width: convert.to-rem(300px);
     padding-inline-end: convert.to-rem(56px);
   }
 
-  // V11: Possibly deprecate
-  // Light variation for 'list-box'
-  .#{$prefix}--list-box--light {
-    background-color: $field-02;
-
-    &:hover {
-      background-color: $field-hover;
-    }
-  }
-
-  // V11: Possibly deprecate
-  .#{$prefix}--list-box--light .#{$prefix}--list-box__menu {
-    background: $layer;
-  }
-
-  // V11: Possibly deprecate
-  .#{$prefix}--list-box--light .#{$prefix}--list-box__menu-item__option {
-    border-block-start-color: $border-subtle;
-  }
-
-  .#{$prefix}--list-box--light.#{$prefix}--list-box--expanded {
-    border-block-end-color: transparent;
-  }
-
   // Disabled state for `list-box`
   .#{$prefix}--list-box--disabled:hover {
     background-color: $field;
-  }
-
-  // V11: Possibly deprecate
-  .#{$prefix}--list-box--light.#{$prefix}--list-box--disabled {
-    background-color: $field-02;
   }
 
   .#{$prefix}--list-box--disabled,
@@ -638,18 +604,8 @@ $list-box-menu-width: convert.to-rem(300px);
     }
   }
 
-  // V11: Possibly deprecate
-  .#{$prefix}--list-box--light .#{$prefix}--list-box__menu-item:hover {
-    background-color: $layer-hover;
-  }
-
   .#{$prefix}--list-box--disabled .#{$prefix}--list-box__menu-item:hover {
     background-color: transparent;
-  }
-
-  // V11: Possibly deprecate
-  .#{$prefix}--list-box--light .#{$prefix}--list-box__menu-item:active {
-    background-color: $layer-selected;
   }
 
   .#{$prefix}--list-box--disabled
@@ -851,12 +807,6 @@ $list-box-menu-width: convert.to-rem(300px);
     background-color: $layer-selected;
     border-block-end-color: $layer-selected;
     color: $text-primary;
-  }
-
-  // V11: Possibly deprecate
-  .#{$prefix}--list-box--light .#{$prefix}--list-box__menu-item--active {
-    background-color: $layer-selected;
-    border-block-end-color: $layer-selected;
   }
 
   .#{$prefix}--list-box__menu-item--active:hover {

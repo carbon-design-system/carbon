@@ -22,7 +22,6 @@ import storyDocs from './tile.mdx';
 import styles from './tile-story.scss?lit';
 import { withLayers } from '../../../.storybook/decorators/with-layers';
 import { action } from 'storybook/actions';
-import { TILE_COLOR_SCHEME } from './defs';
 
 const content = html`
   <div slot="body-text">
@@ -55,26 +54,13 @@ const actions = html`
   <cds-ai-label-action-button>View details</cds-ai-label-action-button>
 `;
 
-const colorSchemeOptions = {
-  Regular: TILE_COLOR_SCHEME.REGULAR,
-  Light: TILE_COLOR_SCHEME.LIGHT,
-};
+const tileArgs = {};
 
-const tileArgs = {
-  colorScheme: TILE_COLOR_SCHEME.REGULAR,
-};
-
-const tileArgTypes = {
-  colorScheme: {
-    control: 'select',
-    options: colorSchemeOptions,
-  },
-};
+const tileArgTypes = {};
 
 const tileControls = Object.keys(tileArgTypes);
 
 const clickableArgs = {
-  colorScheme: TILE_COLOR_SCHEME.REGULAR,
   disabled: false,
   href: 'https://www.carbondesignsystem.com/',
   linkRole: 'button',
@@ -84,10 +70,6 @@ const clickableArgs = {
 };
 
 const clickableArgTypes = {
-  colorScheme: {
-    control: 'select',
-    options: colorSchemeOptions,
-  },
   disabled: {
     control: 'boolean',
   },
@@ -113,7 +95,6 @@ const clickableControls = Object.keys(clickableArgTypes);
 
 const selectableArgs = {
   checkmarkLabel: 'Selected',
-  colorScheme: TILE_COLOR_SCHEME.REGULAR,
   disabled: false,
   selected: false,
   onChange: action('onChange'),
@@ -122,10 +103,6 @@ const selectableArgs = {
 const selectableArgTypes = {
   checkmarkLabel: {
     control: 'text',
-  },
-  colorScheme: {
-    control: 'select',
-    options: colorSchemeOptions,
   },
   disabled: {
     control: 'boolean',
@@ -142,7 +119,6 @@ const selectableControls = Object.keys(selectableArgTypes);
 
 const radioArgs = {
   checkmarkLabel: 'Selected',
-  colorScheme: TILE_COLOR_SCHEME.REGULAR,
   disabled: false,
   name: 'options',
   selectedValue: 'option-2',
@@ -152,10 +128,6 @@ const radioArgs = {
 const radioArgTypes = {
   checkmarkLabel: {
     control: 'text',
-  },
-  colorScheme: {
-    control: 'select',
-    options: colorSchemeOptions,
   },
   disabled: {
     control: 'boolean',
@@ -175,7 +147,6 @@ const radioArgTypes = {
 const radioControls = Object.keys(radioArgTypes);
 
 const expandableArgs = {
-  colorScheme: TILE_COLOR_SCHEME.REGULAR,
   disableChange: false,
   expanded: false,
   onBeforeChange: action('onBeforeChange'),
@@ -183,10 +154,6 @@ const expandableArgs = {
 };
 
 const expandableArgTypes = {
-  colorScheme: {
-    control: 'select',
-    options: colorSchemeOptions,
-  },
   disableChange: {
     control: 'boolean',
     description: 'Prevent user-initiated changes to the expanded state.',
@@ -214,8 +181,8 @@ export const Default = {
   args: tileArgs,
   argTypes: tileArgTypes,
   parameters: withControls(tileControls),
-  render: ({ colorScheme }) => html`
-    <cds-tile color-scheme="${colorScheme}">
+  render: () => html`
+    <cds-tile>
       Default tile
       <br />
       <br />
@@ -232,8 +199,8 @@ export const DefaultWithLayer = {
     layout: 'fullscreen',
     ...withControls(tileControls),
   },
-  render: ({ colorScheme }) => html`
-    <cds-tile color-scheme="${colorScheme}">
+  render: () => html`
+    <cds-tile>
       Default layer
       <br />
       <br />
@@ -246,17 +213,8 @@ export const clickable = {
   args: clickableArgs,
   argTypes: clickableArgTypes,
   parameters: withControls(clickableControls),
-  render: ({
-    colorScheme,
-    disabled,
-    href,
-    linkRole,
-    rel,
-    target,
-    onClick,
-  }) => html`
+  render: ({ disabled, href, linkRole, rel, target, onClick }) => html`
     <cds-clickable-tile
-      color-scheme="${colorScheme}"
       ?disabled="${disabled}"
       href="${href}"
       link-role="${linkRole}"
@@ -272,17 +230,8 @@ export const clickableWithCustomIcon = {
   args: clickableArgs,
   argTypes: clickableArgTypes,
   parameters: withControls(clickableControls),
-  render: ({
-    colorScheme,
-    disabled,
-    href,
-    linkRole,
-    rel,
-    target,
-    onClick,
-  }) => html`
+  render: ({ disabled, href, linkRole, rel, target, onClick }) => html`
     <cds-clickable-tile
-      color-scheme="${colorScheme}"
       ?disabled=${disabled}
       href="${href}"
       link-role="${linkRole}"
@@ -302,17 +251,8 @@ export const ClickableWithLayer = {
     layout: 'fullscreen',
     ...withControls(clickableControls),
   },
-  render: ({
-    colorScheme,
-    disabled,
-    href,
-    linkRole,
-    rel,
-    target,
-    onClick,
-  }) => html`
+  render: ({ disabled, href, linkRole, rel, target, onClick }) => html`
     <cds-clickable-tile
-      color-scheme="${colorScheme}"
       ?disabled="${disabled}"
       href="${href}"
       link-role="${linkRole}"
@@ -328,13 +268,7 @@ export const expandable = {
   args: expandableArgs,
   argTypes: expandableArgTypes,
   parameters: withControls(expandableControls),
-  render: ({
-    colorScheme,
-    expanded,
-    disableChange,
-    onBeforeChange,
-    onChange,
-  }) => {
+  render: ({ expanded, disableChange, onBeforeChange, onChange }) => {
     const handleBeforeChanged = (event: CustomEvent) => {
       onBeforeChange(event);
       if (disableChange) {
@@ -344,7 +278,6 @@ export const expandable = {
     return html`
       <div style="width: 400px">
         <cds-expandable-tile
-          color-scheme="${colorScheme}"
           ?expanded="${expanded}"
           @cds-expandable-tile-beingtoggled=${handleBeforeChanged}
           @cds-expandable-tile-toggled=${onChange}>
@@ -366,13 +299,7 @@ export const ExpandableWithInteractive = {
   args: expandableArgs,
   argTypes: expandableArgTypes,
   parameters: withControls(expandableControls),
-  render: ({
-    colorScheme,
-    expanded,
-    disableChange,
-    onBeforeChange,
-    onChange,
-  }) => {
+  render: ({ expanded, disableChange, onBeforeChange, onChange }) => {
     const handleBeforeChanged = (event: CustomEvent) => {
       onBeforeChange(event);
       if (disableChange) {
@@ -382,7 +309,6 @@ export const ExpandableWithInteractive = {
     return html`
       <div style="width: 400px">
         <cds-expandable-tile
-          color-scheme="${colorScheme}"
           with-interactive
           ?expanded="${expanded}"
           @cds-expandable-tile-beingtoggled=${handleBeforeChanged}
@@ -413,13 +339,7 @@ export const ExpandableWithLayer = {
     layout: 'fullscreen',
     ...withControls(expandableControls),
   },
-  render: ({
-    colorScheme,
-    expanded,
-    disableChange,
-    onBeforeChange,
-    onChange,
-  }) => {
+  render: ({ expanded, disableChange, onBeforeChange, onChange }) => {
     const handleBeforeChanged = (event: CustomEvent) => {
       onBeforeChange(event);
       if (disableChange) {
@@ -429,7 +349,6 @@ export const ExpandableWithLayer = {
     return html`
       <cds-expandable-tile
         style="width:400px"
-        color-scheme="${colorScheme}"
         ?expanded="${expanded}"
         @cds-expandable-tile-beingtoggled=${handleBeforeChanged}
         @cds-expandable-tile-toggled=${onChange}>
@@ -450,20 +369,13 @@ export const MultiSelect = {
   args: selectableArgs,
   argTypes: selectableArgTypes,
   parameters: withControls(selectableControls),
-  render: ({
-    checkmarkLabel,
-    colorScheme,
-    disabled,
-    selected,
-    onChange,
-  }) => html`
+  render: ({ checkmarkLabel, disabled, selected, onChange }) => html`
     <style>
       ${styles}
     </style>
     <cds-tile-group>
       <cds-selectable-tile
         checkmark-label="${ifDefined(checkmarkLabel)}"
-        color-scheme="${colorScheme}"
         ?selected="${selected}"
         value="option-1"
         @cds-selectable-tile-changed="${onChange}"
@@ -472,7 +384,6 @@ export const MultiSelect = {
       </cds-selectable-tile>
       <cds-selectable-tile
         checkmark-label="${ifDefined(checkmarkLabel)}"
-        color-scheme="${colorScheme}"
         ?selected="${selected}"
         value="option-2"
         @cds-selectable-tile-changed="${onChange}"
@@ -481,7 +392,6 @@ export const MultiSelect = {
       </cds-selectable-tile>
       <cds-selectable-tile
         checkmark-label="${ifDefined(checkmarkLabel)}"
-        color-scheme="${colorScheme}"
         ?selected="${selected}"
         value="option-3"
         @cds-selectable-tile-changed="${onChange}"
@@ -496,19 +406,11 @@ export const Radio = {
   args: radioArgs,
   argTypes: radioArgTypes,
   parameters: withControls(radioControls),
-  render: ({
-    checkmarkLabel,
-    colorScheme,
-    disabled,
-    name,
-    selectedValue,
-    onChange,
-  }) => html`
+  render: ({ checkmarkLabel, disabled, name, selectedValue, onChange }) => html`
     <cds-tile-group>
       <legend slot="legend">Radio tile group</legend>
       <cds-radio-tile
         checkmark-label="${ifDefined(checkmarkLabel)}"
-        color-scheme="${colorScheme}"
         name="${ifDefined(name)}"
         value="option-1"
         ?disabled=${disabled}
@@ -518,7 +420,6 @@ export const Radio = {
       </cds-radio-tile>
       <cds-radio-tile
         checkmark-label="${ifDefined(checkmarkLabel)}"
-        color-scheme="${colorScheme}"
         name="${ifDefined(name)}"
         value="option-2"
         ?disabled=${disabled}
@@ -528,7 +429,6 @@ export const Radio = {
       </cds-radio-tile>
       <cds-radio-tile
         checkmark-label="${ifDefined(checkmarkLabel)}"
-        color-scheme="${colorScheme}"
         name="${ifDefined(name)}"
         value="option-3"
         ?disabled=${disabled}
@@ -554,19 +454,11 @@ export const RadioWithLayer = {
     layout: 'fullscreen',
     ...withControls(radioControls),
   },
-  render: ({
-    checkmarkLabel,
-    colorScheme,
-    disabled,
-    name,
-    selectedValue,
-    onChange,
-  }) => html`
+  render: ({ checkmarkLabel, disabled, name, selectedValue, onChange }) => html`
     <cds-tile-group>
       <legend slot="legend">Radio tile group</legend>
       <cds-radio-tile
         checkmark-label="${ifDefined(checkmarkLabel)}"
-        color-scheme="${colorScheme}"
         name="${ifDefined(name)}"
         value="option-1"
         ?disabled=${disabled}
@@ -576,7 +468,6 @@ export const RadioWithLayer = {
       </cds-radio-tile>
       <cds-radio-tile
         checkmark-label="${ifDefined(checkmarkLabel)}"
-        color-scheme="${colorScheme}"
         name="${ifDefined(name)}"
         value="option-2"
         ?disabled=${disabled}
@@ -592,16 +483,9 @@ export const Selectable = {
   args: selectableArgs,
   argTypes: selectableArgTypes,
   parameters: withControls(selectableControls),
-  render: ({
-    checkmarkLabel,
-    colorScheme,
-    disabled,
-    selected,
-    onChange,
-  }) => html`
+  render: ({ checkmarkLabel, disabled, selected, onChange }) => html`
     <cds-selectable-tile
       checkmark-label="${ifDefined(checkmarkLabel)}"
-      color-scheme="${colorScheme}"
       ?disabled=${disabled}
       ?selected="${selected}"
       @cds-selectable-tile-changed="${onChange}">

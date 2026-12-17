@@ -144,13 +144,7 @@ export default {
     },
     ...sharedParameters,
   },
-  argTypes: {
-    light: {
-      table: {
-        disable: true,
-      },
-    },
-  },
+  argTypes: {},
 };
 
 export const Default = (args) => {
