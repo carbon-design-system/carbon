@@ -26,6 +26,18 @@
     @if enabled('enable-v12-release') {
       overflow: hidden;
       border-radius: $border-radius-04;
+
+      &.#{$prefix}--time-picker--fluid--disabled {
+        border: 1px solid transparent;
+        background:
+          linear-gradient($field, $field) padding-box,
+          linear-gradient(
+              to bottom,
+              $border-subtle calc(100% - 4px),
+              $border-strong 100%
+            )
+            border-box;
+      }
     }
   }
 
@@ -313,6 +325,12 @@
     .#{$prefix}--time-picker--fluid--warning
       .#{$prefix}--select-input__wrapper {
       border: none;
+    }
+
+    .#{$prefix}--time-picker--fluid--disabled .#{$prefix}--text-input,
+    .#{$prefix}--time-picker--fluid--disabled .#{$prefix}--select-input {
+      border: none;
+      background: transparent;
     }
 
     .#{$prefix}--time-picker--fluid--invalid .#{$prefix}--form-requirement,

@@ -51,11 +51,14 @@ export const Skeleton = () => {
 };
 
 export const Default = (args) => {
-  function ClockToggletip({ className }) {
+  function ClockToggletip({ className, disabled }) {
     return (
-      <span className={`fluid-time-picker-story__toggletip ${className}`}>
+      <span
+        className={`fluid-time-picker-story__toggletip ${className} ${
+          disabled ? 'fluid-time-picker-story__toggletip--disabled' : ''
+        }`}>
         <Toggletip align="top-left">
-          <ToggletipButton label="Show information">
+          <ToggletipButton label="Show information" disabled={disabled}>
             <Information />
           </ToggletipButton>
           <ToggletipContent>
@@ -80,7 +83,10 @@ export const Default = (args) => {
             <SelectItem value="pt" text="Pacific Time (PT)" />
           </FluidTimePickerSelect>
         </FluidTimePicker>
-        <ClockToggletip className="fluid-time-picker-story__toggletip--three-inputs" />
+        <ClockToggletip
+          className="fluid-time-picker-story__toggletip--three-inputs"
+          disabled={args.disabled}
+        />
       </div>
       <br />
       <br />
@@ -95,7 +101,10 @@ export const Default = (args) => {
             <SelectItem value="pm" text="PM" />
           </FluidTimePickerSelect>
         </FluidTimePicker>
-        <ClockToggletip className="fluid-time-picker-story__toggletip--two-inputs" />
+        <ClockToggletip
+          className="fluid-time-picker-story__toggletip--two-inputs"
+          disabled={args.disabled}
+        />
       </div>
     </div>
   );

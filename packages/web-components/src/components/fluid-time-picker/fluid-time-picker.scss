@@ -253,4 +253,18 @@ $css--plex: true !default;
     .#{$prefix}--select-input {
     border: none;
   }
+
+  // Disabled: remove inner borders and background so the container border shows cleanly.
+  :host(#{$prefix}-fluid-time-picker-select[disabled])
+    .#{$prefix}--select-input {
+    border: none;
+    background: transparent;
+  }
+
+  :host(#{$prefix}-fluid-time-picker)
+    .#{$prefix}--time-picker--fluid--disabled
+    .#{$prefix}--text-input:disabled {
+    border: none;
+    background: transparent;
+  }
 }
