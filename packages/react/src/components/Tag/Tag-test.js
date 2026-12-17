@@ -39,7 +39,7 @@ describe('Tag', () => {
     it('should support onClose event', async () => {
       const onClick = jest.fn();
 
-      const { container } = render(
+      render(
         <DismissibleTag
           type="red"
           title="Close tag"
@@ -104,6 +104,14 @@ describe('Tag', () => {
     );
 
     expect(screen.getByTestId('test')).toBeInTheDocument();
+  });
+
+  it('should not render the type name when there are no children', () => {
+    const { container } = render(<Tag type="red" />);
+    const label = container.querySelector(`.${prefix}--tag__label`);
+
+    expect(label).toHaveTextContent('');
+    expect(label).toHaveAttribute('title', '');
   });
 
   it('should respect decorator prop', () => {
@@ -196,7 +204,7 @@ describe('Tag', () => {
     it('should accept other props such as onClick', async () => {
       const onClick = jest.fn();
 
-      const { container } = render(
+      render(
         <OperationalTag
           type="red"
           className="some-class"

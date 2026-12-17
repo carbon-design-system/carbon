@@ -9,6 +9,7 @@ import cx from 'classnames';
 import PropTypes from 'prop-types';
 import React, { forwardRef, useRef, type HTMLAttributes } from 'react';
 import { usePrefix } from '../../internal/usePrefix';
+import { readOnlySelectHandlers } from '../../internal/readOnlySelectHandlers';
 import { deprecate } from '../../prop-types/deprecate';
 import { useNormalizedInputProps } from '../../internal/useNormalizedInputProps';
 import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
@@ -238,23 +239,7 @@ const TimePicker = frFn((props, ref) => {
   );
 
   function getInternalPickerSelects() {
-    const readOnlyEventHandlers = {
-      onMouseDown: (evt) => {
-        // NOTE: does not prevent click
-        if (readOnly) {
-          evt.preventDefault();
-          // focus on the element as per readonly input behavior
-          evt.target.focus();
-        }
-      },
-      onKeyDown: (evt) => {
-        const selectAccessKeys = ['ArrowDown', 'ArrowUp', ' '];
-        // This prevents the select from opening for the above keys
-        if (readOnly && selectAccessKeys.includes(evt.key)) {
-          evt.preventDefault();
-        }
-      },
-    };
+    const readOnlyEventHandlers = readOnly ? readOnlySelectHandlers : {};
 
     const mappedChildren = React.Children.map(children, (pickerSelect) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- https://github.com/carbon-design-system/carbon/issues/20452

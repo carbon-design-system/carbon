@@ -94,7 +94,6 @@ describe('DatePicker', () => {
     );
 
     expect(
-      // eslint-disable-next-line testing-library/no-node-access
       document.querySelector(`.${prefix}--date-picker--simple`)
     ).toBeInTheDocument();
   });
@@ -114,7 +113,6 @@ describe('DatePicker', () => {
     );
 
     expect(
-      // eslint-disable-next-line testing-library/no-node-access
       document.querySelector(`.${prefix}--date-picker--single`)
     ).toBeInTheDocument();
   });
@@ -136,7 +134,6 @@ describe('DatePicker', () => {
     );
 
     expect(
-      // eslint-disable-next-line testing-library/no-node-access
       document.querySelector(`.${prefix}--date-picker--range`)
     ).toBeInTheDocument();
   });
@@ -625,7 +622,6 @@ describe('DatePicker', () => {
       );
 
       expect(screen.queryByText('Invalid date')).not.toBeInTheDocument();
-      // eslint-disable-next-line testing-library/no-node-access
       expect(
         document.querySelector(`.${prefix}--date-picker__icon--invalid`)
       ).not.toBeInTheDocument();
@@ -646,7 +642,6 @@ describe('DatePicker', () => {
       );
 
       expect(screen.queryByText('Warning message')).not.toBeInTheDocument();
-      // eslint-disable-next-line testing-library/no-node-access
       expect(
         document.querySelector(`.${prefix}--date-picker__icon--warn`)
       ).not.toBeInTheDocument();
@@ -666,7 +661,6 @@ describe('DatePicker', () => {
       );
 
       expect(screen.queryByText('Invalid date')).not.toBeInTheDocument();
-      // eslint-disable-next-line testing-library/no-node-access
       expect(
         document.querySelector(`.${prefix}--date-picker__icon--invalid`)
       ).not.toBeInTheDocument();
@@ -686,7 +680,6 @@ describe('DatePicker', () => {
       );
 
       expect(screen.queryByText('Warning message')).not.toBeInTheDocument();
-      // eslint-disable-next-line testing-library/no-node-access
       expect(
         document.querySelector(`.${prefix}--date-picker__icon--warn`)
       ).not.toBeInTheDocument();
@@ -904,7 +897,6 @@ describe('Single date picker', () => {
       </DatePicker>
     );
 
-    // eslint-disable-next-line testing-library/no-node-access
     const input = document.querySelector(`.${prefix}--date-picker__input`);
 
     expect(screen.getByRole('application')).not.toHaveClass('open');
@@ -1010,7 +1002,6 @@ describe('Single date picker', () => {
     await userEvent.click(input);
     await userEvent.click(screen.getByText('set January'));
 
-    // eslint-disable-next-line testing-library/no-node-access
     const monthElement = document.querySelector(
       '.flatpickr-current-month .cur-month'
     );
@@ -1086,11 +1077,9 @@ describe('Single date picker', () => {
     await userEvent.click(screen.getByLabelText('Date Picker label'));
     await userEvent.click(screen.getByText('set January'));
 
-    // eslint-disable-next-line testing-library/no-node-access
     const nextMonthButton = document.querySelector('.flatpickr-next-month');
     await userEvent.click(nextMonthButton);
 
-    // eslint-disable-next-line testing-library/no-node-access
     const monthElement = document.querySelector(
       '.flatpickr-current-month .cur-month'
     );
@@ -1165,7 +1154,6 @@ describe('Single date picker', () => {
     await userEvent.click(input);
     expect(screen.getByRole('application')).toHaveClass('open');
 
-    // eslint-disable-next-line testing-library/no-node-access
     const belowMinDate = document.querySelector(
       '[aria-label="Sunday, November 26, 2023"]'
     );
@@ -1243,6 +1231,35 @@ describe('Single date picker', () => {
 
     await userEvent.keyboard('{escape}');
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('should close the calendar on a click outside after Escape and Tab', async () => {
+    const onOpen = jest.fn();
+    render(
+      <>
+        <DatePicker datePickerType="single" onOpen={onOpen}>
+          <DatePickerInput
+            placeholder="mm/dd/yyyy"
+            labelText="Date Picker label"
+            id="date-picker-escape-tab"
+          />
+        </DatePicker>
+        <button type="button">Outside</button>
+      </>
+    );
+    const input = screen.getByLabelText('Date Picker label');
+    const calendar = screen.getByRole('application');
+
+    await userEvent.click(input);
+    await userEvent.keyboard('{escape}');
+    expect(calendar).not.toHaveClass('open');
+
+    await userEvent.tab();
+    expect(calendar).toHaveClass('open');
+    expect(onOpen).toHaveBeenCalledTimes(2);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Outside' }));
+    expect(calendar).not.toHaveClass('open');
   });
 
   it('should close calendar with single type on focus loss', async () => {
@@ -1329,7 +1346,7 @@ describe('Single date picker', () => {
 describe('Range date picker', () => {
   it('should not fire onChange handler when clicking outside the datepicker in range mode', () => {
     const handleChange = jest.fn();
-    const { getByLabelText, getByText } = render(
+    const { getByLabelText } = render(
       <DatePicker
         onChange={handleChange}
         dateFormat="m/d/Y"
@@ -1861,6 +1878,35 @@ describe('Range date picker', () => {
     expect(startInput).not.toHaveFocus();
   });
 
+  it('should let Tab leave the end input when the start input is disabled', async () => {
+    render(
+      <>
+        <DatePicker datePickerType="range">
+          <DatePickerInput
+            id="date-picker-disabled-start"
+            placeholder="mm/dd/yyyy"
+            labelText="Start date"
+            disabled
+          />
+          <DatePickerInput
+            id="date-picker-enabled-end"
+            placeholder="mm/dd/yyyy"
+            labelText="End date"
+          />
+        </DatePicker>
+        <button type="button">After</button>
+      </>
+    );
+    const endDateInput = screen.getByLabelText('End date');
+
+    await userEvent.click(endDateInput);
+    expect(screen.getByRole('application')).not.toHaveClass('open');
+
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+    expect(screen.getByRole('application')).not.toHaveClass('open');
+  });
+
   it('should close calendar with range type on focus loss', async () => {
     const onClose = jest.fn();
     render(
@@ -2231,10 +2277,8 @@ describe('Date picker with locale', () => {
     await userEvent.click(screen.getByTestId('input'));
     const year = screen.getByDisplayValue('2022');
     const monthYearContainer = year.closest('.flatpickr-current-month');
-    // eslint-disable-next-line testing-library/no-node-access
     const monthElement = monthYearContainer.querySelector('.cur-month');
     const initialMonthLabel = monthElement.textContent;
-    // eslint-disable-next-line testing-library/no-node-access
     const nextMonthButton = document.querySelector('.flatpickr-next-month');
 
     await userEvent.click(nextMonthButton);
@@ -2316,7 +2360,6 @@ describe('Date picker with minDate and maxDate', () => {
         />
       </DatePicker>
     );
-    // eslint-disable-next-line testing-library/no-node-access
     const belowMinDate = document.querySelector(
       '[aria-label="Sunday, December 31, 2017"]'
     );
@@ -2344,7 +2387,6 @@ describe('Date picker with minDate and maxDate', () => {
       </DatePicker>
     );
 
-    // eslint-disable-next-line testing-library/no-node-access
     const aboveMaxDate = document.querySelector(
       '[aria-label="Thursday, January 4, 2018"]'
     );
@@ -2409,5 +2451,45 @@ describe('Date picker with minDate and maxDate', () => {
     expect(screen.getByRole('application').parentElement).toBe(customContainer);
 
     document.body.removeChild(customContainer);
+  });
+
+  it('should not throw an unhandled rejection when unmounted before the deferred calendar position update', async () => {
+    // https://github.com/carbon-design-system/carbon/issues/24084
+    const rejections = [];
+    const onUnhandledRejection = (event) => {
+      rejections.push(event.reason);
+    };
+    window.addEventListener('unhandledrejection', onUnhandledRejection);
+
+    const customContainer = document.createElement('div');
+    document.body.appendChild(customContainer);
+
+    const { unmount } = render(
+      <DatePicker
+        datePickerType="single"
+        appendTo={customContainer}
+        value="01/01/2025">
+        <DatePickerInput
+          id="date-picker-input-id-deferred"
+          placeholder="mm/dd/yyyy"
+          labelText="Label"
+          data-testid="date-picker-1"
+        />
+      </DatePicker>
+    );
+
+    // `fireEvent` is synchronous, unlike `userEvent`, so the calendar opens
+    // and the component unmounts before the microtask queued by
+    // `onPreCalendarPosition` runs. Flatpickr's `destroy()` deletes the
+    // instance fields the deferred update relies on.
+    fireEvent.click(screen.getByTestId('date-picker-1'));
+    unmount();
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    window.removeEventListener('unhandledrejection', onUnhandledRejection);
+    document.body.removeChild(customContainer);
+
+    expect(rejections).toEqual([]);
   });
 });

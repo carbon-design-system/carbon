@@ -535,7 +535,7 @@ describe('ClickOutsideHandler', () => {
       const onOutsideClick = jest.fn();
       const handler = new ClickOutsideHandler({
         isOpen: true,
-        containsNode: (_node) => {
+        containsNode: () => {
           // Simulate a case where container might be null
           return false;
         },

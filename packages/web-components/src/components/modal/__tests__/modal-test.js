@@ -30,8 +30,8 @@ const defaultModal = html`
   </cds-modal>
 `;
 
-describe('cds-modal', function () {
-  describe('Rendering', function () {
+describe('cds-modal', () => {
+  describe('Rendering', () => {
     it('should render', async () => {
       const el = await fixture(defaultModal);
       expect(el).to.exist;
@@ -229,7 +229,7 @@ describe('cds-modal', function () {
     });
   });
 
-  describe('Footer buttons', function () {
+  describe('Footer buttons', () => {
     it('should support three footer buttons', async () => {
       const el = await fixture(html`
         <cds-modal open>
@@ -361,7 +361,7 @@ describe('cds-modal', function () {
     });
   });
 
-  describe('Open/Close behavior', function () {
+  describe('Open/Close behavior', () => {
     it('should be closed by default', async () => {
       const el = await fixture(html`
         <cds-modal>
@@ -552,7 +552,7 @@ describe('cds-modal', function () {
     });
   });
 
-  describe('Alert modal', function () {
+  describe('Alert modal', () => {
     it('should have alert role when alert attribute is set', async () => {
       const el = await fixture(html`
         <cds-modal open alert>
@@ -578,7 +578,7 @@ describe('cds-modal', function () {
     });
   });
 
-  describe('Accessibility', function () {
+  describe('Accessibility', () => {
     it('should have aria-modal attribute', async () => {
       const el = await fixture(defaultModal);
       const container = el.shadowRoot.querySelector('[aria-modal]');
@@ -654,7 +654,7 @@ describe('cds-modal', function () {
     });
   });
 
-  describe('Scrolling content', function () {
+  describe('Scrolling content', () => {
     it('should support has-scrolling-content attribute', async () => {
       const el = await fixture(html`
         <cds-modal open has-scrolling-content>
@@ -802,7 +802,7 @@ describe('cds-modal', function () {
     });
   });
 
-  describe('Loading states', function () {
+  describe('Loading states', () => {
     it('should support loading-status attribute', async () => {
       const el = await fixture(html`
         <cds-modal open>
@@ -863,7 +863,7 @@ describe('cds-modal', function () {
     });
   });
 
-  describe('Submit on Enter', function () {
+  describe('Submit on Enter', () => {
     it('should submit on Enter key when should-submit-on-enter is set', async () => {
       const el = await fixture(html`
         <cds-modal open should-submit-on-enter>
@@ -1008,7 +1008,7 @@ describe('cds-modal', function () {
     });
   });
 
-  describe('Focus management', function () {
+  describe('Focus management', () => {
     it('should focus primary button on open', async () => {
       const el = await fixture(defaultModal);
 

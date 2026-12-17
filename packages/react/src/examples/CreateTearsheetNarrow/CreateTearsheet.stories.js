@@ -30,7 +30,7 @@ const createTearsheetProps = {
   label: 'Test label',
 };
 
-export const createTearsheetNarrow = (args) => {
+export const createTearsheetNarrow = function CreateTearsheetNarrow(args) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -48,7 +48,7 @@ createTearsheetNarrow.args = {
   ...createTearsheetProps,
 };
 
-export const withFormValidation = (args) => {
+export const withFormValidation = function WithFormValidation(args) {
   const [open, setOpen] = useState(false);
 
   return (
