@@ -49,7 +49,7 @@ const hasOwn = <T extends object>(obj: T, key: PropertyKey): key is keyof T =>
  *
  * @attr {boolean} enable-v12-release - Enable the features and functionality
  * for the v12 Release. Enabling this turns on every `enable-v12-*` flag at
- * once, as well as `enable-focus-wrap-without-sentinels`.
+ * once.
  * @attr {boolean} enable-v12-tile-default-icons - Enable rendering of default
  * icons in the tile components. Becomes the default behavior in v12.
  * @attr {boolean} enable-v12-tile-radio-icons - Enable rendering of radio icons
@@ -70,10 +70,6 @@ const hasOwn = <T extends object>(obj: T, key: PropertyKey): key is keyof T =>
  * controllable API.
  * @attr {boolean} enable-dialog-element - Enable components to utilize the
  * native `dialog` element.
- * @attr {boolean} enable-focus-wrap-without-sentinels - Enable the new focus
- * wrap behavior that doesn't use sentinel nodes.
- * @attr {boolean} enable-experimental-focus-wrap-without-sentinels - Deprecated,
- * use `enable-focus-wrap-without-sentinels` instead.
  */
 class FeatureFlagsElement extends LitElement {
   static is = 'feature-flags';
@@ -90,8 +86,6 @@ class FeatureFlagsElement extends LitElement {
     'enable-v12-tile-radio-icons': 'CDS-TILE',
     'enable-v12-overflowmenu': 'CDS-OVERFLOW-MENU',
     'enable-treeview-controllable': 'CDS-TREEVIEW',
-    'enable-experimental-focus-wrap-without-sentinels': 'CDS-FOCUS-WRAP',
-    'enable-focus-wrap-without-sentinels': 'CDS-FOCUS-WRAP',
     'enable-dialog-element': 'CDS-MODAL',
     'enable-v12-dynamic-floating-styles': 'CDS-FLOATING',
     'enable-v12-autoalign': null,
