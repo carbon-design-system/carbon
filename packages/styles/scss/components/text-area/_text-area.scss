@@ -59,11 +59,6 @@
     @include type-style('body-01');
   }
 
-  // V11: Possibly deprecate
-  .#{$prefix}--text-area--light {
-    background-color: $field-02;
-  }
-
   .#{$prefix}--text-area__wrapper {
     @include layout.use('density', $default: 'normal');
 

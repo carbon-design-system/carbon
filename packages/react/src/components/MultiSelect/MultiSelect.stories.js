@@ -28,11 +28,6 @@ export default {
       options: ['xs', 'sm', 'md', 'lg'],
       control: { type: 'select' },
     },
-    light: {
-      table: {
-        disable: true,
-      },
-    },
     selectionFeedback: {
       options: ['top', 'fixed', 'top-after-reopen'],
       control: { type: 'select' },

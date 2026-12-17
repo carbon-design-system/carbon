@@ -79,7 +79,7 @@ const createTearsheetProps = {
   label: '',
 };
 
-export const multiStepTearsheet = function MultiStepTearsheet(args) {
+export const multiStepTearsheet = function CreateTearsheetStory(args) {
   const [open, setOpen] = useState(false);
 
   return (

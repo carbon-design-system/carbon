@@ -42,10 +42,6 @@ For more details on this approach, see the
 [feature flag documentation](https://github.com/carbon-design-system/carbon/blob/main/docs/experimental-code.md)
 in the Carbon monorepo.
 
-| Flag                                      | Description                                                       | Default |
-| ----------------------------------------- | ----------------------------------------------------------------- | ------- |
-| `enable-v12-toggle-reduced-label-spacing` | Enable a reduced spacing between the toggle control and its label | `false` |
-
 ## Turning on feature flags
 
 Use the `feature-flags` component to turn on a feature flag for a portion of
@@ -54,13 +50,9 @@ same time. A feature flag must be wrapped around each component that wants the
 feature flag enabled.
 
 ```
-import '@carbon/web-components/es/components/feature-flags/feature-flags.js';
+import '@carbon/web-components/es/components/feature-flags/index.js';
 
-<feature-flags enable-v12-toggle-reduced-label-spacing>
-  <cds-toggle
-    label-text="Label"
-    label-a="Off"
-    label-b="On"
-    toggled></cds-toggle>
+<feature-flags enable-dialog-element>
+  <cds-modal>...</cds-modal>
 </feature-flags>
 ```

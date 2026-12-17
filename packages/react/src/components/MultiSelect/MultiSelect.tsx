@@ -209,14 +209,6 @@ export interface MultiSelectProps<ItemType>
   label: NonNullable<ReactNode>;
 
   /**
-   * `true` to use the light version.
-   *
-   * @deprecated The `light` prop for `MultiSelect` has
-   *     been deprecated in favor of the new `Layer` component. It will be removed in the next major release.
-   */
-  light?: boolean;
-
-  /**
    * Specify the locale of the control. Used for the default `compareItems`
    * used for sorting the list of items in the control.
    */
@@ -318,7 +310,6 @@ export const MultiSelect = React.forwardRef(
       clearSelectionText = 'To clear selection, press Delete or Backspace',
       clearAnnouncement = 'all items have been cleared',
       clearSelectionDescription = 'Total items selected: ',
-      light,
       invalid = false,
       invalidText,
       warn = false,
@@ -798,7 +789,6 @@ export const MultiSelect = React.forwardRef(
           size={size}
           className={className}
           disabled={disabled}
-          light={light}
           invalid={normalizedProps.invalid}
           invalidText={invalidText}
           warn={normalizedProps.warn}
@@ -1072,15 +1062,6 @@ MultiSelect.propTypes = {
    * this field is for
    */
   label: PropTypes.node.isRequired,
-
-  /**
-   * `true` to use the light version.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `MultiSelect` has ' +
-      'been deprecated in favor of the new `Layer` component. It will be removed in the next major release.'
-  ),
 
   /**
    * Specify the locale of the control. Used for the default `compareItems`

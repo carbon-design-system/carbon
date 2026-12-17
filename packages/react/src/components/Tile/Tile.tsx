@@ -42,7 +42,6 @@ import {
 } from '../../internal/useNoInteractiveChildren';
 import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
 import { useMergedRefs } from '../../internal/useMergedRefs';
-import { useFeatureFlag } from '../FeatureFlags';
 import { useId } from '../../internal/useId';
 import { Text } from '../Text';
 import { AILabel } from '../AILabel';
@@ -55,8 +54,6 @@ export interface TileProps extends HTMLAttributes<HTMLDivElement> {
    * **Experimental**: Provide a `decorator` component to be rendered inside the `Tile` component
    */
   decorator?: ReactNode;
-  /** @deprecated */
-  light?: boolean;
 
   /**
    * **Experimental**: Specify if the `Tile` component should be rendered with rounded corners. Only valid
@@ -77,7 +74,6 @@ export const Tile = React.forwardRef<HTMLDivElement, TileProps>(
       children,
       className,
       decorator,
-      light = false,
       slug,
       hasRoundedCorners = false,
       ...rest
@@ -89,7 +85,6 @@ export const Tile = React.forwardRef<HTMLDivElement, TileProps>(
     const tileClasses = cx(
       `${prefix}--tile`,
       {
-        [`${prefix}--tile--light`]: light,
         [`${prefix}--tile--slug`]: slug,
         [`${prefix}--tile--slug-rounded`]: slug && hasRoundedCorners,
         [`${prefix}--tile--decorator`]: decorator,
@@ -133,17 +128,6 @@ Tile.propTypes = {
   hasRoundedCorners: PropTypes.bool,
 
   /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   *
-   * @deprecated
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `Tile` is no longer needed and has been deprecated. It will be removed in the next major release. Use the Layer component instead.'
-  ),
-
-  /**
    * **Experimental**: Provide a `Slug` component to be rendered inside the `Tile` component
    */
   slug: deprecate(
@@ -161,9 +145,6 @@ export interface ClickableTileProps extends HTMLAttributes<HTMLAnchorElement> {
    * **Experimental**: Provide a `decorator` component or set the boolean to True for an AILabel icon to be rendered inside the `ClickableTile` component
    */
   decorator?: boolean | ReactNode;
-
-  /** @deprecated */
-  light?: boolean;
 
   /**
    * Boolean for whether a tile has been clicked.
@@ -227,7 +208,6 @@ export const ClickableTile = React.forwardRef<
       decorator,
       disabled,
       href,
-      light,
       onClick = () => {},
       onKeyDown = () => {},
       renderIcon: Icon,
@@ -243,7 +223,6 @@ export const ClickableTile = React.forwardRef<
       `${prefix}--tile--clickable`,
       {
         [`${prefix}--tile--is-clicked`]: clicked,
-        [`${prefix}--tile--light`]: light,
         [`${prefix}--tile--slug`]: slug,
         [`${prefix}--tile--slug-rounded`]: slug && hasRoundedCorners,
         [`${prefix}--tile--decorator`]: decorator,
@@ -266,21 +245,17 @@ export const ClickableTile = React.forwardRef<
       onKeyDown(evt);
     }
 
-    const v12DefaultIcons = useFeatureFlag('enable-v12-tile-default-icons');
-    if (v12DefaultIcons) {
-      if (!Icon) {
-        Icon = ArrowRight;
-      }
+    if (!Icon) {
+      Icon = ArrowRight;
+    }
 
-      if (disabled) {
-        Icon = Error;
-      }
+    if (disabled) {
+      Icon = Error;
     }
 
     const iconClasses = cx({
-      [`${prefix}--tile--icon`]:
-        !v12DefaultIcons || (v12DefaultIcons && !disabled),
-      [`${prefix}--tile--disabled-icon`]: v12DefaultIcons && disabled,
+      [`${prefix}--tile--icon`]: !disabled,
+      [`${prefix}--tile--disabled-icon`]: disabled,
     });
 
     const hasElementDecorator = React.isValidElement(decorator);
@@ -302,7 +277,7 @@ export const ClickableTile = React.forwardRef<
         {(slug === true || decorator === true) && (
           <AiLabel size="24" className={`${prefix}--tile--ai-label-icon`} />
         )}
-        {Icon && <Icon className={iconClasses} aria-hidden="true" />}
+        <Icon className={iconClasses} aria-hidden="true" />
       </Link>
     );
 
@@ -358,15 +333,6 @@ ClickableTile.propTypes = {
   href: PropTypes.string,
 
   /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `ClickableTile` is no longer needed and has been deprecated. It will be removed in the next major release. Use the Layer component instead.'
-  ),
-
-  /**
    * Specify the function to run when the ClickableTile is clicked
    */
   onClick: PropTypes.func,
@@ -395,9 +361,6 @@ export interface SelectableTileProps
    * **Experimental**: Provide a `decorator` component to be rendered inside the `SelectableTile` component
    */
   decorator?: ReactNode;
-
-  /** @deprecated */
-  light?: boolean;
 
   /**
    * Specify whether the SelectableTile should be disabled
@@ -479,7 +442,6 @@ export const SelectableTile = React.forwardRef<
       decorator,
       disabled,
       id,
-      light,
       onClick = () => {},
       onChange = () => {},
       onKeyDown = () => {},
@@ -509,7 +471,6 @@ export const SelectableTile = React.forwardRef<
       `${prefix}--tile--selectable`,
       {
         [`${prefix}--tile--is-selected`]: isSelected,
-        [`${prefix}--tile--light`]: light,
         [`${prefix}--tile--disabled`]: disabled,
         [`${prefix}--tile--slug`]: slug,
         [`${prefix}--tile--slug-rounded`]: slug && hasRoundedCorners,
@@ -637,15 +598,6 @@ SelectableTile.propTypes = {
   id: PropTypes.string,
 
   /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `SelectableTile` is no longer needed and has been deprecated. It will be removed in the next major release. Use the Layer component instead.'
-  ),
-
-  /**
    * The `name` of the `<input>`.
    * @deprecated
    */
@@ -710,9 +662,6 @@ export interface ExpandableTileProps extends HTMLAttributes<HTMLDivElement> {
    * **Experimental**: Provide a `decorator` component to be rendered inside the `ExpandableTile` component
    */
   decorator?: ReactNode;
-
-  /** @deprecated */
-  light?: boolean;
 
   /**
    * `true` if the tile is expanded.
@@ -792,7 +741,6 @@ export const ExpandableTile = forwardRef<HTMLElement, ExpandableTileProps>(
       tileExpandedIconText = 'Interact to collapse Tile',
       tileCollapsedLabel,
       tileExpandedLabel,
-      light,
       slug,
       hasRoundedCorners,
       ...rest
@@ -835,7 +783,6 @@ export const ExpandableTile = forwardRef<HTMLElement, ExpandableTileProps>(
       `${prefix}--tile--expandable`,
       {
         [`${prefix}--tile--is-expanded`]: isExpanded,
-        [`${prefix}--tile--light`]: light,
       },
       className
     );
@@ -1033,15 +980,6 @@ ExpandableTile.propTypes = {
    * An ID that can be provided to aria-labelledby
    */
   id: PropTypes.string,
-
-  /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `ExpandableTile` is no longer needed and has been deprecated. It will be removed in the next major release. Use the Layer component instead.'
-  ),
 
   /**
    * Specify the function to run when the ExpandableTile is clicked
