@@ -13,12 +13,13 @@ interface FixEventsPluginConfig {
   inputFrom: HTMLInputElement;
   inputTo?: HTMLInputElement | null;
   container?: HTMLElement | null;
+  readOnly?: boolean;
 }
 
 type FixEventsPlugin = (config: FixEventsPluginConfig) => Plugin;
 
 export const fixEventsPlugin: FixEventsPlugin = (config) => (fp) => {
-  const { inputFrom, inputTo, container } = config;
+  const { inputFrom, inputTo, container, readOnly } = config;
   // Avoid closing when mousedown starts inside but click lands outside after
   // scroll or blur (e.g., scrollable modal masks).
   let mouseDownInside = false;
@@ -83,7 +84,18 @@ export const fixEventsPlugin: FixEventsPlugin = (config) => (fp) => {
         }
       } else if (match(event, keys.ArrowDown)) {
         event.preventDefault();
-        fp.open();
+        // A read-only picker has no calendar to open
+        if (!readOnly) {
+          fp.open();
+        }
+      } else if (match(event, keys.Escape)) {
+        // Close only the calendar, so that a modal around it stays open. The
+        // browser closes a native dialog unless the keydown is prevented
+        if (fp.isOpen) {
+          fp.close();
+          event.stopPropagation();
+          event.preventDefault();
+        }
       } else if (!fp.config.allowInput && !match(event, keys.Tab)) {
         // We override the default behaviour of Flatpickr, ideally when allowInput is set to false,
         // the Delete/Backspace button clears all of the date, which we don't want, hence
