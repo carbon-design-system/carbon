@@ -91,6 +91,7 @@ const CardComponent = forwardRef<HTMLDivElement, CardProps>(
         if (
           clickable &&
           !disabled &&
+          event.target === event.currentTarget &&
           (event.key === 'Enter' || event.key === ' ')
         ) {
           event.preventDefault();
