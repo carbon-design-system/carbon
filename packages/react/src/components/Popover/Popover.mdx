@@ -76,11 +76,14 @@ state in conjunction with the callback prop to set `open` to false when
 
 ## Alignment
 
-The `align` prop allows you to specify where your content should be placed
-relative to the popover. For example, if you provide `align="top"` to the
-`Popover` component then the popover will render above your component.
-Similarly, if you provide `align="bottom"` then the popover will render below
-your component.
+The `align` prop specifies the preferred placement relative to the trigger. For
+example, `align="top"` requests placement above the trigger, while
+`align="bottom"` requests placement below it.
+
+`autoAlign` defaults to `true`, so the popover can choose another alignment when
+the requested placement does not fit in the viewport. Set `autoAlign={false}` to
+keep the requested placement. This disables collision-based repositioning;
+dynamic positioning styles can still apply.
 
 You can also configure the placement of the caret, if it is enabled, by choosing
 between `left` and `right` or `bottom` and `top`, depending on where your

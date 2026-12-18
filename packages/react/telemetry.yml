@@ -561,7 +561,6 @@ collect:
         - enableFocusWrapWithoutSentinels
         - enablePresence
         - enableTreeviewControllable
-        - enableV12Autoalign
         - enableV12DynamicFloatingStyles
         - enableV12Overflowmenu
         - enableV12Release
