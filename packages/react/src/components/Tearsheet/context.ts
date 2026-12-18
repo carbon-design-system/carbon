@@ -13,6 +13,8 @@ import { createContext, ReactNode } from 'react';
  * -------------
  */
 
+export type TearsheetPanelType = 'influencer' | 'summary-content';
+
 interface TearsheetContextType {
   fullyCollapsed: boolean;
   setFullyCollapsed?: (value: boolean) => void;
@@ -28,7 +30,7 @@ interface TearsheetContextType {
   hideCloseButton?: boolean;
   titleId?: string;
   hasOpenPanel?: boolean;
-  setHasOpenPanel?: (open: boolean) => void;
+  setHasOpenPanel?: (open: boolean, panelType?: TearsheetPanelType) => void;
 }
 export const TearsheetContext = createContext<TearsheetContextType>({
   fullyCollapsed: false,

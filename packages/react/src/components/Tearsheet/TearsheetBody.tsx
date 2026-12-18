@@ -16,7 +16,7 @@ import React, {
 import cx from 'classnames';
 import { Close } from '@carbon/icons-react';
 
-import { TearsheetContext } from './context';
+import { TearsheetContext, type TearsheetPanelType } from './context';
 import { usePrefix } from '../../internal/usePrefix';
 import { keys, match } from '../../internal/keyboard';
 import { useCollapsible } from '../../internal/useCollapsible';
@@ -105,13 +105,23 @@ export const MainContent = forwardRef<HTMLDivElement, MainContentProps>(
       disableHeaderCollapse,
     });
 
+    useEffect(() => {
+      const node = container;
+      if (!node) return;
+
+      if (hasOpenPanel) {
+        node.setAttribute('inert', '');
+      } else {
+        node.removeAttribute('inert');
+      }
+    }, [hasOpenPanel, container]);
+
     return (
       <div
         className={cx(`${blockClass}__main-content`, className, {
           [`${blockClass}__flush`]: isFlush,
         })}
         ref={mainContentRef}
-        inert={hasOpenPanel || undefined}
         aria-hidden={hasOpenPanel || undefined}
         {...rest}>
         {children}
@@ -144,7 +154,7 @@ export interface TearsheetPanelProps {
   /** Placement direction of the slide-in panel */
   placement?: 'left' | 'right';
   /** Panel type matching the Tearsheet element */
-  panelType: 'influencer' | 'summary-content';
+  panelType: TearsheetPanelType;
 }
 
 export const TearsheetPanel = forwardRef<HTMLElement, TearsheetPanelProps>(
@@ -172,11 +182,11 @@ export const TearsheetPanel = forwardRef<HTMLElement, TearsheetPanelProps>(
     const closeButtonRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
-      setHasOpenPanel?.(isSm && open);
+      setHasOpenPanel?.(isSm && open, panelType);
       return () => {
-        setHasOpenPanel?.(false);
+        setHasOpenPanel?.(false, panelType);
       };
-    }, [isSm, open, setHasOpenPanel]);
+    }, [isSm, open, panelType, setHasOpenPanel]);
 
     // Focus close button after entrance animation completes without interrupting transition
     useEffect(() => {
@@ -198,32 +208,26 @@ export const TearsheetPanel = forwardRef<HTMLElement, TearsheetPanelProps>(
       prevOpenRef.current = open;
     }, [open, triggerRef]);
 
-    // Handle Escape key during capture phase so the parent Tearsheet modal does not close
-    useEffect(() => {
-      if (!isSm || !open) return;
-
-      const handleEscapeKey = (event: KeyboardEvent) => {
-        if (match(event, keys.Escape)) {
-          event.stopPropagation();
-          event.stopImmediatePropagation();
-          event.preventDefault();
-          onRequestClose?.();
-        }
-      };
-
-      document.addEventListener('keydown', handleEscapeKey, true);
-      return () => {
-        document.removeEventListener('keydown', handleEscapeKey, true);
-      };
-    }, [isSm, open, onRequestClose]);
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+      if (event.defaultPrevented) {
+        return;
+      }
+      if (match(event, keys.Escape)) {
+        event.stopPropagation();
+        event.preventDefault();
+        onRequestClose?.();
+      }
+    };
 
     const isOpen = isSm && open;
 
     return (
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
       <aside
         aria-label={ariaLabel}
         role={isOpen ? 'dialog' : undefined}
         aria-modal={isOpen ? true : undefined}
+        onKeyDown={isOpen ? handleKeyDown : undefined}
         className={cx(
           `${blockClass}__${panelType}`,
           {
