@@ -196,23 +196,23 @@ $css--plex: true !default;
 
   ::slotted([slot='influencer']),
   ::slotted([slot='summary-content']) {
+    display: contents;
     padding: 0 !important; /* stylelint-disable-line declaration-no-important */
   }
 }
 
 // Small screen styles
+// The influencer/summary hosts become slide-in panels here. Remove the hosts
+// from layout (`display: contents`) so their `grid-area` (which no longer
+// exists once `--has-influencer` is dropped) cannot push them into an implicit
+// grid track. The inner <aside> then positions against `__body-layout`.
 @include breakpoint-down(md) {
   :host(#{$prefix}-tearsheet) {
     ::slotted([slot='influencer']),
     ::slotted([slot='summary-content']) {
+      display: contents;
       padding: 0 !important; /* stylelint-disable-line declaration-no-important */
     }
-  }
-}
-
-:host {
-  #{$prefix}-side-panel::part(dialog) {
-    @extend .#{$block-class}__side-panel !optional;
   }
 }
 
