@@ -1058,22 +1058,20 @@ function TabListVertical({
     function handler() {
       const containerHeight = ref.current?.offsetHeight;
       const containerTop = ref.current?.getBoundingClientRect().top;
-      const selectedPositionTop =
-        tabs.current[selectedIndex]?.getBoundingClientRect().top;
+      // Every tab is as tall as the list's size, so measure the selected one.
+      const { top: selectedPositionTop, height: tabHeight } =
+        tabs.current[selectedIndex]?.getBoundingClientRect() ?? {};
 
-      const halfTabHeight = verticalTabHeight / 2;
-      if (containerTop && containerHeight) {
+      const halfTabHeight = tabHeight / 2;
+      if (containerTop && containerHeight && tabHeight) {
         // scrolls so selected tab is in view
         if (
           selectedPositionTop - halfTabHeight < containerTop ||
-          selectedPositionTop -
-            containerTop +
-            verticalTabHeight +
-            halfTabHeight >
+          selectedPositionTop - containerTop + tabHeight + halfTabHeight >
             containerHeight
         ) {
           ref.current?.scrollTo({
-            top: (selectedIndex - 1) * verticalTabHeight,
+            top: (selectedIndex - 1) * tabHeight,
             behavior: 'smooth',
           });
         }
@@ -1118,8 +1116,11 @@ function TabListVertical({
     return (
       <TabList
         {...rest}
+        activation={activation}
         aria-label={label}
+        className={customClassName}
         contained
+        scrollIntoView={scrollIntoView}
         size={size === 'xl' ? 'lg' : size}>
         {children}
       </TabList>
@@ -1135,6 +1136,7 @@ function TabListVertical({
       <div
         {...rest}
         aria-label={label}
+        aria-orientation="vertical"
         ref={ref}
         role="tablist"
         className={`${prefix}--tab--list`}
