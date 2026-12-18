@@ -17,7 +17,13 @@ $css--plex: true !default;
 @use '@carbon/styles/scss/config' as *;
 @use './tearsheet-mixins' as *;
 
-@use '@carbon/styles/scss/components/Tearsheet';
+@use '@carbon/styles/scss/components/tooltip/tooltip';
+@use '@carbon/styles/scss/components/Tearsheet/tearsheet' as Tearsheet;
+
+@include tooltip.tooltip;
+@include tooltip.icon-tooltip;
+@include tooltip.definition-tooltip;
+@include Tearsheet.tearsheet;
 
 .#{$block-class}--has-ai-label::part(dialog) {
   border: 1px solid transparent !important; /* stylelint-disable-line declaration-no-important */
