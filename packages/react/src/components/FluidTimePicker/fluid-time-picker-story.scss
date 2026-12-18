@@ -6,6 +6,7 @@
 //
 
 @use '@carbon/styles/scss/spacing';
+@use '@carbon/styles/scss/theme';
 
 .fluid-time-picker-story {
   position: relative;
@@ -23,4 +24,12 @@
 
 .fluid-time-picker-story__toggletip--two-inputs {
   inset-inline-start: calc(14rem + spacing.$spacing-03);
+}
+
+.fluid-time-picker-story__toggletip--disabled {
+  pointer-events: none;
+
+  svg {
+    fill: theme.$icon-disabled;
+  }
 }
