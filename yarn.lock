@@ -2042,7 +2042,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon/cli@npm:^11.55.0-rc.0, @carbon/cli@workspace:packages/cli":
+"@carbon/cli@npm:^11.55.0, @carbon/cli@workspace:packages/cli":
   version: 0.0.0-use.local
   resolution: "@carbon/cli@workspace:packages/cli"
   dependencies:
@@ -2083,13 +2083,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/colors@npm:^11.64.0-rc.0, @carbon/colors@workspace:packages/colors":
+"@carbon/colors@npm:^11.64.0, @carbon/colors@workspace:packages/colors":
   version: 0.0.0-use.local
   resolution: "@carbon/colors@workspace:packages/colors"
   dependencies:
-    "@carbon/cli": "npm:^11.55.0-rc.0"
+    "@carbon/cli": "npm:^11.55.0"
     "@carbon/cli-reporter": "npm:^10.9.0"
-    "@carbon/test-utils": "npm:^10.46.0-rc.0"
+    "@carbon/test-utils": "npm:^10.46.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     fs-extra: "npm:^11.0.0"
     rimraf: "npm:^6.0.1"
@@ -2103,14 +2103,14 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@carbon/elements@workspace:packages/elements"
   dependencies:
-    "@carbon/cli": "npm:^11.55.0-rc.0"
-    "@carbon/colors": "npm:^11.64.0-rc.0"
-    "@carbon/grid": "npm:^11.68.0-rc.0"
-    "@carbon/icons": "npm:^11.94.0-rc.0"
-    "@carbon/layout": "npm:^11.65.0-rc.0"
-    "@carbon/motion": "npm:^11.59.0-rc.0"
-    "@carbon/themes": "npm:^11.88.0-rc.0"
-    "@carbon/type": "npm:^11.73.0-rc.0"
+    "@carbon/cli": "npm:^11.55.0"
+    "@carbon/colors": "npm:^11.64.0"
+    "@carbon/grid": "npm:^11.68.0"
+    "@carbon/icons": "npm:^11.94.0"
+    "@carbon/layout": "npm:^11.65.0"
+    "@carbon/motion": "npm:^11.59.0"
+    "@carbon/themes": "npm:^11.88.0"
+    "@carbon/type": "npm:^11.73.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     fs-extra: "npm:^11.0.0"
     klaw-sync: "npm:^8.0.0"
@@ -2161,12 +2161,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/grid@npm:^11.68.0-rc.0, @carbon/grid@workspace:packages/grid":
+"@carbon/grid@npm:^11.68.0, @carbon/grid@workspace:packages/grid":
   version: 0.0.0-use.local
   resolution: "@carbon/grid@workspace:packages/grid"
   dependencies:
-    "@carbon/cli": "npm:^11.55.0-rc.0"
-    "@carbon/layout": "npm:^11.65.0-rc.0"
+    "@carbon/cli": "npm:^11.55.0"
+    "@carbon/layout": "npm:^11.65.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     rimraf: "npm:^6.0.1"
   languageName: unknown
@@ -2239,7 +2239,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/icon-build-helpers@npm:^1.70.0-rc.0, @carbon/icon-build-helpers@workspace:packages/icon-build-helpers":
+"@carbon/icon-build-helpers@npm:^1.70.0, @carbon/icon-build-helpers@workspace:packages/icon-build-helpers":
   version: 0.0.0-use.local
   resolution: "@carbon/icon-build-helpers@workspace:packages/icon-build-helpers"
   dependencies:
@@ -2247,7 +2247,7 @@ __metadata:
     "@babel/template": "npm:^8.0.0"
     "@babel/types": "npm:^8.0.0"
     "@carbon/cli-reporter": "npm:^10.9.0"
-    "@carbon/icon-helpers": "npm:^10.87.0-rc.0"
+    "@carbon/icon-helpers": "npm:^10.87.0"
     change-case-all: "npm:^2.1.0"
     fs-extra: "npm:^11.0.0"
     joi: "npm:^18.0.0"
@@ -2272,24 +2272,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/icon-helpers@npm:^10.87.0-rc.0, @carbon/icon-helpers@workspace:packages/icon-helpers":
+"@carbon/icon-helpers@npm:^10.87.0, @carbon/icon-helpers@workspace:packages/icon-helpers":
   version: 0.0.0-use.local
   resolution: "@carbon/icon-helpers@workspace:packages/icon-helpers"
   dependencies:
-    "@carbon/cli": "npm:^11.55.0-rc.0"
+    "@carbon/cli": "npm:^11.55.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     rimraf: "npm:^6.0.1"
     typescript-config-carbon: "workspace:^0.11.0"
   languageName: unknown
   linkType: soft
 
-"@carbon/icons-react@npm:^11.94.0-rc.0, @carbon/icons-react@workspace:packages/icons-react":
+"@carbon/icons-react@npm:^11.94.0, @carbon/icons-react@workspace:packages/icons-react":
   version: 0.0.0-use.local
   resolution: "@carbon/icons-react@workspace:packages/icons-react"
   dependencies:
-    "@carbon/icon-build-helpers": "npm:^1.70.0-rc.0"
-    "@carbon/icon-helpers": "npm:^10.87.0-rc.0"
-    "@carbon/icons": "npm:^11.94.0-rc.0"
+    "@carbon/icon-build-helpers": "npm:^1.70.0"
+    "@carbon/icon-helpers": "npm:^10.87.0"
+    "@carbon/icons": "npm:^11.94.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     prop-types: "npm:^15.8.1"
     rimraf: "npm:^6.0.1"
@@ -2302,8 +2302,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@carbon/icons-vue@workspace:packages/icons-vue"
   dependencies:
-    "@carbon/icon-helpers": "npm:^10.87.0-rc.0"
-    "@carbon/icons": "npm:^11.94.0-rc.0"
+    "@carbon/icon-helpers": "npm:^10.87.0"
+    "@carbon/icons": "npm:^11.94.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     rimraf: "npm:^6.0.1"
     vue: "npm:^3.0.0"
@@ -2319,12 +2319,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/icons@npm:^11.94.0-rc.0, @carbon/icons@workspace:packages/icons":
+"@carbon/icons@npm:^11.94.0, @carbon/icons@workspace:packages/icons":
   version: 0.0.0-use.local
   resolution: "@carbon/icons@workspace:packages/icons"
   dependencies:
-    "@carbon/cli": "npm:^11.55.0-rc.0"
-    "@carbon/icon-build-helpers": "npm:^1.70.0-rc.0"
+    "@carbon/cli": "npm:^11.55.0"
+    "@carbon/icon-build-helpers": "npm:^1.70.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     rimraf: "npm:^6.0.1"
   languageName: unknown
@@ -2339,12 +2339,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/layout@npm:^11.65.0-rc.0, @carbon/layout@workspace:packages/layout":
+"@carbon/layout@npm:^11.65.0, @carbon/layout@workspace:packages/layout":
   version: 0.0.0-use.local
   resolution: "@carbon/layout@workspace:packages/layout"
   dependencies:
-    "@carbon/cli": "npm:^11.55.0-rc.0"
-    "@carbon/test-utils": "npm:^10.46.0-rc.0"
+    "@carbon/cli": "npm:^11.55.0"
+    "@carbon/test-utils": "npm:^10.46.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     rimraf: "npm:^6.0.1"
     style-dictionary: "npm:^5.5.0"
@@ -2362,12 +2362,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/motion@npm:^11.59.0-rc.0, @carbon/motion@workspace:packages/motion":
+"@carbon/motion@npm:^11.59.0, @carbon/motion@workspace:packages/motion":
   version: 0.0.0-use.local
   resolution: "@carbon/motion@workspace:packages/motion"
   dependencies:
-    "@carbon/cli": "npm:^11.55.0-rc.0"
-    "@carbon/test-utils": "npm:^10.46.0-rc.0"
+    "@carbon/cli": "npm:^11.55.0"
+    "@carbon/test-utils": "npm:^10.46.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     rimraf: "npm:^6.0.1"
     style-dictionary: "npm:^5.5.0"
@@ -2376,13 +2376,13 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon/pictograms-react@npm:^11.116.0-rc.0, @carbon/pictograms-react@workspace:packages/pictograms-react":
+"@carbon/pictograms-react@npm:^11.116.0, @carbon/pictograms-react@workspace:packages/pictograms-react":
   version: 0.0.0-use.local
   resolution: "@carbon/pictograms-react@workspace:packages/pictograms-react"
   dependencies:
-    "@carbon/icon-build-helpers": "npm:^1.70.0-rc.0"
-    "@carbon/icon-helpers": "npm:^10.87.0-rc.0"
-    "@carbon/pictograms": "npm:^12.90.0-rc.0"
+    "@carbon/icon-build-helpers": "npm:^1.70.0"
+    "@carbon/icon-helpers": "npm:^10.87.0"
+    "@carbon/pictograms": "npm:^12.90.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     prop-types: "npm:^15.8.1"
     rimraf: "npm:^6.0.1"
@@ -2391,17 +2391,17 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon/pictograms@npm:^12.90.0-rc.0, @carbon/pictograms@workspace:packages/pictograms":
+"@carbon/pictograms@npm:^12.90.0, @carbon/pictograms@workspace:packages/pictograms":
   version: 0.0.0-use.local
   resolution: "@carbon/pictograms@workspace:packages/pictograms"
   dependencies:
-    "@carbon/icon-build-helpers": "npm:^1.70.0-rc.0"
+    "@carbon/icon-build-helpers": "npm:^1.70.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     rimraf: "npm:^6.0.1"
   languageName: unknown
   linkType: soft
 
-"@carbon/react@npm:^1.123.0-rc.0, @carbon/react@workspace:packages/react":
+"@carbon/react@npm:^1.123.0, @carbon/react@workspace:packages/react":
   version: 0.0.0-use.local
   resolution: "@carbon/react@workspace:packages/react"
   dependencies:
@@ -2415,15 +2415,15 @@ __metadata:
     "@babel/preset-typescript": "npm:^8.0.0"
     "@babel/runtime": "npm:^8.0.0"
     "@carbon/feature-flags": "npm:^1.12.0"
-    "@carbon/icons-react": "npm:^11.94.0-rc.0"
-    "@carbon/layout": "npm:^11.65.0-rc.0"
-    "@carbon/motion": "npm:^11.59.0-rc.0"
-    "@carbon/pictograms-react": "npm:^11.116.0-rc.0"
-    "@carbon/styles": "npm:^1.122.0-rc.0"
-    "@carbon/test-utils": "npm:^10.46.0-rc.0"
-    "@carbon/themes": "npm:^11.88.0-rc.0"
-    "@carbon/utilities": "npm:^0.32.0-rc.0"
-    "@carbon/utilities-react": "workspace:^0.35.0-rc.0"
+    "@carbon/icons-react": "npm:^11.94.0"
+    "@carbon/layout": "npm:^11.65.0"
+    "@carbon/motion": "npm:^11.59.0"
+    "@carbon/pictograms-react": "npm:^11.116.0"
+    "@carbon/styles": "npm:^1.122.0"
+    "@carbon/test-utils": "npm:^10.46.0"
+    "@carbon/themes": "npm:^11.88.0"
+    "@carbon/utilities": "npm:^0.32.0"
+    "@carbon/utilities-react": "workspace:^0.35.0"
     "@floating-ui/react": "npm:^0.27.4"
     "@ibm/telemetry-js": "npm:^1.5.0"
     "@rolldown/plugin-babel": "npm:^0.3.0"
@@ -2442,7 +2442,7 @@ __metadata:
     browserslist-config-carbon: "npm:^11.2.0"
     classnames: "npm:2.5.1"
     copy-to-clipboard: "npm:^4.0.0"
-    downshift: "npm:9.5.1"
+    downshift: "npm:9.6.0"
     enquirer: "npm:^2.3.6"
     es-toolkit: "npm:^1.27.0"
     fast-glob: "npm:^3.3.3"
@@ -2520,18 +2520,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/styles@npm:^1.122.0-rc.0, @carbon/styles@workspace:packages/styles":
+"@carbon/styles@npm:^1.122.0, @carbon/styles@workspace:packages/styles":
   version: 0.0.0-use.local
   resolution: "@carbon/styles@workspace:packages/styles"
   dependencies:
-    "@carbon/colors": "npm:^11.64.0-rc.0"
+    "@carbon/colors": "npm:^11.64.0"
     "@carbon/feature-flags": "npm:^1.12.0"
-    "@carbon/grid": "npm:^11.68.0-rc.0"
-    "@carbon/layout": "npm:^11.65.0-rc.0"
-    "@carbon/motion": "npm:^11.59.0-rc.0"
-    "@carbon/test-utils": "npm:^10.46.0-rc.0"
-    "@carbon/themes": "npm:^11.88.0-rc.0"
-    "@carbon/type": "npm:^11.73.0-rc.0"
+    "@carbon/grid": "npm:^11.68.0"
+    "@carbon/layout": "npm:^11.65.0"
+    "@carbon/motion": "npm:^11.59.0"
+    "@carbon/test-utils": "npm:^10.46.0"
+    "@carbon/themes": "npm:^11.88.0"
+    "@carbon/type": "npm:^11.73.0"
     "@ibm/plex": "npm:6.4.1"
     "@ibm/plex-mono": "npm:2.5.0"
     "@ibm/plex-sans": "npm:2.0.0"
@@ -2566,7 +2566,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/test-utils@npm:^10.46.0-rc.0, @carbon/test-utils@workspace:packages/test-utils":
+"@carbon/test-utils@npm:^10.46.0, @carbon/test-utils@workspace:packages/test-utils":
   version: 0.0.0-use.local
   resolution: "@carbon/test-utils@workspace:packages/test-utils"
   dependencies:
@@ -2599,19 +2599,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/themes@npm:^11.88.0-rc.0, @carbon/themes@workspace:packages/themes":
+"@carbon/themes@npm:^11.88.0, @carbon/themes@workspace:packages/themes":
   version: 0.0.0-use.local
   resolution: "@carbon/themes@workspace:packages/themes"
   dependencies:
     "@babel/node": "npm:^8.0.0"
     "@babel/preset-env": "npm:^8.0.0"
-    "@carbon/cli": "npm:^11.55.0-rc.0"
+    "@carbon/cli": "npm:^11.55.0"
     "@carbon/cli-reporter": "npm:^10.9.0"
-    "@carbon/colors": "npm:^11.64.0-rc.0"
-    "@carbon/layout": "npm:^11.65.0-rc.0"
+    "@carbon/colors": "npm:^11.64.0"
+    "@carbon/layout": "npm:^11.65.0"
     "@carbon/scss-generator": "npm:^10.21.0"
-    "@carbon/test-utils": "npm:^10.46.0-rc.0"
-    "@carbon/type": "npm:^11.73.0-rc.0"
+    "@carbon/test-utils": "npm:^10.46.0"
+    "@carbon/type": "npm:^11.73.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     "@types/color": "npm:^4.2.1"
     color: "npm:^4.0.0"
@@ -2634,14 +2634,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/type@npm:^11.73.0-rc.0, @carbon/type@workspace:packages/type":
+"@carbon/type@npm:^11.73.0, @carbon/type@workspace:packages/type":
   version: 0.0.0-use.local
   resolution: "@carbon/type@workspace:packages/type"
   dependencies:
-    "@carbon/cli": "npm:^11.55.0-rc.0"
-    "@carbon/grid": "npm:^11.68.0-rc.0"
-    "@carbon/layout": "npm:^11.65.0-rc.0"
-    "@carbon/test-utils": "npm:^10.46.0-rc.0"
+    "@carbon/cli": "npm:^11.55.0"
+    "@carbon/grid": "npm:^11.68.0"
+    "@carbon/layout": "npm:^11.65.0"
+    "@carbon/test-utils": "npm:^10.46.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     change-case-all: "npm:^2.1.0"
     postcss: "npm:^8.5.6"
@@ -2690,11 +2690,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/utilities-react@workspace:^0.35.0-rc.0, @carbon/utilities-react@workspace:packages/utilities-react":
+"@carbon/utilities-react@workspace:^0.35.0, @carbon/utilities-react@workspace:packages/utilities-react":
   version: 0.0.0-use.local
   resolution: "@carbon/utilities-react@workspace:packages/utilities-react"
   dependencies:
-    "@carbon/utilities": "npm:^0.32.0-rc.0"
+    "@carbon/utilities": "npm:^0.32.0"
     "@ibm/telemetry-js": "npm:^1.6.1"
     rimraf: "npm:^6.0.1"
     tsdown: "npm:^0.23.0"
@@ -2726,7 +2726,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/utilities@npm:^0.32.0-rc.0, @carbon/utilities@workspace:packages/utilities":
+"@carbon/utilities@npm:^0.32.0, @carbon/utilities@workspace:packages/utilities":
   version: 0.0.0-use.local
   resolution: "@carbon/utilities@workspace:packages/utilities"
   dependencies:
@@ -2785,12 +2785,12 @@ __metadata:
   resolution: "@carbon/web-components@workspace:packages/web-components"
   dependencies:
     "@carbon/icon-helpers": "npm:10.47.0"
-    "@carbon/icons": "npm:^11.94.0-rc.0"
-    "@carbon/layout": "npm:^11.65.0-rc.0"
-    "@carbon/motion": "npm:^11.59.0-rc.0"
-    "@carbon/pictograms": "npm:^12.90.0-rc.0"
-    "@carbon/styles": "npm:^1.122.0-rc.0"
-    "@carbon/utilities": "npm:^0.32.0-rc.0"
+    "@carbon/icons": "npm:^11.94.0"
+    "@carbon/layout": "npm:^11.65.0"
+    "@carbon/motion": "npm:^11.59.0"
+    "@carbon/pictograms": "npm:^12.90.0"
+    "@carbon/styles": "npm:^1.122.0"
+    "@carbon/utilities": "npm:^0.32.0"
     "@floating-ui/dom": "npm:^1.6.3"
     "@ibm/telemetry-js": "npm:^1.10.2"
     "@juggle/resize-observer": "npm:^3.4.0"
@@ -6711,14 +6711,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playwright/test@npm:1.65.2, @playwright/test@npm:^1.36.2":
-  version: 1.65.2
-  resolution: "@playwright/test@npm:1.65.2"
+"@playwright/test@npm:1.66.0, @playwright/test@npm:^1.36.2":
+  version: 1.66.0
+  resolution: "@playwright/test@npm:1.66.0"
   dependencies:
-    playwright: "npm:1.65.2"
+    playwright: "npm:1.66.0"
   bin:
     playwright: cli.js
-  checksum: 10/11cdf6ae4068d5be0261ac5a685d25a6a2e9132768309169685738803da9daae5211dee0abb54a98454283fa5502e33f193378f02033d1a41dcbc29ad57e5445
+  checksum: 10/5865fffc8eb10b52fe1df15678f9c5883800dbb1bf5397bea17f1f3fe18d9ad8c1efde21140f10781273d7580c44ddaa6c778d2209ae1e2198738200c9dcce4e
   languageName: node
   linkType: hard
 
@@ -9949,9 +9949,9 @@ __metadata:
     "@babel/plugin-transform-react-constant-elements": "npm:^8.0.0"
     "@babel/preset-env": "npm:^8.0.0"
     "@babel/preset-react": "npm:^8.0.0"
-    "@carbon/react": "npm:^1.123.0-rc.0"
-    "@carbon/styles": "npm:^1.122.0-rc.0"
-    "@carbon/test-utils": "npm:^10.46.0-rc.0"
+    "@carbon/react": "npm:^1.123.0"
+    "@carbon/styles": "npm:^1.122.0"
+    "@carbon/test-utils": "npm:^10.46.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     babel-plugin-dev-expression: "npm:^0.2.3"
     babel-preset-carbon: "npm:^0.9.0"
@@ -9973,8 +9973,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "carbon-components@workspace:packages/carbon-components"
   dependencies:
-    "@carbon/styles": "npm:^1.122.0-rc.0"
-    "@carbon/test-utils": "npm:^10.46.0-rc.0"
+    "@carbon/styles": "npm:^1.122.0"
+    "@carbon/test-utils": "npm:^10.46.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     chalk: "npm:6.0.1"
     fs-extra: "npm:^11.0.0"
@@ -10003,7 +10003,7 @@ __metadata:
     "@commitlint/cli": "npm:^21.0.0"
     "@commitlint/config-conventional": "npm:^21.0.0"
     "@figma/code-connect": "npm:2.2.0"
-    "@playwright/test": "npm:1.65.2"
+    "@playwright/test": "npm:1.66.0"
     "@testing-library/dom": "npm:^10.1.0"
     "@testing-library/jest-dom": "npm:^8.0.0"
     "@testing-library/react": "npm:^16.0.0"
@@ -11562,9 +11562,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"downshift@npm:9.5.1":
-  version: 9.5.1
-  resolution: "downshift@npm:9.5.1"
+"downshift@npm:9.6.0":
+  version: 9.6.0
+  resolution: "downshift@npm:9.6.0"
   dependencies:
     "@babel/runtime": "npm:^7.28.6"
     compute-scroll-into-view: "npm:^3.1.1"
@@ -11573,7 +11573,7 @@ __metadata:
     tslib: "npm:^2.8.1"
   peerDependencies:
     react: ">=16.12.0"
-  checksum: 10/0f9ec0614d8c278cc36d899a576f1c03cab07803c26d4893e044e00b360514b9fd0b642aceec518b0476bf7bdb057c4a3c75931dcc8c235cb311a3d15d559ff0
+  checksum: 10/245a96e91250280347d4aa267085ab4022bcaaf08cf5f3b51819f938bcaa822c5ec7af68136421b1bf29142f7f72f3a3c6d56ae81dc9746f2eab60ae8c069aac
   languageName: node
   linkType: hard
 
@@ -17948,23 +17948,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playwright-core@npm:1.65.2":
-  version: 1.65.2
-  resolution: "playwright-core@npm:1.65.2"
+"playwright-core@npm:1.66.0":
+  version: 1.66.0
+  resolution: "playwright-core@npm:1.66.0"
   bin:
     playwright-core: cli.js
-  checksum: 10/e48bdde4e248473231283b530ab90e95fd671e6e63a71676d73ec686aa92d9760ba21381beb84548079c264d836863f3a047df8d9604e716ba8f819a24f45b56
+  checksum: 10/62b0c7d47c497720d2834208b815cfdcc9112b2896131c6c48fe619770a78811d85e58e424acb9fbb38fd8b8ec66624e49bc86798cc57bbf79da9f67b7b8b68b
   languageName: node
   linkType: hard
 
-"playwright@npm:1.65.2, playwright@npm:^1.53.0":
-  version: 1.65.2
-  resolution: "playwright@npm:1.65.2"
+"playwright@npm:1.66.0, playwright@npm:^1.53.0":
+  version: 1.66.0
+  resolution: "playwright@npm:1.66.0"
   dependencies:
-    playwright-core: "npm:1.65.2"
+    playwright-core: "npm:1.66.0"
   bin:
     playwright: cli.js
-  checksum: 10/b688daed233962af11b5f722f715330bb4db52cdfc6d9f5f760ce5614ca5adc0fa2663a4f122e3878859711d27cd59da51210907486f6c9db81379ec2eed3b8f
+  checksum: 10/e9927da6c08be7585195fb704dab574eb30fc771c97386407d299092cc77bc4532a517727ec9ccbfb595435e6f218982b0a42e1f82845a9453e89194b0ee6098
   languageName: node
   linkType: hard
 
@@ -19214,7 +19214,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"semver@npm:7.8.5, semver@npm:^7.1.1, semver@npm:^7.3.5, semver@npm:^7.3.7, semver@npm:^7.5.2, semver@npm:^7.5.3, semver@npm:^7.5.4, semver@npm:^7.6.0, semver@npm:^7.6.3, semver@npm:^7.7.2, semver@npm:^7.7.3, semver@npm:^7.8.5":
+"semver@npm:7.8.5":
   version: 7.8.5
   resolution: "semver@npm:7.8.5"
   bin:
@@ -19224,20 +19224,29 @@ __metadata:
   linkType: hard
 
 "semver@npm:^5.6.0":
-  version: 5.7.2
-  resolution: "semver@npm:5.7.2"
+  version: 5.7.3
+  resolution: "semver@npm:5.7.3"
   bin:
     semver: bin/semver
-  checksum: 10/fca14418a174d4b4ef1fecb32c5941e3412d52a4d3d85165924ce3a47fbc7073372c26faf7484ceb4bbc2bde25880c6b97e492473dc7e9708fdfb1c6a02d546e
+  checksum: 10/a3df348ccd25ef3c54ca9c7915d3b9adab2cf02d333c242adcfd5817f26ee40a6dadeaddb129b5c85ae18bf0e4ab157f1d3e7fa9230b152214ba779cf371ef8e
   languageName: node
   linkType: hard
 
 "semver@npm:^6.3.1":
-  version: 6.3.1
-  resolution: "semver@npm:6.3.1"
+  version: 6.3.2
+  resolution: "semver@npm:6.3.2"
   bin:
     semver: bin/semver.js
-  checksum: 10/1ef3a85bd02a760c6ef76a45b8c1ce18226de40831e02a00bad78485390b98b6ccaa31046245fc63bba4a47a6a592b6c7eedc65cc47126e60489f9cc1ce3ed7e
+  checksum: 10/57f6808743a77f209a9a53bd3eac1c4e83f4be00f83798bffd3af4d383511da3a9dd06cc29a0284c944136d5d90a7a25a175e8e587c75d62b2bb57794e98f8a0
+  languageName: node
+  linkType: hard
+
+"semver@npm:^7.1.1, semver@npm:^7.3.5, semver@npm:^7.3.7, semver@npm:^7.5.2, semver@npm:^7.5.3, semver@npm:^7.5.4, semver@npm:^7.6.0, semver@npm:^7.6.3, semver@npm:^7.7.2, semver@npm:^7.7.3, semver@npm:^7.8.5":
+  version: 7.8.6
+  resolution: "semver@npm:7.8.6"
+  bin:
+    semver: bin/semver.js
+  checksum: 10/76fd62a781a9c58464e4d4b1b9c99c404063d8133fff8a0753e66b1bd826bfb720d843664e7ab1268c0fb7134d04df9f3b8788eb2f1000c509648e0eeac03921
   languageName: node
   linkType: hard
 
