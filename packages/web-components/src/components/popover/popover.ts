@@ -59,6 +59,26 @@ class CDSPopover extends AutoAlignMixin(HostListenerMixin(LitElement)) {
   align = '';
 
   /**
+   * An element, rendered anywhere in the document, that the popover is
+   * positioned against instead of the element in the default slot. Setting it
+   * turns on auto-align positioning, which is needed to place the popover
+   * relative to an element outside of it.
+   *
+   * Clicks on the anchor and focus moving to it do not close the popover, so
+   * the owner of the anchor is responsible for toggling `open`.
+   */
+  @property({ attribute: false })
+  anchor: HTMLElement | null = null;
+
+  /**
+   * Whether the popover is positioned with Floating UI: either `autoalign` is
+   * on, or an `anchor` outside of the popover requires it.
+   */
+  private get _autoalign() {
+    return !!this.autoalign || !!this.anchor;
+  }
+
+  /**
    * **Experimental:** Provide an offset value for alignment axis. Only takes effect when `autoalign` is enabled.
    */
   @property({ type: Number, reflect: true, attribute: 'alignment-axis-offset' })
@@ -215,9 +235,11 @@ class CDSPopover extends AutoAlignMixin(HostListenerMixin(LitElement)) {
         );
 
         // return focus to the trigger
-        const trigger = this._triggerSlotNode.assignedElements({
-          flatten: true,
-        })[0];
+        const trigger =
+          this.anchor ??
+          this._triggerSlotNode.assignedElements({
+            flatten: true,
+          })[0];
         if (trigger instanceof HTMLElement) {
           trigger.focus();
         }
@@ -236,7 +258,8 @@ class CDSPopover extends AutoAlignMixin(HostListenerMixin(LitElement)) {
 
     if (
       this.contains(event.relatedTarget as Node) ||
-      deepShadowContains(this, event.relatedTarget)
+      deepShadowContains(this, event.relatedTarget) ||
+      (this.anchor && deepShadowContains(this.anchor, event.relatedTarget))
     ) {
       this._tabKeyPressed = false;
       return;
@@ -273,6 +296,10 @@ class CDSPopover extends AutoAlignMixin(HostListenerMixin(LitElement)) {
     const path = event.composedPath();
 
     if (path.includes(this._triggerSlotNode.assignedElements()[0])) return;
+
+    // A click on the anchor is not an outside click. Its owner toggles `open`,
+    // so closing here would make the toggle close and then reopen.
+    if (this.anchor && path.includes(this.anchor)) return;
 
     const popoverContent = this.querySelector(
       (this.constructor as typeof CDSPopover).selectorPopoverContent
@@ -427,9 +454,17 @@ class CDSPopover extends AutoAlignMixin(HostListenerMixin(LitElement)) {
       'highContrast',
       'backgroundToken',
     ].forEach((name) => {
-      if (changedProperties.has(name)) {
+      if (
+        changedProperties.has(name) ||
+        // `anchor` turns on auto-align, so the content has to follow
+        (name === 'autoalign' && changedProperties.has('anchor'))
+      ) {
         const value =
-          name === 'caret' ? this._caret : this[name as keyof CDSPopover];
+          name === 'caret'
+            ? this._caret
+            : name === 'autoalign'
+              ? this._autoalign
+              : this[name as keyof CDSPopover];
         if (this.querySelector(selectorPopoverContent) as CDSPopoverContent) {
           (this.querySelector(selectorPopoverContent) as CDSPopoverContent)[
             name
@@ -438,13 +473,15 @@ class CDSPopover extends AutoAlignMixin(HostListenerMixin(LitElement)) {
       }
     });
 
-    if (this.autoalign && this.open) {
+    if (this._autoalign && this.open) {
       // auto align functionality with @floating-ui/dom library
       // `flatten` resolves a forwarded `<slot>` (e.g. `cds-coachmark` re-slots
       // its trigger) to the real element.
-      const button = this._triggerSlotNode.assignedElements({
-        flatten: true,
-      })[0];
+      const button =
+        this.anchor ??
+        this._triggerSlotNode.assignedElements({
+          flatten: true,
+        })[0];
 
       const content = this._contentSlotNode.assignedElements()[0];
 
@@ -492,7 +529,7 @@ class CDSPopover extends AutoAlignMixin(HostListenerMixin(LitElement)) {
       this.caret = !tabTip;
     }
 
-    if (!this.autoalign) {
+    if (!this.autoalign || this.anchor) {
       this.align = this.align ? this.align : tabTip ? 'bottom-start' : 'bottom';
     }
 
