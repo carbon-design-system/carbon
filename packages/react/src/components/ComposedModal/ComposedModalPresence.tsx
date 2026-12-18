@@ -26,11 +26,6 @@ export interface ComposedModalPresenceProps {
   open: boolean;
 
   /**
-   * Internal property for backwards compatibility. Specify whether the Modal should opt in to presence mode.
-   */
-  _autoEnablePresence?: boolean;
-
-  /**
    * Internal property to predefine the presence context's id for exclusivity.
    */
   _presenceId?: string;
@@ -39,7 +34,6 @@ export interface ComposedModalPresenceProps {
 export const ComposedModalPresence = ({
   open,
   _presenceId: presenceId,
-  _autoEnablePresence: autoEnablePresence = true,
   children,
 }: PropsWithChildren<ComposedModalPresenceProps>) => {
   // Since the modal could be used without an onClose callback, we need to be aware of the internal isOpen state
@@ -51,10 +45,9 @@ export const ComposedModalPresence = ({
   const presenceContextValue = useMemo(
     () => ({
       modalState,
-      autoEnablePresence,
       ...context,
     }),
-    [modalState, autoEnablePresence, context]
+    [modalState, context]
   );
 
   if (!isPresent) return null;
@@ -70,7 +63,6 @@ export const ComposedModalPresence = ({
 
 interface ComposedModalPresenceContextProps extends PresenceContext {
   modalState: ReturnType<typeof useComposedModalState>;
-  autoEnablePresence: boolean;
 }
 
 export const ComposedModalPresenceContext = createContext<

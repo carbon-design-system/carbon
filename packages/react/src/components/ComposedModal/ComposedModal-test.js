@@ -21,7 +21,6 @@ import {
   ComposedModalPresence,
   withComposedModalPresence,
 } from './ComposedModalPresence';
-import { FeatureFlags, useFeatureFlag } from '../FeatureFlags';
 import { ModalHeader } from './ModalHeader';
 import { ModalFooter } from './ModalFooter';
 import { TextInput, OverflowMenu, MenuItem } from '../../';
@@ -29,14 +28,13 @@ import { AILabel, AILabelContent } from '../AILabel';
 
 const prefix = 'cds';
 
-const ComposedModalWithPresenceFeatureFlag = ({ open = true, ...props }) => {
-  const enableDialogElement = useFeatureFlag('enable-dialog-element');
-  return (
-    <FeatureFlags enablePresence enableDialogElement={enableDialogElement}>
-      <ComposedModal {...props} open={open} />
-    </FeatureFlags>
-  );
-};
+const ComposedModalDefault = ({ open = true, ...props }) => (
+  <ComposedModal {...props} open={open} />
+);
+
+const ComposedModalKeepMounted = (props) => (
+  <ComposedModal keepMounted {...props} />
+);
 
 const ComposedModalWithPresenceContext = ({ open = true, ...props }) => {
   return (
@@ -47,11 +45,14 @@ const ComposedModalWithPresenceContext = ({ open = true, ...props }) => {
 };
 
 describe.each([
-  { title: 'ComposedModal', Component: ComposedModal },
   {
-    title: 'ComposedModal with presence feature flag',
-    Component: ComposedModalWithPresenceFeatureFlag,
+    title: 'ComposedModal',
+    Component: ComposedModalDefault,
     isPresence: true,
+  },
+  {
+    title: 'ComposedModal with keepMounted',
+    Component: ComposedModalKeepMounted,
   },
   {
     title: 'ComposedModal with presence context',
@@ -489,87 +490,26 @@ describe.each([
     });
   });
 
-  describe('enable-dialog-element feature flag', () => {
-    it('should pass aria-describedby through to the native dialog element', () => {
-      render(
-        <div>
-          <div id="description-modal-id">
-            This is the description of the modal
-          </div>
-          <FeatureFlags enableV12Release={false} enableDialogElement>
-            <ComposedModal
-              aria-describedby="description-modal-id"
-              data-testid="modal"
-              open>
-              <ModalHeader>Modal header</ModalHeader>
-              <ModalBody>This is the modal body content</ModalBody>
-            </ComposedModal>
-          </FeatureFlags>
+  it('should pass aria-describedby through to the dialog container', () => {
+    render(
+      <div>
+        <div id="description-modal-id">
+          This is the description of the modal
         </div>
-      );
+        <ComposedModal
+          aria-describedby="description-modal-id"
+          data-testid="modal"
+          open>
+          <ModalHeader>Modal header</ModalHeader>
+          <ModalBody>This is the modal body content</ModalBody>
+        </ComposedModal>
+      </div>
+    );
 
-      expect(screen.getByRole('dialog', { hidden: true })).toHaveAttribute(
-        'aria-describedby',
-        'description-modal-id'
-      );
-    });
-
-    it('should bring launcherButtonRef element into focus on close when the ref is defined', async () => {
-      const ComposedModalExample = () => {
-        const [open, setOpen] = useState(true);
-        const focusRef = useRef();
-        return (
-          <FeatureFlags enableV12Release={false} enableDialogElement>
-            <Component
-              open={open}
-              launcherButtonRef={focusRef}
-              onClick={() => setOpen(false)}>
-              <button data-testid="close" onClick={() => setOpen(false)}>
-                Close
-              </button>
-            </Component>
-            <button data-testid="focusElem" ref={focusRef}>
-              focus after close
-            </button>
-          </FeatureFlags>
-        );
-      };
-      render(<ComposedModalExample />);
-
-      const closeButton = screen.getByTestId('close');
-      const focusElem = screen.getByTestId('focusElem');
-
-      expect(focusElem).not.toHaveFocus();
-      await userEvent.click(closeButton);
-      await waitFor(() => {
-        expect(focusElem).toHaveFocus();
-      });
-    });
-
-    it('should call onClose when the dialog cancel event fires', () => {
-      const onClose = jest.fn();
-      render(
-        <FeatureFlags enableV12Release={false} enableDialogElement>
-          <Component open onClose={onClose}>
-            <ModalHeader>Modal header</ModalHeader>
-            <ModalBody>Modal content</ModalBody>
-            <ModalFooter primaryButtonText="Add" secondaryButtonText="Cancel" />
-          </Component>
-        </FeatureFlags>
-      );
-
-      const dialog = screen.getByRole('dialog');
-
-      // Simulate a native cancel event on the dialog.
-      const cancelEvent = new Event('cancel', {
-        bubbles: false,
-        cancelable: true,
-      });
-      fireEvent(dialog, cancelEvent);
-
-      expect(cancelEvent.defaultPrevented).toBe(true);
-      expect(onClose).toHaveBeenCalledTimes(1);
-    });
+    expect(screen.getByRole('dialog', { hidden: true })).toHaveAttribute(
+      'aria-describedby',
+      'description-modal-id'
+    );
   });
 
   it('should respect the deprecated slug prop', () => {
@@ -765,6 +705,7 @@ describe.each([
 
         render(
           <ComposedModal
+            keepMounted
             open
             onClose={onClose}
             preventCloseOnClickOutside={false}>
@@ -1057,26 +998,76 @@ describe('state', () => {
   });
 });
 
-describe('state with presence feature flag', () => {
+describe('state by default', () => {
   it('should be present when state is open', () => {
-    render(<ComposedModalWithPresenceFeatureFlag open data-testid="modal" />);
+    render(<ComposedModal open data-testid="modal" />);
     expect(screen.queryByTestId('modal')).toBeInTheDocument();
   });
 
   it('should not be present when open is false', () => {
-    render(
-      <ComposedModalWithPresenceFeatureFlag open={false} data-testid="modal" />
-    );
+    render(<ComposedModal open={false} data-testid="modal" />);
     expect(screen.queryByTestId('modal')).not.toBeInTheDocument();
   });
 
   it('should not be present when open is undefined', () => {
-    render(
-      <FeatureFlags enablePresence>
-        <ComposedModal data-testid="modal" />
-      </FeatureFlags>
-    );
+    render(<ComposedModal data-testid="modal" />);
     expect(screen.queryByTestId('modal')).not.toBeInTheDocument();
+  });
+
+  it('should unmount when closed', async () => {
+    const ComposedModalExample = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <ComposedModal
+          data-testid="modal"
+          open={open}
+          onClose={() => setOpen(false)}>
+          <ModalHeader>Modal header</ModalHeader>
+        </ComposedModal>
+      );
+    };
+    render(<ComposedModalExample />);
+
+    expect(screen.getByTestId('modal')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /close/i }));
+
+    expect(screen.queryByTestId('modal')).not.toBeInTheDocument();
+  });
+});
+
+describe('state with keepMounted', () => {
+  it('should be present and visible when open', () => {
+    render(<ComposedModal keepMounted open data-testid="modal" />);
+    expect(screen.getByTestId('modal')).toHaveClass('is-visible');
+  });
+
+  it('should stay in the DOM, but hidden, when open is false', () => {
+    render(<ComposedModal keepMounted open={false} data-testid="modal" />);
+    expect(screen.getByTestId('modal')).toBeInTheDocument();
+    expect(screen.getByTestId('modal')).not.toHaveClass('is-visible');
+  });
+
+  it('should stay in the DOM when open is undefined', () => {
+    render(<ComposedModal keepMounted data-testid="modal" />);
+    expect(screen.getByTestId('modal')).toBeInTheDocument();
+  });
+
+  it('should not use presence classes', () => {
+    render(<ComposedModal keepMounted open data-testid="modal" />);
+    expect(screen.getByTestId('modal')).not.toHaveClass(
+      `${prefix}--modal--enable-presence`
+    );
+  });
+
+  it('should not be unmounted by an enclosing presence context', () => {
+    render(
+      <ComposedModalPresence open>
+        <ComposedModal keepMounted open={false} data-testid="modal" />
+      </ComposedModalPresence>
+    );
+    expect(screen.getByTestId('modal')).toBeInTheDocument();
+    expect(screen.getByTestId('modal')).not.toHaveClass('is-visible');
   });
 });
 

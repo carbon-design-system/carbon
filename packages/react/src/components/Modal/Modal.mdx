@@ -35,6 +35,7 @@ import './Modal.stories.scss';
   - [Overflow content](#overflow-content)
 - [Modal button variants](#modal-button-variants)
 - [Using modal title as message](#using-modal-title-as-message)
+- [Mounting and presence](#mounting-and-presence)
 - [Focus management](#focus-management)
   - [Setting `data-modal-primary-focus` attribute to the target element](#setting-data-modal-primary-focus-attribute-to-the-target-element)
   - [Specifying a query selector to the target element](#specifying-a-query-selector-to-the-target-element)
@@ -320,6 +321,40 @@ To use this pattern with `<ComposedModal>`, you can omit `<ModalBody>`.
   </ModalHeader>
   <ModalFooter primaryButtonText="OK" secondaryButtonText="Cancel" />
 </ComposedModal>
+```
+
+## Mounting and presence
+
+By default, `<Modal>` plays its exit animation when it closes and is then
+unmounted. A closed `<Modal>` is not in the DOM, and its children and their
+hooks mount and unmount as it opens and closes.
+
+Use `keepMounted` to keep the modal in the DOM while it is closed. It is then
+shown and hidden with CSS, which preserves the state of its children:
+
+```jsx
+<Modal keepMounted open={open} ... />
+```
+
+Only `<Modal>` and its children are mounted and unmounted. Use `ModalPresence`
+to move the presence boundary to a higher level, such as a component that owns
+state shared with the modal:
+
+```jsx
+<ModalPresence open={open}>
+  <Modal ... />
+</ModalPresence>
+```
+
+You can also use the higher-order function `withModalPresence`, which wraps your
+component and handles the props and types for you:
+
+```jsx
+export const MyModal = withModalPresence(({ onSubmit, onClose }) => {
+  ...
+});
+
+<MyModal open={open} onSubmit={noop} onClose={noop} />
 ```
 
 ## Focus management

@@ -33,10 +33,8 @@ import {
 } from '../../internal/wrapFocus';
 import { usePrefix } from '../../internal/usePrefix';
 import { keys, match } from '../../internal/keyboard';
-import { useFeatureFlag } from '../FeatureFlags';
 import { composeEventHandlers } from '../../tools/events';
 import { deprecate } from '../../prop-types/deprecate';
-import { Dialog } from '../Dialog';
 import { warning } from '../../internal/warning';
 import { AILabel } from '../AILabel';
 import { isComponentElement } from '../../internal';
@@ -222,6 +220,13 @@ export interface ComposedModalProps extends HTMLAttributes<HTMLDivElement> {
   isFullWidth?: boolean;
 
   /**
+   * Specify whether the Modal should stay mounted in the DOM while closed. By
+   * default, the Modal plays its exit animation and then unmounts. When `true`,
+   * it stays mounted and is shown and hidden with CSS.
+   */
+  keepMounted?: boolean;
+
+  /**
    * Provide a ref to return focus to once the modal is closed.
    */
   launcherButtonRef?: RefObject<HTMLButtonElement | null>;
@@ -262,26 +267,26 @@ export interface ComposedModalProps extends HTMLAttributes<HTMLDivElement> {
   slug?: ReactNode;
 }
 const ComposedModal = React.forwardRef<HTMLDivElement, ComposedModalProps>(
-  function ComposedModal({ open, ...props }, ref) {
+  function ComposedModal({ open, keepMounted = false, ...props }, ref) {
     const id = useId();
-
-    const enablePresence = useFeatureFlag('enable-presence');
-    const hasPresenceContext = Boolean(
-      useContext(ComposedModalPresenceContext)
-    );
-    const hasPresenceOptIn = enablePresence || hasPresenceContext;
 
     const exclusivePresenceContext =
       useExclusiveComposedModalPresenceContext(id);
 
-    // if opt in and not exclusive to a presence context, wrap with presence
-    if (hasPresenceOptIn && !exclusivePresenceContext) {
+    // A kept-mounted modal opts out of presence, including any enclosing
+    // `ComposedModalPresence`, and is shown and hidden with CSS.
+    if (keepMounted) {
       return (
-        <ComposedModalPresence
-          open={open ?? false}
-          _presenceId={id}
-          // do not auto enable styles for opt-in by feature flag
-          _autoEnablePresence={hasPresenceContext}>
+        <ComposedModalPresenceContext value={undefined}>
+          <ComposedModalDialog ref={ref} open={open} {...props} />
+        </ComposedModalPresenceContext>
+      );
+    }
+
+    // otherwise wrap with presence, if not exclusive to a presence context
+    if (!exclusivePresenceContext) {
+      return (
+        <ComposedModalPresence open={open ?? false} _presenceId={id}>
           <ComposedModalDialog open ref={ref} {...props} />
         </ComposedModalPresence>
       );
@@ -334,39 +339,26 @@ const ComposedModalDialog = React.forwardRef<
     ref,
     presenceContext?.presenceRef,
   ]);
-  const enablePresence =
-    useFeatureFlag('enable-presence') || presenceContext?.autoEnablePresence;
+  const enablePresence = Boolean(presenceContext);
 
   // always mark as open when mounted with presence
   const open = externalOpen || enablePresence;
   const modalState = useComposedModalState(open);
   const [isOpen, setIsOpen] = presenceContext?.modalState ?? modalState;
 
-  const enableDialogElement = useFeatureFlag('enable-dialog-element');
-
   // Propagate open/close state to the document.body
   useEffect(() => {
-    if (!enableDialogElement) {
-      toggleClass(document.body, `${prefix}--body--with-modal-open`, !!open);
-    }
-    // eslint-disable-next-line  react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
+    toggleClass(document.body, `${prefix}--body--with-modal-open`, !!open);
   }, [open, prefix]);
   // Remove the document.body className on unmount
   useEffect(() => {
-    if (!enableDialogElement) {
-      return () => {
-        toggleClass(document.body, `${prefix}--body--with-modal-open`, false);
-      };
-    }
+    return () => {
+      toggleClass(document.body, `${prefix}--body--with-modal-open`, false);
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleKeyDown(event) {
-    if (
-      !enableDialogElement &&
-      open &&
-      match(event, keys.Tab) &&
-      innerModal.current
-    ) {
+    if (open && match(event, keys.Tab) && innerModal.current) {
       wrapFocusWithoutSentinels({
         containerNode: innerModal.current,
         currentActiveNode: event.target,
@@ -444,8 +436,7 @@ const ComposedModalDialog = React.forwardRef<
     `${prefix}--modal`,
     {
       'is-visible': enablePresence || isOpen,
-      [`${prefix}--modal--enable-presence`]:
-        presenceContext?.autoEnablePresence,
+      [`${prefix}--modal--enable-presence`]: enablePresence,
       [`${prefix}--modal--danger`]: danger,
       [`${prefix}--modal--slug`]: slug,
       [`${prefix}--modal--decorator`]: decorator,
@@ -491,7 +482,7 @@ const ComposedModalDialog = React.forwardRef<
   );
 
   useEffect(() => {
-    if (!open || enableDialogElement) return;
+    if (!open) return;
 
     const handleEscapeKey = (event) => {
       if (
@@ -508,15 +499,15 @@ const ComposedModalDialog = React.forwardRef<
       document.removeEventListener('keydown', handleEscapeKey);
     };
     // eslint-disable-next-line  react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
-  }, [open, enableDialogElement]);
+  }, [open]);
 
   useEffect(() => {
-    if (!enableDialogElement && !enablePresence && !open && launcherButtonRef) {
+    if (!enablePresence && !open && launcherButtonRef) {
       setTimeout(() => {
         launcherButtonRef.current?.focus();
       });
     }
-  }, [enableDialogElement, enablePresence, open, launcherButtonRef]);
+  }, [enablePresence, open, launcherButtonRef]);
   // Focus launcherButtonRef on unmount
   useEffect(() => {
     const launcherButton = launcherButtonRef?.current;
@@ -530,39 +521,37 @@ const ComposedModalDialog = React.forwardRef<
   }, [enablePresence, launcherButtonRef]);
 
   useEffect(() => {
-    if (!enableDialogElement) {
-      const initialFocus = (focusContainerElement) => {
-        const containerElement = focusContainerElement || innerModal.current;
-        const primaryFocusElement = containerElement
-          ? containerElement.querySelector(
-              danger ? `.${prefix}--btn--secondary` : selectorPrimaryFocus
-            )
-          : null;
+    const initialFocus = (focusContainerElement) => {
+      const containerElement = focusContainerElement || innerModal.current;
+      const primaryFocusElement = containerElement
+        ? containerElement.querySelector(
+            danger ? `.${prefix}--btn--secondary` : selectorPrimaryFocus
+          )
+        : null;
 
-        if (primaryFocusElement) {
-          return primaryFocusElement;
-        }
-
-        return button && button.current;
-      };
-
-      const focusButton = (focusContainerElement) => {
-        const target = initialFocus(focusContainerElement);
-
-        const closeButton = focusContainerElement.querySelector(
-          `.${prefix}--modal-close`
-        );
-
-        if (target) {
-          target.focus();
-        } else if (!target && closeButton) {
-          closeButton?.focus();
-        }
-      };
-
-      if (open && isOpen) {
-        focusButton(innerModal.current);
+      if (primaryFocusElement) {
+        return primaryFocusElement;
       }
+
+      return button && button.current;
+    };
+
+    const focusButton = (focusContainerElement) => {
+      const target = initialFocus(focusContainerElement);
+
+      const closeButton = focusContainerElement.querySelector(
+        `.${prefix}--modal-close`
+      );
+
+      if (target) {
+        target.focus();
+      } else if (!target && closeButton) {
+        closeButton?.focus();
+      }
+    };
+
+    if (open && isOpen) {
+      focusButton(innerModal.current);
     }
     // eslint-disable-next-line  react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
   }, [open, selectorPrimaryFocus, isOpen]);
@@ -574,34 +563,7 @@ const ComposedModalDialog = React.forwardRef<
     ? cloneElement(candidate, { size: 'sm' })
     : candidate;
 
-  const modalBody = enableDialogElement ? (
-    <Dialog
-      open={open}
-      onCancel={(evt) => {
-        evt.preventDefault();
-        closeModal(evt);
-      }}
-      focusAfterCloseRef={launcherButtonRef}
-      modal
-      className={containerClass}
-      aria-label={ariaLabel ? ariaLabel : generatedAriaLabel}
-      aria-labelledby={ariaLabelledBy}
-      aria-describedby={ariaDescribedBy}
-      data-exiting={presenceContext?.isExiting || undefined}>
-      <div ref={innerModal} className={`${prefix}--modal-container-body`}>
-        {slug ? (
-          normalizedDecorator
-        ) : decorator ? (
-          <div className={`${prefix}--modal--inner__decorator`}>
-            {normalizedDecorator}
-          </div>
-        ) : (
-          ''
-        )}
-        {childrenWithProps}
-      </div>
-    </Dialog>
-  ) : (
+  const modalBody = (
     <div
       className={containerClass}
       role="dialog"
@@ -700,6 +662,13 @@ ComposedModal.propTypes = {
    * Specify whether the Modal content should have any inner padding.
    */
   isFullWidth: PropTypes.bool,
+
+  /**
+   * Specify whether the Modal should stay mounted in the DOM while closed. By
+   * default, the Modal plays its exit animation and then unmounts. When `true`,
+   * it stays mounted and is shown and hidden with CSS.
+   */
+  keepMounted: PropTypes.bool,
 
   /**
    * Provide a ref to return focus to once the modal is closed.

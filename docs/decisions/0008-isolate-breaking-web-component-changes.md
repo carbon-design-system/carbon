@@ -18,7 +18,7 @@ stabilising them.
 would otherwise break consumers, and they have been picked ad hoc:
 
 - The **`<feature-flags>` element**, which resolves flags at runtime by walking
-  up from an instance (`enable-v12-*`, `enable-dialog-element`).
+  up from an instance (`enable-v12-*`, `enable-treeview-controllable`).
 - **Shim, deprecate, delete at the major**, used for the pure exports refactor,
   the `es-custom` build, and the WCA manifest.
 - **A `next/` directory registering separate `cds-preview-*` tags**, introduced

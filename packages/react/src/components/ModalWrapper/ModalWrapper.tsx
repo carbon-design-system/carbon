@@ -179,6 +179,7 @@ export default class ModalWrapper extends React.Component<
         </Button>
         <Modal
           ref={this.modal}
+          keepMounted
           primaryButtonText={primaryButtonText}
           secondaryButtonText={secondaryButtonText}
           {...props}>

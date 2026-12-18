@@ -46,7 +46,7 @@
       max-inline-size: 48%;
     }
 
-    @if not(enabled('enable-presence') or $enable-presence) {
+    @if not($enable-presence) {
       opacity: 0;
       transform: translateY(calc(-1 * #{$spacing-06}));
       /** opening and closing is used in as allow-discrete is not currently supported wide enough
@@ -158,7 +158,7 @@
     opacity: 0;
   }
 
-  @if not(enabled('enable-presence') or $enable-presence) {
+  @if not($enable-presence) {
     /* Transition the :backdrop when the dialog modal is promoted to the top layer */
     .#{$prefix}--dialog::backdrop {
       /* opening and closing is used in as allow-discrete is not currently supported wide enough
@@ -287,11 +287,6 @@
     @include breakpoint(lg) {
       max-block-size: 84vh;
     }
-  }
-
-  // Prevent a 2px border when using `enable-dialog-element` feature flag
-  .#{$prefix}--dialog.#{$prefix}--modal-container {
-    border: none;
   }
 
   .#{$prefix}--dialog-content {

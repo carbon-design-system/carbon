@@ -53,10 +53,6 @@ feature-flags:
     description: >
       Enable the new focus wrap behavior that doesn't use sentinel nodes
     enabled: false
-  - name: enable-dialog-element
-    description: >
-      Enable components to utilize the native dialog element
-    enabled: false
   - name: enable-v12-autoalign
     description: >
       Enable autoAlign by default for components that support it, like Popover,
@@ -72,9 +68,4 @@ feature-flags:
       Enable enhanced functionality for the FileUploader component, including
       richer callback data and expanded trigger events for onChange and
       onDelete.
-    enabled: false
-  - name: enable-presence
-    description: >
-      Enable components to remain unmounted in closed state and mount in open
-      state.
     enabled: false

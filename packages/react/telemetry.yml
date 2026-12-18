@@ -8,7 +8,6 @@ collect:
     elements:
       allowedAttributeNames:
         # General
-        - _autoEnablePresence
         - _presenceId
         - accept
         - action
@@ -555,11 +554,9 @@ collect:
         - tileMaxHeight
         - tilePadding
         # FeatureFlags
-        - enableDialogElement
         - enableEnhancedFileUploader
         - enableExperimentalFocusWrapWithoutSentinels
         - enableFocusWrapWithoutSentinels
-        - enablePresence
         - enableTreeviewControllable
         - enableV12Autoalign
         - enableV12DynamicFloatingStyles

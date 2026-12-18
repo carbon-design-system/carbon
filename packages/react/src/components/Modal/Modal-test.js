@@ -17,7 +17,6 @@ import userEvent from '@testing-library/user-event';
 import Modal from './Modal';
 import TextInput from '../TextInput';
 import { AILabel, AILabelContent } from '../AILabel';
-import { FeatureFlags } from '../FeatureFlags';
 import { ModalPresence, withModalPresence } from './ModalPresence';
 import OverflowMenu from '../OverflowMenu';
 import { MenuButton } from '../MenuButton';
@@ -26,13 +25,11 @@ import CodeSnippet from '../CodeSnippet';
 
 const prefix = 'cds';
 
-const ModalWithPresenceFeatureFlag = ({ open = true, ...props }) => {
-  return (
-    <FeatureFlags enablePresence>
-      <Modal {...props} open={open} />
-    </FeatureFlags>
-  );
-};
+const ModalDefault = ({ open = true, ...props }) => (
+  <Modal {...props} open={open} />
+);
+
+const ModalKeepMounted = (props) => <Modal keepMounted {...props} />;
 
 const ModalWithPresenceContext = ({ open = true, ...props }) => {
   return (
@@ -45,19 +42,19 @@ const ModalWithPresenceContext = ({ open = true, ...props }) => {
 describe.each([
   {
     title: 'Modal',
-    Component: Modal,
+    Component: ModalDefault,
+    isPresence: true,
   },
   {
-    title: 'Modal with presence feature flag',
-    Component: ModalWithPresenceFeatureFlag,
-    isPresence: true,
+    title: 'Modal with keepMounted',
+    Component: ModalKeepMounted,
   },
   {
     title: 'Modal with presence context',
     Component: ModalWithPresenceContext,
     isPresence: true,
   },
-])('$title', ({ Component, isPresence, title }) => {
+])('$title', ({ Component, isPresence }) => {
   it('should add extra classes that are passed via className', () => {
     render(
       <Component data-testid="modal-1" className="custom-class">
@@ -650,9 +647,7 @@ describe.each([
       'cds--modal',
       'cds--modal-tall',
       'is-visible',
-      ...(title === 'Modal with presence context'
-        ? ['cds--modal--enable-presence']
-        : []),
+      ...(isPresence ? ['cds--modal--enable-presence'] : []),
       { exact: true }
     );
 
@@ -670,67 +665,6 @@ describe.each([
     }
 
     expect(screen.getByRole('button', { name: 'Actions' })).toHaveFocus();
-  });
-
-  describe('enable-dialog-element feature flag', () => {
-    it('should bring launcherButtonRef element into focus on close when the ref is defined', async () => {
-      const ModalExample = () => {
-        const [open, setOpen] = useState(true);
-        const focusRef = useRef();
-        return (
-          <FeatureFlags enableV12Release={false} enableDialogElement>
-            <Component
-              open={open}
-              launcherButtonRef={focusRef}
-              onClick={() => setOpen(false)}>
-              <button data-testid="close" onClick={() => setOpen(false)}>
-                Close
-              </button>
-            </Component>
-            <button data-testid="focusElem" ref={focusRef}>
-              focus after close
-            </button>
-          </FeatureFlags>
-        );
-      };
-      render(<ModalExample />);
-
-      const closeButton = screen.getByTestId('close');
-      const focusElem = screen.getByTestId('focusElem');
-
-      expect(focusElem).not.toHaveFocus();
-      await userEvent.click(closeButton);
-      await waitFor(() => {
-        expect(focusElem).toHaveFocus();
-      });
-    });
-
-    it('should call onRequestClose when the dialog cancel event fires', () => {
-      const onRequestClose = jest.fn();
-      render(
-        <FeatureFlags enableV12Release={false} enableDialogElement>
-          <Component
-            open
-            modalHeading="Test modal"
-            primaryButtonText="Submit"
-            secondaryButtonText="Cancel"
-            onRequestClose={onRequestClose}
-          />
-        </FeatureFlags>
-      );
-
-      const dialog = screen.getByRole('dialog');
-
-      // Simulate a native cancel event on the dialog.
-      const cancelEvent = new Event('cancel', {
-        bubbles: false,
-        cancelable: true,
-      });
-      fireEvent(dialog, cancelEvent);
-
-      expect(cancelEvent.defaultPrevented).toBe(true);
-      expect(onRequestClose).toHaveBeenCalledTimes(1);
-    });
   });
 
   describe('Modal scroll content hysteresis', () => {
@@ -947,24 +881,75 @@ describe('state', () => {
   });
 });
 
-describe('state with presence feature flag', () => {
+describe('state by default', () => {
   it('should be present when state is open', () => {
-    render(<ModalWithPresenceFeatureFlag open data-testid="modal" />);
+    render(<Modal open data-testid="modal" />);
     expect(screen.queryByTestId('modal')).toBeInTheDocument();
   });
 
   it('should not be present when open is false', () => {
-    render(<ModalWithPresenceFeatureFlag open={false} data-testid="modal" />);
+    render(<Modal open={false} data-testid="modal" />);
     expect(screen.queryByTestId('modal')).not.toBeInTheDocument();
   });
 
   it('should not be present when open is undefined', () => {
-    render(
-      <FeatureFlags enablePresence>
-        <Modal data-testid="modal" />
-      </FeatureFlags>
-    );
+    render(<Modal data-testid="modal" />);
     expect(screen.queryByTestId('modal')).not.toBeInTheDocument();
+  });
+
+  it('should unmount when closed', async () => {
+    const ModalExample = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <Modal
+          data-testid="modal"
+          open={open}
+          onRequestClose={() => setOpen(false)}
+        />
+      );
+    };
+    render(<ModalExample />);
+
+    expect(screen.getByTestId('modal')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /Close/ }));
+
+    expect(screen.queryByTestId('modal')).not.toBeInTheDocument();
+  });
+});
+
+describe('state with keepMounted', () => {
+  it('should be present and visible when open', () => {
+    render(<Modal keepMounted open data-testid="modal" />);
+    expect(screen.getByTestId('modal')).toHaveClass('is-visible');
+  });
+
+  it('should stay in the DOM, but hidden, when open is false', () => {
+    render(<Modal keepMounted open={false} data-testid="modal" />);
+    expect(screen.getByTestId('modal')).toBeInTheDocument();
+    expect(screen.getByTestId('modal')).not.toHaveClass('is-visible');
+  });
+
+  it('should stay in the DOM when open is undefined', () => {
+    render(<Modal keepMounted data-testid="modal" />);
+    expect(screen.getByTestId('modal')).toBeInTheDocument();
+  });
+
+  it('should not use presence classes', () => {
+    render(<Modal keepMounted open data-testid="modal" />);
+    expect(screen.getByTestId('modal')).not.toHaveClass(
+      `${prefix}--modal--enable-presence`
+    );
+  });
+
+  it('should not be unmounted by an enclosing presence context', () => {
+    render(
+      <ModalPresence open>
+        <Modal keepMounted open={false} data-testid="modal" />
+      </ModalPresence>
+    );
+    expect(screen.getByTestId('modal')).toBeInTheDocument();
+    expect(screen.getByTestId('modal')).not.toHaveClass('is-visible');
   });
 });
 
@@ -1142,11 +1127,11 @@ describe('state with hof withModalPresence', () => {
 describe.each([
   {
     title: 'events',
-    Component: Modal,
+    Component: ModalDefault,
   },
   {
-    title: 'events with presence feature flag',
-    Component: ModalWithPresenceFeatureFlag,
+    title: 'events with keepMounted',
+    Component: ModalKeepMounted,
   },
   {
     title: 'events with presence context',
@@ -1695,110 +1680,55 @@ describe.each([
   });
 });
 
-describe('enableDialogElement role attribute', () => {
-  it('should preserve native dialog attributes for non-alert modals', () => {
-    render(
-      <FeatureFlags enableV12Release={false} enableDialogElement>
+describe('CodeSnippet clipboard behavior', () => {
+  it('should copy from within the modal root', async () => {
+    let copyRoot;
+    const originalIsSecureContext = Object.getOwnPropertyDescriptor(
+      window,
+      'isSecureContext'
+    );
+    const originalExecCommand = document.execCommand;
+
+    Object.defineProperty(window, 'isSecureContext', {
+      configurable: true,
+      value: false,
+    });
+    document.execCommand = jest.fn(() => {
+      const range = document.getSelection().getRangeAt(0);
+      const selectedNode = range.commonAncestorContainer;
+      const copyElement =
+        selectedNode.nodeType === Node.TEXT_NODE
+          ? selectedNode.parentElement
+          : selectedNode;
+      copyRoot = copyElement.parentElement;
+      return true;
+    });
+
+    try {
+      render(
         <Modal open>
-          <p>Body</p>
+          <CodeSnippet copyText="copied value">snippet value</CodeSnippet>
         </Modal>
-      </FeatureFlags>
-    );
+      );
 
-    const modal = screen.getByRole('dialog');
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Copy to clipboard' })
+      );
 
-    expect(modal).toBeInTheDocument();
-    expect(modal).not.toHaveAttribute('role');
-    expect(modal).not.toHaveAttribute('aria-describedby');
-  });
+      expect(document.execCommand).toHaveBeenCalledWith('copy');
+      expect(copyRoot).toBe(document.body);
+    } finally {
+      document.execCommand = originalExecCommand;
 
-  it('should set alertdialog attributes for alert modals', () => {
-    render(
-      <FeatureFlags enableV12Release={false} enableDialogElement>
-        <Modal open danger alert>
-          <p>Body</p>
-        </Modal>
-      </FeatureFlags>
-    );
-
-    const modal = screen.getByRole('alertdialog');
-    const modalBodyId = modal.getAttribute('aria-describedby');
-
-    expect(modal).toBeInTheDocument();
-    expect(modal).toHaveAttribute('role', 'alertdialog');
-    expect(modalBodyId).toMatch(/^cds--modal-body--modal-id-/);
-    expect(document.getElementById(modalBodyId)).toHaveTextContent('Body');
+      if (originalIsSecureContext) {
+        Object.defineProperty(
+          window,
+          'isSecureContext',
+          originalIsSecureContext
+        );
+      } else {
+        delete window.isSecureContext;
+      }
+    }
   });
 });
-
-describe.each([
-  { enableDialogElement: false, expectedCopyRoot: () => document.body },
-  {
-    enableDialogElement: true,
-    expectedCopyRoot: () => screen.getByRole('dialog'),
-  },
-])(
-  'CodeSnippet clipboard behavior with enableDialogElement=$enableDialogElement',
-  ({ enableDialogElement, expectedCopyRoot }) => {
-    it('should copy from within the appropriate modal root', async () => {
-      let copyRoot;
-      const originalIsSecureContext = Object.getOwnPropertyDescriptor(
-        window,
-        'isSecureContext'
-      );
-      const originalExecCommand = document.execCommand;
-
-      Object.defineProperty(window, 'isSecureContext', {
-        configurable: true,
-        value: false,
-      });
-      document.execCommand = jest.fn(() => {
-        const range = document.getSelection().getRangeAt(0);
-        const selectedNode = range.commonAncestorContainer;
-        const copyElement =
-          selectedNode.nodeType === Node.TEXT_NODE
-            ? selectedNode.parentElement
-            : selectedNode;
-        copyRoot = copyElement.parentElement;
-        return true;
-      });
-
-      try {
-        const modal = (
-          <Modal open>
-            <CodeSnippet copyText="copied value">snippet value</CodeSnippet>
-          </Modal>
-        );
-
-        render(
-          enableDialogElement ? (
-            <FeatureFlags enableV12Release={false} enableDialogElement>
-              {modal}
-            </FeatureFlags>
-          ) : (
-            modal
-          )
-        );
-
-        await userEvent.click(
-          screen.getByRole('button', { name: 'Copy to clipboard' })
-        );
-
-        expect(document.execCommand).toHaveBeenCalledWith('copy');
-        expect(copyRoot).toBe(expectedCopyRoot());
-      } finally {
-        document.execCommand = originalExecCommand;
-
-        if (originalIsSecureContext) {
-          Object.defineProperty(
-            window,
-            'isSecureContext',
-            originalIsSecureContext
-          );
-        } else {
-          delete window.isSecureContext;
-        }
-      }
-    });
-  }
-);

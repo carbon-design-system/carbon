@@ -43,7 +43,6 @@ import { InlineLoadingStatus } from '../InlineLoading/InlineLoading';
 import { useFeatureFlag } from '../FeatureFlags';
 import { composeEventHandlers } from '../../tools/events';
 import { deprecate } from '../../prop-types/deprecate';
-import { Dialog } from '../Dialog';
 import { AILabel } from '../AILabel';
 import { isComponentElement } from '../../internal';
 import { warning } from '../../internal/warning';
@@ -127,6 +126,13 @@ export interface ModalProps extends HTMLAttributes<HTMLDivElement> {
    * Specify whether or not the Modal content should have any inner padding.
    */
   isFullWidth?: boolean;
+
+  /**
+   * Specify whether the Modal should stay mounted in the DOM while closed. By
+   * default, the Modal plays its exit animation and then unmounts. When `true`,
+   * it stays mounted and is shown and hidden with CSS.
+   */
+  keepMounted?: boolean;
 
   /**
    * Provide a ref to return focus to once the modal is closed.
@@ -257,25 +263,27 @@ export interface ModalProps extends HTMLAttributes<HTMLDivElement> {
   slug?: ReactNode;
 }
 const Modal = React.forwardRef<HTMLDivElement, ModalProps>(function Modal(
-  { open, ...props },
+  { open, keepMounted = false, ...props },
   ref
 ) {
   const id = useId();
 
-  const enablePresence = useFeatureFlag('enable-presence');
-  const hasPresenceContext = Boolean(useContext(ModalPresenceContext));
-  const hasPresenceOptIn = enablePresence || hasPresenceContext;
-
   const exclusivePresenceContext = useExclusiveModalPresenceContext(id);
 
-  // if opt in and not exclusive to a presence context, wrap with presence
-  if (hasPresenceOptIn && !exclusivePresenceContext) {
+  // A kept-mounted modal opts out of presence, including any enclosing
+  // `ModalPresence`, and is shown and hidden with CSS.
+  if (keepMounted) {
     return (
-      <ModalPresence
-        open={open ?? false}
-        _presenceId={id}
-        // do not auto enable styles for opt-in by feature flag
-        _autoEnablePresence={hasPresenceContext}>
+      <ModalPresenceContext.Provider value={undefined}>
+        <ModalDialog ref={ref} open={open} {...props} />
+      </ModalPresenceContext.Provider>
+    );
+  }
+
+  // otherwise wrap with presence, if not exclusive to a presence context
+  if (!exclusivePresenceContext) {
+    return (
+      <ModalPresence open={open ?? false} _presenceId={id}>
         <ModalDialog open ref={ref} {...props} />
       </ModalPresence>
     );
@@ -345,14 +353,12 @@ const ModalDialog = React.forwardRef(function ModalDialog(
     ref,
     presenceContext?.presenceRef,
   ]);
-  const enablePresence =
-    useFeatureFlag('enable-presence') || presenceContext?.autoEnablePresence;
+  const enablePresence = Boolean(presenceContext);
 
   // always mark as open when mounted with presence
   const open = externalOpen || enablePresence;
   const prevOpen = usePreviousValue(open);
 
-  const enableDialogElement = useFeatureFlag('enable-dialog-element');
   const enableV12Release = useFeatureFlag('enable-v12-release');
   warning(
     !(!passiveModal && preventCloseOnClickOutside === false),
@@ -380,7 +386,7 @@ const ModalDialog = React.forwardRef(function ModalDialog(
         onRequestSubmit(evt);
       }
 
-      if (!enableDialogElement && match(evt, keys.Tab) && innerModal.current) {
+      if (match(evt, keys.Tab) && innerModal.current) {
         evt.stopPropagation();
         wrapFocusWithoutSentinels({
           containerNode: innerModal.current,
@@ -454,8 +460,7 @@ const ModalDialog = React.forwardRef(function ModalDialog(
     {
       [`${prefix}--modal-tall`]: !passiveModal,
       'is-visible': enablePresence || open,
-      [`${prefix}--modal--enable-presence`]:
-        presenceContext?.autoEnablePresence,
+      [`${prefix}--modal--enable-presence`]: enablePresence,
       [`${prefix}--modal--danger`]: danger,
       [`${prefix}--modal--slug`]: slug,
       [`${prefix}--modal--decorator`]: decorator,
@@ -536,7 +541,7 @@ const ModalDialog = React.forwardRef(function ModalDialog(
   }
 
   useEffect(() => {
-    if (!open || enableDialogElement) return;
+    if (!open) return;
 
     const handleEscapeKey = (event) => {
       if (
@@ -553,25 +558,21 @@ const ModalDialog = React.forwardRef(function ModalDialog(
       document.removeEventListener('keydown', handleEscapeKey);
     };
     // eslint-disable-next-line  react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
-  }, [open, enableDialogElement]);
+  }, [open]);
 
   useEffect(() => {
     return () => {
-      if (!enableDialogElement) {
-        toggleClass(document.body, `${prefix}--body--with-modal-open`, false);
-      }
+      toggleClass(document.body, `${prefix}--body--with-modal-open`, false);
     };
-  }, [prefix, enableDialogElement]);
+  }, [prefix]);
 
   useEffect(() => {
-    if (!enableDialogElement) {
-      toggleClass(
-        document.body,
-        `${prefix}--body--with-modal-open`,
-        open ?? false
-      );
-    }
-  }, [open, prefix, enableDialogElement]);
+    toggleClass(
+      document.body,
+      `${prefix}--body--with-modal-open`,
+      open ?? false
+    );
+  }, [open, prefix]);
 
   const focusLauncherButton = useCallback(() => {
     if (!launcherButtonRef || !launcherButtonRef.current) return;
@@ -585,25 +586,12 @@ const ModalDialog = React.forwardRef(function ModalDialog(
   }, [launcherButtonRef]);
 
   useEffect(() => {
-    if (
-      !enableDialogElement &&
-      !enablePresence &&
-      prevOpen &&
-      !open &&
-      launcherButtonRef
-    ) {
+    if (!enablePresence && prevOpen && !open && launcherButtonRef) {
       setTimeout(() => {
         focusLauncherButton();
       });
     }
-  }, [
-    open,
-    prevOpen,
-    launcherButtonRef,
-    enableDialogElement,
-    enablePresence,
-    focusLauncherButton,
-  ]);
+  }, [open, prevOpen, launcherButtonRef, enablePresence, focusLauncherButton]);
 
   // Focus launcherButtonRef on unmount
   useEffect(() => {
@@ -618,38 +606,36 @@ const ModalDialog = React.forwardRef(function ModalDialog(
   }, [enablePresence, launcherButtonRef, focusLauncherButton]);
 
   useEffect(() => {
-    if (!enableDialogElement) {
-      const initialFocus = (focusContainerElement: HTMLElement | null) => {
-        const containerElement = focusContainerElement || innerModal.current;
-        const primaryFocusElement =
-          containerElement &&
-          (containerElement.querySelector<HTMLElement | SVGElement>(
-            selectorPrimaryFocus
-          ) ||
-            (danger &&
-              containerElement.querySelector<HTMLElement | SVGElement>(
-                `.${prefix}--btn--secondary`
-              )));
+    const initialFocus = (focusContainerElement: HTMLElement | null) => {
+      const containerElement = focusContainerElement || innerModal.current;
+      const primaryFocusElement =
+        containerElement &&
+        (containerElement.querySelector<HTMLElement | SVGElement>(
+          selectorPrimaryFocus
+        ) ||
+          (danger &&
+            containerElement.querySelector<HTMLElement | SVGElement>(
+              `.${prefix}--btn--secondary`
+            )));
 
-        if (primaryFocusElement) {
-          return primaryFocusElement;
-        }
-
-        return button && button.current;
-      };
-
-      const focusButton = (focusContainerElement: HTMLElement | null) => {
-        const target = initialFocus(focusContainerElement);
-        if (target !== null) {
-          target.focus();
-        }
-      };
-
-      if (open) {
-        focusButton(innerModal.current);
+      if (primaryFocusElement) {
+        return primaryFocusElement;
       }
+
+      return button && button.current;
+    };
+
+    const focusButton = (focusContainerElement: HTMLElement | null) => {
+      const target = initialFocus(focusContainerElement);
+      if (target !== null) {
+        target.focus();
+      }
+    };
+
+    if (open) {
+      focusButton(innerModal.current);
     }
-  }, [open, selectorPrimaryFocus, danger, prefix, enableDialogElement]);
+  }, [open, selectorPrimaryFocus, danger, prefix]);
 
   // AILabel always size `sm`
   const candidate = slug ?? decorator;
@@ -678,117 +664,7 @@ const ModalDialog = React.forwardRef(function ModalDialog(
     </div>
   );
 
-  // alertdialog is the only permitted aria role for a native dialog element
-  // https://www.w3.org/TR/html-aria/#docconformance:~:text=Role%3A-,alertdialog,-.%20(dialog%20is
-  const isAlertDialog = alert && !passiveModal;
-
-  const modalBody = enableDialogElement ? (
-    <Dialog
-      open={open}
-      onCancel={(evt) => {
-        evt.preventDefault();
-        onRequestClose(evt);
-      }}
-      focusAfterCloseRef={launcherButtonRef}
-      modal
-      ref={innerModal}
-      role={isAlertDialog ? 'alertdialog' : undefined}
-      aria-describedby={isAlertDialog ? modalBodyId : undefined}
-      className={containerClasses}
-      aria-label={ariaLabel}
-      data-exiting={presenceContext?.isExiting || undefined}>
-      <div className={`${prefix}--modal-header`}>
-        {modalLabel && (
-          <Text
-            as="h2"
-            id={modalLabelId}
-            className={`${prefix}--modal-header__label`}>
-            {modalLabel}
-          </Text>
-        )}
-        <Text
-          as="h2"
-          id={modalHeadingId}
-          className={`${prefix}--modal-header__heading`}>
-          {modalHeading}
-        </Text>
-        {decorator ? (
-          <div className={`${prefix}--modal--inner__decorator`}>
-            {normalizedDecorator}
-          </div>
-        ) : (
-          ''
-        )}
-        <div className={`${prefix}--modal-close-button`}>
-          <IconButton
-            className={modalCloseButtonClass}
-            label={closeButtonLabel}
-            onClick={onRequestClose}
-            aria-label={closeButtonLabel}
-            align="left"
-            size={enableV12Release ? 'md' : undefined}
-            ref={button}>
-            <Close
-              size={20}
-              aria-hidden="true"
-              tabIndex="-1"
-              className={`${modalCloseButtonClass}__icon`}
-            />
-          </IconButton>
-        </div>
-      </div>
-      <Layer
-        ref={contentRef}
-        id={modalBodyId}
-        className={contentClasses}
-        {...hasScrollingContentProps}>
-        {children}
-      </Layer>
-      {!passiveModal && (
-        <ButtonSet className={footerClasses} aria-busy={loadingActive}>
-          {Array.isArray(secondaryButtons) && secondaryButtons.length <= 2
-            ? secondaryButtons.map(
-                ({ buttonText, onClick: onButtonClick }, i) => (
-                  <Button
-                    key={`${buttonText}-${i}`}
-                    kind="secondary"
-                    onClick={onButtonClick}>
-                    {buttonText}
-                  </Button>
-                )
-              )
-            : secondaryButtonText && (
-                <Button
-                  disabled={loadingActive}
-                  kind="secondary"
-                  onClick={onSecondaryButtonClick}
-                  ref={secondaryButton}>
-                  {secondaryButtonText}
-                </Button>
-              )}
-          <Button
-            className={primaryButtonClass}
-            kind={danger ? 'danger' : 'primary'}
-            dangerDescription={dangerDescription}
-            disabled={loadingActive || primaryButtonDisabled}
-            onClick={onRequestSubmit}
-            ref={button}>
-            {loadingStatus === 'inactive' ? (
-              primaryButtonText
-            ) : (
-              <InlineLoading
-                status={loadingStatus}
-                description={loadingDescription}
-                iconDescription={loadingIconDescription}
-                className={`${prefix}--inline-loading--btn`}
-                onSuccess={onLoadingSuccess}
-              />
-            )}
-          </Button>
-        </ButtonSet>
-      )}
-    </Dialog>
-  ) : (
+  const modalBody = (
     <>
       <div
         ref={innerModal}
@@ -955,6 +831,13 @@ Modal.propTypes = {
    * Specify whether or not the Modal content should have any inner padding.
    */
   isFullWidth: PropTypes.bool,
+
+  /**
+   * Specify whether the Modal should stay mounted in the DOM while closed. By
+   * default, the Modal plays its exit animation and then unmounts. When `true`,
+   * it stays mounted and is shown and hidden with CSS.
+   */
+  keepMounted: PropTypes.bool,
 
   /**
    * Provide a ref to return focus to once the modal is closed.

@@ -14,7 +14,6 @@ import { MODAL_SIZE } from './defs';
 import styles from './modal.scss?lit';
 import CDSModalBase from './modal-base';
 import { wrapFocus } from '../../utilities/wrapFocus/wrapFocus';
-import '../dialog/dialog';
 
 export { MODAL_SIZE };
 
@@ -30,16 +29,6 @@ export { MODAL_SIZE };
  */
 class CDSModal extends CDSModalBase {
   static is = `${prefix}-modal`;
-
-  /**
-   * Enable the use of native dialog element instead of div with role="dialog"
-   */
-  @property({
-    type: Boolean,
-    reflect: true,
-    attribute: 'enable-dialog-element',
-  })
-  enableDialogElement = false;
 
   /**
    * MutationObserver that observes the modal-footer
@@ -73,8 +62,7 @@ class CDSModal extends CDSModalBase {
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- https://github.com/carbon-design-system/carbon/issues/20452
   // @ts-ignore: The decorator refers to this method but TS thinks this method is not referred to
   protected _handleKeydown = ({ key, target }: KeyboardEvent) => {
-    // let the Dialog handle the event if using `enable-dialog-element` feature flag
-    if (!this.open || this.enableDialogElement) return;
+    if (!this.open) return;
 
     if (key === 'Esc' || key === 'Escape') {
       this._handleUserInitiatedClose(target);
@@ -112,61 +100,11 @@ class CDSModal extends CDSModalBase {
       }
     }
 
-    if (this.enableDialogElement) return;
-
     if (wrapFocus(event, this.getFocusable().all)) {
       // Keep an enclosing modal from handling the same keystroke. Without
       // this, a nested modal wraps focus and then the outer modal wraps it
       // again.
       event.stopPropagation();
-    }
-  };
-
-  /**
-   * `enable-dialog-element`
-   *
-   * Handles `cds-dialog-closed` event from the nested dialog element.
-   * Syncs the open state when the dialog closes, and stops the propagation of the
-   * event in favour of `cds-modal-closed`
-   */
-  protected _handleDialogClosed = (event: CustomEvent) => {
-    event.stopPropagation();
-
-    this.open = false;
-
-    // fire modal closed event
-    this.dispatchEvent(
-      new CustomEvent((this.constructor as typeof CDSModal).eventClose, {
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-        detail: event.detail,
-      })
-    );
-  };
-
-  /**
-   * `enable-dialog-element`
-   *
-   * Handles `cds-dialog-beingclosed` event from the nested dialog element.
-   * Stops the propagation of the event in favour of `cds-modal-beingclosed`
-   */
-  protected _handleDialogBeingClosed = (event: CustomEvent) => {
-    event.stopPropagation();
-
-    const modalEvent = new CustomEvent(
-      (this.constructor as typeof CDSModal).eventBeforeClose,
-      {
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-        detail: event.detail,
-      }
-    );
-
-    // allow the user to cancel the beingclosed event
-    if (!this.dispatchEvent(modalEvent)) {
-      event.preventDefault();
     }
   };
 
@@ -310,7 +248,7 @@ class CDSModal extends CDSModalBase {
   }
 
   render() {
-    const { alert, size, hasScrollingContent, enableDialogElement } = this;
+    const { alert, size, hasScrollingContent } = this;
     const containerClass = this.containerClass
       .split(' ')
       .filter(Boolean)
@@ -323,41 +261,21 @@ class CDSModal extends CDSModalBase {
 
     const ariaLabel = this._computeAriaLabel();
 
-    if (enableDialogElement) {
-      return html`
-        <cds-dialog
-          .open=${this.open}
-          .alert=${this.alert}
-          .preventCloseOnClickOutside=${this.preventCloseOnClickOutside}
-          .preventClose=${this.preventClose}
-          role="${alert ? 'alertdialog' : 'dialog'}"
-          aria-label=${ariaLabel}
-          modal-controlled
-          @cds-dialog-closed=${this._handleDialogClosed}
-          @cds-dialog-beingclosed=${this._handleDialogBeingClosed}>
-          <slot @slotchange="${this._handleSlotChange}"></slot>
-          ${hasScrollingContent
-            ? html` <div class="cds--modal-content--overflow-indicator"></div> `
-            : ``}
-        </cds-dialog>
-      `;
-    } else {
-      return html`
-        <div
-          aria-label=${ariaLabel}
-          part="dialog"
-          class=${containerClasses}
-          aria-modal=${true}
-          role="${alert ? 'alert' : 'dialog'}"
-          tabindex="-1"
-          @click=${this._handleClickContainer}>
-          <slot @slotchange="${this._handleSlotChange}"></slot>
-          ${hasScrollingContent
-            ? html` <div class="cds--modal-content--overflow-indicator"></div> `
-            : ``}
-        </div>
-      `;
-    }
+    return html`
+      <div
+        aria-label=${ariaLabel}
+        part="dialog"
+        class=${containerClasses}
+        aria-modal=${true}
+        role="${alert ? 'alert' : 'dialog'}"
+        tabindex="-1"
+        @click=${this._handleClickContainer}>
+        <slot @slotchange="${this._handleSlotChange}"></slot>
+        ${hasScrollingContent
+          ? html` <div class="cds--modal-content--overflow-indicator"></div> `
+          : ``}
+      </div>
+    `;
   }
 
   async updated(changedProperties) {

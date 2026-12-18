@@ -9,7 +9,7 @@
  *
  * Usage:
  * Wrap any child components inside <feature-flags> to provide scoped feature flags like this:
- * <feature-flags enable-dialog-element="true">
+ * <feature-flags enable-treeview-controllable="true">
  *   <component></component>
  * </feature-flags>
  *
@@ -18,7 +18,7 @@
  *
  * How to check a Flag in your component:
  *   import { isFeatureFlagEnabled } from './feature-flags';
- *   isFeatureFlagEnabled('enable-dialog-element', this)
+ *   isFeatureFlagEnabled('enable-treeview-controllable', this)
  *   Returns true if the flag is enabled in the nearest <feature-flags> ancestor
  */
 
@@ -64,8 +64,6 @@ const hasOwn = <T extends object>(obj: T, key: PropertyKey): key is keyof T =>
  * behavior in v12.
  * @attr {boolean} enable-treeview-controllable - Enable the new `cds-treeview`
  * controllable API.
- * @attr {boolean} enable-dialog-element - Enable components to utilize the
- * native `dialog` element.
  */
 class FeatureFlagsElement extends LitElement {
   static is = 'feature-flags';
@@ -80,7 +78,6 @@ class FeatureFlagsElement extends LitElement {
     'enable-v12-release': null,
     'enable-v12-overflowmenu': 'CDS-OVERFLOW-MENU',
     'enable-treeview-controllable': 'CDS-TREEVIEW',
-    'enable-dialog-element': 'CDS-MODAL',
     'enable-v12-dynamic-floating-styles': 'CDS-FLOATING',
     'enable-v12-autoalign': null,
   } as const;

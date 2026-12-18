@@ -1676,6 +1676,9 @@ Map {
       "isFullWidth": {
         "type": "bool",
       },
+      "keepMounted": {
+        "type": "bool",
+      },
       "launcherButtonRef": {
         "args": [
           [
@@ -3627,9 +3630,6 @@ Map {
       "children": {
         "type": "node",
       },
-      "enableDialogElement": {
-        "type": "bool",
-      },
       "enableEnhancedFileUploader": {
         "type": "bool",
       },
@@ -3637,9 +3637,6 @@ Map {
         "type": "bool",
       },
       "enableFocusWrapWithoutSentinels": {
-        "type": "bool",
-      },
-      "enablePresence": {
         "type": "bool",
       },
       "enableTreeviewControllable": {
@@ -6766,6 +6763,9 @@ Map {
         "type": "string",
       },
       "isFullWidth": {
+        "type": "bool",
+      },
+      "keepMounted": {
         "type": "bool",
       },
       "launcherButtonRef": {
@@ -12189,9 +12189,6 @@ Map {
       "children": {
         "type": "node",
       },
-      "enableDialogElement": {
-        "type": "bool",
-      },
       "enableEnhancedFileUploader": {
         "type": "bool",
       },
@@ -12199,9 +12196,6 @@ Map {
         "type": "bool",
       },
       "enableFocusWrapWithoutSentinels": {
-        "type": "bool",
-      },
-      "enablePresence": {
         "type": "bool",
       },
       "enableTreeviewControllable": {
@@ -14203,9 +14197,6 @@ Map {
       "children": {
         "type": "node",
       },
-      "enableDialogElement": {
-        "type": "bool",
-      },
       "enableEnhancedFileUploader": {
         "type": "bool",
       },
@@ -14213,9 +14204,6 @@ Map {
         "type": "bool",
       },
       "enableFocusWrapWithoutSentinels": {
-        "type": "bool",
-      },
-      "enablePresence": {
         "type": "bool",
       },
       "enableTreeviewControllable": {

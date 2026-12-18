@@ -2,7 +2,7 @@
 export const snapshots = {};
 
 snapshots['feature-flag should render'] =
-  `<feature-flags enable-dialog-element="true">
+  `<feature-flags enable-treeview-controllable="true">
   <div id="child">
   </div>
 </feature-flags>
