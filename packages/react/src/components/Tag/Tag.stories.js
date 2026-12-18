@@ -63,6 +63,12 @@ export const ReadOnly = (args) => {
       <Tag className="some-class" type="green" {...args}>
         {'Tag content'}
       </Tag>
+      <Tag className="some-class" type="yellow" {...args}>
+        {'Tag content'}
+      </Tag>
+      <Tag className="some-class" type="orange" {...args}>
+        {'Tag content'}
+      </Tag>
       <Tag className="some-class" type="gray" {...args}>
         {'Tag content'}
       </Tag>

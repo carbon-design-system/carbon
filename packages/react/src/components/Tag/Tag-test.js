@@ -228,6 +228,8 @@ describe('Tag', () => {
       'cyan',
       'teal',
       'green',
+      'yellow',
+      'orange',
       'gray',
       'cool-gray',
       'warm-gray',
