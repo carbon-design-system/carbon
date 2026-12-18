@@ -3627,9 +3627,6 @@ Map {
       "children": {
         "type": "node",
       },
-      "enableDialogElement": {
-        "type": "bool",
-      },
       "enableEnhancedFileUploader": {
         "type": "bool",
       },
@@ -12189,9 +12186,6 @@ Map {
       "children": {
         "type": "node",
       },
-      "enableDialogElement": {
-        "type": "bool",
-      },
       "enableEnhancedFileUploader": {
         "type": "bool",
       },
@@ -14202,9 +14196,6 @@ Map {
     "propTypes": {
       "children": {
         "type": "node",
-      },
-      "enableDialogElement": {
-        "type": "bool",
       },
       "enableEnhancedFileUploader": {
         "type": "bool",

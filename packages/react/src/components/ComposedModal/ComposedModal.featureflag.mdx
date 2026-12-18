@@ -10,23 +10,6 @@ import { Meta } from '@storybook/addon-docs/blocks';
 &nbsp;|&nbsp;
 [Accessibility](https://www.carbondesignsystem.com/components/modal/accessibility)
 
-## `enable-dialog-element`
-
-`ComposedModal` supports the `enable-dialog-element` feature flag. When enabled,
-ComposedModal will use the native `<dialog>` element instead of `role="dialog"`.
-With the `<dialog>` element, the browser natively controls focus, so
-ComposedModal does not trap focus itself.
-
-### Enabling the flag
-
-To enable the flag, use the `FeatureFlags` component and set the prop:
-
-```js
-<FeatureFlags enableDialogElement>
-  <ComposedModal ... />
-</FeatureFlags>
-```
-
 ## `enable-presence`
 
 `ComposedModal` supports the `enable-presence` feature flag. When enabled,

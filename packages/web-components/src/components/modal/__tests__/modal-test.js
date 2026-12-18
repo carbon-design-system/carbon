@@ -1133,21 +1133,6 @@ describe('cds-modal', () => {
       expect(document.activeElement).to.equal(last);
     });
 
-    it('does not wrap focus when enable-dialog-element is set', async () => {
-      const el = await fixture(html`
-        <cds-modal open enable-dialog-element>
-          <cds-modal-body>
-            <button id="first">First</button>
-            <button id="last">Last</button>
-          </cds-modal-body>
-        </cds-modal>
-      `);
-      const last = el.querySelector('#last');
-      last.focus();
-
-      expect(pressTab(last).defaultPrevented).to.be.false;
-    });
-
     it('wraps in the outer modal when a nested modal is closed', async () => {
       const outer = await fixture(html`
         <cds-modal open>

@@ -8,11 +8,10 @@
 import { expect, fixture, html } from '@open-wc/testing';
 import { FeatureFlags } from '@carbon/web-components/es/packages/feature-flags/es/index.js';
 import { isFeatureFlagEnabled } from '@carbon/web-components/es/components/feature-flags/index.js';
-import '@carbon/web-components/es/components/modal/index.js';
 
 describe('feature-flag', () => {
   it('should render', async () => {
-    const featureFlag = html`<feature-flags enable-dialog-element="true"
+    const featureFlag = html`<feature-flags enable-treeview-controllable="true"
       ><div id="child"></div
     ></feature-flags>`;
     const el = await fixture(featureFlag);
@@ -20,104 +19,109 @@ describe('feature-flag', () => {
   });
 
   it('should add feature flag to child component', async () => {
-    const featureFlag = html`<feature-flags enable-dialog-element>
-      <cds-modal id="child"></cds-modal>
+    const featureFlag = html`<feature-flags enable-treeview-controllable>
+      <cds-treeview id="child"></cds-treeview>
     </feature-flags>`;
     const el = await fixture(featureFlag);
     const child = el.querySelector('#child');
-    expect(child).to.have.attribute('enable-dialog-element', '');
+    expect(child).to.have.attribute('enable-treeview-controllable', '');
   });
 
   it('should remove feature flag from child component when disabled', async () => {
-    const featureFlag = html`<feature-flags enable-dialog-element>
-      <cds-modal id="child"></cds-modal>
+    const featureFlag = html`<feature-flags enable-treeview-controllable>
+      <cds-treeview id="child"></cds-treeview>
     </feature-flags>`;
     const el = await fixture(featureFlag);
     const child = el.querySelector('#child');
-    expect(child).to.have.attribute('enable-dialog-element', '');
+    expect(child).to.have.attribute('enable-treeview-controllable', '');
 
-    el.setAttribute('enable-dialog-element', 'false');
+    el.setAttribute('enable-treeview-controllable', 'false');
     await el.updateComplete;
 
-    expect(child).not.to.have.attribute('enable-dialog-element');
+    expect(child).not.to.have.attribute('enable-treeview-controllable');
   });
 
   it('should add feature flag to child components in nested scopes', async () => {
-    const featureFlag = html`<feature-flags enable-dialog-element>
+    const featureFlag = html`<feature-flags enable-treeview-controllable>
       <feature-flags>
-        <cds-modal id="child"></cds-modal>
+        <cds-treeview id="child"></cds-treeview>
       </feature-flags>
     </feature-flags>`;
     const el = await fixture(featureFlag);
     const child = el.querySelector('#child');
-    expect(child).to.have.attribute('enable-dialog-element', '');
+    expect(child).to.have.attribute('enable-treeview-controllable', '');
   });
 
   it('should return true if feature is enabled', async () => {
-    const featureFlag = html`<feature-flags enable-dialog-element="true"
+    const featureFlag = html`<feature-flags enable-treeview-controllable="true"
       ><div id="child"></div
     ></feature-flags>`;
     const el = await fixture(featureFlag);
     const child = el.querySelector('#child');
     expect(child).to.exist;
-    expect(isFeatureFlagEnabled('enable-dialog-element', child)).to.be.true;
+    expect(isFeatureFlagEnabled('enable-treeview-controllable', child)).to.be
+      .true;
   });
 
   it('should return true for boolean feature flag attributes', async () => {
-    const featureFlag = html`<feature-flags enable-dialog-element
+    const featureFlag = html`<feature-flags enable-treeview-controllable
       ><div id="child"></div
     ></feature-flags>`;
     const el = await fixture(featureFlag);
     const child = el.querySelector('#child');
     expect(child).to.exist;
-    expect(isFeatureFlagEnabled('enable-dialog-element', child)).to.be.true;
+    expect(isFeatureFlagEnabled('enable-treeview-controllable', child)).to.be
+      .true;
   });
 
   it('should return false if feature is disabled', async () => {
-    const featureFlag = html`<feature-flags enable-dialog-element="false"
+    const featureFlag = html`<feature-flags enable-treeview-controllable="false"
       ><div id="child"></div
     ></feature-flags>`;
     const el = await fixture(featureFlag);
     const child = el.querySelector('#child');
-    expect(isFeatureFlagEnabled('enable-dialog-element', child)).to.be.false;
+    expect(isFeatureFlagEnabled('enable-treeview-controllable', child)).to.be
+      .false;
   });
 
   it('should recognize multiple enabled flags', async () => {
     const el = await fixture(html`
       <feature-flags
-        enable-dialog-element="true"
+        enable-v12-overflowmenu="true"
         enable-treeview-controllable="true">
         <div id="child"></div>
       </feature-flags>
     `);
     const child = el.querySelector('#child');
-    expect(isFeatureFlagEnabled('enable-dialog-element', child)).to.be.true;
+    expect(isFeatureFlagEnabled('enable-v12-overflowmenu', child)).to.be.true;
     expect(isFeatureFlagEnabled('enable-treeview-controllable', child)).to.be
       .true;
   });
 
   it('should inherit flags from parent feature-flags', async () => {
     const el = await fixture(html`
-      <feature-flags enable-dialog-element="true">
+      <feature-flags enable-treeview-controllable="true">
         <feature-flags>
           <div id="child"></div>
         </feature-flags>
       </feature-flags>
     `);
     const child = el.querySelector('#child');
-    expect(isFeatureFlagEnabled('enable-dialog-element', child)).to.be.true;
+    expect(isFeatureFlagEnabled('enable-treeview-controllable', child)).to.be
+      .true;
   });
 
   it('should override parent flag if child redefines it', async () => {
     const el = await fixture(html`
-      <feature-flags enable-dialog-element="false">
-        <feature-flags enable-dialog-element="true">
+      <feature-flags enable-treeview-controllable="false">
+        <feature-flags enable-treeview-controllable="true">
           <div id="child"></div>
         </feature-flags>
       </feature-flags>
     `);
     const child = el.querySelector('#child');
-    expect(isFeatureFlagEnabled('enable-dialog-element', child)).to.be.true;
+    expect(isFeatureFlagEnabled('enable-treeview-controllable', child)).to.be
+      .true;
   });
 
   it('should return false for unknown flags', async () => {
@@ -127,24 +131,27 @@ describe('feature-flag', () => {
       </feature-flags>
     `);
     const child = el.querySelector('#child');
-    expect(isFeatureFlagEnabled('enable-dialog-element', child)).to.be.false;
+    expect(isFeatureFlagEnabled('enable-treeview-controllable', child)).to.be
+      .false;
   });
 
   it('should update nested scope when a parent attribute changes', async () => {
     const el = await fixture(html`
-      <feature-flags enable-dialog-element="false">
+      <feature-flags enable-treeview-controllable="false">
         <feature-flags>
           <div id="child"></div>
         </feature-flags>
       </feature-flags>
     `);
     const child = el.querySelector('#child');
-    expect(isFeatureFlagEnabled('enable-dialog-element', child)).to.be.false;
+    expect(isFeatureFlagEnabled('enable-treeview-controllable', child)).to.be
+      .false;
 
-    el.setAttribute('enable-dialog-element', 'true');
+    el.setAttribute('enable-treeview-controllable', 'true');
     await el.updateComplete;
 
-    expect(isFeatureFlagEnabled('enable-dialog-element', child)).to.be.true;
+    expect(isFeatureFlagEnabled('enable-treeview-controllable', child)).to.be
+      .true;
   });
 
   describe('notification', () => {
@@ -196,7 +203,7 @@ describe('feature-flag', () => {
         </feature-flags>
       `);
       const child = el.querySelector('#child');
-      isFeatureFlagEnabled('enable-dialog-element', child);
+      isFeatureFlagEnabled('enable-treeview-controllable', child);
       expect(infoCalls.length).to.equal(0);
     });
   });
@@ -210,7 +217,7 @@ describe('feature-flag', () => {
       'enable-v12-autoalign',
     ];
 
-    const flags = ['enable-treeview-controllable', 'enable-dialog-element'];
+    const flags = ['enable-treeview-controllable'];
 
     it('enable-v12-release should default to true', async () => {
       const el = await fixture(html`
@@ -277,18 +284,20 @@ describe('feature-flag', () => {
     it('should return true when the flag is enabled on the global scope and there is no <feature-flags> ancestor', async () => {
       const el = await fixture(html`<div id="child"></div>`);
       FeatureFlags.enabled = () => true;
-      expect(isFeatureFlagEnabled('enable-dialog-element', el)).to.be.true;
+      expect(isFeatureFlagEnabled('enable-treeview-controllable', el)).to.be
+        .true;
     });
 
     it('should prefer the nearest <feature-flags> ancestor over the global scope', async () => {
       FeatureFlags.enabled = () => true;
       const el = await fixture(html`
-        <feature-flags enable-dialog-element="false">
+        <feature-flags enable-treeview-controllable="false">
           <div id="child"></div>
         </feature-flags>
       `);
       const child = el.querySelector('#child');
-      expect(isFeatureFlagEnabled('enable-dialog-element', child)).to.be.false;
+      expect(isFeatureFlagEnabled('enable-treeview-controllable', child)).to.be
+        .false;
     });
   });
 });

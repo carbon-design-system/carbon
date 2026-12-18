@@ -332,19 +332,24 @@ describe('FeatureFlags', () => {
     const checkFlag = jest.fn();
 
     function TestComponent() {
-      const enableDialogElement = useFeatureFlag('enable-dialog-element');
+      const enableTreeviewControllable = useFeatureFlag(
+        'enable-treeview-controllable'
+      );
       const enableFocusWrapWithoutSentinels = useFeatureFlag(
         'enable-focus-wrap-without-sentinels'
       );
 
-      checkFlag({ enableDialogElement, enableFocusWrapWithoutSentinels });
+      checkFlag({
+        enableTreeviewControllable,
+        enableFocusWrapWithoutSentinels,
+      });
 
       return null;
     }
 
     render(
-      // Consumer enables enableDialogElement in an outer scope
-      <FeatureFlags enableDialogElement>
+      // Consumer enables enableTreeviewControllable in an outer scope
+      <FeatureFlags enableTreeviewControllable>
         {/* Component internally wraps with FeatureFlags to set enableFocusWrapWithoutSentinels */}
         <FeatureFlags enableFocusWrapWithoutSentinels>
           <TestComponent />
@@ -352,10 +357,10 @@ describe('FeatureFlags', () => {
       </FeatureFlags>
     );
 
-    // Both flags should be true: enableDialogElement inherited from outer scope,
+    // Both flags should be true: enableTreeviewControllable inherited from outer scope,
     // enableFocusWrapWithoutSentinels set by inner scope.
     expect(checkFlag).toHaveBeenLastCalledWith({
-      enableDialogElement: true,
+      enableTreeviewControllable: true,
       enableFocusWrapWithoutSentinels: true,
     });
   });

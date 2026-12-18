@@ -555,7 +555,6 @@ collect:
         - tileMaxHeight
         - tilePadding
         # FeatureFlags
-        - enableDialogElement
         - enableEnhancedFileUploader
         - enableExperimentalFocusWrapWithoutSentinels
         - enableFocusWrapWithoutSentinels

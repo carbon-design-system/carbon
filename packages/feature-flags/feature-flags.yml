@@ -53,10 +53,6 @@ feature-flags:
     description: >
       Enable the new focus wrap behavior that doesn't use sentinel nodes
     enabled: false
-  - name: enable-dialog-element
-    description: >
-      Enable components to utilize the native dialog element
-    enabled: false
   - name: enable-v12-autoalign
     description: >
       Enable autoAlign by default for components that support it, like Popover,

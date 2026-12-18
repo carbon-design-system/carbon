@@ -672,67 +672,6 @@ describe.each([
     expect(screen.getByRole('button', { name: 'Actions' })).toHaveFocus();
   });
 
-  describe('enable-dialog-element feature flag', () => {
-    it('should bring launcherButtonRef element into focus on close when the ref is defined', async () => {
-      const ModalExample = () => {
-        const [open, setOpen] = useState(true);
-        const focusRef = useRef();
-        return (
-          <FeatureFlags enableV12Release={false} enableDialogElement>
-            <Component
-              open={open}
-              launcherButtonRef={focusRef}
-              onClick={() => setOpen(false)}>
-              <button data-testid="close" onClick={() => setOpen(false)}>
-                Close
-              </button>
-            </Component>
-            <button data-testid="focusElem" ref={focusRef}>
-              focus after close
-            </button>
-          </FeatureFlags>
-        );
-      };
-      render(<ModalExample />);
-
-      const closeButton = screen.getByTestId('close');
-      const focusElem = screen.getByTestId('focusElem');
-
-      expect(focusElem).not.toHaveFocus();
-      await userEvent.click(closeButton);
-      await waitFor(() => {
-        expect(focusElem).toHaveFocus();
-      });
-    });
-
-    it('should call onRequestClose when the dialog cancel event fires', () => {
-      const onRequestClose = jest.fn();
-      render(
-        <FeatureFlags enableV12Release={false} enableDialogElement>
-          <Component
-            open
-            modalHeading="Test modal"
-            primaryButtonText="Submit"
-            secondaryButtonText="Cancel"
-            onRequestClose={onRequestClose}
-          />
-        </FeatureFlags>
-      );
-
-      const dialog = screen.getByRole('dialog');
-
-      // Simulate a native cancel event on the dialog.
-      const cancelEvent = new Event('cancel', {
-        bubbles: false,
-        cancelable: true,
-      });
-      fireEvent(dialog, cancelEvent);
-
-      expect(cancelEvent.defaultPrevented).toBe(true);
-      expect(onRequestClose).toHaveBeenCalledTimes(1);
-    });
-  });
-
   describe('Modal scroll content hysteresis', () => {
     it('should handle missing contentRef gracefully', () => {
       const { container } = render(
@@ -1695,110 +1634,55 @@ describe.each([
   });
 });
 
-describe('enableDialogElement role attribute', () => {
-  it('should preserve native dialog attributes for non-alert modals', () => {
-    render(
-      <FeatureFlags enableV12Release={false} enableDialogElement>
+describe('CodeSnippet clipboard behavior', () => {
+  it('should copy from within the modal root', async () => {
+    let copyRoot;
+    const originalIsSecureContext = Object.getOwnPropertyDescriptor(
+      window,
+      'isSecureContext'
+    );
+    const originalExecCommand = document.execCommand;
+
+    Object.defineProperty(window, 'isSecureContext', {
+      configurable: true,
+      value: false,
+    });
+    document.execCommand = jest.fn(() => {
+      const range = document.getSelection().getRangeAt(0);
+      const selectedNode = range.commonAncestorContainer;
+      const copyElement =
+        selectedNode.nodeType === Node.TEXT_NODE
+          ? selectedNode.parentElement
+          : selectedNode;
+      copyRoot = copyElement.parentElement;
+      return true;
+    });
+
+    try {
+      render(
         <Modal open>
-          <p>Body</p>
+          <CodeSnippet copyText="copied value">snippet value</CodeSnippet>
         </Modal>
-      </FeatureFlags>
-    );
+      );
 
-    const modal = screen.getByRole('dialog');
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Copy to clipboard' })
+      );
 
-    expect(modal).toBeInTheDocument();
-    expect(modal).not.toHaveAttribute('role');
-    expect(modal).not.toHaveAttribute('aria-describedby');
-  });
+      expect(document.execCommand).toHaveBeenCalledWith('copy');
+      expect(copyRoot).toBe(document.body);
+    } finally {
+      document.execCommand = originalExecCommand;
 
-  it('should set alertdialog attributes for alert modals', () => {
-    render(
-      <FeatureFlags enableV12Release={false} enableDialogElement>
-        <Modal open danger alert>
-          <p>Body</p>
-        </Modal>
-      </FeatureFlags>
-    );
-
-    const modal = screen.getByRole('alertdialog');
-    const modalBodyId = modal.getAttribute('aria-describedby');
-
-    expect(modal).toBeInTheDocument();
-    expect(modal).toHaveAttribute('role', 'alertdialog');
-    expect(modalBodyId).toMatch(/^cds--modal-body--modal-id-/);
-    expect(document.getElementById(modalBodyId)).toHaveTextContent('Body');
+      if (originalIsSecureContext) {
+        Object.defineProperty(
+          window,
+          'isSecureContext',
+          originalIsSecureContext
+        );
+      } else {
+        delete window.isSecureContext;
+      }
+    }
   });
 });
-
-describe.each([
-  { enableDialogElement: false, expectedCopyRoot: () => document.body },
-  {
-    enableDialogElement: true,
-    expectedCopyRoot: () => screen.getByRole('dialog'),
-  },
-])(
-  'CodeSnippet clipboard behavior with enableDialogElement=$enableDialogElement',
-  ({ enableDialogElement, expectedCopyRoot }) => {
-    it('should copy from within the appropriate modal root', async () => {
-      let copyRoot;
-      const originalIsSecureContext = Object.getOwnPropertyDescriptor(
-        window,
-        'isSecureContext'
-      );
-      const originalExecCommand = document.execCommand;
-
-      Object.defineProperty(window, 'isSecureContext', {
-        configurable: true,
-        value: false,
-      });
-      document.execCommand = jest.fn(() => {
-        const range = document.getSelection().getRangeAt(0);
-        const selectedNode = range.commonAncestorContainer;
-        const copyElement =
-          selectedNode.nodeType === Node.TEXT_NODE
-            ? selectedNode.parentElement
-            : selectedNode;
-        copyRoot = copyElement.parentElement;
-        return true;
-      });
-
-      try {
-        const modal = (
-          <Modal open>
-            <CodeSnippet copyText="copied value">snippet value</CodeSnippet>
-          </Modal>
-        );
-
-        render(
-          enableDialogElement ? (
-            <FeatureFlags enableV12Release={false} enableDialogElement>
-              {modal}
-            </FeatureFlags>
-          ) : (
-            modal
-          )
-        );
-
-        await userEvent.click(
-          screen.getByRole('button', { name: 'Copy to clipboard' })
-        );
-
-        expect(document.execCommand).toHaveBeenCalledWith('copy');
-        expect(copyRoot).toBe(expectedCopyRoot());
-      } finally {
-        document.execCommand = originalExecCommand;
-
-        if (originalIsSecureContext) {
-          Object.defineProperty(
-            window,
-            'isSecureContext',
-            originalIsSecureContext
-          );
-        } else {
-          delete window.isSecureContext;
-        }
-      }
-    });
-  }
-);

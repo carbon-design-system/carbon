@@ -246,38 +246,33 @@ describe('cds-tree-view label truncation', () => {
     await waitUntil(() => !getTooltip(child));
   });
 
-  for (const enableDialogElement of [false, true]) {
-    it(`should dismiss the tooltip before closing its modal, dialog=${enableDialogElement}`, async () => {
-      const modal = await fixture(html`
-        <cds-modal
-          open
-          managed-focus
-          ?enable-dialog-element=${enableDialogElement}>
-          <cds-modal-header>
-            <cds-modal-close-button></cds-modal-close-button>
-            <cds-modal-heading>Tree</cds-modal-heading>
-          </cds-modal-header>
-          <cds-modal-body>
-            <div style="inline-size: 160px">
-              <cds-tree-view label="Tree">
-                <cds-tree-node label=${longLabel}></cds-tree-node>
-              </cds-tree-view>
-            </div>
-          </cds-modal-body>
-        </cds-modal>
-      `);
-      const node = modal.querySelector('cds-tree-node');
-      await waitUntil(() => getTooltip(node));
-      node.focus();
-      await waitUntil(() => getTooltip(node)?.open);
-      await sendKeys({ press: 'Escape' });
-      expect(getTooltip(node).open).to.be.false;
-      expect(modal.open).to.be.true;
-      expect(getDeepActiveElement()).to.equal(node);
-      await sendKeys({ press: 'Escape' });
-      await waitUntil(() => !modal.open);
-    });
-  }
+  it('should dismiss the tooltip before closing its modal', async () => {
+    const modal = await fixture(html`
+      <cds-modal open managed-focus>
+        <cds-modal-header>
+          <cds-modal-close-button></cds-modal-close-button>
+          <cds-modal-heading>Tree</cds-modal-heading>
+        </cds-modal-header>
+        <cds-modal-body>
+          <div style="inline-size: 160px">
+            <cds-tree-view label="Tree">
+              <cds-tree-node label=${longLabel}></cds-tree-node>
+            </cds-tree-view>
+          </div>
+        </cds-modal-body>
+      </cds-modal>
+    `);
+    const node = modal.querySelector('cds-tree-node');
+    await waitUntil(() => getTooltip(node));
+    node.focus();
+    await waitUntil(() => getTooltip(node)?.open);
+    await sendKeys({ press: 'Escape' });
+    expect(getTooltip(node).open).to.be.false;
+    expect(modal.open).to.be.true;
+    expect(getDeepActiveElement()).to.equal(node);
+    await sendKeys({ press: 'Escape' });
+    await waitUntil(() => !modal.open);
+  });
 
   for (const withLinks of [false, true]) {
     it(`should preserve focus when clicking the tooltip, links=${withLinks}`, async () => {

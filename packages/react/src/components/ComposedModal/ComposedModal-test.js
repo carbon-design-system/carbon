@@ -21,7 +21,7 @@ import {
   ComposedModalPresence,
   withComposedModalPresence,
 } from './ComposedModalPresence';
-import { FeatureFlags, useFeatureFlag } from '../FeatureFlags';
+import { FeatureFlags } from '../FeatureFlags';
 import { ModalHeader } from './ModalHeader';
 import { ModalFooter } from './ModalFooter';
 import { TextInput, OverflowMenu, MenuItem } from '../../';
@@ -30,9 +30,8 @@ import { AILabel, AILabelContent } from '../AILabel';
 const prefix = 'cds';
 
 const ComposedModalWithPresenceFeatureFlag = ({ open = true, ...props }) => {
-  const enableDialogElement = useFeatureFlag('enable-dialog-element');
   return (
-    <FeatureFlags enablePresence enableDialogElement={enableDialogElement}>
+    <FeatureFlags enablePresence>
       <ComposedModal {...props} open={open} />
     </FeatureFlags>
   );
@@ -489,87 +488,26 @@ describe.each([
     });
   });
 
-  describe('enable-dialog-element feature flag', () => {
-    it('should pass aria-describedby through to the native dialog element', () => {
-      render(
-        <div>
-          <div id="description-modal-id">
-            This is the description of the modal
-          </div>
-          <FeatureFlags enableV12Release={false} enableDialogElement>
-            <ComposedModal
-              aria-describedby="description-modal-id"
-              data-testid="modal"
-              open>
-              <ModalHeader>Modal header</ModalHeader>
-              <ModalBody>This is the modal body content</ModalBody>
-            </ComposedModal>
-          </FeatureFlags>
+  it('should pass aria-describedby through to the dialog container', () => {
+    render(
+      <div>
+        <div id="description-modal-id">
+          This is the description of the modal
         </div>
-      );
+        <ComposedModal
+          aria-describedby="description-modal-id"
+          data-testid="modal"
+          open>
+          <ModalHeader>Modal header</ModalHeader>
+          <ModalBody>This is the modal body content</ModalBody>
+        </ComposedModal>
+      </div>
+    );
 
-      expect(screen.getByRole('dialog', { hidden: true })).toHaveAttribute(
-        'aria-describedby',
-        'description-modal-id'
-      );
-    });
-
-    it('should bring launcherButtonRef element into focus on close when the ref is defined', async () => {
-      const ComposedModalExample = () => {
-        const [open, setOpen] = useState(true);
-        const focusRef = useRef();
-        return (
-          <FeatureFlags enableV12Release={false} enableDialogElement>
-            <Component
-              open={open}
-              launcherButtonRef={focusRef}
-              onClick={() => setOpen(false)}>
-              <button data-testid="close" onClick={() => setOpen(false)}>
-                Close
-              </button>
-            </Component>
-            <button data-testid="focusElem" ref={focusRef}>
-              focus after close
-            </button>
-          </FeatureFlags>
-        );
-      };
-      render(<ComposedModalExample />);
-
-      const closeButton = screen.getByTestId('close');
-      const focusElem = screen.getByTestId('focusElem');
-
-      expect(focusElem).not.toHaveFocus();
-      await userEvent.click(closeButton);
-      await waitFor(() => {
-        expect(focusElem).toHaveFocus();
-      });
-    });
-
-    it('should call onClose when the dialog cancel event fires', () => {
-      const onClose = jest.fn();
-      render(
-        <FeatureFlags enableV12Release={false} enableDialogElement>
-          <Component open onClose={onClose}>
-            <ModalHeader>Modal header</ModalHeader>
-            <ModalBody>Modal content</ModalBody>
-            <ModalFooter primaryButtonText="Add" secondaryButtonText="Cancel" />
-          </Component>
-        </FeatureFlags>
-      );
-
-      const dialog = screen.getByRole('dialog');
-
-      // Simulate a native cancel event on the dialog.
-      const cancelEvent = new Event('cancel', {
-        bubbles: false,
-        cancelable: true,
-      });
-      fireEvent(dialog, cancelEvent);
-
-      expect(cancelEvent.defaultPrevented).toBe(true);
-      expect(onClose).toHaveBeenCalledTimes(1);
-    });
+    expect(screen.getByRole('dialog', { hidden: true })).toHaveAttribute(
+      'aria-describedby',
+      'description-modal-id'
+    );
   });
 
   it('should respect the deprecated slug prop', () => {
