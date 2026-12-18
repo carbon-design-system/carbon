@@ -28,7 +28,6 @@ $css--plex: true !default;
 @include toast-notification;
 @include actionable-notification;
 
-@include actionable-notification;
 
 :host(#{$prefix}-actionable-notification) {
   @include actionable-notification-base;
