@@ -8,6 +8,7 @@
 import React, {
   forwardRef,
   isValidElement,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -20,8 +21,10 @@ import { durationModerate02 } from '@carbon/motion';
 import { tabbable } from 'tabbable';
 import { AILabel } from '../../AILabel';
 import { Section } from '../../Heading';
+import { Resizer } from '../../Resizer/Resizer';
 import { getSpecificElement, useFocus } from '../../../internal/useFocus';
 import { useId } from '../../../internal/useId';
+import { useMatchMedia } from '../../../internal/useMatchMedia';
 import { useMergedRefs } from '../../../internal/useMergedRefs';
 import { usePresence } from '../../../internal/usePresence';
 import { usePrefersReducedMotion } from '../../../internal/usePrefersReducedMotion';
@@ -39,7 +42,33 @@ import SidePanelToolbar from './SidePanelToolbar';
 import SidePanelNavBar from './SidePanelNavBar';
 import SidePanelBody from './SidePanelBody';
 import SidePanelFooter from './SidePanelFooter';
-import type { SidePanelProps } from './SidePanel.types';
+import type { SidePanelProps, SidePanelSize } from './SidePanel.types';
+
+const getRootFontSize = () => {
+  if (typeof window === 'undefined') {
+    return 16;
+  }
+  return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+};
+
+const getMinWidthPx = () => parseFloat(SIDE_PANEL_SIZES.xs) * getRootFontSize();
+
+const getMaxWidthPx = () =>
+  typeof window !== 'undefined' ? window.innerWidth * 0.75 : 0;
+
+const getDefaultWidthPx = (size: SidePanelSize) => {
+  const tokenPx = parseFloat(SIDE_PANEL_SIZES[size]) * getRootFontSize();
+  return typeof window !== 'undefined'
+    ? Math.min(tokenPx, window.innerWidth)
+    : tokenPx;
+};
+
+const toViewportPercent = (widthPx: number) => {
+  if (typeof window === 'undefined' || window.innerWidth <= 0) {
+    return 0;
+  }
+  return Math.round((widthPx / window.innerWidth) * 100);
+};
 
 export type SidePanelComponentType = React.ForwardRefExoticComponent<
   SidePanelProps & React.RefAttributes<HTMLDivElement>
@@ -70,9 +99,7 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
       open = false,
       placement = 'right',
       preventCloseOnClickOutside = false,
-      // Not implemented yet; destructured so it is not spread onto the DOM.
-
-      resizable,
+      resizable = false,
       selectorPageContent,
       selectorPrimaryFocus,
       size = 'md',
@@ -89,6 +116,16 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
     const shouldReduceMotion = usePrefersReducedMotion();
     const { keyDownListener } = useFocus(localRef);
     const slideIn = variant === 'slideIn';
+    const isDesktop = useMatchMedia(
+      '(min-width: 769px)',
+      typeof window !== 'undefined' ? window.innerWidth > 768 : false
+    );
+    const isResizableActive = !slideIn && resizable && isDesktop;
+    const currentWidthRef = useRef<number | null>(null);
+    const dragStartWidthRef = useRef<number | null>(null);
+    const [widthPercent, setWidthPercent] = useState<number>(() =>
+      toViewportPercent(getDefaultWidthPx(size))
+    );
     const [fullyCollapsed, setFullyCollapsed] = useState(false);
     const [disableHeaderCollapse, setDisableHeaderCollapse] = useState(false);
     // Keeps the panel mounted while its exit animation runs. Animations are
@@ -183,6 +220,115 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
       }
     }, [isPresent]);
 
+    // Reset custom resized width when `size` changes or resizing is disabled.
+    useEffect(() => {
+      const panel = localRef.current;
+      if (panel) {
+        panel.style.removeProperty(`--${prefix}-side-panel-modified-size`);
+      }
+      const defaultWidth = getDefaultWidthPx(size);
+      currentWidthRef.current = defaultWidth;
+      setWidthPercent(toViewportPercent(defaultWidth));
+    }, [isResizableActive, prefix, size]);
+
+    // Sync initial rendered width when the panel opens with resizing enabled.
+    useEffect(() => {
+      if (!open || !isPresent || !isResizableActive) {
+        return;
+      }
+      const width = localRef.current?.clientWidth || getDefaultWidthPx(size);
+      currentWidthRef.current = width;
+      setWidthPercent(toViewportPercent(width));
+    }, [isPresent, isResizableActive, open, size]);
+
+    const clampWidth = useCallback((widthPx: number) => {
+      const min = getMinWidthPx();
+      const max = getMaxWidthPx();
+      return Math.min(Math.max(widthPx, min), Math.max(min, max));
+    }, []);
+
+    const applyModifiedWidth = useCallback(
+      (width: number | string, numericWidthPx: number) => {
+        const panel = localRef.current;
+        if (!panel) {
+          return;
+        }
+        panel.style.setProperty(
+          `--${prefix}-side-panel-modified-size`,
+          typeof width === 'number' ? `${width}px` : width
+        );
+        currentWidthRef.current = numericWidthPx;
+        setWidthPercent(toViewportPercent(numericWidthPx));
+      },
+      [prefix]
+    );
+
+    const handleResize = useCallback(
+      (
+        event:
+          | React.MouseEvent<HTMLDivElement>
+          | React.KeyboardEvent<HTMLDivElement>,
+        delta: number
+      ) => {
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (event.type === 'keydown') {
+          const { key } = event as React.KeyboardEvent<HTMLDivElement>;
+          if (key === 'Home') {
+            applyModifiedWidth('75vw', getMaxWidthPx());
+            return;
+          }
+          if (key === 'End') {
+            applyModifiedWidth(SIDE_PANEL_SIZES.xs, getMinWidthPx());
+            return;
+          }
+          if (key === 'ArrowLeft' || key === 'ArrowRight') {
+            const baseWidth =
+              currentWidthRef.current ??
+              (localRef.current?.clientWidth || getDefaultWidthPx(size));
+            const signedDelta = placement === 'right' ? -delta : delta;
+            const nextWidth = clampWidth(baseWidth + signedDelta);
+            applyModifiedWidth(nextWidth, nextWidth);
+          }
+          return;
+        }
+
+        const panel = localRef.current;
+        if (dragStartWidthRef.current === null) {
+          dragStartWidthRef.current =
+            panel?.clientWidth ||
+            currentWidthRef.current ||
+            getDefaultWidthPx(size);
+        }
+        if (panel) {
+          panel.style.transition = 'none';
+        }
+        const signedDelta = placement === 'right' ? -delta : delta;
+        const nextWidth = clampWidth(dragStartWidthRef.current + signedDelta);
+        applyModifiedWidth(nextWidth, nextWidth);
+      },
+      [applyModifiedWidth, clampWidth, placement, size]
+    );
+
+    const handleResizeEnd = useCallback(() => {
+      dragStartWidthRef.current = null;
+      localRef.current?.style.removeProperty('transition');
+      if (currentWidthRef.current !== null) {
+        setWidthPercent(toViewportPercent(currentWidthRef.current));
+      }
+    }, []);
+
+    const handleResizerDoubleClick = useCallback(() => {
+      dragStartWidthRef.current = null;
+      localRef.current?.style.removeProperty(
+        `--${prefix}-side-panel-modified-size`
+      );
+      const defaultWidth = getDefaultWidthPx(size);
+      currentWidthRef.current = defaultWidth;
+      setWidthPercent(toViewportPercent(defaultWidth));
+    }, [prefix, size]);
+
     // Once the exit animation has finished and the panel is removed, return
     // focus to the launcher and notify.
     const wasPresent = useRef(isPresent);
@@ -229,6 +375,7 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
         {
           [`${blockClass}--has-ai-label`]: isAILabel,
           [`${blockClass}--has-decorator`]: !!decorator && !isAILabel,
+          [`${blockClass}--resizable`]: isResizableActive,
         },
         className
       ),
@@ -259,6 +406,19 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
             aria-modal={includeOverlay ? true : undefined}
             {...panelProps}>
             {children}
+            {isResizableActive && (
+              <Resizer
+                orientation="vertical"
+                aria-label={`side panel is covering ${widthPercent}% of screen`}
+                aria-valuemin={toViewportPercent(getMinWidthPx())}
+                aria-valuemax={75}
+                aria-valuenow={widthPercent}
+                className={`${blockClass}__resizer`}
+                onDoubleClick={handleResizerDoubleClick}
+                onResize={handleResize}
+                onResizeEnd={handleResizeEnd}
+              />
+            )}
           </Section>
         )}
         {!slideIn && includeOverlay && (
