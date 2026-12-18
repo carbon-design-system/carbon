@@ -71,6 +71,10 @@ import {
   isItemDisabled,
 } from '../../internal';
 import { hasHelperText } from '../../internal/hasHelperText';
+import {
+  downshiftEnvironment,
+  getComposedTarget,
+} from '../../internal/downshiftEnvironment';
 import { useNormalizedInputProps } from '../../internal/useNormalizedInputProps';
 import useIsomorphicEffect from '../../internal/useIsomorphicEffect';
 import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
@@ -645,7 +649,7 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
 
   useEffect(() => {
     const handleClickOutside = (event: Event) => {
-      const target = event.target;
+      const target = getComposedTarget(event);
 
       if (!(target instanceof Node)) return;
 
@@ -693,6 +697,7 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
     onInputValueChange,
     stateReducer,
     isItemDisabled,
+    environment: downshiftEnvironment,
   });
   function stateReducer(state, actionAndChanges) {
     const { type, props, changes } = actionAndChanges;
