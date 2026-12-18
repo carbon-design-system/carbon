@@ -32,6 +32,8 @@ const TYPES = {
   cyan: 'Cyan',
   teal: 'Teal',
   green: 'Green',
+  yellow: 'Yellow',
+  orange: 'Orange',
   gray: 'Gray',
   'cool-gray': 'Cool-Gray',
   'warm-gray': 'Warm-Gray',

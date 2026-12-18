@@ -483,6 +483,140 @@ $tag-hover-green: (
   ),
 ) !default;
 
+// yellow
+$tag-background-yellow: (
+  fallback: map.get(tag.$tag-background-yellow, white-theme),
+  values: (
+    (
+      theme: themes.$white,
+      value: map.get(tag.$tag-background-yellow, white-theme),
+    ),
+    (
+      theme: themes.$g10,
+      value: map.get(tag.$tag-background-yellow, g-10),
+    ),
+    (
+      theme: themes.$g90,
+      value: map.get(tag.$tag-background-yellow, g-90),
+    ),
+    (
+      theme: themes.$g100,
+      value: map.get(tag.$tag-background-yellow, g-100),
+    ),
+  ),
+) !default;
+
+$tag-color-yellow: (
+  fallback: map.get(tag.$tag-color-yellow, white-theme),
+  values: (
+    (
+      theme: themes.$white,
+      value: map.get(tag.$tag-color-yellow, white-theme),
+    ),
+    (
+      theme: themes.$g10,
+      value: map.get(tag.$tag-color-yellow, g-10),
+    ),
+    (
+      theme: themes.$g90,
+      value: map.get(tag.$tag-color-yellow, g-90),
+    ),
+    (
+      theme: themes.$g100,
+      value: map.get(tag.$tag-color-yellow, g-100),
+    ),
+  ),
+) !default;
+
+$tag-hover-yellow: (
+  fallback: map.get(tag.$tag-hover-yellow, white-theme),
+  values: (
+    (
+      theme: themes.$white,
+      value: map.get(tag.$tag-hover-yellow, white-theme),
+    ),
+    (
+      theme: themes.$g10,
+      value: map.get(tag.$tag-hover-yellow, g-10),
+    ),
+    (
+      theme: themes.$g90,
+      value: map.get(tag.$tag-hover-yellow, g-90),
+    ),
+    (
+      theme: themes.$g100,
+      value: map.get(tag.$tag-hover-yellow, g-100),
+    ),
+  ),
+) !default;
+
+// orange
+$tag-background-orange: (
+  fallback: map.get(tag.$tag-background-orange, white-theme),
+  values: (
+    (
+      theme: themes.$white,
+      value: map.get(tag.$tag-background-orange, white-theme),
+    ),
+    (
+      theme: themes.$g10,
+      value: map.get(tag.$tag-background-orange, g-10),
+    ),
+    (
+      theme: themes.$g90,
+      value: map.get(tag.$tag-background-orange, g-90),
+    ),
+    (
+      theme: themes.$g100,
+      value: map.get(tag.$tag-background-orange, g-100),
+    ),
+  ),
+) !default;
+
+$tag-color-orange: (
+  fallback: map.get(tag.$tag-color-orange, white-theme),
+  values: (
+    (
+      theme: themes.$white,
+      value: map.get(tag.$tag-color-orange, white-theme),
+    ),
+    (
+      theme: themes.$g10,
+      value: map.get(tag.$tag-color-orange, g-10),
+    ),
+    (
+      theme: themes.$g90,
+      value: map.get(tag.$tag-color-orange, g-90),
+    ),
+    (
+      theme: themes.$g100,
+      value: map.get(tag.$tag-color-orange, g-100),
+    ),
+  ),
+) !default;
+
+$tag-hover-orange: (
+  fallback: map.get(tag.$tag-hover-orange, white-theme),
+  values: (
+    (
+      theme: themes.$white,
+      value: map.get(tag.$tag-hover-orange, white-theme),
+    ),
+    (
+      theme: themes.$g10,
+      value: map.get(tag.$tag-hover-orange, g-10),
+    ),
+    (
+      theme: themes.$g90,
+      value: map.get(tag.$tag-hover-orange, g-90),
+    ),
+    (
+      theme: themes.$g100,
+      value: map.get(tag.$tag-hover-orange, g-100),
+    ),
+  ),
+) !default;
+
 // gray
 $tag-background-gray: (
   fallback: map.get(tag.$tag-background-gray, white-theme),
@@ -749,6 +883,50 @@ $tag-border-green: (
   ),
 ) !default;
 
+$tag-border-yellow: (
+  fallback: map.get(tag.$tag-border-yellow, white-theme),
+  values: (
+    (
+      theme: themes.$white,
+      value: map.get(tag.$tag-border-yellow, white-theme),
+    ),
+    (
+      theme: themes.$g10,
+      value: map.get(tag.$tag-border-yellow, g-10),
+    ),
+    (
+      theme: themes.$g90,
+      value: map.get(tag.$tag-border-yellow, g-90),
+    ),
+    (
+      theme: themes.$g100,
+      value: map.get(tag.$tag-border-yellow, g-100),
+    ),
+  ),
+) !default;
+
+$tag-border-orange: (
+  fallback: map.get(tag.$tag-border-orange, white-theme),
+  values: (
+    (
+      theme: themes.$white,
+      value: map.get(tag.$tag-border-orange, white-theme),
+    ),
+    (
+      theme: themes.$g10,
+      value: map.get(tag.$tag-border-orange, g-10),
+    ),
+    (
+      theme: themes.$g90,
+      value: map.get(tag.$tag-border-orange, g-90),
+    ),
+    (
+      theme: themes.$g100,
+      value: map.get(tag.$tag-border-orange, g-100),
+    ),
+  ),
+) !default;
+
 $tag-border-magenta: (
   fallback: map.get(tag.$tag-border-magenta, white-theme),
   values: (
@@ -926,6 +1104,12 @@ $tag-tokens: (
   tag-background-green: $tag-background-green,
   tag-color-green: $tag-color-green,
   tag-hover-green: $tag-hover-green,
+  tag-background-yellow: $tag-background-yellow,
+  tag-color-yellow: $tag-color-yellow,
+  tag-hover-yellow: $tag-hover-yellow,
+  tag-background-orange: $tag-background-orange,
+  tag-color-orange: $tag-color-orange,
+  tag-hover-orange: $tag-hover-orange,
   tag-background-gray: $tag-background-gray,
   tag-color-gray: $tag-color-gray,
   tag-hover-gray: $tag-hover-gray,
@@ -934,6 +1118,8 @@ $tag-tokens: (
   tag-border-cyan: $tag-border-cyan,
   tag-border-teal: $tag-border-teal,
   tag-border-green: $tag-border-green,
+  tag-border-yellow: $tag-border-yellow,
+  tag-border-orange: $tag-border-orange,
   tag-border-magenta: $tag-border-magenta,
   tag-border-purple: $tag-border-purple,
   tag-border-gray: $tag-border-gray,
@@ -1022,6 +1208,35 @@ $tag-color-green: component-tokens.get-var($tag-color-green, 'tag-color-green');
 
 $tag-hover-green: component-tokens.get-var($tag-hover-green, 'tag-hover-green');
 
+$tag-background-yellow: component-tokens.get-var(
+  $tag-background-yellow,
+  'tag-background-yellow'
+);
+
+$tag-color-yellow: component-tokens.get-var(
+  $tag-color-yellow,
+  'tag-color-yellow'
+);
+
+$tag-hover-yellow: component-tokens.get-var(
+  $tag-hover-yellow,
+  'tag-hover-yellow'
+);
+
+$tag-background-orange: component-tokens.get-var(
+  $tag-background-orange,
+  'tag-background-orange'
+);
+
+$tag-color-orange: component-tokens.get-var(
+  $tag-color-orange,
+  'tag-color-orange'
+);
+
+$tag-hover-orange: component-tokens.get-var(
+  $tag-hover-orange,
+  'tag-hover-orange'
+);
 $tag-background-gray: component-tokens.get-var(
   $tag-background-gray,
   'tag-background-gray'
@@ -1042,6 +1257,16 @@ $tag-border-teal: component-tokens.get-var($tag-border-teal, 'tag-border-teal');
 $tag-border-green: component-tokens.get-var(
   $tag-border-green,
   'tag-border-green'
+);
+
+$tag-border-yellow: component-tokens.get-var(
+  $tag-border-yellow,
+  'tag-border-yellow'
+);
+
+$tag-border-orange: component-tokens.get-var(
+  $tag-border-orange,
+  'tag-border-orange'
 );
 
 $tag-border-magenta: component-tokens.get-var(
