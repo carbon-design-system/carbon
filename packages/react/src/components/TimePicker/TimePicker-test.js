@@ -58,6 +58,7 @@ describe('TimePicker', () => {
     it('should behave readonly as expected', async () => {
       const onClick = jest.fn();
       const onChange = jest.fn();
+      const onSelectChange = jest.fn();
 
       render(
         <TimePicker
@@ -65,7 +66,7 @@ describe('TimePicker', () => {
           onClick={onClick}
           onChange={onChange}
           readOnly={true}>
-          <TimePickerSelect id="time-picker-select-1">
+          <TimePickerSelect id="time-picker-select-1" onChange={onSelectChange}>
             <SelectItem value="AM" text="AM" />
             <SelectItem value="PM" text="PM" />
           </TimePickerSelect>
@@ -87,17 +88,10 @@ describe('TimePicker', () => {
       screen.getByDisplayValue('AM');
       screen.getByDisplayValue('Time zone 1');
 
-      //------------------------------------------------------------------------
-      // Testing library - userEvent.type() does not work on <select> elements
-      // and using selectOption causes the value to change.
-      // Ideally we'd use userEvent.type(theSelect, '{arrowdown}{enter}') to test the readOnly prop
-      // or have a way to click on a slotted option.
-      // https://github.com/testing-library/user-event/issues/786
-      //------------------------------------------------------------------------
-      // userEvent.selectOptions(theSelect, 'option-1'); // unfortunately this bypasses the readOnly prop
-
-      // Change events should *not* fire
-      // expect(screen.getByText('Option 1').selected).toBe(false);
+      const [theSelect] = screen.getAllByRole('combobox');
+      await userEvent.selectOptions(theSelect, 'PM');
+      expect(theSelect).toHaveValue('AM');
+      expect(onSelectChange).not.toHaveBeenCalled();
     });
 
     it('should set placeholder as expected', () => {

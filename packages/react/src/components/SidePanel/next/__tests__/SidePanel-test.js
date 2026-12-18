@@ -77,4 +77,39 @@ describe(SidePanel.displayName, () => {
     renderSidePanel();
     expect(screen.getByRole('dialog')).toHaveAttribute('aria-label', 'Details');
   });
+
+  it('renders fallback decorator and close button when HeaderContent is not used', () => {
+    const { container } = render(
+      <SidePanel open aria-label="Fallback Details">
+        <SidePanel.Header closeIconDescription="Close Fallback">
+          <div>Simple child, no HeaderContent</div>
+        </SidePanel.Header>
+      </SidePanel>
+    );
+    expect(
+      screen.getByRole('button', { name: 'Close Fallback' })
+    ).toBeInTheDocument();
+    expect(
+      container.querySelector(`.${blockClass}__decorator-and-close`)
+    ).toBeInTheDocument();
+  });
+
+  it('renders close button inside header actions container when HeaderContent is used', () => {
+    const { container } = render(
+      <SidePanel open aria-label="HeaderContent Details">
+        <SidePanel.Header closeIconDescription="Close HeaderContent">
+          <SidePanel.HeaderContent title="Title" />
+        </SidePanel.Header>
+      </SidePanel>
+    );
+    expect(
+      screen.getByRole('button', { name: 'Close HeaderContent' })
+    ).toBeInTheDocument();
+    expect(
+      container.querySelector(`.${blockClass}__decorator-and-close`)
+    ).not.toBeInTheDocument();
+    expect(
+      container.querySelector(`.${blockClass}__header-actions-container`)
+    ).toBeInTheDocument();
+  });
 });
