@@ -10,6 +10,7 @@ $css--plex: true !default;
 @use '@carbon/styles/scss/motion' as *;
 @use '@carbon/styles/scss/border-radius' as *;
 @use '@carbon/styles/scss/feature-flags' as flags;
+@use '@carbon/styles/scss/components/button/radius' as button;
 @use '@carbon/styles/scss/components/menu/menu';
 @use '@carbon/styles/scss/components/combo-button/combo-button' as *;
 

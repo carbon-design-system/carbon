@@ -15,6 +15,7 @@
 @use '@carbon/styles/scss/border-radius' as *;
 @use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/components/button/tokens' as *;
+@use '@carbon/styles/scss/components/button/radius' as button-radius;
 @use '@carbon/styles/scss/components/tooltip/tooltip';
 @use '@carbon/styles/scss/components/tabs/css' as tabs-css;
 @use '@carbon/styles/scss/components/tabs/vars' as *;
