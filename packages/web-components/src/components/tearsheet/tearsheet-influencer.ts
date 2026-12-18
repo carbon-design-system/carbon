@@ -6,20 +6,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
-import HostListenerMixin from '../../globals/mixins/host-listener';
-import '../side-panel/index';
 import { carbonElement as customElement } from '../../globals/decorators/carbon-element';
-
-import styles from './tearsheet.scss?lit';
-import { consume } from '@lit/context';
-import {
-  tearsheetContext,
-  defaultTearsheetState,
-  type TearsheetContextValue,
-} from './tearsheet-context';
 import { prefix } from '../../globals/settings.js';
+import CDSTearsheetPanel from './tearsheet-panel';
 
 /**
  * Tearsheet Influencer component - Left-side panel for contextual information.
@@ -30,12 +20,12 @@ import { prefix } from '../../globals/settings.js';
  * @fires cds-tearsheet-influencer-closed - Fired when the influencer panel is closed (mobile only)
  */
 @customElement(`${prefix}-tearsheet-influencer`)
-class CDSTearsheetInfluencer extends HostListenerMixin(LitElement) {
+class CDSTearsheetInfluencer extends CDSTearsheetPanel {
   @property({ reflect: true })
   slot = 'influencer';
 
-  @property({ type: Boolean, reflect: true, attribute: 'is-flush' })
-  isFlush: boolean = false;
+  panelType = 'influencer' as const;
+  placement = 'left' as const;
 
   @property({
     type: Boolean,
@@ -47,37 +37,25 @@ class CDSTearsheetInfluencer extends HostListenerMixin(LitElement) {
   @property({ attribute: 'influencer-panel-aria-label' })
   influencerPanelAriaLabel: string = 'Influencer panel';
 
-  @consume({ context: tearsheetContext, subscribe: true })
-  private _tearsheetCtx?: TearsheetContextValue;
+  override get isOpen() {
+    return this.influencerPanelOpen;
+  }
+  override set isOpen(val: boolean) {
+    this.influencerPanelOpen = val;
+  }
 
-  private handleClose = () => {
-    this.influencerPanelOpen = false;
+  override get ariaLabelText() {
+    return this.influencerPanelAriaLabel || 'Influencer panel';
+  }
+
+  protected handleCloseEvent(): void {
     this.dispatchEvent(
       new CustomEvent(`${prefix}-tearsheet-influencer-closed`, {
         bubbles: true,
         composed: true,
       })
     );
-  };
-
-  render() {
-    const { isSm } = this._tearsheetCtx?.state ?? defaultTearsheetState;
-
-    return !isSm
-      ? html` <aside aria-label="${this.influencerPanelAriaLabel}">
-          <slot></slot>
-        </aside>`
-      : html` <cds-side-panel
-          size="sm"
-          ?open="${this.influencerPanelOpen}"
-          placement="left"
-          aria-label="${this.influencerPanelAriaLabel}"
-          aria-modal="true"
-          @cds-side-panel-closed="${this.handleClose}">
-          <slot></slot>
-        </cds-side-panel>`;
   }
-
-  static styles = styles;
 }
+
 export default CDSTearsheetInfluencer;

@@ -18,7 +18,7 @@ const menuButton = html`
   </cds-menu-button>
 `;
 
-describe('cds-menu-button', function () {
+describe('cds-menu-button', () => {
   it('should render and match snapshot', async () => {
     const el = await fixture(menuButton);
     await expect(el).dom.to.equalSnapshot();

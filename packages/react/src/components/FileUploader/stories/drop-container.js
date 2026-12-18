@@ -103,11 +103,11 @@ const ExampleDropContainerApp = (props) => {
     }, rand + 1000);
   };
 
+  const { multiple, onAddFiles: onAddFilesProp } = props;
   const onAddFiles = useCallback(
     (evt, { addedFiles }) => {
       evt.stopPropagation();
-      // eslint-disable-next-line react/prop-types
-      props.onAddFiles?.(evt, { addedFiles });
+      onAddFilesProp?.(evt, { addedFiles });
       const newFiles = addedFiles.map((file) => ({
         uuid: uniqueId + file.name + file.size,
         name: file.name,
@@ -116,8 +116,7 @@ const ExampleDropContainerApp = (props) => {
         iconDescription: 'Uploading',
         invalidFileType: file.invalidFileType,
       }));
-      // eslint-disable-next-line react/prop-types
-      if (props.multiple) {
+      if (multiple) {
         setFiles([...files, ...newFiles]);
         newFiles.forEach(uploadFile);
       } else if (newFiles[0]) {
@@ -125,8 +124,7 @@ const ExampleDropContainerApp = (props) => {
         uploadFile(newFiles[0]);
       }
     },
-    // eslint-disable-next-line react/prop-types
-    [files, props.multiple, props.onAddFiles]
+    [files, multiple, onAddFilesProp, uniqueId]
   );
 
   const handleFileUploaderItemClick = useCallback(
@@ -138,12 +136,10 @@ const ExampleDropContainerApp = (props) => {
   );
 
   const labelClasses = classnames(`${prefix}--file--label`, {
-    // eslint-disable-next-line react/prop-types
     [`${prefix}--file--label--disabled`]: props.disabled,
   });
 
   const helperTextClasses = classnames(`${prefix}--label-description`, {
-    // eslint-disable-next-line react/prop-types
     [`${prefix}--label-description--disabled`]: props.disabled,
   });
 
@@ -179,7 +175,6 @@ const ExampleDropContainerApp = (props) => {
               uuid={uuid}
               name={name}
               filesize={filesize}
-              // eslint-disable-next-line react/prop-types
               size={props.size}
               status={status}
               iconDescription={iconDescription}

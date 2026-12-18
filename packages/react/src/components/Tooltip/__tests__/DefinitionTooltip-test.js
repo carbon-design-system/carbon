@@ -113,7 +113,6 @@ describe('DefinitionTooltip', () => {
       expect(button).toHaveAttribute('aria-expanded', 'false');
     });
     it('should close on unhover/mouseout when openOnHover is false', async () => {
-      const user = userEvent.setup();
       const definition = 'Uniform Resource Locator';
       render(
         <DefinitionTooltip
@@ -219,9 +218,7 @@ describe('DefinitionTooltip', () => {
           term
         </DefinitionTooltip>
       );
-      // eslint-disable-next-line testing-library/no-node-access
       expect(document.getElementById(id)).toBeInTheDocument();
-      // eslint-disable-next-line testing-library/no-node-access
       expect(document.getElementById(id)).toHaveTextContent(definition);
     });
 

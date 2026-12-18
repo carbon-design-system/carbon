@@ -162,11 +162,11 @@ function ProgressBar({
           <StatusIcon className={`${prefix}--progress-bar__status-icon`} />
         )}
       </div>
-      {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
       <div
         className={`${prefix}--progress-bar__track`}
         role="progressbar"
         aria-busy={!isFinished && !isError}
+        // eslint-disable-next-line jsx-a11y/role-supports-aria-props -- https://github.com/carbon-design-system/carbon/issues/20452
         aria-invalid={isError}
         aria-labelledby={labelId}
         aria-describedby={helperText ? helperTextId : undefined}

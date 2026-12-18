@@ -469,9 +469,7 @@ const getOptions = async (conditionState, { property }) => {
   }
 };
 
-const onAddItem = jest.fn(() => {
-  preventAdd: false;
-});
+const onAddItem = jest.fn(() => ({ preventAdd: false }));
 describe(componentName, () => {
   it('renders a component ConditionBuilder', async () => {
     render(<ConditionBuilder data-testid={dataTestId} {...defaultProps} />);
