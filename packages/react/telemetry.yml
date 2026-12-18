@@ -8,7 +8,6 @@ collect:
     elements:
       allowedAttributeNames:
         # General
-        - _autoEnablePresence
         - _presenceId
         - accept
         - action
@@ -558,7 +557,6 @@ collect:
         - enableEnhancedFileUploader
         - enableExperimentalFocusWrapWithoutSentinels
         - enableFocusWrapWithoutSentinels
-        - enablePresence
         - enableTreeviewControllable
         - enableV12Autoalign
         - enableV12DynamicFloatingStyles

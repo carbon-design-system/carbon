@@ -1676,6 +1676,9 @@ Map {
       "isFullWidth": {
         "type": "bool",
       },
+      "keepMounted": {
+        "type": "bool",
+      },
       "launcherButtonRef": {
         "args": [
           [
@@ -3634,9 +3637,6 @@ Map {
         "type": "bool",
       },
       "enableFocusWrapWithoutSentinels": {
-        "type": "bool",
-      },
-      "enablePresence": {
         "type": "bool",
       },
       "enableTreeviewControllable": {
@@ -6763,6 +6763,9 @@ Map {
         "type": "string",
       },
       "isFullWidth": {
+        "type": "bool",
+      },
+      "keepMounted": {
         "type": "bool",
       },
       "launcherButtonRef": {
@@ -12195,9 +12198,6 @@ Map {
       "enableFocusWrapWithoutSentinels": {
         "type": "bool",
       },
-      "enablePresence": {
-        "type": "bool",
-      },
       "enableTreeviewControllable": {
         "type": "bool",
       },
@@ -14204,9 +14204,6 @@ Map {
         "type": "bool",
       },
       "enableFocusWrapWithoutSentinels": {
-        "type": "bool",
-      },
-      "enablePresence": {
         "type": "bool",
       },
       "enableTreeviewControllable": {

@@ -101,12 +101,6 @@ export interface FeatureFlagsProps {
    * `onDelete`.
    */
   enableEnhancedFileUploader?: boolean;
-
-  /**
-   * Enable components to remain unmounted in closed state and mount in open
-   * state.
-   */
-  enablePresence?: boolean;
 }
 
 // Reuse the runtime scope shape from `@carbon/feature-flags` directly. A local
@@ -133,7 +127,6 @@ const PROP_TO_FLAG: Record<string, string> = {
   enableV12DynamicFloatingStyles: 'enable-v12-dynamic-floating-styles',
   enableV12Autoalign: 'enable-v12-autoalign',
   enableEnhancedFileUploader: 'enable-enhanced-file-uploader',
-  enablePresence: 'enable-presence',
 };
 
 /**
@@ -154,7 +147,6 @@ export const FeatureFlags = ({
   enableV12DynamicFloatingStyles,
   enableV12Autoalign,
   enableEnhancedFileUploader,
-  enablePresence,
 }: FeatureFlagsProps) => {
   const parentScope = useContext(FeatureFlagContext);
 
@@ -173,7 +165,6 @@ export const FeatureFlags = ({
       enableV12DynamicFloatingStyles,
       enableV12Autoalign,
       enableEnhancedFileUploader,
-      enablePresence,
     };
     const explicitFlags: Record<string, boolean> = {};
 
@@ -202,7 +193,6 @@ export const FeatureFlags = ({
     enableV12DynamicFloatingStyles,
     enableV12Autoalign,
     enableEnhancedFileUploader,
-    enablePresence,
     flags,
     parentScope,
   ]);
@@ -235,7 +225,6 @@ FeatureFlags.propTypes = {
   enableV12DynamicFloatingStyles: PropTypes.bool,
   enableV12Autoalign: PropTypes.bool,
   enableEnhancedFileUploader: PropTypes.bool,
-  enablePresence: PropTypes.bool,
 };
 
 /**

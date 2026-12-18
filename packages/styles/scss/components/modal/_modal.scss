@@ -26,7 +26,7 @@
 /// Modal styles
 /// @access public
 /// @group modal
-@mixin modal($enable-presence: false) {
+@mixin modal() {
   .#{$prefix}--modal {
     position: fixed;
     z-index: z('modal');
@@ -45,9 +45,7 @@
     }
 
     &:not(.#{$prefix}--modal--enable-presence) {
-      @include modal-animations(
-        $has-presence: enabled('enable-presence') or $enable-presence
-      );
+      @include modal-animations($has-presence: false);
     }
 
     @include update_fields_on_layer;
@@ -58,9 +56,7 @@
   }
 
   :not(.#{$prefix}--modal--enable-presence) {
-    @include modal-container-animations(
-      $has-presence: enabled('enable-presence') or $enable-presence
-    );
+    @include modal-container-animations($has-presence: false);
   }
 
   // -----------------------------

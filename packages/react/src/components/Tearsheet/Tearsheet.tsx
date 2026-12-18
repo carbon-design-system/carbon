@@ -452,6 +452,8 @@ const TearsheetInternal: React.ForwardRefExoticComponent<
             ...selectorsFloatingMenus,
           ]}
           isFullWidth={true}
+          // Tearsheet manages its own presence, so the inner modal stays mounted
+          keepMounted
           size={variant === 'narrow' ? 'sm' : undefined}
           data-tearsheet-exiting={isExiting ? true : undefined}>
           {header}

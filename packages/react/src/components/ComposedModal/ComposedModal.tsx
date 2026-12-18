@@ -33,7 +33,6 @@ import {
 } from '../../internal/wrapFocus';
 import { usePrefix } from '../../internal/usePrefix';
 import { keys, match } from '../../internal/keyboard';
-import { useFeatureFlag } from '../FeatureFlags';
 import { composeEventHandlers } from '../../tools/events';
 import { deprecate } from '../../prop-types/deprecate';
 import { warning } from '../../internal/warning';
@@ -221,6 +220,13 @@ export interface ComposedModalProps extends HTMLAttributes<HTMLDivElement> {
   isFullWidth?: boolean;
 
   /**
+   * Specify whether the Modal should stay mounted in the DOM while closed. By
+   * default, the Modal plays its exit animation and then unmounts. When `true`,
+   * it stays mounted and is shown and hidden with CSS.
+   */
+  keepMounted?: boolean;
+
+  /**
    * Provide a ref to return focus to once the modal is closed.
    */
   launcherButtonRef?: RefObject<HTMLButtonElement | null>;
@@ -261,26 +267,26 @@ export interface ComposedModalProps extends HTMLAttributes<HTMLDivElement> {
   slug?: ReactNode;
 }
 const ComposedModal = React.forwardRef<HTMLDivElement, ComposedModalProps>(
-  function ComposedModal({ open, ...props }, ref) {
+  function ComposedModal({ open, keepMounted = false, ...props }, ref) {
     const id = useId();
-
-    const enablePresence = useFeatureFlag('enable-presence');
-    const hasPresenceContext = Boolean(
-      useContext(ComposedModalPresenceContext)
-    );
-    const hasPresenceOptIn = enablePresence || hasPresenceContext;
 
     const exclusivePresenceContext =
       useExclusiveComposedModalPresenceContext(id);
 
-    // if opt in and not exclusive to a presence context, wrap with presence
-    if (hasPresenceOptIn && !exclusivePresenceContext) {
+    // A kept-mounted modal opts out of presence, including any enclosing
+    // `ComposedModalPresence`, and is shown and hidden with CSS.
+    if (keepMounted) {
       return (
-        <ComposedModalPresence
-          open={open ?? false}
-          _presenceId={id}
-          // do not auto enable styles for opt-in by feature flag
-          _autoEnablePresence={hasPresenceContext}>
+        <ComposedModalPresenceContext value={undefined}>
+          <ComposedModalDialog ref={ref} open={open} {...props} />
+        </ComposedModalPresenceContext>
+      );
+    }
+
+    // otherwise wrap with presence, if not exclusive to a presence context
+    if (!exclusivePresenceContext) {
+      return (
+        <ComposedModalPresence open={open ?? false} _presenceId={id}>
           <ComposedModalDialog open ref={ref} {...props} />
         </ComposedModalPresence>
       );
@@ -333,8 +339,7 @@ const ComposedModalDialog = React.forwardRef<
     ref,
     presenceContext?.presenceRef,
   ]);
-  const enablePresence =
-    useFeatureFlag('enable-presence') || presenceContext?.autoEnablePresence;
+  const enablePresence = Boolean(presenceContext);
 
   // always mark as open when mounted with presence
   const open = externalOpen || enablePresence;
@@ -431,8 +436,7 @@ const ComposedModalDialog = React.forwardRef<
     `${prefix}--modal`,
     {
       'is-visible': enablePresence || isOpen,
-      [`${prefix}--modal--enable-presence`]:
-        presenceContext?.autoEnablePresence,
+      [`${prefix}--modal--enable-presence`]: enablePresence,
       [`${prefix}--modal--danger`]: danger,
       [`${prefix}--modal--slug`]: slug,
       [`${prefix}--modal--decorator`]: decorator,
@@ -658,6 +662,13 @@ ComposedModal.propTypes = {
    * Specify whether the Modal content should have any inner padding.
    */
   isFullWidth: PropTypes.bool,
+
+  /**
+   * Specify whether the Modal should stay mounted in the DOM while closed. By
+   * default, the Modal plays its exit animation and then unmounts. When `true`,
+   * it stays mounted and is shown and hidden with CSS.
+   */
+  keepMounted: PropTypes.bool,
 
   /**
    * Provide a ref to return focus to once the modal is closed.

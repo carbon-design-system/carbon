@@ -1019,56 +1019,6 @@ describe('FeatureFlags', () => {
         enableEnhancedFileUploader: true,
       });
     });
-
-    it('enable-presence - enablePresence', () => {
-      const checkFlags = jest.fn();
-      const checkFlag = jest.fn();
-
-      function TestComponent() {
-        const featureFlags = useFeatureFlags();
-        const enablePresence = useFeatureFlag('enable-presence');
-
-        checkFlags({
-          enablePresence: featureFlags.enabled('enable-presence'),
-        });
-
-        checkFlag({
-          enablePresence,
-        });
-
-        return null;
-      }
-
-      // Render the default
-      const { rerender } = render(
-        <FeatureFlags>
-          <TestComponent />
-        </FeatureFlags>
-      );
-
-      // Ensure the default value is as defined and as expected
-      expect(checkFlags).toHaveBeenLastCalledWith({
-        enablePresence: false,
-      });
-      expect(checkFlag).toHaveBeenLastCalledWith({
-        enablePresence: false,
-      });
-
-      // Enable the flag
-      rerender(
-        <FeatureFlags enablePresence>
-          <TestComponent />
-        </FeatureFlags>
-      );
-
-      // Ensure that when enabled, this flag does not error
-      expect(checkFlags).toHaveBeenLastCalledWith({
-        enablePresence: true,
-      });
-      expect(checkFlag).toHaveBeenLastCalledWith({
-        enablePresence: true,
-      });
-    });
   });
 
   // Notices are deduped per flag for the lifetime of the module, so each test

@@ -8,7 +8,6 @@
 import React, {
   createContext,
   useContext,
-  useMemo,
   type ComponentType,
   type PropsWithChildren,
 } from 'react';
@@ -25,11 +24,6 @@ export interface ModalPresenceProps {
   open: boolean;
 
   /**
-   * Internal property for backwards compatibility. Specify whether the Modal should opt in to presence mode.
-   */
-  _autoEnablePresence?: boolean;
-
-  /**
    * Internal property to predefine the presence context's id for exclusivity.
    */
   _presenceId?: string;
@@ -38,37 +32,24 @@ export interface ModalPresenceProps {
 export const ModalPresence = ({
   open,
   _presenceId: presenceId,
-  _autoEnablePresence: autoEnablePresence = true,
   children,
 }: PropsWithChildren<ModalPresenceProps>) => {
   const [isPresent, context] = usePresenceContext(open, presenceId);
 
-  const contextValue = useMemo(
-    () => ({
-      autoEnablePresence,
-      ...context,
-    }),
-    [autoEnablePresence, context]
-  );
-
   if (!isPresent) return null;
 
   return (
-    <ModalPresenceContext.Provider value={contextValue}>
-      <PresenceHoldContext.Provider value={contextValue}>
+    <ModalPresenceContext.Provider value={context}>
+      <PresenceHoldContext.Provider value={context}>
         {children}
       </PresenceHoldContext.Provider>
     </ModalPresenceContext.Provider>
   );
 };
 
-interface ModalPresenceContextProps extends PresenceContext {
-  autoEnablePresence: boolean;
-}
-
-export const ModalPresenceContext = createContext<
-  ModalPresenceContextProps | undefined
->(undefined);
+export const ModalPresenceContext = createContext<PresenceContext | undefined>(
+  undefined
+);
 
 /**
  * Handles occurrences where only a single modal must consume a context.

@@ -128,6 +128,13 @@ export interface ModalProps extends HTMLAttributes<HTMLDivElement> {
   isFullWidth?: boolean;
 
   /**
+   * Specify whether the Modal should stay mounted in the DOM while closed. By
+   * default, the Modal plays its exit animation and then unmounts. When `true`,
+   * it stays mounted and is shown and hidden with CSS.
+   */
+  keepMounted?: boolean;
+
+  /**
    * Provide a ref to return focus to once the modal is closed.
    */
   launcherButtonRef?: RefObject<HTMLElement | null>;
@@ -256,25 +263,27 @@ export interface ModalProps extends HTMLAttributes<HTMLDivElement> {
   slug?: ReactNode;
 }
 const Modal = React.forwardRef<HTMLDivElement, ModalProps>(function Modal(
-  { open, ...props },
+  { open, keepMounted = false, ...props },
   ref
 ) {
   const id = useId();
 
-  const enablePresence = useFeatureFlag('enable-presence');
-  const hasPresenceContext = Boolean(useContext(ModalPresenceContext));
-  const hasPresenceOptIn = enablePresence || hasPresenceContext;
-
   const exclusivePresenceContext = useExclusiveModalPresenceContext(id);
 
-  // if opt in and not exclusive to a presence context, wrap with presence
-  if (hasPresenceOptIn && !exclusivePresenceContext) {
+  // A kept-mounted modal opts out of presence, including any enclosing
+  // `ModalPresence`, and is shown and hidden with CSS.
+  if (keepMounted) {
     return (
-      <ModalPresence
-        open={open ?? false}
-        _presenceId={id}
-        // do not auto enable styles for opt-in by feature flag
-        _autoEnablePresence={hasPresenceContext}>
+      <ModalPresenceContext.Provider value={undefined}>
+        <ModalDialog ref={ref} open={open} {...props} />
+      </ModalPresenceContext.Provider>
+    );
+  }
+
+  // otherwise wrap with presence, if not exclusive to a presence context
+  if (!exclusivePresenceContext) {
+    return (
+      <ModalPresence open={open ?? false} _presenceId={id}>
         <ModalDialog open ref={ref} {...props} />
       </ModalPresence>
     );
@@ -344,8 +353,7 @@ const ModalDialog = React.forwardRef(function ModalDialog(
     ref,
     presenceContext?.presenceRef,
   ]);
-  const enablePresence =
-    useFeatureFlag('enable-presence') || presenceContext?.autoEnablePresence;
+  const enablePresence = Boolean(presenceContext);
 
   // always mark as open when mounted with presence
   const open = externalOpen || enablePresence;
@@ -452,8 +460,7 @@ const ModalDialog = React.forwardRef(function ModalDialog(
     {
       [`${prefix}--modal-tall`]: !passiveModal,
       'is-visible': enablePresence || open,
-      [`${prefix}--modal--enable-presence`]:
-        presenceContext?.autoEnablePresence,
+      [`${prefix}--modal--enable-presence`]: enablePresence,
       [`${prefix}--modal--danger`]: danger,
       [`${prefix}--modal--slug`]: slug,
       [`${prefix}--modal--decorator`]: decorator,
@@ -824,6 +831,13 @@ Modal.propTypes = {
    * Specify whether or not the Modal content should have any inner padding.
    */
   isFullWidth: PropTypes.bool,
+
+  /**
+   * Specify whether the Modal should stay mounted in the DOM while closed. By
+   * default, the Modal plays its exit animation and then unmounts. When `true`,
+   * it stays mounted and is shown and hidden with CSS.
+   */
+  keepMounted: PropTypes.bool,
 
   /**
    * Provide a ref to return focus to once the modal is closed.

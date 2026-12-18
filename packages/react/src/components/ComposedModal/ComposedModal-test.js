@@ -21,7 +21,6 @@ import {
   ComposedModalPresence,
   withComposedModalPresence,
 } from './ComposedModalPresence';
-import { FeatureFlags } from '../FeatureFlags';
 import { ModalHeader } from './ModalHeader';
 import { ModalFooter } from './ModalFooter';
 import { TextInput, OverflowMenu, MenuItem } from '../../';
@@ -29,13 +28,13 @@ import { AILabel, AILabelContent } from '../AILabel';
 
 const prefix = 'cds';
 
-const ComposedModalWithPresenceFeatureFlag = ({ open = true, ...props }) => {
-  return (
-    <FeatureFlags enablePresence>
-      <ComposedModal {...props} open={open} />
-    </FeatureFlags>
-  );
-};
+const ComposedModalDefault = ({ open = true, ...props }) => (
+  <ComposedModal {...props} open={open} />
+);
+
+const ComposedModalKeepMounted = (props) => (
+  <ComposedModal keepMounted {...props} />
+);
 
 const ComposedModalWithPresenceContext = ({ open = true, ...props }) => {
   return (
@@ -46,11 +45,14 @@ const ComposedModalWithPresenceContext = ({ open = true, ...props }) => {
 };
 
 describe.each([
-  { title: 'ComposedModal', Component: ComposedModal },
   {
-    title: 'ComposedModal with presence feature flag',
-    Component: ComposedModalWithPresenceFeatureFlag,
+    title: 'ComposedModal',
+    Component: ComposedModalDefault,
     isPresence: true,
+  },
+  {
+    title: 'ComposedModal with keepMounted',
+    Component: ComposedModalKeepMounted,
   },
   {
     title: 'ComposedModal with presence context',
@@ -703,6 +705,7 @@ describe.each([
 
         render(
           <ComposedModal
+            keepMounted
             open
             onClose={onClose}
             preventCloseOnClickOutside={false}>
@@ -995,26 +998,76 @@ describe('state', () => {
   });
 });
 
-describe('state with presence feature flag', () => {
+describe('state by default', () => {
   it('should be present when state is open', () => {
-    render(<ComposedModalWithPresenceFeatureFlag open data-testid="modal" />);
+    render(<ComposedModal open data-testid="modal" />);
     expect(screen.queryByTestId('modal')).toBeInTheDocument();
   });
 
   it('should not be present when open is false', () => {
-    render(
-      <ComposedModalWithPresenceFeatureFlag open={false} data-testid="modal" />
-    );
+    render(<ComposedModal open={false} data-testid="modal" />);
     expect(screen.queryByTestId('modal')).not.toBeInTheDocument();
   });
 
   it('should not be present when open is undefined', () => {
-    render(
-      <FeatureFlags enablePresence>
-        <ComposedModal data-testid="modal" />
-      </FeatureFlags>
-    );
+    render(<ComposedModal data-testid="modal" />);
     expect(screen.queryByTestId('modal')).not.toBeInTheDocument();
+  });
+
+  it('should unmount when closed', async () => {
+    const ComposedModalExample = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <ComposedModal
+          data-testid="modal"
+          open={open}
+          onClose={() => setOpen(false)}>
+          <ModalHeader>Modal header</ModalHeader>
+        </ComposedModal>
+      );
+    };
+    render(<ComposedModalExample />);
+
+    expect(screen.getByTestId('modal')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /close/i }));
+
+    expect(screen.queryByTestId('modal')).not.toBeInTheDocument();
+  });
+});
+
+describe('state with keepMounted', () => {
+  it('should be present and visible when open', () => {
+    render(<ComposedModal keepMounted open data-testid="modal" />);
+    expect(screen.getByTestId('modal')).toHaveClass('is-visible');
+  });
+
+  it('should stay in the DOM, but hidden, when open is false', () => {
+    render(<ComposedModal keepMounted open={false} data-testid="modal" />);
+    expect(screen.getByTestId('modal')).toBeInTheDocument();
+    expect(screen.getByTestId('modal')).not.toHaveClass('is-visible');
+  });
+
+  it('should stay in the DOM when open is undefined', () => {
+    render(<ComposedModal keepMounted data-testid="modal" />);
+    expect(screen.getByTestId('modal')).toBeInTheDocument();
+  });
+
+  it('should not use presence classes', () => {
+    render(<ComposedModal keepMounted open data-testid="modal" />);
+    expect(screen.getByTestId('modal')).not.toHaveClass(
+      `${prefix}--modal--enable-presence`
+    );
+  });
+
+  it('should not be unmounted by an enclosing presence context', () => {
+    render(
+      <ComposedModalPresence open>
+        <ComposedModal keepMounted open={false} data-testid="modal" />
+      </ComposedModalPresence>
+    );
+    expect(screen.getByTestId('modal')).toBeInTheDocument();
+    expect(screen.getByTestId('modal')).not.toHaveClass('is-visible');
   });
 });
 
