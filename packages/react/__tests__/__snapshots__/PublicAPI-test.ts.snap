@@ -3657,12 +3657,6 @@ Map {
       "enableV12Release": {
         "type": "bool",
       },
-      "enableV12TileDefaultIcons": {
-        "type": "bool",
-      },
-      "enableV12TileRadioIcons": {
-        "type": "bool",
-      },
       "flags": [Function],
     },
   },
@@ -12219,12 +12213,6 @@ Map {
       "enableV12Release": {
         "type": "bool",
       },
-      "enableV12TileDefaultIcons": {
-        "type": "bool",
-      },
-      "enableV12TileRadioIcons": {
-        "type": "bool",
-      },
       "flags": [Function],
     },
   },
@@ -14231,12 +14219,6 @@ Map {
         "type": "bool",
       },
       "enableV12Release": {
-        "type": "bool",
-      },
-      "enableV12TileDefaultIcons": {
-        "type": "bool",
-      },
-      "enableV12TileRadioIcons": {
         "type": "bool",
       },
       "flags": [Function],
