@@ -22,6 +22,14 @@ $css--plex: true !default;
 
 $divider-width: 1px;
 
+slot[name='ai-label'] {
+  --#{$prefix}-show-before: none;
+}
+
+slot[name='ai-label'][data-validation] {
+  --#{$prefix}-show-before: block;
+}
+
 :host(#{$prefix}-select-skeleton) {
   .#{$prefix}--label.#{$prefix}--skeleton {
     @include skeleton($border-radius: $border-radius-04);

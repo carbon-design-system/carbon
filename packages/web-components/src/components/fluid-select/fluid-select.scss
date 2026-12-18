@@ -18,6 +18,14 @@ $css--plex: true !default;
 
 $divider-width: 1px;
 
+slot[name='ai-label'] {
+  --#{$prefix}-show-before: none;
+}
+
+slot[name='ai-label'][data-validation] {
+  --#{$prefix}-show-before: block;
+}
+
 :host(#{$prefix}-fluid-select) {
   @extend .#{$prefix}--select--fluid;
   @extend .#{$prefix}--select--invalid;
