@@ -88,6 +88,13 @@ describe('TimePicker', () => {
       screen.getByDisplayValue('AM');
       screen.getByDisplayValue('Time zone 1');
 
+      // `readonly` isn't an attribute of `<select>`, so assistive technology
+      // learns the selects are read-only from `aria-readonly`, as with Select.
+      for (const select of screen.getAllByRole('combobox')) {
+        expect(select).toHaveAttribute('aria-readonly', 'true');
+        expect(select).not.toHaveAttribute('readonly');
+      }
+
       const [theSelect] = screen.getAllByRole('combobox');
       await userEvent.selectOptions(theSelect, 'PM');
       expect(theSelect).toHaveValue('AM');
@@ -383,6 +390,28 @@ describe('TimePicker', () => {
         `${warningText.id} custom-hint`
       );
       expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-invalid');
+    });
+
+    it('should not mark a disabled TimePickerSelect as read-only', () => {
+      render(
+        <>
+          <TimePicker id="time-picker-1" readOnly>
+            <TimePickerSelect id="time-picker-select-1" disabled>
+              <SelectItem value="AM" text="AM" />
+            </TimePickerSelect>
+          </TimePicker>
+          <TimePicker id="time-picker-2" readOnly disabled>
+            <TimePickerSelect id="time-picker-select-2">
+              <SelectItem value="AM" text="AM" />
+            </TimePickerSelect>
+          </TimePicker>
+        </>
+      );
+
+      for (const select of screen.getAllByRole('combobox')) {
+        expect(select).toBeDisabled();
+        expect(select).not.toHaveAttribute('aria-readonly');
+      }
     });
 
     it('should prioritize disabled over readOnly when both are true', () => {

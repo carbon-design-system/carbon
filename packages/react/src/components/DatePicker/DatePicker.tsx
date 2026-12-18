@@ -676,6 +676,7 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
           inputFrom: startInputField.current,
           inputTo: endInputField.current,
           container: wrapperRef.current,
+          readOnly,
         }) as unknown as Plugin,
       ],
       clickOpens: !readOnly,
@@ -708,10 +709,6 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
         selectedDateElem: fpSelectedDateElem,
         todayDateElem: fpTodayDateElem,
       } = calendar;
-
-      if (match(event, keys.Escape) && calendar.isOpen) {
-        calendar.close();
-      }
 
       if (match(event, keys.Tab)) {
         if (
@@ -770,6 +767,10 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     };
 
     const handleCalendarKeyDown = (event: KeyboardEvent) => {
+      // Flatpickr has closed the calendar; keep a modal around it open
+      if (match(event, keys.Escape)) {
+        event.stopPropagation();
+      }
       if (!calendarRef.current || !startInputField.current) return;
       const lastInputField =
         datePickerType == 'range'

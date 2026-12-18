@@ -2508,6 +2508,7 @@ categories:
           - tank
           - taxi
           - theater
+          - tire
           - traffic--event
           - traffic--flow
           - traffic--flow-incident
@@ -2730,6 +2731,7 @@ categories:
           - connection--two-way
           - cookie
           - create-link
+          - customer-brought--ip
           - debug
           - delivery-settings
           - deployment-canary

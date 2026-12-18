@@ -11,6 +11,7 @@ import DatePickerInput from '../DatePickerInput';
 import { act, render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AILabel } from '../AILabel';
+import Modal from '../Modal';
 import { FormContext } from '../FluidForm';
 
 const prefix = 'cds';
@@ -1231,6 +1232,98 @@ describe('Single date picker', () => {
 
     await userEvent.keyboard('{escape}');
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('should close only the calendar on Escape inside a modal', async () => {
+    const onRequestClose = jest.fn();
+    render(
+      <Modal
+        open
+        passiveModal
+        modalHeading="Modal heading"
+        onRequestClose={onRequestClose}>
+        <DatePicker datePickerType="single">
+          <DatePickerInput
+            id="date-picker-escape-modal"
+            labelText="Date Picker label"
+          />
+        </DatePicker>
+      </Modal>
+    );
+    const input = screen.getByLabelText('Date Picker label');
+    const calendar = screen.getByRole('application');
+
+    await userEvent.click(input);
+    expect(calendar).toHaveClass('open');
+    await userEvent.keyboard('{escape}');
+    expect(calendar).not.toHaveClass('open');
+    expect(onRequestClose).not.toHaveBeenCalled();
+
+    await userEvent.click(input);
+    await userEvent.tab();
+    expect(document.activeElement).toHaveClass('flatpickr-day');
+    // Flatpickr reads `keyCode`, which `userEvent` leaves at 0
+    fireEvent.keyDown(document.activeElement, { key: 'Escape', keyCode: 27 });
+    expect(calendar).not.toHaveClass('open');
+    expect(onRequestClose).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{escape}');
+    expect(onRequestClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('should close the calendar on Escape when `allowInput` is false', async () => {
+    render(
+      <DatePicker datePickerType="single" allowInput={false}>
+        <DatePickerInput
+          id="date-picker-escape-no-input"
+          labelText="Date Picker label"
+        />
+      </DatePicker>
+    );
+
+    const input = screen.getByLabelText('Date Picker label');
+    await userEvent.click(input);
+    expect(screen.getByRole('application')).toHaveClass('open');
+
+    // A native dialog closes on an Escape whose keydown isn't prevented
+    expect(fireEvent.keyDown(input, { key: 'Escape', keyCode: 27 })).toBe(
+      false
+    );
+    expect(screen.getByRole('application')).not.toHaveClass('open');
+  });
+
+  it('should close the calendar on Escape in the end input of a range', async () => {
+    render(
+      <DatePicker datePickerType="range">
+        <DatePickerInput id="date-picker-escape-start" labelText="Start date" />
+        <DatePickerInput id="date-picker-escape-end" labelText="End date" />
+      </DatePicker>
+    );
+    const end = screen.getByLabelText('End date');
+
+    await userEvent.click(end);
+    expect(screen.getByRole('application')).toHaveClass('open');
+
+    expect(fireEvent.keyDown(end, { key: 'Escape', keyCode: 27 })).toBe(false);
+    expect(screen.getByRole('application')).not.toHaveClass('open');
+  });
+
+  it('should not open the calendar on ArrowDown when `readOnly` is true', async () => {
+    const onOpen = jest.fn();
+    render(
+      <DatePicker datePickerType="single" readOnly onOpen={onOpen}>
+        <DatePickerInput
+          id="date-picker-arrow-down-readonly"
+          labelText="Date Picker label"
+        />
+      </DatePicker>
+    );
+
+    await userEvent.tab();
+    expect(screen.getByLabelText('Date Picker label')).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('application')).not.toHaveClass('open');
+    expect(onOpen).not.toHaveBeenCalled();
   });
 
   it('should close the calendar on a click outside after Escape and Tab', async () => {

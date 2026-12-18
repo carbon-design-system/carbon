@@ -250,7 +250,7 @@ const TimePicker = frFn((props, ref) => {
           ...item.props,
           disabled: item.props.disabled ?? disabled,
           ...(readOnly && !(item.props.disabled ?? disabled)
-            ? { readOnly: true }
+            ? { 'aria-readonly': true }
             : {}),
           ...readOnlyEventHandlers,
         });
