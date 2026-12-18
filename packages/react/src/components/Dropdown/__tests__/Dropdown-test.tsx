@@ -108,7 +108,6 @@ describe('Dropdown', () => {
     await waitForPosition();
     // custom element should be rendered for the selected item
     expect(
-      // eslint-disable-next-line testing-library/no-node-access
       document.querySelector('#a-custom-element-for-selected-item')
     ).toBeInTheDocument();
     // the title should use the normal itemToString method
@@ -579,6 +578,17 @@ describe('Dropdown', () => {
     expect(screen.getByTestId('mario-item')).toBeInTheDocument();
     expect(screen.getByTestId('luigi-item')).toBeInTheDocument();
   });
+
+  it('should mark the list box disabled when disabled', async () => {
+    const { container } = render(
+      <Dropdown {...mockProps} type="inline" disabled />
+    );
+    await waitForPosition();
+
+    expect(container.querySelector(`.${prefix}--list-box`)).toHaveClass(
+      `${prefix}--list-box--disabled`
+    );
+  });
 });
 
 describe('Validation states with disabled/readonly', () => {
@@ -722,7 +732,6 @@ describe('DropdownSkeleton', () => {
     it('Has the expected classes', () => {
       render(<DropdownSkeleton size="sm" />);
 
-      // eslint-disable-next-line testing-library/no-node-access
       expect(
         document.querySelector(`.${prefix}--skeleton`)
       ).toBeInTheDocument();

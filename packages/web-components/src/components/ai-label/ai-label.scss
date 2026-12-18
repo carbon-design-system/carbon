@@ -95,7 +95,7 @@
       display: block;
       box-sizing: border-box;
       border: 1px solid $ai-border-start;
-      background: $background;
+      background: $ai-popover-background;
       block-size: $spacing-04;
       clip-path: polygon(98% 0, 0 0, -52% 150%) border-box;
       content: '';
@@ -106,7 +106,7 @@
     &::after {
       position: absolute;
       display: block;
-      background: $background;
+      background: $ai-popover-background;
       block-size: to-rem(14px);
       content: '';
       inline-size: $spacing-01;

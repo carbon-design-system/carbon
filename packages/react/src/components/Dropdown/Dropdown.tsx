@@ -427,12 +427,12 @@ const Dropdown = React.forwardRef(
         onHighlightedIndexChange,
         ...downshiftProps,
       }),
-      // eslint-disable-next-line  react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
       [
         items,
         itemToString,
         initialSelectedItem,
         onSelectedItemChange,
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
         stateReducer,
         onHighlightedIndexChange,
         downshiftProps,
@@ -656,6 +656,7 @@ const Dropdown = React.forwardRef(
           warnText={warnText}
           warnTextId={normalizedProps.warnId}
           light={light}
+          disabled={normalizedProps.disabled}
           isOpen={isOpen}
           ref={enableFloatingStyles || autoAlign ? refs.setReference : null}
           id={id}>
