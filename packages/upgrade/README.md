@@ -383,6 +383,40 @@ Custom page-select children are removed and a `TODO` comment is left to migrate
 them with `renderPageSelect` if needed. Omit `pageSizes` to hide the items per
 page selector.
 
+### IBM Products to `@carbon/react`
+
+Moves `AddSelect`, `TruncatedText`, `Tearsheet`, and `Coachmark` imports from
+`@carbon/ibm-products` to `@carbon/react`, where they are stable in v12.
+
+**Usage:**
+
+```bash
+npx @carbon/upgrade migrate ibm-products-to-carbon-react --write
+```
+
+This codemod renames the `preview__` exports (and `AddSelectData`,
+`AddSelectItem`, and the other AddSelect types) to the names exported by
+`@carbon/react`, and keeps your local binding so existing JSX does not change.
+Type-only imports stay type-only.
+
+The previous, non-composable `Tearsheet` and `Coachmark` APIs are not moved by
+this codemod because their JSX must be rewritten first. Run
+`ibm-products-update-tearsheet` and `ibm-products-update-coachmark`, which
+rewrite the JSX and move the import for you.
+
+**Example:**
+
+```jsx
+// Before
+import {
+  preview__AddSelect as AddSelect,
+  preview__TruncatedText as TruncatedText,
+} from '@carbon/ibm-products';
+
+// After
+import { AddSelect, TruncatedText } from '@carbon/react';
+```
+
 ### FeatureFlag deprecate flags prop
 
 Updates FeatureFlags component to use individual boolean props instead of the

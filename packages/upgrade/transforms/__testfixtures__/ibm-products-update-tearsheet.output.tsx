@@ -1,6 +1,5 @@
 import React from 'react';
-import { preview__Tearsheet as Tearsheet } from '@carbon/ibm-products';
-import { Button, Form, FormGroup, TextInput } from '@carbon/react';
+import { Button, Form, FormGroup, TextInput, Tearsheet } from '@carbon/react';
 
 // Test 1: Simple Tearsheet with title and actions
 function SimpleTearsheet() {
