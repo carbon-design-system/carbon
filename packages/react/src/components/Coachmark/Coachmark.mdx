@@ -11,6 +11,7 @@ import * as CoachmarkStories from './Coachmark.stories';
 - [Coachmark code sample](#coachmark-code-sample)
 - [Tooltip example usage](#tooltip-example-usage)
 - [Floating example usage](#floating-example-usage)
+- [Anchoring to an existing element](#anchoring-to-an-existing-element)
 - [Component API](#component-api)
 
 ## Overview
@@ -23,7 +24,7 @@ understand.
 **Note:**
 
 - The trigger element or first child of `Coachmark` should always be either a
-  CoachmarkBeacon or a Button.
+  CoachmarkBeacon or a Button, unless the trigger is passed through `target`.
 
 ## Coachmark code sample
 
@@ -65,6 +66,23 @@ understand.
 ## Floating example usage
 
 <Canvas of={CoachmarkStories.Floating} />
+
+## Anchoring to an existing element
+
+When the trigger is not rendered by you, for example the help button of a shared
+header, pass the element (or a ref to it) as `target` instead of rendering a
+trigger child. `Coachmark` does not attach click handlers to the target, so
+toggle `open` from your own listener. Clicks on the target do not call
+`onClose`, `aria-expanded` is managed on it, and focus returns to it when Escape
+closes the Coachmark.
+
+```jsx
+<Coachmark target={document.getElementById('help')} open={open} onClose={close}>
+  <Coachmark.Content>…</Coachmark.Content>
+</Coachmark>
+```
+
+<Canvas of={CoachmarkStories.WithExternalTarget} />
 
 ## Component API
 
