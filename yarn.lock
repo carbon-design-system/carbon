@@ -2812,7 +2812,7 @@ __metadata:
     autoprefixer: "npm:^10.4.0"
     cssnano: "npm:^10.0.0"
     flatpickr: "npm:4.6.13"
-    globby: "npm:^16.0.0"
+    globby: "npm:^17.0.0"
     lit: "npm:^3.1.0"
     lodash-es: "npm:^4.17.21"
     remark-gfm: "npm:^4.0.0"
@@ -12869,17 +12869,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"globby@npm:^16.0.0":
-  version: 16.2.0
-  resolution: "globby@npm:16.2.0"
+"globby@npm:^17.0.0":
+  version: 17.0.0
+  resolution: "globby@npm:17.0.0"
   dependencies:
     "@sindresorhus/merge-streams": "npm:^4.0.0"
     fast-glob: "npm:^3.3.3"
-    ignore: "npm:^7.0.5"
+    ignore: "npm:7.0.17"
     is-path-inside: "npm:^4.0.0"
-    slash: "npm:^5.1.0"
-    unicorn-magic: "npm:^0.4.0"
-  checksum: 10/7a2d3434a90b0f24f552cd8ebd1d6d82808fa4f6dcf56a407a9d011ac6a26a4ec7555994f492619be4fedfb0cb49d6dc2261f618bd010549d17d426e857ca4f9
+    micromatch: "npm:^4.0.8"
+    unicorn-magic: "npm:^0.4.1"
+  checksum: 10/5d6b449dd5ee00790def111b280b820466be6915388da0387cb87392ce764b2f042e4464d5625be051890e37ed295fad93be8464247d6279d259c1b4e58d0c72
   languageName: node
   linkType: hard
 
@@ -13260,6 +13260,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"ignore@npm:7.0.17, ignore@npm:^7.0.14":
+  version: 7.0.17
+  resolution: "ignore@npm:7.0.17"
+  checksum: 10/51f2101fc8fe56f9a12ceb2868b213b34864cc02fc2af17bd3b84486c0410382794fab06281fffc3e7c043d60c9dd1ef290e6489c553e3ae1b08289ca519ac58
+  languageName: node
+  linkType: hard
+
 "ignore@npm:7.0.6":
   version: 7.0.6
   resolution: "ignore@npm:7.0.6"
@@ -13271,13 +13278,6 @@ __metadata:
   version: 5.3.2
   resolution: "ignore@npm:5.3.2"
   checksum: 10/cceb6a457000f8f6a50e1196429750d782afce5680dd878aa4221bd79972d68b3a55b4b1458fc682be978f4d3c6a249046aa0880637367216444ab7b014cfc98
-  languageName: node
-  linkType: hard
-
-"ignore@npm:^7.0.14, ignore@npm:^7.0.5":
-  version: 7.0.17
-  resolution: "ignore@npm:7.0.17"
-  checksum: 10/51f2101fc8fe56f9a12ceb2868b213b34864cc02fc2af17bd3b84486c0410382794fab06281fffc3e7c043d60c9dd1ef290e6489c553e3ae1b08289ca519ac58
   languageName: node
   linkType: hard
 
@@ -19423,7 +19423,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"slash@npm:^5.0.0, slash@npm:^5.1.0":
+"slash@npm:^5.0.0":
   version: 5.1.0
   resolution: "slash@npm:5.1.0"
   checksum: 10/2c41ec6fb1414cd9bba0fa6b1dd00e8be739e3fe85d079c69d4b09ca5f2f86eafd18d9ce611c0c0f686428638a36c272a6ac14799146a8295f259c10cc45cde4
@@ -20921,10 +20921,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"unicorn-magic@npm:^0.4.0":
-  version: 0.4.0
-  resolution: "unicorn-magic@npm:0.4.0"
-  checksum: 10/5a02923ac75a322b6ea8b0835cd106180cce01b67110f933ebd446757c708591ea45fbbe576f1e027c44a69642926d1d5b94ddf3a64082f4ff420296c84caff9
+"unicorn-magic@npm:^0.4.1":
+  version: 0.4.1
+  resolution: "unicorn-magic@npm:0.4.1"
+  checksum: 10/445bcbe77d17ae0c823312e9ae5158037ebef9de1fd72796520de1236475ee887519f82f9b061fc6c98a11a5b877f1572168d8475df52bb46c1397f4882956ce
   languageName: node
   linkType: hard
 
