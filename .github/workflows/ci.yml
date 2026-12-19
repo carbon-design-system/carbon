@@ -451,7 +451,7 @@ jobs:
           path: packages/react/storybook-static
       - id: chromatic
         name: Run Chromatic
-        uses: chromaui/action@eebcb78905f6b78acdca530daa021bce5502cb90 # v18.19.1
+        uses: chromaui/action@0d3e4f43ea1ef503ce91c195428961bf55e57300 # v19.0.0
         with:
           # 👇 Token is intentionally plaintext
           # https://www.chromatic.com/docs/github-actions/#run-chromatic-on-external-forks-of-open-source-projects
