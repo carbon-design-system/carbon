@@ -98,8 +98,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
       id: 'components-datatable-expansion--default',
     });
     const inner = page.locator('.cds--child-row-inner-container').first();
-    await inner.evaluate((element) => {
-      const content = element.querySelector('.cds--child-row-content');
+    await inner.locator('.cds--child-row-content').evaluate((content) => {
       content.style.position = 'relative';
       const button = document.createElement('button');
       button.textContent = 'Positioned action';
@@ -115,6 +114,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
           .map((animation) => animation.finished)
       );
       const button = element.querySelector('button');
+      if (!button) throw new Error('Missing positioned action');
       const bounds = button.getBoundingClientRect();
       return button.contains(
         document.elementFromPoint(bounds.x + 8, bounds.y + 8)

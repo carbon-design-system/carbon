@@ -13,14 +13,10 @@ import { UpgradeError } from './error';
 import { logger } from './logger';
 import { upgrades } from './upgrades';
 import packageJson from '../package.json';
-
-// Note: for esbuild we need this import to be CommonJS
-// - https://github.com/yargs/yargs/issues/1929
-// - https://github.com/evanw/esbuild/issues/1492
-// - https://github.com/yargs/yargs/blob/main/docs/bundling.md#esbuild
-const cli = require('yargs');
+import yargs from 'yargs';
 
 export async function main({ argv, cwd }) {
+  const cli = yargs();
   cli.scriptName(packageJson.name).version(packageJson.version);
 
   cli

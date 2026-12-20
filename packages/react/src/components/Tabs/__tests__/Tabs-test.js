@@ -19,7 +19,7 @@ import {
 import { act } from 'react';
 import { Notification } from '@carbon/icons-react';
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as hooks from '../../../internal/useMatchMedia';
 
@@ -172,8 +172,10 @@ describe('Tab', () => {
         </TabPanels>
       </Tabs>
     );
-    // eslint-disable-next-line testing-library/no-node-access
-    expect(screen.getByText('Tab Label 1').parentElement.tagName).toBe('DIV');
+    expect(screen.getByRole('tab', { name: 'Tab Label 1' })).toHaveProperty(
+      'tagName',
+      'DIV'
+    );
   });
 
   it('should render secondaryLabel in contained tabs if provided', () => {
@@ -213,7 +215,6 @@ describe('Tab', () => {
         </TabPanels>
       </Tabs>
     );
-    // eslint-disable-next-line testing-library/no-node-access
     expect(screen.queryByText('test-secondary-label')).not.toBeInTheDocument();
   });
 
@@ -238,7 +239,6 @@ describe('Tab', () => {
     );
 
     expect(screen.getByTestId('svg')).toBeInTheDocument();
-    // eslint-disable-next-line testing-library/no-node-access
     expect(screen.getByTestId('svg').parentElement).toHaveClass(
       'cds--tabs__nav-item--icon'
     );
@@ -482,11 +482,9 @@ describe('Tab', () => {
       </Tabs>
     );
 
-    expect(
-      // eslint-disable-next-line testing-library/no-node-access
-      screen.getAllByLabelText('Press delete to remove Tab Label 1 tab')[0]
-        .parentElement
-    ).not.toHaveClass(`${prefix}--visually-hidden`);
+    expect(screen.getByTitle('Remove Tab Label 1 tab')).not.toHaveClass(
+      `${prefix}--visually-hidden`
+    );
   });
 
   it('should ignore hover on dismissable icon if it is a contained tab', async () => {
@@ -535,11 +533,9 @@ describe('Tab', () => {
       </Tabs>
     );
 
-    expect(
-      // eslint-disable-next-line testing-library/no-node-access
-      screen.queryAllByLabelText('Press delete to remove Tab Label 1 tab')[0]
-        .parentElement
-    ).toHaveClass(`${prefix}--visually-hidden`);
+    expect(screen.getByTitle('Remove Tab Label 1 tab')).toHaveClass(
+      `${prefix}--visually-hidden`
+    );
   });
 
   it('should call onCloseTabRequest when dismissable and close icon clicked', async () => {
@@ -1091,7 +1087,6 @@ describe('Tab', () => {
       screen.getAllByLabelText('Press delete to remove Tab Label 1 tab')[0]
     ).not.toHaveClass(`${prefix}--visually-hidden`);
     expect(screen.getByTestId('svg')).toBeInTheDocument();
-    // eslint-disable-next-line testing-library/no-node-access
     expect(screen.getByTestId('svg').parentElement).toHaveClass(
       `${prefix}--tabs__nav-item--icon-left`
     );
@@ -1307,11 +1302,9 @@ describe('Tab', () => {
         const nextButton = screen.getByLabelText('Scroll left');
 
         // ChevronRight path starts with "M11", ChevronLeft path starts with "M5"
-        // eslint-disable-next-line testing-library/no-node-access
         const prevPath = prevButton
           .querySelector('svg path')
           ?.getAttribute('d');
-        // eslint-disable-next-line testing-library/no-node-access
         const nextPath = nextButton
           .querySelector('svg path')
           ?.getAttribute('d');
@@ -1337,11 +1330,9 @@ describe('Tab', () => {
         const prevButton = screen.getByLabelText('Scroll left');
         const nextButton = screen.getByLabelText('Scroll right');
 
-        // eslint-disable-next-line testing-library/no-node-access
         const prevPath = prevButton
           .querySelector('svg path')
           ?.getAttribute('d');
-        // eslint-disable-next-line testing-library/no-node-access
         const nextPath = nextButton
           .querySelector('svg path')
           ?.getAttribute('d');
@@ -2153,7 +2144,7 @@ describe('TabListVertical', () => {
   });
 
   it('should keep hidden panels hidden after auto-height effect runs', () => {
-    const { container } = render(
+    render(
       <TabsVertical defaultSelectedIndex={1}>
         <TabListVertical aria-label="List of tabs">
           <Tab>Tab Label 1</Tab>

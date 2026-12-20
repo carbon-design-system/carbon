@@ -11,7 +11,7 @@ import '@carbon/web-components/es/components/text-input/next/index.js';
 const entries = (form) =>
   [...new FormData(form)].map(([k, v]) => `${k}=${v}`).join('|');
 
-describe('cds-preview-text-input', function () {
+describe('cds-preview-text-input', () => {
   it('should submit its value', async () => {
     const form = await fixture(
       html`<form>
@@ -156,7 +156,7 @@ describe('cds-preview-text-input', function () {
   });
 });
 
-describe('cds-preview-text-input downstream compatibility', function () {
+describe('cds-preview-text-input downstream compatibility', () => {
   it('should hand a subclass the internals instead of failing silently', async () => {
     const Base = customElements.get('cds-preview-text-input');
     class Subclassed extends Base {

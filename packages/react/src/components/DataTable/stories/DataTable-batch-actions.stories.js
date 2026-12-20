@@ -7,7 +7,7 @@
 
 import React, { useState } from 'react';
 import { action } from 'storybook/actions';
-import { TrashCan, Save, Download, Add } from '@carbon/icons-react';
+import { TrashCan, Save, Download } from '@carbon/icons-react';
 
 import Button from '../../Button';
 import DataTable, {
@@ -29,10 +29,8 @@ import DataTable, {
   TableToolbarMenu,
 } from '..';
 
-import { Toggletip, ToggletipButton, ToggletipContent } from '../../Toggletip';
-
-import { EmptyState } from '../../../examples/EmptyState/example/components/EmptyState';
-import notFoundIllustration from '../../../examples/EmptyState/example/assets/not-found.svg';
+import { EmptyState } from '../../../examples/EmptyState/components/EmptyState';
+import notFoundIllustration from '../../../examples/EmptyState/assets/not-found-light.svg';
 import {
   batchActionClick,
   dataTableArgs,
@@ -41,7 +39,6 @@ import {
   headers,
 } from './shared';
 import mdx from '../DataTable.mdx';
-import Link from '../../Link';
 
 export default {
   title: 'Components/DataTable/Batch Actions',
@@ -67,6 +64,9 @@ export default {
   parameters: {
     docs: {
       page: mdx,
+      source: {
+        type: 'code',
+      },
     },
   },
 };
@@ -97,7 +97,6 @@ export const Default = (args) => {
         getSelectionProps,
         getToolbarProps,
         getBatchActionProps,
-        onInputChange,
         selectedRows,
         getTableProps,
         getTableContainerProps,
@@ -185,13 +184,13 @@ export const Default = (args) => {
                 {showEmptyState
                   ? null
                   : tableRows.map((row) => (
-                      <TableRow {...getRowProps({ row })}>
+                      <TableRow key={row.id} {...getRowProps({ row })}>
                         <TableSelectRow
                           {...getSelectionProps({ row })}
                           onChange={action('TableSelectRow - onChange')}
                         />
                         {row.cells.map((cell) => (
-                          <TableCell {...getCellProps({ cell })}>
+                          <TableCell key={cell.id} {...getCellProps({ cell })}>
                             {cell.value}
                           </TableCell>
                         ))}
