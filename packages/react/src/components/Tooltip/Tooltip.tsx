@@ -255,6 +255,10 @@ const Tooltip: TooltipComponent = React.forwardRef(
 
     const onDragStop = useCallback(() => {
       setIsDragging(false);
+      // The focus a press gives comes on `mousedown`, so the flag is no longer
+      // needed. Some browsers never focus a pressed button, which would leave
+      // it set until a blur that never comes.
+      setFocusByMouse(false);
       // Close the tooltip, unless the mouse pointer is within the bounds of the
       // trigger.
       if (!isPointerIntersecting) {

@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { Tooltip } from '../';
 import userEvent from '@testing-library/user-event';
@@ -85,6 +85,26 @@ describe('Tooltip', () => {
     await userEvent.tab();
 
     expect(onBlur).toHaveBeenCalled();
+  });
+
+  it('should open on keyboard focus after a press that did not focus the trigger', () => {
+    render(
+      <Tooltip label="Close">
+        <button type="button">X</button>
+      </Tooltip>
+    );
+    const button = screen.getByRole('button');
+
+    // Safari and Firefox on macOS do not focus a button on click.
+    fireEvent.mouseDown(button);
+    fireEvent.mouseUp(button);
+    fireEvent.mouseLeave(button);
+
+    fireEvent.focus(button);
+    expect(screen.getByRole('tooltip', { hidden: true })).toHaveAttribute(
+      'aria-hidden',
+      'false'
+    );
   });
 
   it('should close when item is activated and `closeOnActivation`', async () => {
