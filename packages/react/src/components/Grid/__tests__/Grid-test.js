@@ -7,7 +7,7 @@
 
 import { render, screen } from '@testing-library/react';
 import React from 'react';
-import { Grid, FlexGrid } from '../';
+import { FlexGrid } from '../';
 
 describe('FlexGrid', () => {
   it('should support a custom element as the root node', () => {

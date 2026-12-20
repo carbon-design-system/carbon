@@ -162,7 +162,6 @@ function toPx(value, heightRem) {
     .replace(/(\d*\.?\d+)rem/g, '$1')
     .replace(/\bcalc\(/g, '(');
 
-  // eslint-disable-next-line no-new-func
   const rem = new Function('clamp', `'use strict'; return (${expression});`)(
     (min, preferred, max) => Math.min(Math.max(preferred, min), max)
   );

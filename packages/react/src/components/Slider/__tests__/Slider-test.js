@@ -218,7 +218,6 @@ describe('Slider', () => {
 
     it('should accurately position slider on mount', () => {
       const { container } = renderSlider({ value: 50, max: 100, min: 0 });
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const sliderWrapper = container.querySelector(
         `.${prefix}--slider__thumb-wrapper`
       );
@@ -286,7 +285,6 @@ describe('Slider', () => {
         ariaLabelInput: inputAriaValue,
         hideTextInput: true,
       });
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const inputElement = container.querySelector(
         `.${prefix}--text-input.${prefix}--slider-text-input`
       );
@@ -691,6 +689,21 @@ describe('Slider', () => {
       expect(invalidMessage).not.toBeInTheDocument();
     });
 
+    it('should prioritize disabled over readOnly when both are true', () => {
+      renderSlider({
+        ariaLabelInput: inputAriaValue,
+        disabled: true,
+        readOnly: true,
+      });
+      const sliderInput = screen.getByRole('spinbutton');
+      expect(sliderInput).toBeDisabled();
+      expect(sliderInput).not.toHaveAttribute('readonly');
+      expect(document.querySelector(`.${prefix}--slider--readonly`)).toBeNull();
+      expect(
+        document.querySelector(`.${prefix}--text-input-wrapper--readonly`)
+      ).toBeNull();
+    });
+
     describe('Error handling, expected behavior from event handlers', () => {
       it('handles non-number typed into input field', async () => {
         const { type, tab } = userEvent;
@@ -868,7 +881,6 @@ describe('Slider', () => {
           maxLabel: 'max',
           value: 50,
         });
-        // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
         const rangeLabels = container.querySelectorAll(
           `.${prefix}--slider__range-label`
         );
@@ -885,7 +897,6 @@ describe('Slider', () => {
           value: 50,
           formatLabel: (value, label) => `${value}-${label}`,
         });
-        // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
         const rangeLabels = container.querySelectorAll(
           `.${prefix}--slider__range-label`
         );
@@ -1239,11 +1250,9 @@ describe('Slider', () => {
         min: 0,
         max: 100,
       });
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const sliderWrapperLower = container.querySelector(
         `.${prefix}--slider__thumb-wrapper--lower`
       );
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const sliderWrapperUpper = container.querySelector(
         `.${prefix}--slider__thumb-wrapper--upper`
       );
@@ -1306,7 +1315,6 @@ describe('Slider', () => {
       const { container } = renderTwoHandleSlider({
         hideTextInput: true,
       });
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
       const [lowerInput, upperInput] = container.querySelectorAll(
         `.${prefix}--text-input.${prefix}--slider-text-input`
       );
@@ -1623,6 +1631,27 @@ describe('Slider', () => {
       expect(upperInput).not.toHaveAttribute('data-invalid', 'true');
       expect(lowerInput).not.toHaveAttribute('aria-invalid', 'true');
       expect(upperInput).not.toHaveAttribute('aria-invalid', 'true');
+    });
+
+    it('should prioritize disabled over readOnly when both are true', () => {
+      renderTwoHandleSlider({
+        disabled: true,
+        readOnly: true,
+      });
+
+      const lowerInput = screen.getByLabelText(defaultAriaLabelInput, {
+        selector: 'input',
+      });
+      const upperInput = screen.getByLabelText(defaultAriaLabelInputUpper, {
+        selector: 'input',
+      });
+      expect(lowerInput).toBeDisabled();
+      expect(upperInput).toBeDisabled();
+      expect(lowerInput).not.toHaveAttribute('readonly');
+      expect(upperInput).not.toHaveAttribute('readonly');
+      expect(
+        document.querySelector(`.${prefix}--slider-container--readonly`)
+      ).toBeNull();
     });
 
     it('should clear invalid state when invalid changes to false', async () => {

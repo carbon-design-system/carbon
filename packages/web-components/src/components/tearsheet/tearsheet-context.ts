@@ -34,6 +34,7 @@ export interface TearsheetState {
   onClose: (() => void) | null;
   /** CSS selector for the element that should receive focus on open (consumer override) */
   selectorPrimaryFocus: string;
+  hasOpenPanel: boolean;
 }
 
 export const defaultTearsheetState: TearsheetState = {
@@ -49,6 +50,7 @@ export const defaultTearsheetState: TearsheetState = {
   hideCloseButton: false,
   onClose: null,
   selectorPrimaryFocus: '',
+  hasOpenPanel: false,
 };
 
 /**

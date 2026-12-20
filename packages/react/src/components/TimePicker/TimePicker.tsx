@@ -9,6 +9,7 @@ import cx from 'classnames';
 import PropTypes from 'prop-types';
 import React, { forwardRef, useRef, type HTMLAttributes } from 'react';
 import { usePrefix } from '../../internal/usePrefix';
+import { readOnlySelectHandlers } from '../../internal/readOnlySelectHandlers';
 import { deprecate } from '../../prop-types/deprecate';
 import { useNormalizedInputProps } from '../../internal/useNormalizedInputProps';
 import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
@@ -216,7 +217,7 @@ const TimePicker = frFn((props, ref) => {
     [`${prefix}--time-picker--light`]: light,
     [`${prefix}--time-picker--invalid`]: normalizedProps.invalid,
     [`${prefix}--time-picker--warning`]: normalizedProps.warn,
-    [`${prefix}--time-picker--readonly`]: readOnly,
+    [`${prefix}--time-picker--readonly`]: readOnly && !disabled,
     [`${prefix}--time-picker--${size}`]: size,
     ...(pickerClassName && { [pickerClassName]: true }),
   });
@@ -224,6 +225,7 @@ const TimePicker = frFn((props, ref) => {
   const labelClasses = cx(`${prefix}--label`, {
     [`${prefix}--visually-hidden`]: hideLabel,
     [`${prefix}--label--disabled`]: disabled,
+    [`${prefix}--label--readonly`]: readOnly && !normalizedProps.disabled,
   });
 
   const label = typeof labelText !== 'undefined' && labelText !== null && (
@@ -237,23 +239,7 @@ const TimePicker = frFn((props, ref) => {
   );
 
   function getInternalPickerSelects() {
-    const readOnlyEventHandlers = {
-      onMouseDown: (evt) => {
-        // NOTE: does not prevent click
-        if (readOnly) {
-          evt.preventDefault();
-          // focus on the element as per readonly input behavior
-          evt.target.focus();
-        }
-      },
-      onKeyDown: (evt) => {
-        const selectAccessKeys = ['ArrowDown', 'ArrowUp', ' '];
-        // This prevents the select from opening for the above keys
-        if (readOnly && selectAccessKeys.includes(evt.key)) {
-          evt.preventDefault();
-        }
-      },
-    };
+    const readOnlyEventHandlers = readOnly ? readOnlySelectHandlers : {};
 
     const mappedChildren = React.Children.map(children, (pickerSelect) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- https://github.com/carbon-design-system/carbon/issues/20452
@@ -263,7 +249,9 @@ const TimePicker = frFn((props, ref) => {
         return React.cloneElement(item, {
           ...item.props,
           disabled: item.props.disabled ?? disabled,
-          readOnly: readOnly,
+          ...(readOnly && !(item.props.disabled ?? disabled)
+            ? { 'aria-readonly': true }
+            : {}),
           ...readOnlyEventHandlers,
         });
       }
@@ -272,9 +260,8 @@ const TimePicker = frFn((props, ref) => {
     return mappedChildren;
   }
 
-  const readOnlyProps = {
-    readOnly: readOnly,
-  };
+  const readOnlyProps =
+    readOnly && !normalizedProps.disabled ? { readOnly: true } : {};
   const describedBy =
     [
       normalizedProps.invalid

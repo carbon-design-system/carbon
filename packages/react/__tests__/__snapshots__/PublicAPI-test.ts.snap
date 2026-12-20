@@ -2491,6 +2491,9 @@ Map {
         "className": {
           "type": "string",
         },
+        "closeMenu": {
+          "type": "func",
+        },
         "onClick": {
           "isRequired": true,
           "type": "func",
@@ -5710,6 +5713,9 @@ Map {
         "type": "node",
       },
       "className": {
+        "type": "string",
+      },
+      "id": {
         "type": "string",
       },
       "isActive": {
@@ -10659,6 +10665,9 @@ Map {
       "className": {
         "type": "string",
       },
+      "closeMenu": {
+        "type": "func",
+      },
       "onClick": {
         "isRequired": true,
         "type": "func",
@@ -12280,17 +12289,7 @@ Map {
         "type": "string",
       },
       "children": {
-        "args": [
-          [
-            {
-              "type": "node",
-            },
-            {
-              "type": "func",
-            },
-          ],
-        ],
-        "type": "oneOfType",
+        "type": "func",
       },
       "className": {
         "type": "string",
@@ -12462,13 +12461,8 @@ Map {
         "$$typeof": Symbol(react.forward_ref),
         "render": [Function],
       },
-      "HeaderMedia": [Function],
       "Media": [Function],
       "Title": {
-        "$$typeof": Symbol(react.forward_ref),
-        "render": [Function],
-      },
-      "TitleMedia": {
         "$$typeof": Symbol(react.forward_ref),
         "render": [Function],
       },
@@ -12492,17 +12486,10 @@ Map {
       "$$typeof": Symbol(react.forward_ref),
       "render": [Function],
     },
-    "CardHeaderMedia": {
-      "displayName": "Card.HeaderMedia",
-    },
     "CardMedia": {
       "displayName": "Card.Media",
     },
     "CardTitle": {
-      "$$typeof": Symbol(react.forward_ref),
-      "render": [Function],
-    },
-    "CardTitleMedia": {
       "$$typeof": Symbol(react.forward_ref),
       "render": [Function],
     },
@@ -14600,17 +14587,7 @@ Map {
         "type": "string",
       },
       "children": {
-        "args": [
-          [
-            {
-              "type": "node",
-            },
-            {
-              "type": "func",
-            },
-          ],
-        ],
-        "type": "oneOfType",
+        "type": "func",
       },
       "className": {
         "type": "string",
