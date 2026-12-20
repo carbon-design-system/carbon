@@ -79,8 +79,14 @@ function hasTopLevelTitle(story: string, title: keyof typeof titlePatterns) {
 function getV12StoryPath(
   story: NonNullable<StorybookConfig['stories']>[number]
 ) {
-  if (typeof story === 'string' && story.startsWith('./')) {
-    return `../.storybook/${story.slice(2)}`;
+  // fast-glob drops the leading `./`, so base-config entries such as
+  // `registration/register.mdx` arrive empty
+  if (
+    typeof story === 'string' &&
+    !story.startsWith('../') &&
+    !path.isAbsolute(story)
+  ) {
+    return `../.storybook/${story.replace(/^\.\//, '')}`;
   }
 
   return story;

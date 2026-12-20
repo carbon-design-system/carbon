@@ -8,7 +8,7 @@
 import { html, fixture, expect, oneEvent, aTimeout } from '@open-wc/testing';
 import '@carbon/web-components/es/components/resizer/index.js';
 
-describe('cds-resizer-grid', function () {
+describe('cds-resizer-grid', () => {
   it('should render cds-resizer-grid', async () => {
     const grid = await fixture(html`
       <cds-resizer-grid>
@@ -63,7 +63,7 @@ describe('cds-resizer-grid', function () {
   });
 });
 
-describe('cds-resizer-panel', function () {
+describe('cds-resizer-panel', () => {
   it('should render cds-resizer-panel', async () => {
     const panel = await fixture(html`
       <cds-resizer-panel>Panel content</cds-resizer-panel>
@@ -92,7 +92,7 @@ describe('cds-resizer-panel', function () {
   });
 });
 
-describe('cds-resizer-handle', function () {
+describe('cds-resizer-handle', () => {
   it('should render cds-resizer-handle', async () => {
     const handle = await fixture(html`
       <cds-resizer-handle></cds-resizer-handle>
@@ -413,7 +413,7 @@ describe('cds-resizer-handle', function () {
   });
 });
 
-describe('cds-resizer-handle-pivot', function () {
+describe('cds-resizer-handle-pivot', () => {
   it('should render cds-resizer-handle-pivot', async () => {
     const pivot = await fixture(html`
       <cds-resizer-handle-pivot></cds-resizer-handle-pivot>
@@ -529,7 +529,7 @@ describe('cds-resizer-handle-pivot', function () {
   });
 });
 
-describe('Resizer integration', function () {
+describe('Resizer integration', () => {
   it('should work with a complete horizontal grid layout', async () => {
     const grid = await fixture(html`
       <cds-resizer-grid>

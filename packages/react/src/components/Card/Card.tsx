@@ -7,7 +7,7 @@
 
 import React, { forwardRef, isValidElement, useCallback, useMemo } from 'react';
 import cx from 'classnames';
-import { ArrowRight } from '@carbon/icons-react';
+import { ArrowRight, Error as ErrorIcon } from '@carbon/icons-react';
 import { AILabel } from '../AILabel';
 import { CardProps } from './Card.types';
 import { CardContext } from './CardContext';
@@ -19,10 +19,8 @@ import { CardBody } from './CardBody';
 import { CardFooter } from './CardFooter';
 
 // Import header primitive components
-import { CardHeaderMedia } from './CardHeaderMedia';
 import { CardMedia } from './CardMedia';
 import { CardTitle } from './CardTitle';
-import { CardTitleMedia } from './CardTitleMedia';
 import { CardActions } from './CardActions';
 import { CardAction } from './CardAction';
 
@@ -129,6 +127,9 @@ const CardComponent = forwardRef<HTMLDivElement, CardProps>(
     const isAnchor = BaseComponent === 'a';
 
     const cardProps = {
+      // Give a disabled static card a role that exposes its aria-disabled state
+      // while assistive technology browses its content. Callers can override it.
+      ...(disabled && !clickable && !as && { role: 'group' }),
       ...rest,
       ref,
       className: cardClasses,
@@ -200,7 +201,11 @@ const CardComponent = forwardRef<HTMLDivElement, CardProps>(
             <div
               className={`${blockClass}__clickable-footer`}
               aria-hidden="true">
-              <FooterIcon aria-hidden="true" />
+              {disabled ? (
+                <ErrorIcon aria-hidden="true" />
+              ) : (
+                <FooterIcon aria-hidden="true" />
+              )}
             </div>
           )}
         </BaseComponent>
@@ -227,17 +232,11 @@ Body.displayName = 'Card.Body';
 const Footer = CardFooter;
 Footer.displayName = 'Card.Footer';
 
-const HeaderMedia = CardHeaderMedia;
-HeaderMedia.displayName = 'Card.HeaderMedia';
-
 const Media = CardMedia;
 Media.displayName = 'Card.Media';
 
 const Title = CardTitle;
 Title.displayName = 'Card.Title';
-
-const TitleMedia = CardTitleMedia;
-TitleMedia.displayName = 'Card.TitleMedia';
 
 const Actions = CardActions;
 Actions.displayName = 'Card.Actions';
@@ -250,10 +249,8 @@ export const Card = Object.assign(CardComponent, {
   Header,
   Body,
   Footer,
-  HeaderMedia,
   Media,
   Title,
-  TitleMedia,
   Actions,
   Action,
 });
@@ -263,10 +260,8 @@ export {
   CardHeader,
   CardBody,
   CardFooter,
-  CardHeaderMedia,
   CardMedia,
   CardTitle,
-  CardTitleMedia,
   CardActions,
   CardAction,
 };
@@ -279,9 +274,7 @@ export type {
 } from './Card.types';
 
 // Export primitive component prop types
-export type { CardHeaderMediaProps } from './CardHeaderMedia';
 export type { CardMediaProps } from './CardMedia';
 export type { CardTitleProps } from './CardTitle';
-export type { CardTitleMediaProps } from './CardTitleMedia';
 export type { CardActionsProps } from './CardActions';
 export type { CardActionProps } from './CardAction';

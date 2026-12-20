@@ -387,7 +387,8 @@ ClickableTile.propTypes = {
   renderIcon: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
 };
 
-export interface SelectableTileProps extends HTMLAttributes<HTMLDivElement> {
+export interface SelectableTileProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
   children?: ReactNode;
   className?: string;
   /**
@@ -573,7 +574,6 @@ export const SelectableTile = React.forwardRef<
     );
 
     const selectableTile = (
-      // eslint-disable-next-line jsx-a11y/interactive-supports-focus
       <div
         className={classes}
         onClick={!disabled ? handleClick : undefined}

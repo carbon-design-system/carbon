@@ -5,12 +5,23 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { act, render, fireEvent, screen } from '@testing-library/react';
+import { render, fireEvent, screen } from '@testing-library/react';
 import React from 'react';
 import { FileUploaderButton } from '../';
 import userEvent from '@testing-library/user-event';
 
 describe('FileUploaderButton', () => {
+  it('should not apply an explicit layout size when size is omitted', () => {
+    render(<FileUploaderButton labelText="Upload" />);
+
+    const button = screen.getByRole('button', { name: 'Upload' });
+    expect(
+      Array.from(button.classList).some((name) =>
+        name.startsWith('cds--layout--size-')
+      )
+    ).toBe(false);
+  });
+
   describe('automated accessibility tests', () => {
     it('should have no axe violations', async () => {
       const { container } = render(<FileUploaderButton name="test" />);

@@ -13,6 +13,43 @@ import { FeatureFlags } from '../../FeatureFlags';
 import { waitForPosition } from '../../ListBox/test-helpers';
 
 describe('IconButton', () => {
+  it.each([
+    ['danger', 'cds--btn--danger'],
+    ['danger--primary', 'cds--btn--danger--primary'],
+    ['danger--ghost', 'cds--btn--danger--ghost'],
+    ['danger--tertiary', 'cds--btn--danger--tertiary'],
+  ])('supports the %s kind without prop type warnings', (kind, className) => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    render(
+      <IconButton label="test" kind={kind}>
+        <Edit />
+      </IconButton>
+    );
+
+    try {
+      expect(spy).not.toHaveBeenCalled();
+      expect(screen.getByRole('button')).toHaveClass(className);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('announces the danger description for an icon-only danger button', () => {
+    render(
+      <IconButton
+        label="Delete"
+        kind="danger"
+        dangerDescription="Permanently deletes this item">
+        <Edit />
+      </IconButton>
+    );
+
+    expect(screen.getByRole('button')).toHaveAccessibleDescription(
+      'Permanently deletes this item'
+    );
+  });
+
   it('should enable `autoAlign` on its tooltip by default with `enable-v12-autoalign`', async () => {
     const { container } = render(
       <FeatureFlags enableV12Autoalign>
@@ -108,7 +145,7 @@ describe('IconButton', () => {
   });
 
   it('should set aria-pressed="true" if props.isSelected="true" and props.kind="ghost" ', () => {
-    const { rerender } = render(
+    render(
       <IconButton label="edit" kind="ghost" isSelected={true}>
         <Edit />
       </IconButton>
@@ -117,7 +154,7 @@ describe('IconButton', () => {
   });
 
   it('should set aria-pressed="false" if props.isSelected="false" and props.kind="ghost" ', () => {
-    const { rerender } = render(
+    render(
       <IconButton label="edit" kind="ghost" isSelected={false}>
         <Edit />
       </IconButton>
@@ -126,7 +163,7 @@ describe('IconButton', () => {
   });
 
   it('should not set aria-pressed if props.isSelected is provided but props.kind is not "ghost" ', () => {
-    const { rerender } = render(
+    render(
       <IconButton label="edit" kind="primary" isSelected={true}>
         <Edit />
       </IconButton>

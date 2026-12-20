@@ -49,6 +49,7 @@ collect:
         - clearSelectionText
         - closeButtonLabelText
         - closeIconDescription
+        - closeMenu
         - closeModal
         - closeOnActivation
         - closePopover
@@ -79,6 +80,7 @@ collect:
         - dir
         - direction
         - disabled
+        - disableHeaderCollapse
         - disablePortal
         - disableWheel
         - downshiftActions
@@ -122,6 +124,7 @@ collect:
         - iconDescription
         - id
         - illustrationTheme
+        - includeOverlay
         - indeterminate
         - index
         - initialSelectedItem
@@ -173,6 +176,7 @@ collect:
         - maxCount
         - maxFileSize
         - menuAlignment
+        - menuButtonProps
         - menuOffset
         - menuOffsetFlip
         - menuOptionsClass
@@ -200,6 +204,7 @@ collect:
         - onDelete
         - onExpand
         - onFocus
+        - onHeaderCollapse
         - onInputChange
         - onInputValueChange
         - onKeyDown
@@ -223,10 +228,12 @@ collect:
         - onToggle
         - onToggleClick
         - onTogglePasswordVisibility
+        - onUnmount
         - open
         - ordered
         - orientation
         - overflowAlign
+        - overflowItemLabel
         - overflowMenuLabel
         - overflowType
         - page
@@ -235,6 +242,7 @@ collect:
         - passiveModal
         - pattern
         - placeholder
+        - placement
         - popOverSearchThreshold
         - portalTarget
         - prefix
@@ -248,6 +256,7 @@ collect:
         - renderItem
         - renderSelectedItem
         - required
+        - resizable
         - role
         - rowCount
         - rows
@@ -265,6 +274,7 @@ collect:
         - selectedItems
         - selection
         - selectionFeedback
+        - selectorPageContent
         - selectorPrimaryFocus
         - selectorsFloatingMenus
         - shouldFilterItem
@@ -293,6 +303,7 @@ collect:
         - title
         - titleEnd
         - titleId
+        - titleMedia
         - titleStart
         - titleText
         - titleTruncate
@@ -315,7 +326,6 @@ collect:
         - warnText
         - width
         - withRowGap
-        - wrapperClasses
         - wrapperClassName
         # AccordionItem
         - handleAnimationEnd
@@ -412,6 +422,8 @@ collect:
         - clickable
         - horizontal
         - renderFooterIcon
+        # CardHeader
+        - headerMedia
         # CardMedia
         - mediaWidth
         # CardTitle
@@ -598,6 +610,8 @@ collect:
         - renderMenuIcon
         # HeaderPanel
         - onHeaderPanelFocus
+        # IconButton
+        - wrapperClasses
         # IconTab
         - badgeIndicator
         # InlineLoading
@@ -736,7 +750,6 @@ collect:
         - tooltipEnterDelayMs
         - tooltipLeaveDelayMs
         # OverflowMenuItem
-        - closeMenu
         - handleOverflowMenuItemFocus
         - isDelete
         - requireTitle
@@ -842,12 +855,14 @@ collect:
         - closeIconTooltipAlignment
         - condensedActions
         - currentStep
-        - includeOverlay
         - navigationBackIconDescription
-        - placement
-        - resizable
-        - selectorPageContent
         - slideIn
+        # SidePanelHeaderActions
+        - overflowMenuProps
+        - overflowTrigger
+        - overflowWidth
+        # SidePanelToolbar
+        - stickyToolbar
         # Slider
         - ariaLabelInput
         - formatLabel
@@ -944,13 +959,6 @@ collect:
         - keepMounted
         - summaryContentWidth
         - verticalGap
-        # TearsheetHeader
-        - disableHeaderCollapse
-        - onHeaderCollapse
-        # TearsheetHeaderActionItem
-        - overflowItemLabel
-        # TearsheetHeaderActions
-        - menuButtonProps
         # TearsheetInfluencer
         - influencerPanelAriaLabel
         - influencerPanelOpen
@@ -1029,6 +1037,13 @@ collect:
         - step
         - time
         - "true"
+        # General - as
+        - h1
+        - h2
+        - h3
+        - h4
+        - h5
+        - h6
         # General - backgroundToken
         - background
         - layer
@@ -1082,6 +1097,9 @@ collect:
         - critical
         - custom
         - danger
+        - danger--ghost
+        - danger--primary
+        - danger--tertiary
         - default
         - disclosed
         - draft
@@ -1216,6 +1234,9 @@ collect:
         # General - overflowType
         - default
         - tag
+        # General - placement
+        - left
+        - right
         # General - role
         - alert
         - alertdialog
@@ -1254,9 +1275,21 @@ collect:
         - g90
         - white
         # General - tooltipAlignment
+        - bottom
+        - bottom-end
+        - bottom-start
         - center
         - end
+        - left
+        - left-end
+        - left-start
+        - right
+        - right-end
+        - right-start
         - start
+        - top
+        - top-end
+        - top-start
         # General - tooltipPosition
         - bottom
         - left
@@ -1293,6 +1326,8 @@ collect:
         - Hierarchical
         - narrow
         - Non-Hierarchical
+        - slideIn
+        - slideOver
         - wide
         # AddSelectBody - layout
         - horizontal
@@ -1398,9 +1433,9 @@ collect:
         # ShapeIndicator - textSize
         - "12"
         - "14"
-        # SidePanel - placement
-        - left
-        - right
+        # SidePanelHeaderActions - overflowTrigger
+        - button
+        - icon
         # StackProvider - stackStepSize
         - lg
         - md

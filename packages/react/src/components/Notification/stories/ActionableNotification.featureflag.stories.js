@@ -10,7 +10,6 @@ import { ActionableNotification } from '../../Notification';
 import { action } from 'storybook/actions';
 import { WithFeatureFlags } from '../../../../.storybook/templates/WithFeatureFlags';
 
-// eslint-disable-next-line storybook/csf-component
 export default {
   title: 'Components/Notifications/Actionable/Feature Flag',
   component: ActionableNotification,
