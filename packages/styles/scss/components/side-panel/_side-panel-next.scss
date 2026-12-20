@@ -1,0 +1,687 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use 'sass:map';
+
+@use '../../config' as *;
+@use '../../theme' as *;
+@use '../../spacing' as *;
+@use '../../motion' as *;
+@use '../../type' as *;
+@use '../../utilities';
+@use './side-panel-variables' as *;
+
+/// Composable SidePanel (`next`) styles
+/// @access public
+/// @group side-panel
+@mixin side-panel-next {
+  $block-class: #{$prefix}--side-panel__next;
+
+  // ──────────────────────────────────────────────────────────────
+  // Panel
+  // ──────────────────────────────────────────────────────────────
+  .#{$block-class} {
+    position: fixed;
+    z-index: utilities.z('modal');
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    background-color: $background;
+    block-size: calc(100% - #{$spacing-09});
+    color: $text-primary;
+    inset-block-start: $spacing-09;
+    max-inline-size: 100%;
+    min-inline-size: map.get($side-panel-sizes, xs);
+
+    @each $size, $size-value in $side-panel-sizes {
+      &.#{$block-class}--#{$size} {
+        inline-size: clamp(16rem, $size-value, 100%);
+      }
+    }
+
+    &.#{$block-class}--right {
+      border-inline-start: 1px solid $border-subtle-01;
+      inset-inline-end: 0;
+    }
+
+    &.#{$block-class}--left {
+      border-inline-end: 1px solid $border-subtle-01;
+      inset-inline-start: 0;
+    }
+
+    &.#{$block-class}--slideOver {
+      box-shadow: 0 $spacing-01 $spacing-02 $overlay;
+    }
+
+    // AI label / decorator theming
+    &.#{$block-class}--has-ai-label,
+    &.#{$block-class}--has-decorator {
+      border-color: transparent;
+      box-shadow:
+        inset 0 -80px 70px -65px $ai-inner-shadow,
+        0 4px 10px 2px $ai-drop-shadow;
+    }
+  }
+
+  // ──────────────────────────────────────────────────────────────
+  // Presence animations (enter/exit)
+  // ──────────────────────────────────────────────────────────────
+  .#{$block-class} {
+    &.#{$block-class}--right {
+      animation: #{$block-class}--presence-enter-right $duration-moderate-01
+        motion(entrance, productive);
+    }
+
+    &.#{$block-class}--left {
+      animation: #{$block-class}--presence-enter-left $duration-moderate-01
+        motion(entrance, productive);
+    }
+
+    &.#{$block-class}--right[data-side-panel-exiting] {
+      animation: #{$block-class}--presence-exit-right $duration-moderate-01
+        motion(exit, productive) forwards;
+    }
+
+    &.#{$block-class}--left[data-side-panel-exiting] {
+      animation: #{$block-class}--presence-exit-left $duration-moderate-01
+        motion(exit, productive) forwards;
+    }
+
+    // Selectors must match the specificity of the animation rules above.
+    @media (prefers-reduced-motion: reduce) {
+      &.#{$block-class}--right,
+      &.#{$block-class}--left,
+      &.#{$block-class}--right[data-side-panel-exiting],
+      &.#{$block-class}--left[data-side-panel-exiting] {
+        animation: none;
+      }
+    }
+  }
+
+  @keyframes #{$block-class}--presence-enter-right {
+    from {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes #{$block-class}--presence-enter-left {
+    from {
+      opacity: 0;
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes #{$block-class}--presence-exit-right {
+    to {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes #{$block-class}--presence-exit-left {
+    to {
+      opacity: 0;
+      transform: translateX(-100%);
+    }
+  }
+
+  // ──────────────────────────────────────────────────────────────
+  // Overlay (`slideOver` with `includeOverlay`)
+  // ──────────────────────────────────────────────────────────────
+  .#{$block-class}__overlay {
+    position: fixed;
+    z-index: utilities.z('overlay');
+    animation: #{$block-class}--presence-overlay-enter $duration-moderate-01
+      motion(entrance, productive);
+    background-color: $overlay;
+    inset: 0;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  .#{$block-class}__overlay--closing {
+    animation: #{$block-class}--presence-overlay-exit $duration-moderate-01
+      motion(exit, productive) forwards;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  .#{$block-class}--has-ai-label + .#{$block-class}__overlay,
+  .#{$block-class}--has-decorator + .#{$block-class}__overlay {
+    background-color: $ai-overlay;
+  }
+
+  @keyframes #{$block-class}--presence-overlay-enter {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes #{$block-class}--presence-overlay-exit {
+    to {
+      opacity: 0;
+    }
+  }
+
+  // ──────────────────────────────────────────────────────────────
+  // Header
+  // ──────────────────────────────────────────────────────────────
+  .#{$block-class}__header {
+    position: relative;
+    flex: none;
+    min-block-size: $spacing-08;
+  }
+
+  // With nothing but the close button (and decorator), the header is only
+  // `min-block-size` tall. Drop the inset from the top and end edges so the
+  // close button sits within the header instead of hanging below it.
+  .#{$block-class}__header > .#{$block-class}__decorator-and-close:only-child {
+    inset-block-start: 0;
+    inset-inline-end: 0;
+  }
+
+  // Divider below the header, shown once the header is collapsed.
+  .#{$block-class}__header::after {
+    position: absolute;
+    background-color: $border-subtle-01;
+    block-size: 1px;
+    content: '';
+    inline-size: 100%;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity $duration-moderate-02 motion(entrance, expressive);
+  }
+
+  // Shown once the header is fully collapsed, or always when the collapse is
+  // disabled (`__header--static`). Not shown for a header without a title.
+  .#{$block-class}__header-collapsed:has(.#{$block-class}__header-title)::after,
+  .#{$block-class}__header--static:has(.#{$block-class}__header-title)::after {
+    opacity: 1;
+  }
+
+  // Divider above the nav bar, shown once the header is collapsed.
+  .#{$block-class}__navigation-bar {
+    position: relative;
+  }
+
+  .#{$block-class}__navigation-bar::before {
+    position: absolute;
+    background-color: $border-subtle-01;
+    block-size: 1px;
+    content: '';
+    inline-size: 100%;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity $duration-moderate-02 motion(entrance, expressive);
+  }
+
+  .#{$block-class}__header-collapsed .#{$block-class}__navigation-bar::before {
+    opacity: 1;
+  }
+
+  // ──────────────────────────────────────────────────────────────
+  // Header: decorator and close button
+  // ──────────────────────────────────────────────────────────────
+  .#{$block-class}__decorator-and-close {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: $spacing-02;
+    inset-block-start: $spacing-05;
+    inset-inline-end: $spacing-05;
+  }
+
+  .#{$block-class}__decorator-and-close .#{$prefix}--ai-label__button--xs,
+  .#{$block-class}__header-actions-container .#{$prefix}--ai-label__button--xs {
+    margin: 0;
+  }
+
+  // ──────────────────────────────────────────────────────────────
+  // Header content: layout, label, title and description
+  // ──────────────────────────────────────────────────────────────
+  .#{$block-class}__header-content {
+    padding: $spacing-05;
+    padding-block-end: $spacing-03;
+  }
+
+  // Row 1: Top row containing Column 1 (label + title + titleMedia) and Column 2 (headerActions)
+  .#{$block-class}__header-content-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $spacing-05;
+    inline-size: 100%;
+  }
+
+  .#{$block-class}__header-text-container {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  // Column 2 holds the actions, the AI label and the close button, which take
+  // their own width. Together they take up to 50% of the title row, but never
+  // less than the overflow trigger (`$spacing-08`), the close button
+  // (`$spacing-08`), the AI label (`$spacing-06`) and the two gaps between
+  // them, so a narrow panel (`xs`) does not clip the trigger. The actions row
+  // folds to fit what is left.
+  .#{$block-class}__header-actions-container {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: $spacing-02;
+    // The actions row keeps its width so the overflow handler can measure it,
+    // but once actions fold, the visible ones take less than that. The
+    // component publishes the unused space; a negative margin by that much lets
+    // the title column grow into it. The empty part of the row then overlaps
+    // the title column, so the container ignores the pointer and its children
+    // do not.
+    margin-inline-start: calc(
+      var(--#{$block-class}--actions-free-space, 0px) * -1
+    );
+    max-inline-size: max(
+      calc(50% - #{$spacing-05} / 2),
+      calc(#{$spacing-08} * 2 + #{$spacing-06} + #{$spacing-02} * 2)
+    );
+    min-inline-size: 0;
+    pointer-events: none;
+
+    > * {
+      pointer-events: auto;
+    }
+
+    > :not(.#{$block-class}__header-actions) {
+      flex: none;
+    }
+  }
+
+  // Row 2: Description and slotted children
+  // block layout naturally sits below top row
+
+  // Slotted children sit `$spacing-05` below the title row and description.
+  .#{$block-class}__header-content
+    > :not(
+      .#{$block-class}__header-content-top,
+      .#{$block-class}__header-description
+    ) {
+    margin-block-start: $spacing-05;
+  }
+
+  // ──────────────────────────────────────────────────────────────
+  // Header actions
+  // ──────────────────────────────────────────────────────────────
+  .#{$block-class}__header-actions {
+    display: flex;
+    overflow: hidden;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: flex-end;
+    block-size: $spacing-08;
+    gap: $spacing-02;
+    inline-size: var(--#{$block-class}--actions-inline-size, 100%);
+    min-inline-size: 0;
+
+    > * {
+      flex-shrink: 0;
+    }
+  }
+
+  .#{$block-class}__header-action-item,
+  .#{$block-class}__header-actions-overflow {
+    position: relative;
+    flex: none;
+    block-size: $spacing-08;
+  }
+
+  // In a toolbar, the actions are a flex item.
+  .#{$block-class}__toolbar > .#{$block-class}__header-actions {
+    flex: 0 1 auto;
+    align-self: auto;
+    justify-content: flex-start;
+    block-size: auto;
+    margin-block-end: 0;
+    margin-inline-start: 0;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  // In a toolbar, the space between actions depends on what they are, so it is
+  // a margin on each action rather than a `gap`. The overflow handler counts
+  // margins when it measures, so the actions still fold at the right point.
+  // Icon-only actions are detected like in `Card`, and the overflow trigger
+  // counts as an action.
+  // - button and button: `$spacing-05`
+  // - button and icon-only button: `$spacing-03`
+  // - icon-only button and icon-only button: `$spacing-02`
+  $icon-only: ':has(.#{$prefix}--btn--icon-only)';
+
+  .#{$block-class}__toolbar > .#{$block-class}__header-actions {
+    gap: 0;
+  }
+
+  .#{$block-class}__toolbar > .#{$block-class}__header-actions > * + * {
+    margin-inline-start: $spacing-05;
+  }
+
+  .#{$block-class}__toolbar
+    > .#{$block-class}__header-actions
+    > #{$icon-only}
+    + :not(#{$icon-only}),
+  .#{$block-class}__toolbar
+    > .#{$block-class}__header-actions
+    > :not(#{$icon-only})
+    + #{$icon-only} {
+    margin-inline-start: $spacing-03;
+  }
+
+  .#{$block-class}__toolbar
+    > .#{$block-class}__header-actions
+    > #{$icon-only}
+    + #{$icon-only} {
+    margin-inline-start: $spacing-02;
+  }
+
+  // Between two `HeaderActions` in a toolbar, the space depends on the action
+  // at the end of the first group and the one at the start of the second. The
+  // end of a group is its overflow trigger when that is visible, and otherwise
+  // its last action. `:has()` cannot be nested, so each check looks for the
+  // icon-only button inside the child it names.
+  $icon-btn: '.#{$prefix}--btn--icon-only';
+  $ends-icon: ':is(:has(> :last-child:not([data-hidden]) #{$icon-btn}), :has(> :last-child[data-hidden]):has(> :nth-last-child(2) #{$icon-btn}))';
+  $ends-text: ':is(:has(> :last-child:not([data-hidden])):not(:has(> :last-child #{$icon-btn})), :has(> :last-child[data-hidden]):not(:has(> :nth-last-child(2) #{$icon-btn})))';
+  $starts-icon: ':has(> :first-child #{$icon-btn})';
+  $starts-text: ':not(:has(> :first-child #{$icon-btn}))';
+
+  .#{$block-class}__toolbar
+    > .#{$block-class}__header-actions#{$ends-icon}
+    + .#{$block-class}__header-actions#{$starts-text},
+  .#{$block-class}__toolbar
+    > .#{$block-class}__header-actions#{$ends-text}
+    + .#{$block-class}__header-actions#{$starts-icon} {
+    margin-inline-start: $spacing-03;
+  }
+
+  .#{$block-class}__toolbar
+    > .#{$block-class}__header-actions#{$ends-icon}
+    + .#{$block-class}__header-actions#{$starts-icon} {
+    margin-inline-start: $spacing-02;
+  }
+
+  // `createOverflowHandler` marks overflowed items with `data-hidden`. Hide
+  // them so only the overflow menu remains.
+  .#{$block-class}__header-actions [data-hidden]:not([data-fixed]) {
+    display: none;
+  }
+
+  // ──────────────────────────────────────────────────────────────
+  // Title media
+  // ──────────────────────────────────────────────────────────────
+  // Inside `__header-text-container`: with media, aligns the media
+  // alongside the label and title.
+  .#{$block-class}__header-content--with-media
+    .#{$block-class}__header-text-container {
+    display: grid;
+    column-gap: $spacing-05;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .#{$block-class}__header-content--with-media .#{$block-class}__title-media {
+    align-self: start;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin-block-end: 0;
+  }
+
+  .#{$block-class}__header-content--with-media .#{$block-class}__header-label {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .#{$block-class}__header-content--with-media .#{$block-class}__title-row {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  // The media sits outside the label and title. Without it, it
+  // keeps the `$spacing-03` space below it.
+  .#{$block-class}__title-media {
+    margin-block-end: $spacing-03;
+  }
+
+  // The label and description collapse with the header (`__header-collapsed`).
+  .#{$block-class}__header-label,
+  .#{$block-class}__header-description {
+    overflow: hidden;
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      max-block-size $duration-moderate-02 motion(entrance, expressive),
+      margin $duration-moderate-02 motion(entrance, expressive),
+      opacity $duration-moderate-02 motion(entrance, expressive),
+      transform $duration-moderate-02 motion(entrance, expressive);
+  }
+
+  .#{$block-class}__header-label {
+    @include type-style('label-01');
+
+    color: $text-secondary;
+    margin-block-end: $spacing-02;
+    max-block-size: $spacing-07;
+  }
+
+  .#{$block-class}__header-description {
+    @include type-style('body-compact-01');
+
+    color: $text-secondary;
+    margin-block-end: $spacing-03;
+    margin-block-start: $spacing-02;
+    max-block-size: 10rem;
+  }
+
+  // keeps the row height when there is no title
+  .#{$block-class}__title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    min-block-size: $spacing-07;
+  }
+
+  .#{$block-class}__header-title {
+    @include type-style('heading-03');
+
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-start;
+    gap: $spacing-03;
+    min-inline-size: 0;
+    transition:
+      font-size $duration-moderate-02 motion(entrance, expressive),
+      line-height $duration-moderate-02 motion(entrance, expressive),
+      gap $duration-moderate-02 motion(entrance, expressive),
+      margin $duration-moderate-02 motion(entrance, expressive);
+  }
+
+  // `anywhere` also lowers the min-content size, so a long word can't make the
+  // truncated text's tooltip wrapper wider than the title column.
+  .#{$block-class}__title {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  // Match the title line height so the icon is centered on the first line.
+  .#{$block-class}__title-start,
+  .#{$block-class}__title-end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    block-size: 1.75rem;
+    transition: block-size $duration-moderate-02 motion(entrance, expressive);
+  }
+
+  .#{$block-class}__title-start > svg,
+  .#{$block-class}__title-end > svg {
+    box-sizing: content-box;
+    padding: $spacing-01;
+    transition: padding $duration-moderate-02 motion(entrance, expressive);
+  }
+
+  // ──────────────────────────────────────────────────────────────
+  // Header collapsed state
+  // ──────────────────────────────────────────────────────────────
+  .#{$block-class}__header-collapsed .#{$block-class}__header-label,
+  .#{$block-class}__header-collapsed .#{$block-class}__header-description {
+    margin-block: 0;
+    max-block-size: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-$spacing-02);
+  }
+
+  // The collapsed header has `$spacing-05` on every side.
+  .#{$block-class}__header-collapsed .#{$block-class}__header-content {
+    padding-block-end: $spacing-05;
+  }
+
+  // The title goes from `heading-03` to `heading-02` when the header collapses.
+  // It has `$spacing-03` above and below it, so a one-line title is centered on
+  // the close button, and the space below it, with the padding, is
+  // `$spacing-06`.
+  .#{$block-class}__header-collapsed .#{$block-class}__header-title {
+    @include type-style('heading-02');
+
+    margin-block: $spacing-03;
+  }
+
+  .#{$block-class}__header-collapsed .#{$block-class}__title-start,
+  .#{$block-class}__header-collapsed .#{$block-class}__title-end {
+    block-size: $spacing-06;
+  }
+
+  .#{$block-class}__header-collapsed .#{$block-class}__title-start > svg,
+  .#{$block-class}__header-collapsed .#{$block-class}__title-end > svg {
+    padding: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .#{$block-class}__header::after,
+    .#{$block-class}__navigation-bar::before,
+    .#{$block-class}__header-label,
+    .#{$block-class}__header-description,
+    .#{$block-class}__header-title,
+    .#{$block-class}__title-start,
+    .#{$block-class}__title-end,
+    .#{$block-class}__title-start > svg,
+    .#{$block-class}__title-end > svg {
+      transform: none;
+      transition: none;
+    }
+  }
+
+  // ──────────────────────────────────────────────────────────────
+  // Toolbar, body and footer
+  // ──────────────────────────────────────────────────────────────
+  // Align with the title's start padding (`__header-content`). The space below
+  // is a margin, so it stays when a collapsible toolbar collapses.
+  .#{$block-class}__toolbar {
+    display: flex;
+    align-items: center;
+    margin-block-end: $spacing-06;
+    padding-inline-start: $spacing-05;
+  }
+
+  // The space above the toolbar is `$spacing-05` whether or not the description
+  // is shown, so the description gives up its bottom margin.
+  .#{$block-class}__header-content:has(+ .#{$block-class}__toolbar) {
+    padding-block-end: $spacing-05;
+  }
+
+  .#{$block-class}__header-content:has(+ .#{$block-class}__toolbar)
+    .#{$block-class}__header-description {
+    margin-block-end: 0;
+  }
+
+  // Separate the header content from the tabs below it. The toolbar already
+  // keeps `$spacing-06` below it.
+  .#{$block-class}__header-content:has(+ .#{$block-class}__navigation-bar) {
+    padding-block-end: $spacing-06;
+  }
+
+  // Gap between toolbar actions:
+  // - button and button (with or without icon): `$spacing-05`
+  // - button and icon-only button: `$spacing-03`
+  // - icon-only button and icon-only button: `$spacing-02`
+  .#{$block-class}__toolbar > * + * {
+    margin-inline-start: $spacing-05;
+  }
+
+  .#{$block-class}__toolbar > .#{$prefix}--btn + .#{$prefix}--icon-tooltip,
+  .#{$block-class}__toolbar > .#{$prefix}--icon-tooltip + .#{$prefix}--btn {
+    margin-inline-start: $spacing-03;
+  }
+
+  .#{$block-class}__toolbar
+    > .#{$prefix}--icon-tooltip
+    + .#{$prefix}--icon-tooltip {
+    margin-inline-start: $spacing-02;
+  }
+
+  // With `stickyToolbar={false}`, the toolbar collapses with the header, like
+  // the label and description.
+  .#{$block-class}__toolbar--collapsible {
+    max-block-size: $spacing-10;
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      max-block-size $duration-moderate-02 motion(entrance, expressive),
+      margin $duration-moderate-02 motion(entrance, expressive),
+      opacity $duration-moderate-02 motion(entrance, expressive),
+      transform $duration-moderate-02 motion(entrance, expressive);
+  }
+
+  .#{$block-class}__header-collapsed .#{$block-class}__toolbar--collapsible {
+    overflow: hidden;
+    margin-block: 0;
+    max-block-size: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-$spacing-02);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .#{$block-class}__toolbar--collapsible {
+      transform: none;
+      transition: none;
+    }
+  }
+
+  .#{$block-class}__body {
+    flex: 1 1 auto;
+    padding: $spacing-05;
+    min-block-size: 0;
+    overflow-y: auto;
+  }
+
+  .#{$block-class}__flush {
+    padding: 0;
+  }
+
+  .#{$block-class}__footer {
+    flex: none;
+  }
+}

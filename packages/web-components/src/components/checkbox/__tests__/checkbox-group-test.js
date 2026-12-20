@@ -4,10 +4,10 @@
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import { expect, fixture, html, oneEvent } from '@open-wc/testing';
+import { expect, fixture, html } from '@open-wc/testing';
 import '@carbon/web-components/es/components/checkbox/index.js';
 
-describe('cds-checkbox-group', function () {
+describe('cds-checkbox-group', () => {
   it('should render', async () => {
     const group = html`<cds-checkbox-group
       legend-text="Checkbox heading"></cds-checkbox-group>`;
@@ -175,6 +175,22 @@ describe('cds-checkbox-group', function () {
 
     const fieldsetElement = el.shadowRoot.querySelector('fieldset');
     expect(fieldsetElement.hasAttribute('aria-disabled')).to.be.true;
+  });
+
+  it('should prioritize disabled over readOnly when both are true', async () => {
+    const group = html` <cds-checkbox-group
+      legend-text="Checkbox heading"
+      disabled
+      readOnly>
+      <cds-checkbox default-checked>Checkbox label</cds-checkbox>
+      <cds-checkbox>Checkbox label</cds-checkbox>
+    </cds-checkbox-group>`;
+    const el = await fixture(group);
+
+    const fieldsetElement = el.shadowRoot.querySelector('fieldset');
+    expect(fieldsetElement.hasAttribute('disabled')).to.be.true;
+    expect(fieldsetElement.classList.contains('cds--checkbox-group--readonly'))
+      .to.be.false;
   });
 
   it('should respect warn prop', async () => {

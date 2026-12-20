@@ -6,8 +6,11 @@
  */
 
 import '@carbon/web-components/es/components/number-input/index.js';
+import { prefix } from '@carbon/web-components/es/globals/settings.js';
 import { fixture, html, expect, oneEvent } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
+
+const blockClass = `${prefix}--number`;
 
 describe('<cds-number-input>', () => {
   it('should render a number input with correct type', async () => {
@@ -24,6 +27,24 @@ describe('<cds-number-input>', () => {
         label="Label"></cds-number-input>`
     );
     expect(el.classList.contains('custom-class')).to.be.true;
+  });
+
+  it('should pass placeholder to the inner input', async () => {
+    const el = await fixture(
+      html`<cds-number-input
+        placeholder="Enter a number"
+        label="Label"></cds-number-input>`
+    );
+    const input = el.shadowRoot.querySelector('input');
+    expect(input.getAttribute('placeholder')).to.equal('Enter a number');
+  });
+
+  it('should not set placeholder on the inner input when it is empty', async () => {
+    const el = await fixture(
+      html`<cds-number-input label="Label"></cds-number-input>`
+    );
+    const input = el.shadowRoot.querySelector('input');
+    expect(input.hasAttribute('placeholder')).to.be.false;
   });
 
   it('should set min, max, step attributes', async () => {
@@ -120,6 +141,55 @@ describe('<cds-number-input>', () => {
     const invalid = el.querySelector('[slot="invalid-text"]');
     expect(helper?.textContent).to.include('Helpful');
     expect(invalid?.textContent).to.include('Invalid');
+  });
+
+  it('should not show invalid state when disabled or readonly', async () => {
+    const states = ['disabled', 'readonly'];
+
+    for (const state of states) {
+      const el = await fixture(html`
+        <cds-number-input
+          ?disabled=${state === 'disabled'}
+          invalid
+          ?readonly=${state === 'readonly'}
+          label="Label">
+          <span slot="invalid-text">Invalid</span>
+        </cds-number-input>
+      `);
+      const input = el.shadowRoot.querySelector('input');
+      const wrapper = el.shadowRoot.querySelector(`.${blockClass}`);
+
+      expect(input.hasAttribute('data-invalid')).to.be.false;
+      expect(wrapper.hasAttribute('data-invalid')).to.be.false;
+      expect(el.shadowRoot.querySelector(`.${blockClass}__invalid`)).to.not
+        .exist;
+      expect(el.shadowRoot.querySelector(`.${prefix}--form-requirement`)).to.not
+        .exist;
+    }
+  });
+
+  it('should not show warning state when disabled or readonly', async () => {
+    const states = ['disabled', 'readonly'];
+
+    for (const state of states) {
+      const el = await fixture(html`
+        <cds-number-input
+          ?disabled=${state === 'disabled'}
+          ?readonly=${state === 'readonly'}
+          label="Label"
+          warn>
+          <span slot="warn-text">Warning</span>
+        </cds-number-input>
+      `);
+
+      expect(el.shadowRoot.querySelector(`.${blockClass}__invalid`)).to.not
+        .exist;
+      expect(
+        el.shadowRoot.querySelector(`.${blockClass}__input-wrapper--warning`)
+      ).to.not.exist;
+      expect(el.shadowRoot.querySelector(`.${prefix}--form-requirement`)).to.not
+        .exist;
+    }
   });
 
   it('should point aria-describedby at the helper or error text', async () => {
@@ -278,14 +348,60 @@ describe('<cds-number-input>', () => {
     expect(blurFired).to.be.true;
   });
 
-  // Checks presence of basic ARIA attributes
-  it('should have accessibility roles and attributes', async () => {
-    const el = await fixture(
-      html`<cds-number-input label="Label"></cds-number-input>`
-    );
-    const input = el.shadowRoot.querySelector('input');
-    expect(input.getAttribute('role')).to.equal('alert');
-    expect(input.getAttribute('aria-atomic')).to.equal('true');
+  describe('accessibility', () => {
+    it('should not set disallowed role or aria-atomic on inner input and should be accessible', async () => {
+      const el = await fixture(
+        html`<cds-number-input label="Label"></cds-number-input>`
+      );
+      const input = el.shadowRoot.querySelector('input');
+      expect(input.hasAttribute('role')).to.be.false;
+      expect(input.hasAttribute('aria-atomic')).to.be.false;
+      await expect(el).to.be.accessible();
+    });
+
+    it('should be accessible with type="text"', async () => {
+      const el = await fixture(
+        html`<cds-number-input type="text" label="Label"></cds-number-input>`
+      );
+      const input = el.shadowRoot.querySelector('input');
+      expect(input.hasAttribute('role')).to.be.false;
+      expect(input.hasAttribute('aria-atomic')).to.be.false;
+      await expect(el).to.be.accessible();
+    });
+
+    it('should be accessible in invalid state', async () => {
+      const el = await fixture(
+        html`<cds-number-input
+          invalid
+          invalid-text="Invalid value"
+          label="Label"></cds-number-input>`
+      );
+      await expect(el).to.be.accessible();
+    });
+
+    it('should be accessible in warn state', async () => {
+      const el = await fixture(
+        html`<cds-number-input
+          warn
+          warn-text="Warning message"
+          label="Label"></cds-number-input>`
+      );
+      await expect(el).to.be.accessible();
+    });
+
+    it('should be accessible in disabled state', async () => {
+      const el = await fixture(
+        html`<cds-number-input disabled label="Label"></cds-number-input>`
+      );
+      await expect(el).to.be.accessible();
+    });
+
+    it('should be accessible in readonly state', async () => {
+      const el = await fixture(
+        html`<cds-number-input readonly label="Label"></cds-number-input>`
+      );
+      await expect(el).to.be.accessible();
+    });
   });
 
   it('should disable step buttons when disabled', async () => {
@@ -1199,7 +1315,7 @@ describe('<cds-number-input>', () => {
         });
       });
 
-      it('should handle switching from text back to number type', async function () {
+      it('should handle switching from text back to number type', async () => {
         const el = await fixture(
           html`<cds-number-input
             type="number"
@@ -1431,8 +1547,8 @@ describe('<cds-number-input>', () => {
     });
   });
 
-  describe('Min/max validation for type="number"', function () {
-    it('should show invalid state when value exceeds max', async function () {
+  describe('Min/max validation for type="number"', () => {
+    it('should show invalid state when value exceeds max', async () => {
       const el = await fixture(html`
         <cds-number-input
           type="number"
@@ -1457,7 +1573,7 @@ describe('<cds-number-input>', () => {
       expect(el.value).to.equal('5023');
     });
 
-    it('should show invalid state when value is below min', async function () {
+    it('should show invalid state when value is below min', async () => {
       const el = await fixture(html`
         <cds-number-input
           type="number"
@@ -1476,6 +1592,24 @@ describe('<cds-number-input>', () => {
       expect(el._getInputValidity()).to.be.false;
       expect(input.hasAttribute('data-invalid')).to.be.true;
       expect(el.value).to.equal('-10');
+    });
+
+    it('should prioritize disabled over readOnly when both are true', async () => {
+      const el = await fixture(html`
+        <cds-number-input
+          disabled
+          readonly
+          label="NumberInput label"
+          value="5"></cds-number-input>
+      `);
+      await el.updateComplete;
+
+      const input = el.shadowRoot.querySelector('input');
+
+      expect(input.hasAttribute('disabled')).to.be.true;
+      expect(input.hasAttribute('readonly')).to.be.false;
+      expect(input.disabled).to.be.true;
+      expect(input.readOnly).to.be.false;
     });
   });
 });
