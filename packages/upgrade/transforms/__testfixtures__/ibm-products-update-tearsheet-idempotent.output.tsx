@@ -1,5 +1,5 @@
 import React from 'react';
-import { preview__Tearsheet as Tearsheet } from '@carbon/ibm-products';
+import { Tearsheet } from '@carbon/react';
 
 // Test: Already migrated code should not be transformed again (idempotency)
 export const AlreadyMigrated = () => {

@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { preview__Tearsheet as MyTearsheet } from '@carbon/ibm-products';
+import { Tearsheet as MyTearsheet } from '@carbon/react';
 
 // Test: Tearsheet with aliased import
 export const AliasedTearsheet = () => {

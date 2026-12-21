@@ -451,3 +451,23 @@ describe('cds-tearsheet mobile panel hasOpenPanel and inert state', () => {
     expect(updatedLayer.hasAttribute('aria-hidden')).to.be.false;
   });
 });
+
+describe('cds-tearsheet-influencer', () => {
+  it('renders', async () => {
+    const el = await fixture(
+      html`<cds-tearsheet-influencer></cds-tearsheet-influencer>`
+    );
+    expect(el).to.exist;
+    expect(el.tagName.toLowerCase()).to.equal('cds-tearsheet-influencer');
+  });
+});
+
+describe('cds-tearsheet-summary-content', () => {
+  it('renders', async () => {
+    const el = await fixture(
+      html`<cds-tearsheet-summary-content></cds-tearsheet-summary-content>`
+    );
+    expect(el).to.exist;
+    expect(el.tagName.toLowerCase()).to.equal('cds-tearsheet-summary-content');
+  });
+});
