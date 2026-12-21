@@ -54,7 +54,7 @@
     "build:dist": "node tasks/build-dist.js",
     "build:cdn": "yarn clean && yarn build:dist",
     "cem": "cem analyze --config custom-elements-manifest.config.mjs",
-    "ci-check": "yarn registration-coverage && yarn cem && yarn typecheck",
+    "ci-check": "yarn registration-coverage && node --test tasks/registration-coverage.test.mjs && yarn cem && yarn typecheck",
     "clean": "rimraf es lib scss dist storybook-static storybook-static-v12 .storybook-v12/generated",
     "postinstall": "ibmtelemetry --config=telemetry.yml",
     "registration-coverage": "node tasks/registration-coverage.mjs",
