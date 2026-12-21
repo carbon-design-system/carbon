@@ -262,9 +262,7 @@
     .#{$prefix}--btn__icon {
       position: static;
 
-      @if enabled('enable-v12-release') {
-        margin-inline-start: 0;
-      }
+      margin-inline-start: 0;
     }
 
     &.#{$prefix}--btn--ghost {
@@ -288,19 +286,6 @@
   // Adjust text positioning in extra small variant only
   .#{$prefix}--btn--xs:not(.#{$prefix}--btn--icon-only) {
     padding-block-start: 1.5px;
-  }
-
-  // Adjust icon positioning in extra small, small, medium variants only. v12
-  // icons size their own block margins.
-  @if not enabled('enable-v12-release') {
-    .#{$prefix}--btn--xs:not(.#{$prefix}--btn--icon-only)
-      .#{$prefix}--btn__icon,
-    .#{$prefix}--btn--sm:not(.#{$prefix}--btn--icon-only)
-      .#{$prefix}--btn__icon,
-    .#{$prefix}--btn--md:not(.#{$prefix}--btn--icon-only)
-      .#{$prefix}--btn__icon {
-      margin-block-start: 0;
-    }
   }
 
   .#{$prefix}--btn--icon-only.#{$prefix}--btn--selected {

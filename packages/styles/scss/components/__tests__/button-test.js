@@ -113,11 +113,6 @@ describe('scss/components/button', () => {
 
   test('v12 button padding and label/icon gap scale with the button height', async () => {
     const { result } = await render(`
-      @use '../../feature-flags' with (
-        $feature-flags: (
-          'enable-v12-release': true,
-        )
-      );
       @use '../button';
     `);
 
