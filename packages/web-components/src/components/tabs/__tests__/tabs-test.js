@@ -9,7 +9,7 @@ import { expect, fixture, html, oneEvent, waitUntil } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
 import '@carbon/web-components/es/components/tabs/index.js';
 
-describe('cds-tabs', function () {
+describe('cds-tabs', () => {
   for (const [dir, width] of [
     ['ltr', 320],
     ['ltr', 320.5],

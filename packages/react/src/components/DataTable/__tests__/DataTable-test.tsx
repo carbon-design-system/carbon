@@ -159,7 +159,9 @@ describe('DataTable', () => {
               <TableHead>
                 <TableRow>
                   {headers.map((header) => (
-                    <TableHeader {...getHeaderProps({ header })}>
+                    <TableHeader
+                      {...getHeaderProps({ header })}
+                      key={header.key}>
                       {header.header}
                     </TableHeader>
                   ))}
@@ -167,9 +169,9 @@ describe('DataTable', () => {
               </TableHead>
               <TableBody>
                 {rows.map((row) => (
-                  <TableRow {...getRowProps({ row })}>
+                  <TableRow {...getRowProps({ row })} key={row.id}>
                     {row.cells.map((cell) => (
-                      <TableCell {...getCellProps({ cell })}>
+                      <TableCell {...getCellProps({ cell })} key={cell.id}>
                         {cell.value}
                       </TableCell>
                     ))}
@@ -229,7 +231,8 @@ describe('DataTable', () => {
                       {...getHeaderProps({
                         header,
                         id: `custom-header-${header.key}`,
-                      })}>
+                      })}
+                      key={header.key}>
                       {header.header}
                     </TableHeader>
                   ))}
@@ -243,7 +246,8 @@ describe('DataTable', () => {
                         {...getCellProps({
                           cell,
                           headers: `custom-headers-${cell.info.header}`,
-                        })}>
+                        })}
+                        key={cell.id}>
                         {cell.value}
                       </TableCell>
                     ))}
@@ -547,7 +551,9 @@ describe('DataTable', () => {
                     <TableRow>
                       <TableSelectAll {...getSelectionProps()} />
                       {headers.map((header) => (
-                        <TableHeader {...getHeaderProps({ header })}>
+                        <TableHeader
+                          {...getHeaderProps({ header })}
+                          key={header.key}>
                           {header.header}
                         </TableHeader>
                       ))}
@@ -555,10 +561,10 @@ describe('DataTable', () => {
                   </TableHead>
                   <TableBody>
                     {rows.map((row) => (
-                      <TableRow {...getRowProps({ row })}>
+                      <TableRow {...getRowProps({ row })} key={row.id}>
                         <TableSelectRow {...getSelectionProps({ row })} />
                         {row.cells.map((cell) => (
-                          <TableCell {...getCellProps({ cell })}>
+                          <TableCell {...getCellProps({ cell })} key={cell.id}>
                             {cell.value}
                           </TableCell>
                         ))}
@@ -719,7 +725,9 @@ describe('DataTable', () => {
                     <TableRow>
                       <TableSelectAll {...getSelectionProps()} />
                       {headers.map((header) => (
-                        <TableHeader {...getHeaderProps({ header })}>
+                        <TableHeader
+                          {...getHeaderProps({ header })}
+                          key={header.key}>
                           {header.header}
                         </TableHeader>
                       ))}
@@ -727,10 +735,10 @@ describe('DataTable', () => {
                   </TableHead>
                   <TableBody>
                     {rows.map((row) => (
-                      <TableRow {...getRowProps({ row })}>
+                      <TableRow {...getRowProps({ row })} key={row.id}>
                         <TableSelectRow {...getSelectionProps({ row })} />
                         {row.cells.map((cell) => (
-                          <TableCell {...getCellProps({ cell })}>
+                          <TableCell {...getCellProps({ cell })} key={cell.id}>
                             {cell.value}
                           </TableCell>
                         ))}
@@ -862,7 +870,9 @@ describe('DataTable', () => {
                   <TableHead>
                     <TableRow>
                       {headers.map((header) => (
-                        <TableHeader {...getHeaderProps({ header })}>
+                        <TableHeader
+                          {...getHeaderProps({ header })}
+                          key={header.key}>
                           {header.header}
                         </TableHeader>
                       ))}
@@ -870,10 +880,10 @@ describe('DataTable', () => {
                   </TableHead>
                   <TableBody>
                     {rows.map((row) => (
-                      <TableRow {...getRowProps({ row })}>
+                      <TableRow {...getRowProps({ row })} key={row.id}>
                         <TableSelectRow {...getSelectionProps({ row })} />
                         {row.cells.map((cell) => (
-                          <TableCell {...getCellProps({ cell })}>
+                          <TableCell {...getCellProps({ cell })} key={cell.id}>
                             {cell.value}
                           </TableCell>
                         ))}
@@ -993,7 +1003,9 @@ describe('DataTable', () => {
                       <TableExpandHeader {...getExpandHeaderProps()} />
                       <TableSelectAll {...getSelectionProps()} />
                       {headers.map((header) => (
-                        <TableHeader {...getHeaderProps({ header })}>
+                        <TableHeader
+                          {...getHeaderProps({ header })}
+                          key={header.key}>
                           {header.header}
                         </TableHeader>
                       ))}
@@ -1005,7 +1017,9 @@ describe('DataTable', () => {
                         <TableExpandRow {...getRowProps({ row })}>
                           <TableSelectRow {...getSelectionProps({ row })} />
                           {row.cells.map((cell) => (
-                            <TableCell {...getCellProps({ cell })}>
+                            <TableCell
+                              {...getCellProps({ cell })}
+                              key={cell.id}>
                               {cell.value}
                             </TableCell>
                           ))}
@@ -1349,7 +1363,9 @@ describe('DataTable', () => {
                         {...getExpandHeaderProps()}
                       />
                       {headers.map((header) => (
-                        <TableHeader {...getHeaderProps({ header })}>
+                        <TableHeader
+                          {...getHeaderProps({ header })}
+                          key={header.key}>
                           {header.header}
                         </TableHeader>
                       ))}
@@ -1360,7 +1376,9 @@ describe('DataTable', () => {
                       <React.Fragment key={row.id}>
                         <TableExpandRow {...getRowProps({ row })}>
                           {row.cells.map((cell) => (
-                            <TableCell {...getCellProps({ cell })}>
+                            <TableCell
+                              {...getCellProps({ cell })}
+                              key={cell.id}>
                               {cell.value}
                             </TableCell>
                           ))}
@@ -1440,7 +1458,9 @@ describe('DataTable', () => {
                   <TableHead>
                     <TableRow>
                       {headers.map((header) => (
-                        <TableHeader {...getHeaderProps({ header })}>
+                        <TableHeader
+                          {...getHeaderProps({ header })}
+                          key={header.key}>
                           {header.header}
                         </TableHeader>
                       ))}
@@ -1450,9 +1470,10 @@ describe('DataTable', () => {
                     {rows.map((row) => (
                       <TableRow
                         {...getRowProps({ row, onClick: handleClick })}
+                        key={row.id}
                         data-testid={`row-${row.id}`}>
                         {row.cells.map((cell) => (
-                          <TableCell {...getCellProps({ cell })}>
+                          <TableCell {...getCellProps({ cell })} key={cell.id}>
                             {cell.value}
                           </TableCell>
                         ))}
@@ -1499,6 +1520,7 @@ describe('DataTable', () => {
             // This should not crash with the fix
             React.useEffect(() => {
               sortBy('fieldA');
+              // eslint-disable-next-line react-hooks/exhaustive-deps -- sorts once on mount, the pattern under test
             }, []);
 
             return (
@@ -1506,7 +1528,9 @@ describe('DataTable', () => {
                 <TableHead>
                   <TableRow>
                     {headers.map((header) => (
-                      <TableHeader {...getHeaderProps({ header })}>
+                      <TableHeader
+                        {...getHeaderProps({ header })}
+                        key={header.key}>
                         {header.header}
                       </TableHeader>
                     ))}
@@ -1514,9 +1538,9 @@ describe('DataTable', () => {
                 </TableHead>
                 <TableBody>
                   {rows.map((row) => (
-                    <TableRow {...getRowProps({ row })}>
+                    <TableRow {...getRowProps({ row })} key={row.id}>
                       {row.cells.map((cell) => (
-                        <TableCell {...getCellProps({ cell })}>
+                        <TableCell {...getCellProps({ cell })} key={cell.id}>
                           {cell.value}
                         </TableCell>
                       ))}
@@ -1557,7 +1581,9 @@ describe('DataTable', () => {
                 <TableHead>
                   <TableRow>
                     {headers.map((header) => (
-                      <TableHeader {...getHeaderProps({ header })}>
+                      <TableHeader
+                        {...getHeaderProps({ header })}
+                        key={header.key}>
                         {header.header}
                       </TableHeader>
                     ))}
@@ -1565,9 +1591,9 @@ describe('DataTable', () => {
                 </TableHead>
                 <TableBody>
                   {rows.map((row) => (
-                    <TableRow {...getRowProps({ row })}>
+                    <TableRow {...getRowProps({ row })} key={row.id}>
                       {row.cells.map((cell) => (
-                        <TableCell {...getCellProps({ cell })}>
+                        <TableCell {...getCellProps({ cell })} key={cell.id}>
                           {cell.value}
                         </TableCell>
                       ))}
@@ -1580,7 +1606,7 @@ describe('DataTable', () => {
         ),
       };
 
-      const { rerender } = render(<DataTable {...mockProps} />);
+      render(<DataTable {...mockProps} />);
 
       // Get initial cell values
       const getCells = () =>
@@ -1631,7 +1657,9 @@ describe('DataTable', () => {
                 <TableHead>
                   <TableRow>
                     {headers.map((header) => (
-                      <TableHeader {...getHeaderProps({ header })}>
+                      <TableHeader
+                        {...getHeaderProps({ header })}
+                        key={header.key}>
                         {header.header}
                       </TableHeader>
                     ))}
@@ -1639,9 +1667,9 @@ describe('DataTable', () => {
                 </TableHead>
                 <TableBody>
                   {rows.map((row) => (
-                    <TableRow {...getRowProps({ row })}>
+                    <TableRow {...getRowProps({ row })} key={row.id}>
                       {row.cells.map((cell) => (
-                        <TableCell {...getCellProps({ cell })}>
+                        <TableCell {...getCellProps({ cell })} key={cell.id}>
                           {cell.value}
                         </TableCell>
                       ))}
@@ -1711,7 +1739,9 @@ describe('DataTable', () => {
                 <TableHead>
                   <TableRow>
                     {headers.map((header) => (
-                      <TableHeader {...getHeaderProps({ header })}>
+                      <TableHeader
+                        {...getHeaderProps({ header })}
+                        key={header.key}>
                         {header.header}
                       </TableHeader>
                     ))}
@@ -1719,10 +1749,10 @@ describe('DataTable', () => {
                 </TableHead>
                 <TableBody>
                   {rows.map((row) => (
-                    <TableRow {...getRowProps({ row })}>
+                    <TableRow {...getRowProps({ row })} key={row.id}>
                       {row.cells &&
                         row.cells.map((cell) => (
-                          <TableCell {...getCellProps({ cell })}>
+                          <TableCell {...getCellProps({ cell })} key={cell.id}>
                             {cell.value}
                           </TableCell>
                         ))}
@@ -1738,7 +1768,7 @@ describe('DataTable', () => {
       render(<DataTable {...mockProps} />);
 
       // Verify state was always valid
-      stateCapture.forEach((state, index) => {
+      stateCapture.forEach((state) => {
         expect(state.hasRows).toBe(true);
         expect(state.hasCells).toBe(true);
         expect(state.cellCount).toBe(2); // Should always have 2 cells for 2 headers

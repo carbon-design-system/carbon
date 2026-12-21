@@ -157,7 +157,6 @@ describe('Switcher', () => {
 
       const items = screen.getAllByRole('listitem');
       const firstLink = items[0].querySelector('a');
-      const secondLink = items[1].querySelector('a');
 
       await userEvent.keyboard('{Tab}');
       expect(document.activeElement).toBe(firstLink);

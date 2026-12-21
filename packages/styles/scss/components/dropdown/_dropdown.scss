@@ -166,14 +166,6 @@
     transition: max-height $duration-fast-02 motion(entrance, productive);
   }
 
-  .#{$prefix}--dropdown--light {
-    background-color: $field-02;
-
-    &:hover {
-      background-color: $field-hover;
-    }
-  }
-
   .#{$prefix}--dropdown--up .#{$prefix}--dropdown-list {
     inset-block-end: 2rem;
   }
@@ -233,11 +225,6 @@
     transition: max-height $duration-fast-02 motion(standard, productive);
   }
 
-  // V11: Possibly deprecate
-  .#{$prefix}--dropdown--light .#{$prefix}--dropdown-list {
-    background-color: $layer;
-  }
-
   .#{$prefix}--dropdown:not(.#{$prefix}--dropdown--open)
     .#{$prefix}--dropdown-item {
     visibility: hidden;
@@ -294,11 +281,6 @@
       border-color: transparent;
       color: $text-primary;
     }
-  }
-
-  // V11: Possibly deprecate
-  .#{$prefix}--dropdown--light .#{$prefix}--dropdown-link {
-    border-block-start-color: $border-subtle-02;
   }
 
   .#{$prefix}--dropdown--sm .#{$prefix}--dropdown-link {
@@ -383,11 +365,6 @@
     .#{$prefix}--dropdown__arrow,
     .#{$prefix}--list-box__menu-icon svg {
       fill: $icon-disabled;
-    }
-
-    // V11: Possibly deprecate
-    &.#{$prefix}--dropdown--light:hover {
-      background-color: $field-02;
     }
   }
 

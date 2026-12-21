@@ -4,10 +4,18 @@
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import { expect, fixture, html, oneEvent } from '@open-wc/testing';
+import { expect, fixture, html, oneEvent, waitUntil } from '@open-wc/testing';
+import RadioButton16 from '@carbon/icons/es/radio-button/16.js';
+import RadioButtonChecked16 from '@carbon/icons/es/radio-button--checked/16.js';
 import '@carbon/web-components/es/components/tile/index.js';
 
-describe('cds-tile', function () {
+// The path data an icon descriptor draws, e.g. ['M16,2A14,...']
+const pathsOf = (descriptor) =>
+  descriptor.content
+    .filter(({ elem }) => elem === 'path')
+    .map(({ attrs }) => attrs.d);
+
+describe('cds-tile', () => {
   const tile = html`<cds-tile>Default tile</cds-tile>`;
 
   it('should render', async () => {
@@ -191,6 +199,35 @@ describe('cds-clickable-tile', () => {
 
       const icon = el.shadowRoot.querySelector('.cds--tile--disabled-icon');
       expect(icon).to.exist;
+    });
+
+    it('should replace a custom icon with the Error icon only while disabled', async () => {
+      const el = await fixture(html`
+        <cds-clickable-tile disabled href="https://www.carbondesignsystem.com/">
+          Clickable Tile
+          <svg slot="icon" width="16" height="16"></svg>
+        </cds-clickable-tile>
+      `);
+      const customIcon = el.querySelector('[slot="icon"]');
+      const getIcon = (name) =>
+        el.shadowRoot.querySelector(`.cds--tile--${name}`);
+
+      await el.updateComplete;
+      expect(getIcon('disabled-icon')).to.exist;
+      expect(customIcon.getBoundingClientRect().width).to.equal(0);
+
+      el.disabled = false;
+      await waitUntil(
+        () => customIcon.getBoundingClientRect().width > 0,
+        'custom icon should be visible when the tile is enabled'
+      );
+      expect(getIcon('disabled-icon')).to.not.exist;
+      expect(getIcon('icon')).to.not.exist;
+
+      el.disabled = true;
+      await el.updateComplete;
+      expect(getIcon('disabled-icon')).to.exist;
+      expect(customIcon.getBoundingClientRect().width).to.equal(0);
     });
   });
 });
@@ -543,6 +580,23 @@ describe('cds-radio-tile', () => {
     expect(icon.getAttribute('aria-label') ?? '').to.equal('');
   });
 
+  it('should render radio button icons', async () => {
+    const el = await fixture(html`
+      <cds-radio-tile name="options" value="a">Option A</cds-radio-tile>
+    `);
+    const renderedPaths = () =>
+      [...el.shadowRoot.querySelectorAll('svg.cds--tile__checkmark path')].map(
+        (path) => path.getAttribute('d')
+      );
+
+    expect(renderedPaths()).to.deep.equal(pathsOf(RadioButton16));
+
+    el.selected = true;
+    await el.updateComplete;
+
+    expect(renderedPaths()).to.deep.equal(pathsOf(RadioButtonChecked16));
+  });
+
   it('should keep the icon decorative when checkmark-label is supplied', async () => {
     const el = await fixture(html`
       <cds-radio-tile
@@ -599,5 +653,30 @@ describe('cds-radio-tile', () => {
     expect(el.selected).to.be.true;
     const radioInput = el.shadowRoot.querySelector('input[type="radio"]');
     expect(radioInput.checked).to.be.true;
+  });
+
+  it('should scroll the visible tile into view when the input receives focus', async () => {
+    const container = await fixture(html`
+      <div style="block-size: 100px; overflow: auto;">
+        <div style="block-size: 400px;"></div>
+        <cds-radio-tile name="test-radio" value="option1" selected>
+          Option 1
+        </cds-radio-tile>
+        <div style="block-size: 400px;"></div>
+      </div>
+    `);
+    const el = container.querySelector('cds-radio-tile');
+    await el.updateComplete;
+
+    const input = el.shadowRoot.querySelector('input[type="radio"]');
+    input.focus();
+    // `focus` doesn't fire when the page lacks focus (e.g. after an earlier test file Tabs out)
+    input.dispatchEvent(new FocusEvent('focus'));
+    await new Promise((resolve) => setTimeout(resolve));
+
+    const label = el.shadowRoot.querySelector('label').getBoundingClientRect();
+    const viewport = container.getBoundingClientRect();
+    expect(label.top).to.be.at.least(viewport.top);
+    expect(label.bottom).to.be.at.most(viewport.bottom);
   });
 });

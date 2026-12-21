@@ -581,10 +581,6 @@ function main() {
     process.exit(1);
   }
 
-  console.log(
-    `\n🚀 Generating ${tagsToProcess.length} Angular wrapper(s) from custom-elements.json...\n`
-  );
-
   // A full run removes every entry point folder (but not the vendored copy),
   // so wrappers for tags that are now skipped (ADR 0021) or removed from the
   // manifest do not linger.
@@ -603,7 +599,6 @@ function main() {
     }
   }
 
-  let generatedCount = 0;
   const failedTags = [];
 
   for (const tag of tagsToProcess) {
@@ -614,7 +609,6 @@ function main() {
 
     // Skip tags that @carbon/angular intentionally does not expose (ADR 0021).
     if (SKIPPED_TAGS.has(tag.name)) {
-      console.log(`  ⏭  Skipped  <${tag.name}> (ADR 0021)`);
       continue;
     }
 
@@ -632,11 +626,6 @@ function main() {
         'utf8'
       );
       writeFileSync(join(componentDir, 'index.ts'), indexCode, 'utf8');
-
-      generatedCount++;
-      console.log(
-        `  ✓ Generated <${tag.name}> -> ${entry}/${displayName}Component`
-      );
     } catch (err) {
       failedTags.push(tag.name);
       console.error(
@@ -652,10 +641,6 @@ function main() {
     );
     process.exit(1);
   }
-
-  console.log(
-    `\n✨ Successfully generated ${generatedCount} Angular wrapper component(s).\n`
-  );
 }
 
 main();

@@ -154,11 +154,6 @@ export default {
         type: 'number',
       },
     },
-    light: {
-      table: {
-        disable: true,
-      },
-    },
     slug: {
       table: {
         disable: true,

@@ -532,12 +532,6 @@ export default {
         disable: true,
       },
     },
-    // `light` is deprecated
-    light: {
-      table: {
-        disable: true,
-      },
-    },
   },
 };
 

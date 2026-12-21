@@ -82,12 +82,6 @@
     transition: none;
   }
 
-  .#{$prefix}--overflow-menu--light.#{$prefix}--overflow-menu--open,
-  .#{$prefix}--overflow-menu--light.#{$prefix}--overflow-menu--open
-    .#{$prefix}--overflow-menu__trigger {
-    background-color: $layer;
-  }
-
   .#{$prefix}--overflow-menu__icon {
     block-size: $spacing-05;
     fill: $icon-primary;
@@ -131,20 +125,6 @@
   @media (any-hover: hover) {
     .#{$prefix}--overflow-menu.#{$prefix}--overflow-menu--open:hover {
       background-color: $layer;
-    }
-  }
-
-  .#{$prefix}--overflow-menu-options--light {
-    background-color: $layer-hover;
-
-    &::after {
-      background-color: $layer;
-    }
-  }
-
-  @media (any-hover: hover) {
-    .#{$prefix}--overflow-menu.#{$prefix}--overflow-menu--light.#{$prefix}--overflow-menu--open:hover {
-      background-color: $layer-hover;
     }
   }
 
@@ -209,10 +189,6 @@
   }
 
   .#{$prefix}--overflow-menu--divider {
-    border-block-start: 1px solid $border-subtle;
-  }
-
-  .#{$prefix}--overflow-menu--light .#{$prefix}--overflow-menu--divider {
     border-block-start: 1px solid $border-subtle;
   }
 

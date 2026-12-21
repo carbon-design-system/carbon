@@ -13,7 +13,6 @@ import CheckboxCheckedFilled16 from '@carbon/icons/es/checkbox--checked--filled/
 import { prefix } from '../../globals/settings';
 import FocusMixin from '../../globals/mixins/focus';
 import HostListenerMixin from '../../globals/mixins/host-listener';
-import { TILE_COLOR_SCHEME } from './defs';
 import styles from './tile.scss?lit';
 import { iconLoader } from '../../globals/internal/icon-loader';
 
@@ -139,12 +138,6 @@ class CDSSelectableTile extends HostListenerMixin(FocusMixin(LitElement)) {
   checkmarkLabel!: string;
 
   /**
-   * The color scheme.
-   */
-  @property({ attribute: 'color-scheme', reflect: true })
-  colorScheme = TILE_COLOR_SCHEME.REGULAR;
-
-  /**
    * `true` if the selectable tile should be disabled.
    */
   @property({ type: Boolean, reflect: true })
@@ -189,7 +182,6 @@ class CDSSelectableTile extends HostListenerMixin(FocusMixin(LitElement)) {
 
   render() {
     const {
-      colorScheme,
       disabled,
       hasRoundedCorners,
       name,
@@ -203,7 +195,6 @@ class CDSSelectableTile extends HostListenerMixin(FocusMixin(LitElement)) {
       [`${prefix}--tile--disabled`]: disabled,
       [`${prefix}--tile--selectable`]: true,
       [`${prefix}--tile--is-selected`]: selected,
-      [`${prefix}--tile--${colorScheme}`]: colorScheme,
       [`${prefix}--tile--slug-rounded`]: hasAILabel && hasRoundedCorners,
     });
     return html`

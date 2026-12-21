@@ -30,7 +30,6 @@ import { throttle } from 'es-toolkit/compat';
 import * as keys from '../../internal/keyboard/keys';
 import { matches } from '../../internal/keyboard';
 import { usePrefix } from '../../internal/usePrefix';
-import { deprecate } from '../../prop-types/deprecate';
 import { WarningFilled, WarningAltFilled } from '@carbon/icons-react';
 import { Text } from '../Text';
 import { Tooltip } from '../Tooltip';
@@ -225,12 +224,6 @@ export interface SliderProps
   hideLabel?: boolean;
 
   /**
-   * @deprecated
-   * `true` to use the light version.
-   */
-  light?: boolean;
-
-  /**
    * The maximum value.
    */
   max: number;
@@ -370,7 +363,6 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
     disabled = false,
     name,
     unstable_nameUpper: nameUpper,
-    light,
     readOnly = false,
     value: controlledValue,
     unstable_valueUpper: controlledValueUpper,
@@ -1343,9 +1335,7 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
     `${prefix}--text-input`,
     `${prefix}--slider-text-input`,
   ];
-  const conditionalInputClasses = {
-    [`${prefix}--text-input--light`]: light,
-  };
+  const conditionalInputClasses = {};
   const lowerInputClasses = classNames([
     ...fixedInputClasses,
     `${prefix}--slider-text-input--lower`,
@@ -1718,15 +1708,6 @@ Slider.propTypes = {
    * Specify whether you want the underlying label to be visually hidden
    */
   hideLabel: PropTypes.bool,
-
-  /**
-   * `true` to use the light version.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `Slider` is no longer needed and has ' +
-      'been deprecated in v11 in favor of the new `Layer` component. It will be moved in the next major release.'
-  ),
 
   /**
    * The maximum value.

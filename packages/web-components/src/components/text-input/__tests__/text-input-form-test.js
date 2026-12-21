@@ -11,7 +11,7 @@ import '@carbon/web-components/es/components/text-input/index.js';
 const entries = (form) =>
   [...new FormData(form)].map(([k, v]) => `${k}=${v}`).join('|');
 
-describe('cds-text-input form association', function () {
+describe('cds-text-input form association', () => {
   it('should submit its value', async () => {
     const form = await fixture(
       html`<form>
@@ -155,7 +155,7 @@ describe('cds-text-input form association', function () {
   });
 });
 
-describe('cds-text-input downstream compatibility', function () {
+describe('cds-text-input downstream compatibility', () => {
   it('should hand a subclass the internals instead of failing silently', async () => {
     const Base = customElements.get('cds-text-input');
     class Subclassed extends Base {

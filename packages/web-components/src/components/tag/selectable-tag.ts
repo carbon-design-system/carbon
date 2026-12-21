@@ -127,9 +127,10 @@ class CDSSelectableTag extends HostListenerMixin(FocusMixin(LitElement)) {
   /**
    * Handles `slotchange` event.
    */
-  protected _handleIconSlotChange({ target }: Event) {
-    this._hasCustomIcon =
-      (target as HTMLSlotElement).assignedNodes().length > 0;
+  protected _handleIconSlotChange() {
+    this._hasCustomIcon = Array.from(this.children).some(
+      (child) => child.getAttribute('slot') === 'icon'
+    );
   }
 
   async updated() {

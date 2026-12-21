@@ -27,6 +27,7 @@ import { deprecate } from '../../prop-types/deprecate';
 import { usePrefix } from '../../internal/usePrefix';
 import { FormContext } from '../FluidForm';
 import { composeEventHandlers } from '../../tools/events';
+import { readOnlySelectHandlers } from '../../internal/readOnlySelectHandlers';
 import { Text } from '../Text';
 import { AILabel } from '../AILabel';
 import { isComponentElement } from '../../internal';
@@ -99,15 +100,6 @@ export interface SelectProps
   labelText?: ReactNode;
 
   /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   *
-   * @deprecated The `light` prop for `Select` is no longer needed and has been deprecated in v11 in favor of the new `Layer` component.
-   * It will be moved in the next major release.
-   */
-  light?: boolean;
-
-  /**
    * Reserved for use with Pagination component. Will not render a label for the
    * select since Pagination renders one for us.
    */
@@ -161,7 +153,6 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
       invalid = false,
       invalidText = '',
       helperText,
-      light = false,
       readOnly,
       size,
       warn = false,
@@ -215,7 +206,6 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
     const selectClasses = classNames({
       [`${prefix}--select`]: true,
       [`${prefix}--select--inline`]: inline,
-      [`${prefix}--select--light`]: light,
       [`${prefix}--select--invalid`]: normalizedProps.invalid,
       [`${prefix}--select--disabled`]: normalizedProps.disabled,
       [`${prefix}--select--readonly`]: readOnly && !normalizedProps.disabled,
@@ -267,28 +257,6 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
       setTitle(selectedOption?.text);
     };
 
-    const readOnlyEventHandlers = {
-      onMouseDown: (evt) => {
-        // NOTE: does not prevent click
-        if (readOnly && !normalizedProps.disabled) {
-          evt.preventDefault();
-          // focus on the element as per readonly input behavior
-          evt.target.focus();
-        }
-      },
-      onKeyDown: (evt) => {
-        const selectAccessKeys = ['ArrowDown', 'ArrowUp', ' '];
-        // This prevents the select from opening for the above keys
-        if (
-          readOnly &&
-          !normalizedProps.disabled &&
-          selectAccessKeys.includes(evt.key)
-        ) {
-          evt.preventDefault();
-        }
-      },
-    };
-
     // AILabel always size `mini`
     const candidate = slug ?? decorator;
     const candidateIsAILabel = isComponentElement(candidate, AILabel);
@@ -315,7 +283,9 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
             }
             title={title}
             onChange={composeEventHandlers([onChange, handleChange])}
-            {...readOnlyEventHandlers}
+            {...(readOnly && !normalizedProps.disabled
+              ? readOnlySelectHandlers
+              : {})}
             ref={ref}>
             {children}
           </select>
@@ -443,16 +413,6 @@ Select.propTypes = {
    * control
    */
   labelText: PropTypes.node,
-
-  /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `Select` is no longer needed and has ' +
-      'been deprecated in v11 in favor of the new `Layer` component. It will be moved in the next major release.'
-  ),
 
   /**
    * Reserved for use with Pagination component. Will not render a label for the

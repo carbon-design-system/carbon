@@ -96,11 +96,9 @@ export const Default = {
             ?warn=${args.warn}
             warnText=${args.warnText}
             @cds-options-tile-open=${() => {
-              // eslint-disable-next-line no-console
               console.log('open option tile');
             }}
             @cds-options-tile-close=${() => {
-              // eslint-disable-next-line no-console
               console.log('close option tile');
             }}>
             <div slot="summary">

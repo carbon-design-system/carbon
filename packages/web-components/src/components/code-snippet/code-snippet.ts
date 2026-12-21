@@ -10,7 +10,7 @@ import { property, query } from 'lit/decorators.js';
 import { prefix } from '../../globals/settings';
 import ChevronDown16 from '@carbon/icons/es/chevron--down/16.js';
 import FocusMixin from '../../globals/mixins/focus';
-import { CODE_SNIPPET_COLOR_SCHEME, CODE_SNIPPET_TYPE } from './defs';
+import { CODE_SNIPPET_TYPE } from './defs';
 import styles from './code-snippet.scss?lit';
 import Handle from '../../globals/internal/handle';
 import '../copy-button/index';
@@ -18,7 +18,7 @@ import '../copy/copy';
 import '../button/button';
 import { iconLoader } from '../../globals/internal/icon-loader';
 
-export { CODE_SNIPPET_COLOR_SCHEME, CODE_SNIPPET_TYPE };
+export { CODE_SNIPPET_TYPE };
 
 /**
  * Observes resize of the given element with the given resize observer.

@@ -455,11 +455,9 @@ FourPanels.storyName = 'Four panels';
 export const TwoPanelsVerticalGrid = (args) => {
   // fully controlled example
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const clampFraction = (value) =>
     Math.max(0.0806723, Math.min(0.919328, value));
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const clampWidth = (width, totalWidth) =>
     Math.max(48, Math.min(totalWidth - 48, width));
   const containerRef = useRef(null);
@@ -467,7 +465,6 @@ export const TwoPanelsVerticalGrid = (args) => {
   const currentFractionRef = useRef(0.5);
   const initialFraction = 0.5;
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleResize = (event, delta) => {
     const container = containerRef.current;
     if (!container) {
@@ -495,14 +492,12 @@ export const TwoPanelsVerticalGrid = (args) => {
     }fr`;
   };
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
-  const handleResizeEnd = (event, _ref) => {
+  const handleResizeEnd = (event) => {
     const container = containerRef.current;
     container.style.transition = event.type === 'keydown' ? '' : 'unset';
     startWidthRef.current = 0;
   };
 
-  // eslint-disable-next-line jsdoc/require-jsdoc
   const handleDoubleClick = (event) => {
     const container = containerRef.current;
     if (!container) {

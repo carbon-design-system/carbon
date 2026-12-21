@@ -946,6 +946,7 @@ class CDSNumberInput extends CDSTextInput {
         ?disabled="${normalizedProps.disabled}"
         id="input"
         name="${ifNonEmpty(this.name)}"
+        placeholder="${ifNonEmpty(this.placeholder)}"
         pattern="${this.type === NUMBER_INPUT_TYPE.TEXT
           ? ifNonEmpty(this.pattern)
           : ''}"
@@ -968,9 +969,7 @@ class CDSNumberInput extends CDSTextInput {
           : ''}"
         step="${this.type === NUMBER_INPUT_TYPE.NUMBER
           ? ifNonEmpty(this.step)
-          : ''}"
-        role="alert"
-        aria-atomic="true" />
+          : ''}" />
     `;
 
     if (normalizedProps.invalid) {
