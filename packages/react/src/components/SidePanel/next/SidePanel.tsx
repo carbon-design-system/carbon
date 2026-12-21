@@ -70,6 +70,9 @@ const toViewportPercent = (widthPx: number) => {
   return Math.round((widthPx / window.innerWidth) * 100);
 };
 
+const defaultResizerAriaLabel = (widthPercent: number) =>
+  `side panel is covering ${widthPercent}% of screen`;
+
 export type SidePanelComponentType = React.ForwardRefExoticComponent<
   SidePanelProps & React.RefAttributes<HTMLDivElement>
 > & {
@@ -95,11 +98,13 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
       launcherButtonRef,
       onKeyDown,
       onRequestClose,
+      onResizeEnd,
       onUnmount,
       open = false,
       placement = 'right',
       preventCloseOnClickOutside = false,
       resizable = false,
+      resizerAriaLabel = defaultResizerAriaLabel,
       selectorPageContent,
       selectorPrimaryFocus,
       size = 'md',
@@ -121,6 +126,8 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
       typeof window !== 'undefined' ? window.innerWidth > 768 : false
     );
     const isResizableActive = !slideIn && resizable && isDesktop;
+    const onResizeEndRef = useRef(onResizeEnd);
+    onResizeEndRef.current = onResizeEnd;
     const currentWidthRef = useRef<number | null>(null);
     const dragStartWidthRef = useRef<number | null>(null);
     const [widthPercent, setWidthPercent] = useState<number>(() =>
@@ -247,8 +254,11 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
       return Math.min(Math.max(widthPx, min), Math.max(min, max));
     }, []);
 
+    // `syncState` is `false` while dragging: the width is applied directly to
+    // the DOM and `handleResizeEnd` syncs `widthPercent` once on release, so
+    // `mousemove` does not re-render the panel.
     const applyModifiedWidth = useCallback(
-      (width: number | string, numericWidthPx: number) => {
+      (width: number | string, numericWidthPx: number, syncState = true) => {
         const panel = localRef.current;
         if (!panel) {
           return;
@@ -258,7 +268,9 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
           typeof width === 'number' ? `${width}px` : width
         );
         currentWidthRef.current = numericWidthPx;
-        setWidthPercent(toViewportPercent(numericWidthPx));
+        if (syncState) {
+          setWidthPercent(toViewportPercent(numericWidthPx));
+        }
       },
       [prefix]
     );
@@ -276,11 +288,11 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
         if (event.type === 'keydown') {
           const { key } = event as React.KeyboardEvent<HTMLDivElement>;
           if (key === 'Home') {
-            applyModifiedWidth('75vw', getMaxWidthPx());
+            applyModifiedWidth(SIDE_PANEL_SIZES.xs, getMinWidthPx());
             return;
           }
           if (key === 'End') {
-            applyModifiedWidth(SIDE_PANEL_SIZES.xs, getMinWidthPx());
+            applyModifiedWidth('75vw', getMaxWidthPx());
             return;
           }
           if (key === 'ArrowLeft' || key === 'ArrowRight') {
@@ -306,7 +318,7 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
         }
         const signedDelta = placement === 'right' ? -delta : delta;
         const nextWidth = clampWidth(dragStartWidthRef.current + signedDelta);
-        applyModifiedWidth(nextWidth, nextWidth);
+        applyModifiedWidth(nextWidth, nextWidth, false);
       },
       [applyModifiedWidth, clampWidth, placement, size]
     );
@@ -315,7 +327,9 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
       dragStartWidthRef.current = null;
       localRef.current?.style.removeProperty('transition');
       if (currentWidthRef.current !== null) {
-        setWidthPercent(toViewportPercent(currentWidthRef.current));
+        const percent = toViewportPercent(currentWidthRef.current);
+        setWidthPercent(percent);
+        onResizeEndRef.current?.(currentWidthRef.current, percent);
       }
     }, []);
 
@@ -325,8 +339,10 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
         `--${prefix}-side-panel-modified-size`
       );
       const defaultWidth = getDefaultWidthPx(size);
+      const percent = toViewportPercent(defaultWidth);
       currentWidthRef.current = defaultWidth;
-      setWidthPercent(toViewportPercent(defaultWidth));
+      setWidthPercent(percent);
+      onResizeEndRef.current?.(defaultWidth, percent);
     }, [prefix, size]);
 
     // Once the exit animation has finished and the panel is removed, return
@@ -409,7 +425,11 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
             {isResizableActive && (
               <Resizer
                 orientation="vertical"
-                aria-label={`side panel is covering ${widthPercent}% of screen`}
+                aria-label={
+                  typeof resizerAriaLabel === 'function'
+                    ? resizerAriaLabel(widthPercent)
+                    : resizerAriaLabel
+                }
                 aria-valuemin={toViewportPercent(getMinWidthPx())}
                 aria-valuemax={75}
                 aria-valuenow={widthPercent}

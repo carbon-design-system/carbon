@@ -79,6 +79,13 @@ export interface SidePanelProps
   onRequestClose?: (event: MouseEvent | KeyboardEvent) => void;
 
   /**
+   * Callback fired when a resize gesture ends (mouse drag released or keyboard
+   * resize finished). Receives the final panel width in pixels and as a
+   * percentage of the viewport width.
+   */
+  onResizeEnd?: (widthPx: number, widthPercent: number) => void;
+
+  /**
    * Callback fired after the exit animation completes and the panel unmounts
    * from the DOM.
    */
@@ -104,6 +111,13 @@ export interface SidePanelProps
    * @default false
    */
   resizable?: boolean;
+
+  /**
+   * Accessible label for the resizer handle, or a function that receives the
+   * current width as a percentage of the viewport.
+   * @default (percent) => `side panel is covering ${percent}% of screen`
+   */
+  resizerAriaLabel?: string | ((widthPercent: number) => string);
 
   /**
    * CSS selector for the page content wrapper that is pushed when
