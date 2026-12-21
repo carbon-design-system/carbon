@@ -516,7 +516,7 @@ function SomeComponent() {
     warning(
       didWarnAboutDeprecation,
       'The `SomeComponent` component has been deprecated and will be removed ' +
-        'in the next major release of `carbon-components-react`'
+        'in the next major release of `@carbon/react`'
     );
     didWarnAboutDeprecation = true;
   }
@@ -534,14 +534,14 @@ to use instead, or share a link for more information. This may look like:_
 warning(
   didWarnAboutDeprecation,
   'The `SomeComponent` component has been deprecated and will be removed ' +
-    'in the next major release of `carbon-components-react`. Please use the ' +
+    'in the next major release of `@carbon/react`. Please use the ' +
     '`SomeOtherComponent` component instead'
 );
 
 warning(
   didWarnAboutDeprecation,
   'The `SomeComponent` component has been deprecated and will be removed ' +
-    'in the next major release of `carbon-components-react`. Please visit ' +
+    'in the next major release of `@carbon/react`. Please visit ' +
     'ibm.biz/<some-hash> for more information'
 );
 ```
@@ -550,66 +550,17 @@ warning(
 
 #### Publishing older library versions
 
-We offer ad-hoc backwards-support for older versions of the system. This work is
-primarily driven by external contributors who may still need these older
-versions for legacy code. When updates are received and merged into the
-codebase, the release process will be a bit different than the one described
-above.
+Older major versions of the system are released from their own long-lived
+branch, not from `main`. Each branch holds its own release workflows and release
+instructions.
 
-For example, with
-[`carbon-components-react`](https://github.com/carbon-design-system/carbon-components-react)
-we have specific branches for older major versions like `v5` or `v6`. If we
-wanted to publish an update to either of these major versions, this process
-would look like:
+| Version | Branch | Status                                  | Release instructions                                                                                              |
+| :------ | :----- | :-------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
+| v10     | `v10`  | End of support since September 30, 2024 | [Releasing v10](https://github.com/carbon-design-system/carbon/blob/v10/docs/developer-handbook.md#releasing-v10) |
 
-- Checkout the branch locally, making sure to pull in the latest from upstream
-- Manually update `package.json` with the new version to publish in a branch
-  called `chore/release-vX.Y.Z` and a commit message: `chore(release): vX.Y.Z`
-- Create a Pull Request with this new branch and commit message
-- Once this is merged into the branch, checkout locally and pull latest. Now we
-  can publish by running `npm publish .`, if you want to do a dry run first you
-  can do `npm publish . --dry-run`. This is helpful when dependencies may be
-  different than in newer versions of the system
-
-One important thing to verify is that `package.json` has a `publishConfig` field
-that looks like the following:
-
-```json
-{
-  "publishConfig": {
-    "tag": "<VERSION>.x"
-  }
-}
-```
-
-For example, `carbon-components-react` v5 would look like:
-
-```json
-{
-  "publishConfig": {
-    "tag": "5.x"
-  }
-}
-```
-
-This tag verifies that when we publish we do not publish to the `latest` tag but
-instead to the major-specific tag for the package.
-
-After running `npm publish .` and seeing the package publish to the registry,
-you could create a git tag by running:
-
-```bash
-git tag -a vX.Y.Z # The commit message should match vX.Y.Z
-```
-
-You should then push this tag to the project by running:
-
-```bash
-git push upstream vX.Y.Z
-```
-
-This helps keep track of what versions have been published and snapshotting the
-code at that point in time.
+Don't add release workflows for an older version to `main`. GitHub runs a
+workflow triggered by a branch push or a tag from the workflow file in that
+commit, so a copy on `main` never runs for pushes or tags on the older branch.
 
 ## FAQ
 

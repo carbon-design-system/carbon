@@ -9,7 +9,6 @@ import PropTypes from 'prop-types';
 import React, { type ComponentProps } from 'react';
 import classnames from 'classnames';
 import TextArea from '../TextArea';
-import { deprecate } from '../../prop-types/deprecate';
 import { usePrefix } from '../../internal/usePrefix';
 import { FormContext } from '../FluidForm/FormContext';
 
@@ -70,12 +69,6 @@ export interface FluidTextAreaProps
    * control
    */
   labelText: React.ReactNode;
-
-  /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   */
-  light?: boolean;
 
   /**
    * Max character count allowed for the textarea. This is needed in order for enableCounter to display
@@ -192,16 +185,6 @@ FluidTextArea.propTypes = {
    * control
    */
   labelText: PropTypes.node.isRequired,
-
-  /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `FluidTextArea` has ' +
-      'been deprecated in favor of the new `Layer` component. It will be removed in the next major release.'
-  ),
 
   /**
    * Max character count allowed for the textarea. This is needed in order for enableCounter to display

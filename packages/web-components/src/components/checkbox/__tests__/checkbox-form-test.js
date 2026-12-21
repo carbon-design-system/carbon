@@ -11,7 +11,7 @@ import '@carbon/web-components/es/components/checkbox/index.js';
 const entries = (form) =>
   [...new FormData(form)].map(([k, v]) => `${k}=${v}`).join('|');
 
-describe('cds-checkbox form association', function () {
+describe('cds-checkbox form association', () => {
   it('should submit its value when checked', async () => {
     const form = await fixture(
       html`<form>

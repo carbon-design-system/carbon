@@ -29,7 +29,6 @@ import cx from 'classnames';
 import { toggleClass } from '../../tools/toggleClass';
 import {
   elementOrParentIsFloatingMenu,
-  wrapFocus,
   wrapFocusWithoutSentinels,
 } from '../../internal/wrapFocus';
 import { usePrefix } from '../../internal/usePrefix';
@@ -326,8 +325,6 @@ const ComposedModalDialog = React.forwardRef<
 
   const innerModal = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const startSentinel = useRef<HTMLButtonElement>(null);
-  const endSentinel = useRef<HTMLButtonElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const onMouseDownTarget = useRef<Node | null>(null);
 
@@ -346,21 +343,6 @@ const ComposedModalDialog = React.forwardRef<
   const [isOpen, setIsOpen] = presenceContext?.modalState ?? modalState;
 
   const enableDialogElement = useFeatureFlag('enable-dialog-element');
-  const deprecatedFlag = useFeatureFlag(
-    'enable-experimental-focus-wrap-without-sentinels'
-  );
-  const focusTrapWithoutSentinelsFlag = useFeatureFlag(
-    'enable-focus-wrap-without-sentinels'
-  );
-  const focusTrapWithoutSentinels =
-    deprecatedFlag || focusTrapWithoutSentinelsFlag;
-  warning(
-    !(focusTrapWithoutSentinels && enableDialogElement),
-    '`<Modal>` detected both `focusTrapWithoutSentinels` and ' +
-      '`enableDialogElement` feature flags are enabled. The native dialog ' +
-      'element handles focus, so `enableDialogElement` must be off for ' +
-      '`focusTrapWithoutSentinels` to have any effect.'
-  );
 
   // Propagate open/close state to the document.body
   useEffect(() => {
@@ -379,19 +361,17 @@ const ComposedModalDialog = React.forwardRef<
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleKeyDown(event) {
-    if (!enableDialogElement) {
-      if (
-        focusTrapWithoutSentinels &&
-        open &&
-        match(event, keys.Tab) &&
-        innerModal.current
-      ) {
-        wrapFocusWithoutSentinels({
-          containerNode: innerModal.current,
-          currentActiveNode: event.target,
-          event: event,
-        });
-      }
+    if (
+      !enableDialogElement &&
+      open &&
+      match(event, keys.Tab) &&
+      innerModal.current
+    ) {
+      wrapFocusWithoutSentinels({
+        containerNode: innerModal.current,
+        currentActiveNode: event.target,
+        event: event,
+      });
     }
 
     onKeyDown?.(event);
@@ -426,32 +406,7 @@ const ComposedModalDialog = React.forwardRef<
     }
   }
 
-  function handleBlur({
-    target: oldActiveNode,
-    relatedTarget: currentActiveNode,
-  }) {
-    if (
-      !enableDialogElement &&
-      !focusTrapWithoutSentinels &&
-      open &&
-      currentActiveNode &&
-      oldActiveNode &&
-      innerModal.current
-    ) {
-      const { current: bodyNode } = innerModal;
-      const { current: startSentinelNode } = startSentinel;
-      const { current: endSentinelNode } = endSentinel;
-      wrapFocus({
-        bodyNode,
-        startTrapNode: startSentinelNode,
-        endTrapNode: endSentinelNode,
-        currentActiveNode,
-        oldActiveNode,
-        selectorsFloatingMenus: selectorsFloatingMenus?.filter(Boolean),
-        prefix,
-      });
-    }
-
+  function handleBlur({ relatedTarget: currentActiveNode }) {
     // Adjust scroll if needed so that element with focus is not obscured by gradient
     const modalContent = document.querySelector(`.${prefix}--modal-content`);
     if (
@@ -654,15 +609,6 @@ const ComposedModalDialog = React.forwardRef<
       aria-label={ariaLabel ? ariaLabel : generatedAriaLabel}
       aria-labelledby={ariaLabelledBy}
       aria-describedby={ariaDescribedBy}>
-      {/* Non-translatable: Focus-wrap code makes this `<button>` not actually read by screen readers */}
-      {!focusTrapWithoutSentinels && (
-        <button
-          type="button"
-          ref={startSentinel}
-          className={`${prefix}--visually-hidden`}>
-          Focus sentinel
-        </button>
-      )}
       <div ref={innerModal} className={`${prefix}--modal-container-body`}>
         {slug ? (
           normalizedDecorator
@@ -675,15 +621,6 @@ const ComposedModalDialog = React.forwardRef<
         )}
         {childrenWithProps}
       </div>
-      {/* Non-translatable: Focus-wrap code makes this `<button>` not actually read by screen readers */}
-      {!focusTrapWithoutSentinels && (
-        <button
-          type="button"
-          ref={endSentinel}
-          className={`${prefix}--visually-hidden`}>
-          Focus sentinel
-        </button>
-      )}
     </div>
   );
 

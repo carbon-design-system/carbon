@@ -8,10 +8,7 @@
 import { LitElement, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { prefix } from '../../globals/settings';
-import { TILE_COLOR_SCHEME } from './defs';
 import styles from './tile.scss?lit';
-
-export { TILE_COLOR_SCHEME };
 
 /**
  * Basic tile.
@@ -49,14 +46,6 @@ class CDSTile extends LitElement {
     }
     this.requestUpdate();
   }
-
-  /**
-   * The color scheme.
-   *
-   * @deprecated
-   */
-  @property({ attribute: 'color-scheme', reflect: true })
-  colorScheme = TILE_COLOR_SCHEME.REGULAR;
 
   /**
    * Specify if the `Tile` component should be rendered with rounded corners.

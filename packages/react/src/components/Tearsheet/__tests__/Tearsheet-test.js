@@ -22,6 +22,7 @@ import {
 } from '@testing-library/react';
 import { FeatureFlags } from '../../FeatureFlags';
 import { StackProvider } from '../StackContext';
+import { TearsheetContext } from '../context';
 
 const prefix = 'cds';
 const blockClass = `${prefix}--tearsheet`;
@@ -201,6 +202,49 @@ describe(Tearsheet.displayName, () => {
     expect(setSummaryPanelOpen).toHaveBeenCalledWith(true);
   });
 
+  it('renders close button in mobile panels and triggers close on click and ESC', () => {
+    const onInfluencerClose = jest.fn();
+    const onSummaryClose = jest.fn();
+
+    render(
+      <TearsheetContext.Provider
+        value={{ isSm: true, variant: 'wide', fullyCollapsed: false }}>
+        <Tearsheet.Influencer
+          influencerPanelOpen
+          onInfluencerPanelClose={onInfluencerClose}
+          closeIconDescription="Close influencer">
+          <div>Influencer Content</div>
+        </Tearsheet.Influencer>
+        <Tearsheet.SummaryContent
+          summaryPanelOpen
+          onSummaryPanelClose={onSummaryClose}
+          closeIconDescription="Close summary">
+          <div>Summary Content</div>
+        </Tearsheet.SummaryContent>
+      </TearsheetContext.Provider>
+    );
+
+    // Influencer close button
+    const influencerCloseBtn = screen.getByRole('button', {
+      name: 'Close influencer',
+    });
+    expect(influencerCloseBtn).toBeInTheDocument();
+    fireEvent.click(influencerCloseBtn);
+    expect(onInfluencerClose).toHaveBeenCalledTimes(1);
+
+    // Summary close button
+    const summaryCloseBtn = screen.getByRole('button', {
+      name: 'Close summary',
+    });
+    expect(summaryCloseBtn).toBeInTheDocument();
+    fireEvent.click(summaryCloseBtn);
+    expect(onSummaryClose).toHaveBeenCalledTimes(1);
+
+    // ESC keypress closes open panel
+    fireEvent.keyDown(influencerCloseBtn, { key: 'Escape' });
+    expect(onInfluencerClose).toHaveBeenCalledTimes(2);
+  });
+
   it('does not render when open is false', () => {
     const { container } = renderTearsheet(false);
 
@@ -312,12 +356,16 @@ describe(Tearsheet.displayName, () => {
     await act(async () => {
       mockOverflowOnChange?.(
         [
-          <Tearsheet.HeaderActionItem overflowItemLabel="Action 1">
+          <Tearsheet.HeaderActionItem
+            key="action-1"
+            overflowItemLabel="Action 1">
             <Button kind="tertiary" size="sm">
               Action 1
             </Button>
           </Tearsheet.HeaderActionItem>,
-          <Tearsheet.HeaderActionItem overflowItemLabel="Action 2">
+          <Tearsheet.HeaderActionItem
+            key="action-2"
+            overflowItemLabel="Action 2">
             <Button kind="tertiary" size="sm">
               Action 2
             </Button>
@@ -360,14 +408,18 @@ describe(Tearsheet.displayName, () => {
     await act(async () => {
       mockOverflowOnChange?.(
         [
-          <Tearsheet.HeaderActionItem overflowItemLabel="Action 1">
+          <Tearsheet.HeaderActionItem
+            key="action-1"
+            overflowItemLabel="Action 1">
             <Button kind="tertiary" size="sm">
               Action 1
             </Button>
           </Tearsheet.HeaderActionItem>,
         ],
         [
-          <Tearsheet.HeaderActionItem overflowItemLabel="Action 2">
+          <Tearsheet.HeaderActionItem
+            key="action-2"
+            overflowItemLabel="Action 2">
             <Button kind="tertiary" size="sm">
               Action 2
             </Button>

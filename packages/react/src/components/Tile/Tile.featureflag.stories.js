@@ -41,13 +41,7 @@ export default {
     TileAboveTheFoldContent,
     TileBelowTheFoldContent,
   },
-  argTypes: {
-    light: {
-      table: {
-        disable: true,
-      },
-    },
-  },
+  argTypes: {},
   decorators: [
     (Story) => (
       <WithFeatureFlags>
@@ -64,7 +58,6 @@ const clickableArgs = {
   clicked: false,
   disabled: false,
   href: 'https://www.carbondesignsystem.com/',
-  light: false,
   rel: '',
   title: '',
   onClick: action('onClick'),
@@ -80,9 +73,6 @@ const clickableArgTypes = {
   },
   href: {
     control: 'text',
-  },
-  light: {
-    control: 'boolean',
   },
   rel: {
     control: 'text',
@@ -102,7 +92,6 @@ const clickableControls = Object.keys(clickableArgTypes);
 
 const selectableArgs = {
   disabled: false,
-  light: false,
   selected: false,
   tabIndex: 0,
   title: 'Selectable tile',
@@ -113,9 +102,6 @@ const selectableArgs = {
 
 const selectableArgTypes = {
   disabled: {
-    control: 'boolean',
-  },
-  light: {
     control: 'boolean',
   },
   selected: {
@@ -175,7 +161,6 @@ const radioControls = Object.keys(radioArgTypes);
 
 const expandableArgs = {
   expanded: false,
-  light: false,
   tileCollapsedIconText: 'Interact to expand tile',
   tileCollapsedLabel: '',
   tileExpandedIconText: 'Interact to collapse tile',
@@ -188,9 +173,6 @@ const expandableArgs = {
 
 const expandableArgTypes = {
   expanded: {
-    control: 'boolean',
-  },
-  light: {
     control: 'boolean',
   },
   tileCollapsedIconText: {

@@ -57,7 +57,6 @@ const OverflowMenu = forwardRef<HTMLDivElement, OverflowMenuProps>(
       focusTrap,
       iconClass,
       innerRef,
-      light,
       menuOffset,
       menuOffsetFlip,
       menuOptionsClass,

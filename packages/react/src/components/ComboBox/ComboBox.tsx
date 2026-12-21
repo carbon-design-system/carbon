@@ -283,12 +283,6 @@ export interface ComboBoxProps<ItemType>
   items: ItemType[];
 
   /**
-   * @deprecated
-   * should use "light theme" (white background)?
-   */
-  light?: boolean;
-
-  /**
    * `onChange` is a utility for this controlled component to communicate to a
    * consuming component when a specific dropdown item is selected.
    * `({ selectedItem }) => void`
@@ -406,7 +400,6 @@ const ComboBox = forwardRef(
       items,
       itemToElement = null,
       itemToString = defaultItemToString,
-      light,
       onChange,
       onInputChange,
       onToggleClick,
@@ -1128,7 +1121,6 @@ const ComboBox = forwardRef(
           invalidText={invalidText}
           invalidTextId={invalidTextId}
           isOpen={isOpen}
-          light={light}
           size={size}
           warn={normalizedProps.warn}
           ref={enableFloatingStyles ? refs.setReference : null}
@@ -1510,15 +1502,6 @@ ComboBox.propTypes = {
    * in a collection of whatever kind of data structure they prefer
    */
   items: PropTypes.array.isRequired,
-
-  /**
-   * should use "light theme" (white background)?
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `Combobox` has ' +
-      'been deprecated in favor of the new `Layer` component. It will be removed in the next major release.'
-  ),
 
   /**
    * `onChange` is a utility for this controlled component to communicate to a

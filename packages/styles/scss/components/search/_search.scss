@@ -148,13 +148,6 @@
       color: $field;
     }
   }
-  .#{$prefix}--search--light .#{$prefix}--search-input {
-    background: $field-02;
-  }
-
-  .#{$prefix}--search--light .#{$prefix}--search-close::before {
-    background: $field-02;
-  }
 
   .#{$prefix}--search-magnifier-icon {
     @include layout.use('size', $default: 'md', $min: 'xs', $max: 'lg');

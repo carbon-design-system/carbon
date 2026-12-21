@@ -26,12 +26,7 @@
 /// Modal styles
 /// @access public
 /// @group modal
-@mixin modal(
-  $enable-experimental-focus-wrap-without-sentinels: false,
-  $enable-focus-wrap-without-sentinels: false,
-  $enable-dialog-element: false,
-  $enable-presence: false
-) {
+@mixin modal($enable-dialog-element: false, $enable-presence: false) {
   .#{$prefix}--modal {
     // For modals using the native dialog element, the modal visibility is handled
     // by the Dialog styles.

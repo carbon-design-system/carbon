@@ -299,15 +299,6 @@
     background-color: $border-subtle;
   }
 
-  // V11: Possibly deprecate
-  .#{$prefix}--number--light .#{$prefix}--number__rule-divider,
-  .#{$prefix}--number--light
-    .#{$prefix}--number__invalid
-    + .#{$prefix}--number__controls
-    .#{$prefix}--number__rule-divider:first-of-type {
-    background-color: $border-subtle-02;
-  }
-
   .#{$prefix}--number
     input[type='number']:disabled
     + .#{$prefix}--number__controls

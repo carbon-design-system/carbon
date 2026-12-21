@@ -19,7 +19,7 @@ const dropdown = html`
   </cds-dropdown>
 `;
 
-describe('cds-dropdown', function () {
+describe('cds-dropdown', () => {
   it('should render', async () => {
     const el = await fixture(dropdown);
     expect(el).to.exist;
@@ -848,7 +848,7 @@ describe('AI label and slug slot (@query decorator)', () => {
   });
 });
 
-describe('cds-dropdown-skeleton', function () {
+describe('cds-dropdown-skeleton', () => {
   describe('Renders as expected', () => {
     it('should render with the expected classes', async () => {
       const el = await fixture(

@@ -27,6 +27,8 @@ import {
   type InteractiveState,
   type InteractiveStateSpec,
   type ThemeSpecification,
+  type ThemeSpecificationOverrides,
+  type ThemeModeSpecificationOverrides,
   type RuleStatus,
   type SurfaceContext,
   type ThemeMode,
@@ -153,7 +155,7 @@ const contexts = surfaceContexts;
  */
 export function generateTheme(
   mode: ThemeMode,
-  overrides: Partial<ThemeSpecification> = {}
+  overrides: ThemeSpecificationOverrides = {}
 ): GeneratedOklchTheme {
   const specification = mergeSpecification(overrides);
   const modeSpecification = specification[mode];
@@ -888,7 +890,7 @@ function validateUnknownKeys(obj: unknown, allowed: Set<string>, path: string) {
   }
 }
 
-function validateOverrides(overrides: Partial<ThemeSpecification>) {
+function validateOverrides(overrides: ThemeSpecificationOverrides) {
   validateUnknownKeys(overrides, ALLOWED_TOP_LEVEL_KEYS, 'overrides');
   if (overrides.neutral) {
     validateUnknownKeys(
@@ -1082,7 +1084,7 @@ function validateSpecification(spec: ThemeSpecification) {
 }
 
 function mergeSpecification(
-  overrides: Partial<ThemeSpecification>
+  overrides: ThemeSpecificationOverrides
 ): ThemeSpecification {
   validateOverrides(overrides);
 
@@ -1124,7 +1126,7 @@ function mergeSpecification(
  */
 function mergeModeSpec(
   base: ThemeSpecification['light'],
-  override: Partial<ThemeSpecification['light']> | undefined
+  override: ThemeModeSpecificationOverrides | undefined
 ): ThemeSpecification['light'] {
   if (!override) return base;
   return {

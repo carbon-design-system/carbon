@@ -22,11 +22,7 @@ test.describe('@avt Modal', () => {
     await expect(page).toHaveNoACViolations('Modal');
   });
 
-  // FIXME: Modal's sentinel focus trap drops the wrap when focus moves twice
-  // before its setTimeout fires (two quick Tab presses), leaving focus on a
-  // "Focus sentinel". Playwright >= 1.5x sends keys fast enough to hit this.
-  // Re-enable once Modal's handleBlur no longer cancels the newer wrap.
-  test.fixme('@avt-keyboard-nav default state', async ({ page }) => {
+  test('@avt-keyboard-nav default state', async ({ page }) => {
     await visitStory(page, {
       component: 'Modal',
       id: 'components-modal--with-state-manager',

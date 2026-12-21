@@ -101,6 +101,7 @@ export const CombinedFlags = () => {
         'enable-v11-release': true,
         'enable-css-custom-properties': true,
         'enable-css-grid': true,
+        'enable-v12-toggle-reduced-label-spacing': true,
       }}>
       <TileGroup legend="TestGroup" name="test">
         <RadioTile id="test-1" value="test-1">
@@ -120,6 +121,7 @@ export const OldFlags = () => {
         'enable-v11-release': true,
         'enable-css-custom-properties': true,
         'enable-css-grid': true,
+        'enable-v12-toggle-reduced-label-spacing': true,
       }}>
       <TileGroup legend="TestGroup" name="test">
         <RadioTile id="test-1" value="test-1">

@@ -19,6 +19,7 @@
     - [What you get](#what-you-get)
     - [What changes when it becomes the default](#what-changes-when-it-becomes-the-default)
     - [If you built a workaround, remove it](#if-you-built-a-workaround-remove-it)
+  - [The `color-scheme` attribute is removed](#the-color-scheme-attribute-is-removed)
   - [Deprecations at a glance](#deprecations-at-a-glance)
   - [Codemods](#codemods)
 
@@ -477,16 +478,42 @@ likely to break is the code written to work around the gaps. If you:
 twice. Note the last one is safe today: the preview components hand a subclass
 the internals they already attached rather than letting the second call fail.
 
+## The `color-scheme` attribute is removed
+
+The `color-scheme` attribute and `colorScheme` property are removed from
+`cds-tile`, `cds-clickable-tile`, `cds-selectable-tile`, `cds-expandable-tile`,
+and `cds-date-picker-input`, including the preview date picker input. The
+`TILE_COLOR_SCHEME`, `DATE_PICKER_INPUT_COLOR_SCHEME`, `INPUT_COLOR_SCHEME`,
+`CODE_SNIPPET_COLOR_SCHEME`, `DROPDOWN_COLOR_SCHEME`,
+`NUMBER_INPUT_COLOR_SCHEME`, `TEXTAREA_COLOR_SCHEME`,
+`TIME_PICKER_COLOR_SCHEME`, and `FORM_ELEMENT_COLOR_SCHEME` exports are removed
+with it. `cds-tile` marked the property deprecated in v2.
+
+`color-scheme="light"` no longer changes the background. Remove the attribute
+and place the element inside a `cds-layer` to get the next layer's background:
+
+```diff
+- <cds-tile color-scheme="light">Content</cds-tile>
++ <cds-layer>
++   <cds-tile>Content</cds-tile>
++ </cds-layer>
+```
+
+There is no codemod for this change. The migrations in `@carbon/upgrade` rewrite
+JavaScript and TypeScript imports, not attributes in HTML or templates, so
+search for `color-scheme` in your markup.
+
 ## Deprecations at a glance
 
 These keep working in v2 and are removed in v3.
 
-| Deprecated                            | Replacement                                                                |
-| ------------------------------------- | -------------------------------------------------------------------------- |
-| `carbonElement` decorator             | Lit's `customElement`, or `static is` with `defineCustomElement`           |
-| `es-custom` build (`cds-custom-*`)    | custom tag names, the `create-prefixed-build` binary, or scoped registries |
-| `custom-elements.json` (WCA manifest) | the standard Custom Elements Manifest (CEM)                                |
-| `FormMixin` / the `formdata` event    | native form association via `ElementInternals`                             |
+| Deprecated                                               | Replacement                                                                |
+| -------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `carbonElement` decorator                                | Lit's `customElement`, or `static is` with `defineCustomElement`           |
+| `es-custom` build (`cds-custom-*`)                       | custom tag names, the `create-prefixed-build` binary, or scoped registries |
+| `custom-elements.json` (WCA manifest)                    | the standard Custom Elements Manifest (CEM)                                |
+| `FormMixin` / the `formdata` event                       | native form association via `ElementInternals`                             |
+| `color-scheme` on `cds-tile` and `cds-date-picker-input` | `cds-layer`                                                                |
 
 ## Codemods
 

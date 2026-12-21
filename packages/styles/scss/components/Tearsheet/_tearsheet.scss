@@ -741,6 +741,7 @@
   }
 
   .#{$block-class}__body-layout {
+    position: relative;
     display: grid;
     grid-template-areas:
       'influencer body'
@@ -836,16 +837,90 @@
     background-color: $background;
   }
 
-  .#{$block-class}__side-panel {
+  .#{$block-class}__influencer--panel,
+  .#{$block-class}__summary-content--panel {
     position: absolute;
     z-index: 9999;
+    box-sizing: border-box;
+    background-color: $layer;
     block-size: 100%;
-    inline-size: 100% !important; /* stylelint-disable-line declaration-no-important */
-    inset-block-start: 0;
-    max-inline-size: none;
+    border-inline-end: 0;
+    grid-area: auto;
+    inline-size: 100%;
+    inset-block: 0;
+    padding-block-start: 0;
+    pointer-events: none;
+    transition:
+      transform $duration-moderate-02 motion(standard, productive),
+      visibility 0s linear $duration-moderate-02;
+    visibility: hidden;
 
-    .#{$prefix}--side-panel__header {
-      min-block-size: 0;
+    @media screen and (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .#{$block-class}__influencer--panel {
+    inset-inline-start: 0;
+    transform: translateX(-100%);
+
+    [dir='rtl'] & {
+      transform: translateX(100%);
+    }
+
+    &-open {
+      pointer-events: auto;
+      transform: translateX(0);
+      transition: transform $duration-moderate-02 motion(standard, productive);
+      visibility: visible;
+
+      @media screen and (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+
+      [dir='rtl'] & {
+        transform: translateX(0);
+      }
+    }
+  }
+
+  .#{$block-class}__summary-content--panel {
+    inset-inline-end: 0;
+    transform: translateX(100%);
+
+    [dir='rtl'] & {
+      transform: translateX(-100%);
+    }
+
+    &-open {
+      pointer-events: auto;
+      transform: translateX(0);
+      transition: transform $duration-moderate-02 motion(standard, productive);
+      visibility: visible;
+
+      @media screen and (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+
+      [dir='rtl'] & {
+        transform: translateX(0);
+      }
+    }
+  }
+
+  .#{$block-class}__panel-close-button {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+
+    @if enabled('enable-v12-release') {
+      inset-block-start: $spacing-05;
+      inset-inline-end: $spacing-05;
+
+      .#{$prefix}--btn {
+        border-radius: 50%;
+      }
     }
   }
 

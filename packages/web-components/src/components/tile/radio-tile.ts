@@ -6,15 +6,14 @@
  */
 
 import { html } from 'lit';
+import { query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { prefix } from '../../globals/settings';
 import SelectableTile from './selectable-tile';
-import CheckmarkFilled16 from '@carbon/icons/es/checkmark--filled/16.js';
 import RadioButton16 from '@carbon/icons/es/radio-button/16.js';
 import RadioButtonChecked16 from '@carbon/icons/es/radio-button--checked/16.js';
 import { iconLoader } from '../../globals/internal/icon-loader';
-import { isFeatureFlagEnabled } from '../feature-flags';
 
 /**
  * Radio tile.
@@ -26,21 +25,8 @@ import { isFeatureFlagEnabled } from '../feature-flags';
 class CDSRadioTile extends SelectableTile {
   static is = `${prefix}-radio-tile`;
 
-  private _hasRadioButtonIcons = false;
-
-  connectedCallback() {
-    super.connectedCallback();
-    this._hasRadioButtonIcons = isFeatureFlagEnabled(
-      'enable-v12-tile-radio-icons',
-      this
-    );
-
-    if (this._hasRadioButtonIcons) {
-      this.setAttribute('enable-v12-tile-radio-icons', '');
-    } else {
-      this.removeAttribute('enable-v12-tile-radio-icons');
-    }
-  }
+  @query('label')
+  private _labelNode?: HTMLLabelElement;
 
   /**
    * Handles `change` event on the `<input>` in the shadow DOM.
@@ -61,6 +47,11 @@ class CDSRadioTile extends SelectableTile {
     );
   }
 
+  // visually hidden input is only 1px - scroll the visible tile instead
+  protected _handleFocus = () => {
+    this._labelNode?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  };
+
   protected _handleKeydown = (event: KeyboardEvent) => {
     if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();
@@ -68,16 +59,9 @@ class CDSRadioTile extends SelectableTile {
   };
 
   protected _renderIcon() {
-    const { selected, checkmarkLabel, _hasRadioButtonIcons } = this;
+    const { selected, checkmarkLabel } = this;
 
-    let icon;
-    if (_hasRadioButtonIcons) {
-      icon = selected ? RadioButtonChecked16 : RadioButton16;
-    } else {
-      icon = CheckmarkFilled16;
-    }
-
-    return iconLoader(icon, {
+    return iconLoader(selected ? RadioButtonChecked16 : RadioButton16, {
       class: `${prefix}--tile__checkmark`,
       title: checkmarkLabel,
       'aria-hidden': 'true',
@@ -86,13 +70,13 @@ class CDSRadioTile extends SelectableTile {
 
   render() {
     const {
-      colorScheme,
       disabled,
       hasRoundedCorners,
       name,
       selected,
       value,
       _handleChange: handleChange,
+      _handleFocus: handleFocus,
       _handleKeydown: handleKeydown,
       _hasAILabel: hasAILabel,
     } = this;
@@ -102,7 +86,6 @@ class CDSRadioTile extends SelectableTile {
       [`${prefix}--tile--radio`]: true,
       [`${prefix}--tile--disabled`]: disabled,
       [`${prefix}--tile--is-selected`]: selected,
-      [`${prefix}--tile--${colorScheme}`]: colorScheme,
       [`${prefix}--tile--slug-rounded`]: hasAILabel && hasRoundedCorners,
     });
 
@@ -117,6 +100,7 @@ class CDSRadioTile extends SelectableTile {
         value="${ifDefined(value)}"
         .checked=${selected}
         @change=${!disabled ? handleChange : undefined}
+        @focus=${handleFocus}
         @keydown="${!disabled ? handleKeydown : undefined}" />
       <label part="label" for="input" class="${classes}">
         ${this._renderIcon()}

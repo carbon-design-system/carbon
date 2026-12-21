@@ -17,12 +17,7 @@
 @use '@carbon/react/scss/components/multiselect/multiselect';
 
 .preview-modal-with-presence {
-  @include modal.modal(
-    $enable-experimental-focus-wrap-without-sentinels: false,
-    $enable-focus-wrap-without-sentinels: false,
-    $enable-dialog-element: false,
-    $enable-presence: true
-  );
+  @include modal.modal($enable-dialog-element: false, $enable-presence: true);
   @include text-input.text-input();
   @include select.select();
   @include dropdown.dropdown();

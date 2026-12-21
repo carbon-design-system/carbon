@@ -11,18 +11,14 @@ import { property, query, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { prefix } from '../../../../globals/settings';
 import FocusMixin from '../../../../globals/mixins/focus';
-import {
-  INPUT_SIZE,
-  DATE_PICKER_INPUT_COLOR_SCHEME,
-  DATE_PICKER_INPUT_KIND,
-} from '../../defs';
+import { INPUT_SIZE, DATE_PICKER_INPUT_KIND } from '../../defs';
 import styles from './date-picker.scss?lit';
 import Calendar16 from '@carbon/icons/es/calendar/16.js';
 import WarningFilled16 from '@carbon/icons/es/warning--filled/16.js';
 import WarningAltFilled16 from '@carbon/icons/es/warning--alt--filled/16.js';
 import { iconLoader } from '../../../../globals/internal/icon-loader';
 
-export { DATE_PICKER_INPUT_COLOR_SCHEME, DATE_PICKER_INPUT_KIND };
+export { DATE_PICKER_INPUT_KIND };
 
 /**
  * The input box for date picker.
@@ -189,12 +185,6 @@ class CDSDatePickerInput extends FocusMixin(LitElement) {
    */
   @query('input')
   input!: HTMLInputElement;
-
-  /**
-   * The color scheme.
-   */
-  @property({ attribute: 'color-scheme', reflect: true })
-  colorScheme = DATE_PICKER_INPUT_COLOR_SCHEME.REGULAR;
 
   /**
    * `true` if the check box should be disabled.

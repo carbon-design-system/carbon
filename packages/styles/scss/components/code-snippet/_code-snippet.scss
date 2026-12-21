@@ -154,13 +154,6 @@ $copy-btn-feedback: $background-inverse !default;
     }
   }
 
-  @media (any-hover: hover) {
-    .#{$prefix}--snippet--light.#{$prefix}--snippet--inline.#{$prefix}--snippet--no-copy:hover {
-      background-color: $layer-hover;
-      cursor: auto;
-    }
-  }
-
   // Single Line Snippet
   .#{$prefix}--snippet--single {
     @include bx--snippet;
@@ -385,32 +378,6 @@ $copy-btn-feedback: $background-inverse !default;
     .#{$prefix}--icon-chevron--down {
     transform: rotate(180deg);
     transition: transform $transition-expansion;
-  }
-
-  // Light version
-  .#{$prefix}--snippet--light,
-  .#{$prefix}--snippet--light .#{$prefix}--snippet-button,
-  .#{$prefix}--snippet--light .#{$prefix}--btn.#{$prefix}--snippet-btn--expand,
-  .#{$prefix}--snippet--light .#{$prefix}--copy-btn {
-    background-color: $layer;
-  }
-
-  @media (any-hover: hover) {
-    .#{$prefix}--snippet--light.#{$prefix}--snippet--inline:hover,
-    .#{$prefix}--snippet--light .#{$prefix}--snippet-button:hover,
-    .#{$prefix}--snippet--light
-      .#{$prefix}--btn.#{$prefix}--snippet-btn--expand:hover,
-    .#{$prefix}--snippet--light .#{$prefix}--copy-btn:hover {
-      background-color: $layer-hover;
-    }
-  }
-
-  .#{$prefix}--snippet--light.#{$prefix}--snippet--inline:active,
-  .#{$prefix}--snippet--light .#{$prefix}--snippet-button:active,
-  .#{$prefix}--snippet--light
-    .#{$prefix}--btn.#{$prefix}--snippet-btn--expand:active,
-  .#{$prefix}--snippet--light .#{$prefix}--copy-btn:active {
-    background-color: $layer-active;
   }
 
   // Skeleton State
