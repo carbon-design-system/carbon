@@ -507,6 +507,7 @@ class CDSMenu extends HostListenerMixin(LitElement) {
     await this.updateComplete;
     this._registerMenuItems();
     this._setActiveItems();
+    this.activeitems[0]?.item?.focus();
 
     const init = {
       bubbles: true,
@@ -633,8 +634,6 @@ class CDSMenu extends HostListenerMixin(LitElement) {
         }
       }
     });
-    const activeEl = this.activeitems[0]?.item ?? document.activeElement;
-    activeEl.focus();
   };
   static styles = styles;
 }

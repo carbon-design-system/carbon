@@ -467,4 +467,91 @@ describe('cds-menu', () => {
       expect(el.style.insetBlockStart).to.equal('');
     });
   });
+
+  describe('focus and disabled item management', () => {
+    it('should not move focus when opening a menu with no enabled items', async () => {
+      const container = document.createElement('div');
+      const host = document.createElement('div');
+      const shadowRoot = host.attachShadow({
+        mode: 'open',
+        delegatesFocus: true,
+      });
+      const rowButton = document.createElement('button');
+      rowButton.textContent = 'Row';
+      const triggerButton = document.createElement('button');
+      triggerButton.textContent = 'Trigger';
+      const slot = document.createElement('slot');
+      shadowRoot.appendChild(rowButton);
+      shadowRoot.appendChild(triggerButton);
+      shadowRoot.appendChild(slot);
+
+      const menu = document.createElement('cds-menu');
+      const item1 = document.createElement('cds-menu-item');
+      item1.label = 'Disabled 1';
+      item1.disabled = true;
+      const item2 = document.createElement('cds-menu-item');
+      item2.label = 'Disabled 2';
+      item2.disabled = true;
+      menu.appendChild(item1);
+      menu.appendChild(item2);
+      host.appendChild(menu);
+      container.appendChild(host);
+      document.body.appendChild(container);
+
+      try {
+        await menu.updateComplete;
+        triggerButton.focus();
+        expect(shadowRoot.activeElement).to.equal(triggerButton);
+
+        menu.open = true;
+        await menu.updateComplete;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(shadowRoot.activeElement).to.equal(triggerButton);
+      } finally {
+        container.remove();
+      }
+    });
+
+    it('should not move focus when items are added or reordered while open', async () => {
+      const el = await fixture(html`
+        <cds-menu open>
+          <cds-menu-item label="Item 1"></cds-menu-item>
+          <cds-menu-item label="Item 2"></cds-menu-item>
+          <cds-menu-item label="Item 3"></cds-menu-item>
+        </cds-menu>
+      `);
+      await el.updateComplete;
+
+      const items = el.querySelectorAll('cds-menu-item');
+      items[1].focus();
+      expect(document.activeElement).to.equal(items[1]);
+
+      const newItem = document.createElement('cds-menu-item');
+      newItem.label = 'Item 4';
+      el.appendChild(newItem);
+      await el.updateComplete;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(document.activeElement).to.equal(items[1]);
+    });
+
+    it('should not call focus on first render when closed', async () => {
+      const outside = document.createElement('button');
+      document.body.appendChild(outside);
+      outside.focus();
+
+      try {
+        const el = await fixture(html`
+          <cds-menu>
+            <cds-menu-item label="Item 1"></cds-menu-item>
+          </cds-menu>
+        `);
+        await el.updateComplete;
+        expect(document.activeElement).to.equal(outside);
+      } finally {
+        outside.remove();
+      }
+    });
+  });
 });
