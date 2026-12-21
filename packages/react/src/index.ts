@@ -12,13 +12,16 @@ import './feature-flags';
 import './internal/warnAboutDeprecatedReactVersion';
 
 export * from './components/Accordion';
+// TODO: uncomment in v12 — also remove from excludeProductsComponents
+// export { AddSelect } from './components/AddSelect';
+// export type { AddSelectProps } from './components/AddSelect';
 // export { ActionSet } from './components/ActionSet';
 // export type { ActionSetProps } from './components/ActionSet';
 // export {
 //   BigNumber as preview__BigNumber,
 //   BigNumberSkeleton as preview__BigNumberSkeleton,
 // } from './components/BigNumber';
-export type { BigNumberProps as preview__BigNumberProps } from './components/BigNumber';
+// export type { BigNumberProps as preview__BigNumberProps } from './components/BigNumber';
 // TODO: uncomment in v12 — also remove from excludeProductsComponents
 // export {
 //   Guidebanner as preview__Guidebanner,
@@ -42,8 +45,7 @@ export * as preview__Card from './components/Card';
 //   ConditionBuilderContext,
 // } from './components/ConditionBuilder';
 // export type { ConditionBuilderProps } from './components/ConditionBuilder';
-// TODO: uncomment in v12 — also remove from excludeProductsComponents
-// export * from './components/Coachmark';
+export * from './components/Coachmark';
 export * from './components/Checkbox';
 export * from './components/CheckboxGroup';
 export * from './components/ClassPrefix';
@@ -113,21 +115,20 @@ export * from './components/OverflowMenu';
 export * from './components/OverflowMenuItem';
 export * as unstable__PageHeader from './components/PageHeaderDeprecated';
 export * as preview__PageHeader from './components/PageHeaderDeprecated';
-// TODO: uncomment in v12 — also remove from excludeProductsComponents
-// export {
-//   PageHeader,
-//   PageHeaderBreadcrumbBar,
-//   PageHeaderContent,
-//   PageHeaderContentPageActions,
-//   PageHeaderContentText,
-//   PageHeaderTabBar,
-//   PageHeaderHeroImage,
-//   PageHeaderScrollButton,
-//   PageHeaderTitleBreadcrumb,
-//   PageHeaderBreadcrumbOverflow,
-//   PageHeaderTagOverflow,
-//   PageHeaderBreadcrumbPageActions,
-// } from './components/PageHeader';
+export {
+  PageHeader,
+  PageHeaderBreadcrumbBar,
+  PageHeaderContent,
+  PageHeaderContentPageActions,
+  PageHeaderContentText,
+  PageHeaderTabBar,
+  PageHeaderHeroImage,
+  PageHeaderScrollButton,
+  PageHeaderTitleBreadcrumb,
+  PageHeaderBreadcrumbOverflow,
+  PageHeaderTagOverflow,
+  PageHeaderBreadcrumbPageActions,
+} from './components/PageHeader';
 export * as preview__Dialog from './components/Dialog';
 export * from './components/Pagination';
 export * from './components/Pagination/Pagination.Skeleton';
@@ -594,7 +595,7 @@ export type { OrderedListProps } from './components/OrderedList/OrderedList';
 // export type { OptionsTileProps } from './components/OptionsTile';
 
 //overflow menu
-export type { OverflowMenuProps } from './components/OverflowMenu/OverflowMenu';
+export type { OverflowMenuProps } from './components/OverflowMenu/index';
 export type { OverflowMenuItemProps } from './components/OverflowMenuItem/OverflowMenuItem';
 
 //page header
@@ -602,24 +603,16 @@ export type {
   PageHeaderProps,
   PageHeaderBreadcrumbBarProps,
   PageHeaderContentProps,
-  PageHeaderHeroImageProps,
+  PageHeaderContentPageActionsProps,
+  PageHeaderContentTextProps,
   PageHeaderTabBarProps,
-} from './components/PageHeaderDeprecated';
-// TODO: uncomment in v12 — also remove from excludeProductsComponents
-// export type {
-//   PageHeaderProps,
-//   PageHeaderBreadcrumbBarProps,
-//   PageHeaderContentProps,
-//   PageHeaderContentPageActionsProps,
-//   PageHeaderContentTextProps,
-//   PageHeaderTabBarProps,
-//   PageHeaderHeroImageProps,
-//   PageHeaderScrollButtonProps,
-//   PageHeaderTagOverflowProps,
-//   PageHeaderBreadcrumbOverflowProps,
-//   PageHeaderBreadcrumbPageActionsProps,
-//   PageHeaderBreadcrumbPageActionItem,
-// } from './components/PageHeader';
+  PageHeaderHeroImageProps,
+  PageHeaderScrollButtonProps,
+  PageHeaderTagOverflowProps,
+  PageHeaderBreadcrumbOverflowProps,
+  PageHeaderBreadcrumbPageActionsProps,
+  PageHeaderBreadcrumbPageActionItem,
+} from './components/PageHeader';
 
 export type {
   DialogProps,
@@ -811,8 +804,18 @@ export type { SwitcherItemProps } from './components/UIShell/SwitcherItem';
 // export * from './components/UserAvatar';
 // export type { TagOverflowItem, TagOverflowProps } from './components/TagOverflow';
 
-// TODO: uncomment in v12 — also remove from excludeProductsComponents
-// export * from './components/Tearsheet';
+export * from './components/Tearsheet';
 
 //unordered list
 export type { UnorderedListProps } from './components/UnorderedList/UnorderedList';
+
+// TODO: uncomment in v12 — also remove from excludeProductsComponents
+// Re-export AddSelect utilities from @carbon/utilities
+// export { AddSelectData } from '@carbon/utilities';
+// export type {
+//   AddSelectItem,
+//   ItemDetailEntry,
+//   ItemDetails,
+//   ItemStatus,
+//   SearchOptions,
+// } from '@carbon/utilities';

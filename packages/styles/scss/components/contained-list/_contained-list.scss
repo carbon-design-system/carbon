@@ -7,8 +7,7 @@
 
 @use 'sass:map';
 
-@use '../button';
-@use '../overflow-menu';
+@use '../button/radius' as button;
 @use '../../border-radius' as *;
 @use '../../config' as *;
 @use '../../feature-flags' as *;
@@ -270,6 +269,21 @@
   .#{$prefix}--contained-list__action > *,
   .#{$prefix}--contained-list-item__action > * {
     pointer-events: all;
+  }
+
+  .#{$prefix}--contained-list-item--clickable.#{$prefix}--contained-list-item--with-action {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    .#{$prefix}--contained-list-item__content {
+      position: relative;
+      padding-inline-end: layout.density('padding-inline');
+    }
+
+    .#{$prefix}--contained-list-item__action {
+      position: static;
+      align-self: start;
+    }
   }
 
   .#{$prefix}--contained-list-item--with-icon

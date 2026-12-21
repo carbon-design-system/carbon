@@ -26,6 +26,7 @@ const storyBlockClass = 'cds--notifications-panel__story';
 export default {
   title: 'Components/NotificationsPanel',
   component: NotificationsPanel,
+  tags: ['ibm-products-migrated'],
   parameters: {
     layout: 'fullscreen',
     docs: {
@@ -140,6 +141,7 @@ export default {
     viewAllLabel: {
       control: false,
       description:
+        // eslint-disable-next-line no-template-curly-in-string -- code example in the description
         'Function returning the "View all" button label. Receives the total notification count. Example: `(n) => `View all (${n})``.',
       table: {
         category: 'Labels',

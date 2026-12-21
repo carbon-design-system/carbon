@@ -8,7 +8,7 @@
 import { expect, fixture, html } from '@open-wc/testing';
 import '@carbon/web-components/es/components/heading/index.js';
 
-describe('cds-heading', function () {
+describe('cds-heading', () => {
   it('should begin with an <h1> tag', async () => {
     const el = await fixture(html`<cds-heading>test</cds-heading>`);
     await expect(el).dom.to.equalSnapshot();

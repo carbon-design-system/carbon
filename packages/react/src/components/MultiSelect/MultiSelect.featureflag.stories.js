@@ -9,7 +9,6 @@ import React from 'react';
 import { MultiSelect } from '../MultiSelect';
 import { WithFeatureFlags } from '../../../.storybook/templates/WithFeatureFlags';
 
-// eslint-disable-next-line storybook/csf-component
 export default {
   title: 'Components/MultiSelect/Feature Flag',
   component: MultiSelect,
@@ -113,7 +112,6 @@ const comboBoxItems = [
 
 const sharedArgs = {
   size: 'md',
-  autoAlign: false,
   type: 'default',
   titleText: 'Multiselect title',
   disabled: false,

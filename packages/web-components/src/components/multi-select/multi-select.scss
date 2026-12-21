@@ -12,11 +12,9 @@ $css--plex: true !default;
 @use '@carbon/styles/scss/theme' as *;
 @use '@carbon/styles/scss/spacing' as *;
 @use '@carbon/styles/scss/utilities' as *;
-@use '@carbon/styles/scss/components/list-box/list-box';
-@use '@carbon/styles/scss/components/multiselect/index';
-@use '@carbon/styles/scss/components/form';
-@use '@carbon/styles/scss/components/checkbox';
+@use '@carbon/styles/scss/components/text-input';
 @use '@carbon/styles/scss/components/tag';
+@use '@carbon/styles/scss/components/multiselect/index';
 @use '@carbon/styles/scss/utilities/convert';
 @use '@carbon/styles/scss/layout' as *;
 
@@ -56,7 +54,7 @@ $css--plex: true !default;
     padding-inline-start: 0;
 
     &:focus {
-      outline: none;
+      @include focus-outline('reset');
     }
   }
 
@@ -161,7 +159,7 @@ $css--plex: true !default;
 :host(#{$prefix}-multi-select[type='inline']) {
   @extend .#{$prefix}--list-box__wrapper--inline;
 
-  grid-gap: 0 $spacing-03;
+  gap: 0 $spacing-03;
   .#{$prefix}--form__helper-text {
     grid-column: 3;
   }
