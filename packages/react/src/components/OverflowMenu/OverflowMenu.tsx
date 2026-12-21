@@ -192,12 +192,6 @@ export interface OverflowMenuProps
   iconDescription?: string;
 
   /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make OverflowMenu background color same as container background color.
-   */
-  light?: boolean;
-
-  /**
    * The adjustment in position applied to the floating menu.
    */
   menuOffset?: MenuOffset;
@@ -270,7 +264,6 @@ export const OverflowMenu = forwardRef<HTMLButtonElement, OverflowMenuProps>(
       iconClass,
       iconDescription = 'Options',
       id,
-      light,
       menuOffset = getMenuOffset,
       menuOffsetFlip = getMenuOffset,
       menuOptionsClass,
@@ -543,7 +536,6 @@ export const OverflowMenu = forwardRef<HTMLButtonElement, OverflowMenuProps>(
       `${prefix}--overflow-menu`,
       {
         [`${prefix}--overflow-menu--open`]: open,
-        [`${prefix}--overflow-menu--light`]: light,
         [`${prefix}--overflow-menu--${size}`]: size, // TODO: V12 - Remove this class
         [`${prefix}--layout--size-${size}`]: size,
       }
@@ -555,7 +547,6 @@ export const OverflowMenu = forwardRef<HTMLButtonElement, OverflowMenuProps>(
       {
         [`${prefix}--overflow-menu--flip`]: flipped,
         [`${prefix}--overflow-menu-options--open`]: open,
-        [`${prefix}--overflow-menu-options--light`]: light,
         [`${prefix}--overflow-menu-options--${size}`]: size, // TODO: V12 - Remove this class
         [`${prefix}--layout--size-${size}`]: size,
       }
@@ -755,15 +746,6 @@ OverflowMenu.propTypes = {
    * The element ID.
    */
   id: PropTypes.string,
-
-  /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make OverflowMenu background color same as container background color.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `OverflowMenu` is no longer needed and has been deprecated. It will be removed in the next major release. Use the Layer component instead.'
-  ),
 
   /**
    * The adjustment in position applied to the floating menu.

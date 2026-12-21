@@ -253,18 +253,6 @@
       inset-inline-end: -$spacing-03;
     }
 
-    .#{$prefix}--tabs--light .#{$prefix}--tabs__overflow-indicator--left {
-      background-image: linear-gradient(to left, rgb(255, 255, 255, 0), $layer);
-    }
-
-    .#{$prefix}--tabs--light .#{$prefix}--tabs__overflow-indicator--right {
-      background-image: linear-gradient(
-        to right,
-        rgb(255, 255, 255, 0),
-        $layer
-      );
-    }
-
     &.#{$prefix}--tabs--contained .#{$prefix}--tabs__overflow-indicator--left {
       background-image: linear-gradient(
         to left,
@@ -693,18 +681,6 @@
       }
     }
 
-    &.#{$prefix}--tabs--light.#{$prefix}--tabs--contained
-      .#{$prefix}--tabs__nav-item--selected {
-      background-color: $background;
-    }
-
-    @media (any-hover: hover) {
-      &.#{$prefix}--tabs--light.#{$prefix}--tabs--contained
-        .#{$prefix}--tabs__nav-item--selected:hover {
-        background-color: $background;
-      }
-    }
-
     //-----------------------------
     //  Item Disabled
     //-----------------------------
@@ -751,29 +727,6 @@
       border-block-end: 2px solid $border-subtle;
       outline: none;
       pointer-events: none;
-    }
-
-    .#{$prefix}--tabs--light
-      .#{$prefix}--tabs__nav-item--disabled
-      .#{$prefix}--tabs__nav-link {
-      border-block-end-color: $border-subtle;
-    }
-
-    @media (any-hover: hover) {
-      .#{$prefix}--tabs--light
-        .#{$prefix}--tabs__nav-item--disabled:hover
-        .#{$prefix}--tabs__nav-link {
-        border-block-end-color: $border-subtle;
-      }
-    }
-
-    .#{$prefix}--tabs--light
-      .#{$prefix}--tabs__nav-item--disabled
-      .#{$prefix}--tabs__nav-link:focus,
-    .#{$prefix}--tabs--light
-      .#{$prefix}--tabs__nav-item--disabled
-      .#{$prefix}--tabs__nav-link:active {
-      border-block-end-color: $border-subtle;
     }
 
     &.#{$prefix}--tabs--contained:not(.#{$prefix}--tabs--vertical)

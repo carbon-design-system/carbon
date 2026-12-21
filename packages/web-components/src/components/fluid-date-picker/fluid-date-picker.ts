@@ -9,7 +9,6 @@ import { prefix } from '../../globals/settings';
 import { html } from 'lit';
 import CDSDatePicker from '../date-picker/date-picker';
 import styles from './fluid-date-picker.scss?lit';
-import { isFeatureFlagEnabled } from '../feature-flags';
 
 /**
  * Fluid date picker.
@@ -42,15 +41,13 @@ class CDSFluidDatePicker extends CDSDatePicker {
   connectedCallback() {
     super.connectedCallback();
 
-    if (isFeatureFlagEnabled('enable-v12-release', this)) {
-      this._syncInputState();
-      this._observer.observe(this, {
-        attributes: true,
-        childList: true,
-        subtree: true,
-        attributeFilter: ['disabled', 'readonly'],
-      });
-    }
+    this._syncInputState();
+    this._observer.observe(this, {
+      attributes: true,
+      childList: true,
+      subtree: true,
+      attributeFilter: ['disabled', 'readonly'],
+    });
   }
 
   disconnectedCallback() {

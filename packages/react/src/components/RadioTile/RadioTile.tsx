@@ -58,14 +58,6 @@ export interface RadioTileProps {
   id?: string;
 
   /**
-   * `true` to use the light version. For use on `$layer-01` backgrounds only.
-   * Don't use this to make tile background color the same as the container background color.
-   *
-   * @deprecated This prop is no longer needed and has been deprecated in v11 in favor of the new Layer component. It will be removed in the next major release.
-   */
-  light?: boolean;
-
-  /**
    * Provide a `name` for the underlying `<input>`.
    */
   name?: string;
@@ -112,7 +104,6 @@ const RadioTile = React.forwardRef(
       className: customClassName,
       decorator,
       disabled,
-      light,
       checked,
       name,
       value,
@@ -141,7 +132,6 @@ const RadioTile = React.forwardRef(
       `${prefix}--tile--radio`,
       {
         [`${prefix}--tile--is-selected`]: checked,
-        [`${prefix}--tile--light`]: light,
         [`${prefix}--tile--disabled`]: disabled,
         [`${prefix}--tile--slug`]: slug,
         [`${prefix}--tile--slug-rounded`]: slug && hasRoundedCorners,
@@ -267,16 +257,6 @@ RadioTile.propTypes = {
    * Provide a unique id for the underlying `<input>`.
    */
   id: PropTypes.string,
-
-  /**
-   * `true` to use the light version. For use on `$layer-01` backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `RadioTile` is no longer needed and has ' +
-      'been deprecated in v11 in favor of the new `Layer` component. It will be removed in the next major release.'
-  ),
 
   /**
    * Provide a `name` for the underlying `<input>`.

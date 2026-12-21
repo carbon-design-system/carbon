@@ -1,7 +1,7 @@
 {
   "name": "@carbon/web-components",
   "description": "Web components for the Carbon Design System",
-  "version": "3.0.0-beta.8",
+  "version": "3.0.0-beta.17",
   "license": "Apache-2.0",
   "main": "es/index.js",
   "module": "es/index.js",
@@ -54,7 +54,7 @@
     "build:dist": "node tasks/build-dist.js",
     "build:cdn": "yarn clean && yarn build:dist",
     "cem": "cem analyze --config custom-elements-manifest.config.mjs",
-    "ci-check": "yarn registration-coverage && yarn cem && yarn typecheck",
+    "ci-check": "yarn registration-coverage && node --test tasks/registration-coverage.test.mjs && yarn cem && yarn typecheck",
     "clean": "rimraf es lib scss dist storybook-static storybook-static-v12 .storybook-v12/generated",
     "postinstall": "ibmtelemetry --config=telemetry.yml",
     "registration-coverage": "node tasks/registration-coverage.mjs",
@@ -72,8 +72,8 @@
   },
   "dependencies": {
     "@carbon/icon-helpers": "^11.0.0-beta.0",
-    "@carbon/icons": "^12.0.0-beta.0",
-    "@carbon/styles": "^2.0.0-beta.7",
+    "@carbon/icons": "^12.0.0-beta.1",
+    "@carbon/styles": "^2.0.0-beta.12",
     "@carbon/utilities": "^1.0.0-beta.0",
     "@floating-ui/dom": "^1.6.3",
     "@ibm/telemetry-js": "^1.10.2",

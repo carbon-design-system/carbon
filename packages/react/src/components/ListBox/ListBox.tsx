@@ -14,7 +14,6 @@ import React, {
   type MouseEvent,
 } from 'react';
 import PropTypes from 'prop-types';
-import { deprecate } from '../../prop-types/deprecate';
 import {
   ListBoxSizePropType,
   ListBoxTypePropType,
@@ -65,15 +64,6 @@ export interface ListBoxProps
   isOpen?: boolean;
 
   /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   *
-   * @deprecated The `light` prop for `ListBox` has been deprecated in favor of
-   * the new `Layer` component. It will be removed in the next major release.
-   */
-  light?: boolean;
-
-  /**
    * Specify the size of the ListBox. Currently supports either `xs`, `sm`, `md` or `lg` as an option.
    */
   size?: ListBoxSize;
@@ -117,7 +107,6 @@ const ListBox = forwardRef<HTMLDivElement, ListBoxProps>((props, ref) => {
     warn,
     warnText,
     warnTextId,
-    light,
     isOpen,
     ...rest
   } = props;
@@ -132,7 +121,6 @@ const ListBox = forwardRef<HTMLDivElement, ListBoxProps>((props, ref) => {
     [`${prefix}--layout--size-${size}`]: size,
     [`${prefix}--list-box--inline`]: type === 'inline',
     [`${prefix}--list-box--disabled`]: disabled,
-    [`${prefix}--list-box--light`]: light,
     [`${prefix}--list-box--expanded`]: isOpen,
     [`${prefix}--list-box--invalid`]: invalid,
     [`${prefix}--list-box--warning`]: showWarning,
@@ -200,16 +188,6 @@ ListBox.propTypes = {
    * Specify if the control should render open
    */
   isOpen: PropTypes.bool,
-
-  /**
-   * `true` to use the light version. For use on $ui-01 backgrounds only.
-   * Don't use this to make tile background color same as container background color.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `ListBox` has ' +
-      'been deprecated in favor of the new `Layer` component. It will be removed in the next major release.'
-  ),
 
   /**
    * Specify the size of the ListBox. Currently supports either `xs`, `sm`, `md` or `lg` as an option.

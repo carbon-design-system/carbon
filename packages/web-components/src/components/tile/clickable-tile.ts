@@ -10,13 +10,11 @@ import { classMap } from 'lit/directives/class-map.js';
 import { property } from 'lit/decorators.js';
 import { prefix } from '../../globals/settings';
 import CDSLink from '../link/link';
-import { TILE_COLOR_SCHEME } from './defs';
 import styles from './tile.scss?lit';
 import AILabel24 from '@carbon/icons/es/ai-label/24.js';
 import ArrowRight16 from '@carbon/icons/es/arrow--right/16.js';
 import Error16 from '@carbon/icons/es/error/16.js';
 import { iconLoader } from '../../globals/internal/icon-loader';
-import { isFeatureFlagEnabled } from '../feature-flags';
 import { HoverPressController } from '../../globals/controllers/hover-press-controller';
 
 /**
@@ -37,24 +35,15 @@ class CDSClickableTile extends CDSLink {
   }
 
   protected get _classes(): ReturnType<typeof classMap> {
-    const { colorScheme, disabled, hasRoundedCorners, aiLabel, slug } = this;
+    const { disabled, hasRoundedCorners, aiLabel, slug } = this;
     return classMap({
       [`${prefix}--link`]: true,
       [`${prefix}--link--disabled`]: disabled,
       [`${prefix}--tile`]: true,
       [`${prefix}--tile--clickable`]: true,
-      [`${prefix}--tile--${colorScheme}`]: colorScheme,
       [`${prefix}--tile--slug-rounded`]: (aiLabel || slug) && hasRoundedCorners,
     });
   }
-
-  /**
-   * The color scheme.
-   *
-   * @default
-   */
-  @property({ attribute: 'color-scheme', reflect: true })
-  colorScheme = TILE_COLOR_SCHEME.REGULAR;
 
   /**
    * The a11y role for `<a>`.
@@ -96,17 +85,17 @@ class CDSClickableTile extends CDSLink {
    * @returns The inner content.
    */
   protected _renderInner() {
-    const v12DefaultIcons = isFeatureFlagEnabled(
-      'enable-v12-tile-default-icons',
-      this
-    );
-
-    const defaultIcon =
-      v12DefaultIcons && !this._hasIcon
-        ? this.disabled
-          ? iconLoader(Error16, { class: `${prefix}--tile--disabled-icon` })
-          : iconLoader(ArrowRight16, { class: `${prefix}--tile--icon` })
-        : '';
+    let defaultIcon;
+    if (this.disabled) {
+      // Replaces any slotted icon, which is hidden in `tile.scss`.
+      defaultIcon = iconLoader(Error16, {
+        class: `${prefix}--tile--disabled-icon`,
+      });
+    } else if (!this._hasIcon) {
+      defaultIcon = iconLoader(ArrowRight16, {
+        class: `${prefix}--tile--icon`,
+      });
+    }
 
     return html`
       ${super._renderInner()}
@@ -114,7 +103,7 @@ class CDSClickableTile extends CDSLink {
         ? iconLoader(AILabel24, { class: `${prefix}--tile--ai-label-icon` })
         : ''}
       <slot name="decorator"></slot>
-      ${defaultIcon}
+      ${defaultIcon ?? ''}
     `;
   }
 

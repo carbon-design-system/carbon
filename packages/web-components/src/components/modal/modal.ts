@@ -13,6 +13,7 @@ import HostListener from '../../globals/decorators/host-listener';
 import { MODAL_SIZE } from './defs';
 import styles from './modal.scss?lit';
 import CDSModalBase from './modal-base';
+import { wrapFocus } from '../../utilities/wrapFocus/wrapFocus';
 import '../dialog/dialog';
 
 export { MODAL_SIZE };
@@ -113,22 +114,11 @@ class CDSModal extends CDSModalBase {
 
     if (this.enableDialogElement) return;
 
-    if (event.key === 'Tab') {
-      const { first: _firstElement, last: _lastElement } = this.getFocusable();
-
-      if (
-        event.shiftKey &&
-        (this.shadowRoot?.activeElement === _firstElement ||
-          document.activeElement === _firstElement)
-      ) {
-        event.preventDefault();
-
-        _lastElement?.focus();
-      } else if (!event.shiftKey && document.activeElement === _lastElement) {
-        event.preventDefault();
-
-        _firstElement?.focus();
-      }
+    if (wrapFocus(event, this.getFocusable().all)) {
+      // Keep an enclosing modal from handling the same keystroke. Without
+      // this, a nested modal wraps focus and then the outer modal wraps it
+      // again.
+      event.stopPropagation();
     }
   };
 

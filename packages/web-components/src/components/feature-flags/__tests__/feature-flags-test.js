@@ -203,21 +203,14 @@ describe('feature-flag', () => {
 
   describe('each supported attribute', () => {
     // Turned on by the default-enabled enable-v12-release flag: every
-    // enable-v12-* flag, plus enable-focus-wrap-without-sentinels.
+    // enable-v12-* flag.
     const v12Flags = [
-      'enable-v12-tile-default-icons',
-      'enable-v12-tile-radio-icons',
       'enable-v12-overflowmenu',
       'enable-v12-dynamic-floating-styles',
       'enable-v12-autoalign',
-      'enable-focus-wrap-without-sentinels',
     ];
 
-    const flags = [
-      'enable-treeview-controllable',
-      'enable-dialog-element',
-      'enable-experimental-focus-wrap-without-sentinels',
-    ];
+    const flags = ['enable-treeview-controllable', 'enable-dialog-element'];
 
     it('enable-v12-release should default to true', async () => {
       const el = await fixture(html`

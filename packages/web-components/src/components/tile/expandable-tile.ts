@@ -14,7 +14,6 @@ import { iconLoader } from '../../globals/internal/icon-loader';
 import HostListener from '../../globals/decorators/host-listener';
 import FocusMixin from '../../globals/mixins/focus';
 import HostListenerMixin from '../../globals/mixins/host-listener';
-import { TILE_COLOR_SCHEME } from './defs';
 import styles from './tile.scss?lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { HOVER_PRESS_NESTED } from '@carbon/motion';
@@ -137,12 +136,6 @@ class CDSExpandableTile extends HostListenerMixin(FocusMixin(LitElement)) {
       this._handleExpand();
     }
   };
-
-  /**
-   * The color scheme.
-   */
-  @property({ attribute: 'color-scheme', reflect: true })
-  colorScheme = TILE_COLOR_SCHEME.REGULAR;
 
   /**
    * `true` to expand this expandable tile.

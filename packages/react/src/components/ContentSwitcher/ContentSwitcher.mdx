@@ -23,7 +23,6 @@ import * as ContentSwitcherStories from './ContentSwitcher.stories.js';
 - [With Layer](#with-layer)
 - [Component API](#component-api)
   - [ContentSwitcher `className`](#contentswitcher-classname)
-  - [ContentSwitcher `light`](#contentswitcher-light)
   - [ContentSwitcher `onChange`](#contentswitcher-onchange)
   - [ContentSwitcher `selectedIndex`](#contentswitcher-selectedindex)
   - [ContentSwitcher `selectionMode`](#contentswitcher-selectionmode)
@@ -68,18 +67,6 @@ specifying a custom class name for layout.
 
 ```jsx
 <ContentSwitcher className="some-class">...</ContentSwitcher>
-```
-
-### ContentSwitcher `light`
-
-In certain circumstances, a `ContentSwitcher` will exist on a container element
-with the same background color. To improve contrast, set the `light` property to
-toggle the light variant of the `ContentSwitcher`.
-
-```jsx
-<ContentSwitcher light onChange={() => {}}>
-  ...
-</ContentSwitcher>
 ```
 
 ### ContentSwitcher `onChange`

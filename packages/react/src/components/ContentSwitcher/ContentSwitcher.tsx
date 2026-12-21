@@ -17,7 +17,6 @@ import React, {
   type ReactElement,
 } from 'react';
 import classNames from 'classnames';
-import { deprecate } from '../../prop-types/deprecate';
 import { LayoutConstraint } from '../Layout';
 import { getNextIndex, match, keys } from '../../internal/keyboard';
 import { PrefixContext } from '../../internal/usePrefix';
@@ -36,14 +35,6 @@ export interface ContentSwitcherProps
    * Specify an optional className to be added to the container node
    */
   className?: string;
-
-  /**
-   * `true` to use the light version.
-   *
-   * @deprecated The `light` prop for `ContentSwitcher` has
-   *     been deprecated in favor of the new `Layer` component. It will be removed in the next major release.
-   */
-  light?: boolean;
 
   /**
    * `true` to use the low contrast version.
@@ -75,7 +66,6 @@ export interface ContentSwitcherProps
 export const ContentSwitcher = ({
   children,
   className,
-  light,
   lowContrast,
   selectedIndex: selectedIndexProp = 0,
   selectionMode = 'automatic',
@@ -167,7 +157,6 @@ export const ContentSwitcher = ({
   })?.every((val) => val === true);
 
   const classes = classNames(`${prefix}--content-switcher`, className, {
-    [`${prefix}--content-switcher--light`]: light,
     [`${prefix}--content-switcher--${size}`]: size, // TODO: V12 - Remove this class
     [`${prefix}--layout--size-${size}`]: size,
     [`${prefix}--content-switcher--icon-only`]: isIconOnly,
@@ -222,15 +211,6 @@ ContentSwitcher.propTypes = {
    * Specify an optional className to be added to the container node
    */
   className: PropTypes.string,
-
-  /**
-   * `true` to use the light variant.
-   */
-  light: deprecate(
-    PropTypes.bool,
-    'The `light` prop for `ContentSwitcher` is no longer needed and has ' +
-      'been deprecated. It will be removed in the next major release.'
-  ),
 
   /**
    * `true` to use the low contrast version.

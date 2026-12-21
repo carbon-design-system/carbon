@@ -22,7 +22,6 @@ import CDSTextInput from '../text-input/text-input';
 import CDSTooltip from '../tooltip/tooltip';
 
 import {
-  INPUT_COLOR_SCHEME,
   INPUT_SIZE,
   INPUT_TOOLTIP_ALIGNMENT,
   INPUT_TOOLTIP_DIRECTION,
@@ -30,7 +29,6 @@ import {
 } from './defs';
 
 export {
-  INPUT_COLOR_SCHEME,
   INPUT_SIZE,
   INPUT_TOOLTIP_ALIGNMENT,
   INPUT_TOOLTIP_DIRECTION,
