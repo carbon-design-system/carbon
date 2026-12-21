@@ -3473,7 +3473,7 @@ __metadata:
     "@carbon/cli": "npm:^12.0.0-beta.0"
     "@carbon/colors": "npm:^12.0.0-beta.1"
     "@carbon/grid": "npm:^12.0.0-beta.1"
-    "@carbon/icons": "npm:^12.0.0-beta.0"
+    "@carbon/icons": "npm:^12.0.0-beta.1"
     "@carbon/layout": "npm:^12.0.0-beta.1"
     "@carbon/motion": "npm:^12.0.0-beta.2"
     "@carbon/themes": "npm:^12.0.0-beta.1"
@@ -3626,13 +3626,13 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon/icons-react@npm:^12.0.0-beta.0, @carbon/icons-react@workspace:packages/icons-react":
+"@carbon/icons-react@npm:^12.0.0-beta.1, @carbon/icons-react@workspace:packages/icons-react":
   version: 0.0.0-use.local
   resolution: "@carbon/icons-react@workspace:packages/icons-react"
   dependencies:
     "@carbon/icon-build-helpers": "npm:^2.0.0-beta.0"
     "@carbon/icon-helpers": "npm:^11.0.0-beta.0"
-    "@carbon/icons": "npm:^12.0.0-beta.0"
+    "@carbon/icons": "npm:^12.0.0-beta.1"
     "@ibm/telemetry-js": "npm:^1.5.0"
     prop-types: "npm:^15.8.1"
     rimraf: "npm:^6.0.1"
@@ -3646,7 +3646,7 @@ __metadata:
   resolution: "@carbon/icons-vue@workspace:packages/icons-vue"
   dependencies:
     "@carbon/icon-helpers": "npm:^11.0.0-beta.0"
-    "@carbon/icons": "npm:^12.0.0-beta.0"
+    "@carbon/icons": "npm:^12.0.0-beta.1"
     "@ibm/telemetry-js": "npm:^1.5.0"
     rimraf: "npm:^6.0.1"
     vue: "npm:^3.0.0"
@@ -3662,7 +3662,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/icons@npm:^12.0.0-beta.0, @carbon/icons@workspace:^, @carbon/icons@workspace:packages/icons":
+"@carbon/icons@npm:^12.0.0-beta.1, @carbon/icons@workspace:^, @carbon/icons@workspace:packages/icons":
   version: 0.0.0-use.local
   resolution: "@carbon/icons@workspace:packages/icons"
   dependencies:
@@ -3771,11 +3771,11 @@ __metadata:
     "@babel/preset-typescript": "npm:^8.0.0"
     "@babel/runtime": "npm:^8.0.0"
     "@carbon/feature-flags": "npm:^2.0.0-beta.1"
-    "@carbon/icons-react": "npm:^12.0.0-beta.0"
+    "@carbon/icons-react": "npm:^12.0.0-beta.1"
     "@carbon/layout": "npm:^12.0.0-beta.1"
     "@carbon/motion": "npm:^12.0.0-beta.2"
     "@carbon/pictograms-react": "npm:^11.115.0"
-    "@carbon/styles": "npm:^2.0.0-beta.11"
+    "@carbon/styles": "npm:^2.0.0-beta.12"
     "@carbon/test-utils": "npm:^10.43.0-beta.0"
     "@carbon/themes": "npm:^12.0.0-beta.1"
     "@carbon/utilities": "npm:^1.0.0-beta.0"
@@ -3876,7 +3876,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/styles@npm:^2.0.0-beta.11, @carbon/styles@workspace:^, @carbon/styles@workspace:packages/styles":
+"@carbon/styles@npm:^2.0.0-beta.12, @carbon/styles@workspace:^, @carbon/styles@workspace:packages/styles":
   version: 0.0.0-use.local
   resolution: "@carbon/styles@workspace:packages/styles"
   dependencies:
@@ -4120,11 +4120,11 @@ __metadata:
   resolution: "@carbon/web-components@workspace:packages/web-components"
   dependencies:
     "@carbon/icon-helpers": "npm:^11.0.0-beta.0"
-    "@carbon/icons": "npm:^12.0.0-beta.0"
+    "@carbon/icons": "npm:^12.0.0-beta.1"
     "@carbon/layout": "npm:^12.0.0-beta.1"
     "@carbon/motion": "npm:^12.0.0-beta.2"
     "@carbon/pictograms": "npm:^13.0.0-beta.0"
-    "@carbon/styles": "npm:^2.0.0-beta.11"
+    "@carbon/styles": "npm:^2.0.0-beta.12"
     "@carbon/utilities": "npm:^1.0.0-beta.0"
     "@custom-elements-manifest/analyzer": "npm:^0.11.0"
     "@floating-ui/dom": "npm:^1.6.3"
