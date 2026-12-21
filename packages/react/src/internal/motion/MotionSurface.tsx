@@ -11,12 +11,14 @@ import React, {
   useContext,
   useEffect,
   useRef,
+  useState,
   type HTMLAttributes,
   type ReactNode,
 } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { describeSurface, type MotionSurfaceInput } from '@carbon/motion';
 import { PresenceHoldContext } from '../usePresenceContext';
+import { useMergedRefs } from '../useMergedRefs';
 import { warning } from '../warning';
 import { useMotionSurface } from './useMotionSurface';
 
@@ -46,15 +48,17 @@ export interface MotionSurfaceProps extends SafeDivProps {
  * When a shared-element surface also defines enter/exit keyframes, those
  * are applied as `animate`/`exit` on top of the layout morph.
  *
- * When users prefer reduced motion, render as plain element and
- * mount/unmount immediately - no Motion runs at all
+ * Keep the same DOM when the motion level changes. At reduced and none,
+ * skip animation props and unmount immediately on close.
  */
 export const MotionSurface = forwardRef<HTMLDivElement, MotionSurfaceProps>(
   function MotionSurface(
     { surface, surfaceId, open = true, onExitComplete, children, ...rest },
     ref
   ) {
-    const resolved = useMotionSurface(surface);
+    const [element, setElement] = useState<HTMLDivElement | null>(null);
+    const mergedRef = useMergedRefs([ref, setElement]);
+    const resolved = useMotionSurface(surface, element);
     const { enabled } = resolved;
     // enclosing Carbon presence (ModalPresence etc.), if any
     const presence = useContext(PresenceHoldContext);
@@ -68,8 +72,7 @@ export const MotionSurface = forwardRef<HTMLDivElement, MotionSurfaceProps>(
 
     // Carbon presence only watches CSS animations, so it can't see Motion's
     // rAF-driven exit - hold it open until the exit finishes. With motion
-    // disabled AnimatePresence never renders, so honor `onExitComplete` by
-    // hand instead.
+    // disabled we unmount AnimatePresence on close, so report completion here.
     const wasOpen = useRef(open);
     useEffect(() => {
       const wasOpenBefore = wasOpen.current;
@@ -108,10 +111,13 @@ export const MotionSurface = forwardRef<HTMLDivElement, MotionSurfaceProps>(
     }, [onExitComplete]);
 
     if (!enabled) {
+      // Preserve focus and child state when the preference changes while open.
       return open ? (
-        <div ref={ref} {...rest}>
-          {children}
-        </div>
+        <AnimatePresence initial={false}>
+          <motion.div ref={mergedRef} {...rest}>
+            {children}
+          </motion.div>
+        </AnimatePresence>
       ) : null;
     }
 
@@ -120,7 +126,7 @@ export const MotionSurface = forwardRef<HTMLDivElement, MotionSurfaceProps>(
         <AnimatePresence initial={false} onExitComplete={handleExitComplete}>
           {open && (
             <motion.div
-              ref={ref}
+              ref={mergedRef}
               layoutId={surfaceId}
               transition={resolved.enterTransition}
               animate={resolved.animate}
@@ -137,7 +143,7 @@ export const MotionSurface = forwardRef<HTMLDivElement, MotionSurfaceProps>(
       <AnimatePresence initial={false} onExitComplete={handleExitComplete}>
         {open && (
           <motion.div
-            ref={ref}
+            ref={mergedRef}
             initial={resolved.initial}
             animate={resolved.animate}
             exit={resolved.exit}
@@ -162,7 +168,9 @@ export const MotionSurfaceOrigin = forwardRef<
   HTMLDivElement,
   MotionSurfaceOriginProps
 >(function MotionSurfaceOrigin({ surface, surfaceId, children, ...rest }, ref) {
-  const resolved = useMotionSurface(surface);
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs([ref, setElement]);
+  const resolved = useMotionSurface(surface, element);
 
   warning(
     resolved.kind === 'shared-element',
@@ -170,23 +178,16 @@ export const MotionSurfaceOrigin = forwardRef<
       'has no origin. Use MotionSurface directly instead.'
   );
 
-  if (!resolved.enabled || resolved.kind !== 'shared-element') {
-    return (
-      <div ref={ref} {...rest}>
-        {children}
-      </div>
-    );
-  }
-
+  const enabled = resolved.enabled && resolved.kind === 'shared-element';
   // reverse morph when target exits - use surface exit transition
   // wrap the children in a motion.div with layout to ensure the children are animated without distortion
   return (
     <motion.div
-      ref={ref}
-      layoutId={surfaceId}
-      transition={resolved.exitTransition}
+      ref={mergedRef}
+      layoutId={enabled ? surfaceId : undefined}
+      transition={enabled ? resolved.exitTransition : undefined}
       {...rest}>
-      <motion.div layout>{children}</motion.div>
+      <motion.div layout={enabled}>{children}</motion.div>
     </motion.div>
   );
 });

@@ -31,6 +31,20 @@ const defaultModal = html`
 `;
 
 describe('cds-modal', () => {
+  it('updates the overlay fade when the motion level changes', async () => {
+    const modal = await fixture(defaultModal);
+    for (const [factor, duration] of [
+      [1, '0.24s'],
+      [0.5, '0.12s'],
+      [0, '0.001s'],
+    ]) {
+      modal.style.setProperty('--cds-motion-fade', String(factor));
+      expect(getComputedStyle(modal).transitionDuration.split(',')[0]).to.equal(
+        duration
+      );
+    }
+  });
+
   describe('Rendering', () => {
     it('should render', async () => {
       const el = await fixture(defaultModal);

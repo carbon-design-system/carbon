@@ -1,0 +1,55 @@
+//
+// Copyright IBM Corp. 2026
+//
+// This source code is licensed under the Apache-2.0 license found in the
+// LICENSE file in the root directory of this source tree.
+//
+
+@use 'sass:map';
+
+$-fades: (
+  full: 1,
+  reduced: 0.5,
+  none: 0,
+);
+$-travel: (
+  full: 1,
+  reduced: 0,
+  none: 0,
+);
+
+/// Set an inherited override on a page or subtree, including shadow hosts.
+@mixin motion-level($level) {
+  @if not map.has-key($-fades, $level) {
+    @error 'Expected full, reduced or none.';
+  }
+  --cds-motion-level: #{$level};
+  --cds-motion-fade: #{map.get($-fades, $level)};
+  --cds-motion-travel: #{map.get($-travel, $level)};
+}
+
+/// Resolve the system fallback locally so an inherited override always wins.
+@mixin motion-preference {
+  --cds-motion-system-fade: 1;
+  --cds-motion-system-travel: 1;
+
+  @media (prefers-reduced-motion: reduce) {
+    --cds-motion-system-fade: 0.5;
+    --cds-motion-system-travel: 0;
+  }
+}
+
+/// Keep a nonzero clock for transition and animation completion events.
+@function motion-fade-duration($duration) {
+  @return max(
+    1ms,
+    $duration * var(--cds-motion-fade, var(--cds-motion-system-fade))
+  );
+}
+
+/// Keep positioning transforms separate from animated travel.
+@function motion-travel($distance) {
+  @return calc(
+    $distance * var(--cds-motion-travel, var(--cds-motion-system-travel))
+  );
+}

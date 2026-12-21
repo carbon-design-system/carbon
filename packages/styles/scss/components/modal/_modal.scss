@@ -23,6 +23,8 @@
 @use '../../utilities/update_fields_on_layer' as *;
 @use '../../utilities/z-index' as *;
 
+$-modal-duration: motion-fade-duration($duration-moderate-02);
+
 /// Modal styles
 /// @access public
 /// @group modal
@@ -33,6 +35,8 @@
   $enable-presence: false
 ) {
   .#{$prefix}--modal {
+    @include motion-preference;
+
     // For modals using the native dialog element, the modal visibility is handled
     // by the Dialog styles.
     @if not(enabled('enable-dialog-element') or $enable-dialog-element) {
@@ -624,40 +628,30 @@
   @if not($has-presence) {
     opacity: 0;
     transition:
-      opacity $duration-moderate-02 motion(exit, expressive),
-      visibility 0ms linear $duration-moderate-02;
+      opacity $-modal-duration motion(exit, expressive),
+      visibility 0ms linear $-modal-duration;
     visibility: hidden;
 
+    /* stylelint-disable-next-line a11y/media-prefers-reduced-motion -- motion-preference handles the media query on the parent. */
     &.is-visible {
       opacity: 1;
       transition:
-        opacity $duration-moderate-02 motion(entrance, expressive),
+        opacity $-modal-duration motion(entrance, expressive),
         visibility 0ms linear;
       visibility: inherit;
-
-      @media screen and (prefers-reduced-motion: reduce) {
-        transition: none;
-      }
     }
   } @else {
     animation: #{$prefix}--presence-modal__enter
-      $duration-moderate-02
+      $-modal-duration
       motion(entrance, expressive)
       forwards;
 
-    @media screen and (prefers-reduced-motion: reduce) {
-      animation: none;
-    }
-
+    /* stylelint-disable-next-line a11y/media-prefers-reduced-motion -- motion-preference handles the media query on the parent. */
     &[data-exiting] {
       animation: #{$prefix}--presence-modal__exit
-        $duration-moderate-02
+        $-modal-duration
         motion(exit, expressive)
         forwards;
-
-      @media screen and (prefers-reduced-motion: reduce) {
-        animation: none;
-      }
     }
 
     @keyframes #{$prefix}--presence-modal__enter {
@@ -686,39 +680,31 @@
   @if not($has-presence) {
     &.is-visible .#{$prefix}--modal-container {
       transform: translate3d(0, 0, 0);
-      transition: transform $duration-moderate-02 motion(entrance, expressive);
+      transition: transform $-modal-duration motion(entrance, expressive);
     }
 
     .#{$prefix}--modal-container {
-      transform: translate3d(0, -24px, 0);
-      transition: transform $duration-moderate-02 motion(exit, expressive);
+      transform: translate3d(0, motion-travel(-24px), 0);
+      transition: transform $-modal-duration motion(exit, expressive);
     }
   } @else {
     &[data-exiting] .#{$prefix}--modal-container {
       animation: #{$prefix}--presence-modal-container__exit
-        $duration-moderate-02
+        $-modal-duration
         motion(exit, expressive)
         forwards;
-
-      @media screen and (prefers-reduced-motion: reduce) {
-        animation: none;
-      }
     }
 
     .#{$prefix}--modal-container {
       animation: #{$prefix}--presence-modal-container__enter
-        $duration-moderate-02
+        $-modal-duration
         motion(entrance, expressive)
         forwards;
-
-      @media screen and (prefers-reduced-motion: reduce) {
-        animation: none;
-      }
     }
 
     @keyframes #{$prefix}--presence-modal-container__enter {
       from {
-        transform: translate3d(0, -24px, 0);
+        transform: translate3d(0, motion-travel(-24px), 0);
       }
 
       to {
@@ -732,7 +718,7 @@
       }
 
       to {
-        transform: translate3d(0, -24px, 0);
+        transform: translate3d(0, motion-travel(-24px), 0);
       }
     }
   }

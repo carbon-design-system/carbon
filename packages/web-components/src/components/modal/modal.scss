@@ -22,22 +22,20 @@
 @use '@carbon/styles/scss/utilities/focus-outline' as *;
 @use '@carbon/styles/scss/utilities/convert';
 
+$-modal-duration: motion-fade-duration($duration-moderate-02);
+
 :host(#{$prefix}-modal[open]) {
   @extend .#{$prefix}--modal;
 
   opacity: 1;
   transition:
-    opacity $duration-moderate-02 motion(entrance, expressive),
+    opacity $-modal-duration motion(entrance, expressive),
     visibility 0ms linear;
   visibility: inherit;
 
   .#{$prefix}--modal-container {
     transform: translate3d(0, 0, 0);
-    transition: transform $duration-moderate-02 motion(entrance, expressive);
-  }
-
-  @media screen and (prefers-reduced-motion: reduce) {
-    transition: none;
+    transition: transform $-modal-duration motion(entrance, expressive);
   }
 }
 
@@ -46,8 +44,8 @@
 
   opacity: 0;
   transition:
-    opacity $duration-moderate-02 motion(exit, expressive),
-    visibility 0ms linear $duration-moderate-02;
+    opacity $-modal-duration motion(exit, expressive),
+    visibility 0ms linear $-modal-duration;
   visibility: hidden;
 }
 
