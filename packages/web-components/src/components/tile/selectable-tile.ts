@@ -16,6 +16,7 @@ import HostListenerMixin from '../../globals/mixins/host-listener';
 import { TILE_COLOR_SCHEME } from './defs';
 import styles from './tile.scss?lit';
 import { iconLoader } from '../../globals/internal/icon-loader';
+import { HoverPressController } from '../../globals/controllers/hover-press-controller';
 
 /**
  * Multi-selectable tile.
@@ -25,6 +26,17 @@ import { iconLoader } from '../../globals/internal/icon-loader';
  */
 class CDSSelectableTile extends HostListenerMixin(FocusMixin(LitElement)) {
   static is = `${prefix}-selectable-tile`;
+
+  constructor() {
+    super();
+    // Pointer-aware hover and press on the painted tile. A radio tile extends
+    // this and paints a `<label>` with the same class.
+    new HoverPressController(this, {
+      surface: (host) =>
+        host.shadowRoot?.querySelector<HTMLElement>(`.${prefix}--tile`),
+      disabled: (host) => host.disabled,
+    });
+  }
 
   @query('input')
   protected _inputNode!: HTMLInputElement;
