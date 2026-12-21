@@ -12,6 +12,7 @@ import React, { cloneElement, useRef } from 'react';
 import { keys, matches } from '../../internal/keyboard';
 import { useFallbackId } from '../../internal/useId';
 import { usePrefix } from '../../internal/usePrefix';
+import { useHoverPress } from '../../internal/motion/useHoverPress';
 import { deprecate } from '../../prop-types/deprecate';
 import { noopFn } from '../../internal/noopFn';
 import { Text } from '../Text';
@@ -128,6 +129,7 @@ const RadioTile = React.forwardRef(
     const prefix = usePrefix();
     const inputId = useFallbackId(id);
     const labelRef = useRef<HTMLLabelElement>(null);
+    useHoverPress(labelRef, { disabled });
     const wrapperClassName = cx(`${prefix}--radio-tile__wrapper`, {
       [`${prefix}--radio-tile__wrapper--slug`]: slug,
       [`${prefix}--radio-tile__wrapper--decorator`]: decorator,
