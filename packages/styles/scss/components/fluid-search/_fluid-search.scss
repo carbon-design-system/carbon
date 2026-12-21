@@ -9,7 +9,6 @@
 // Fluid Search
 //-----------------------------
 @use '../../config' as *;
-@use '../../feature-flags' as *;
 @use '../../motion' as *;
 @use '../../spacing' as *;
 @use '../../theme' as *;
@@ -116,12 +115,5 @@
   .#{$prefix}--search--fluid.#{$prefix}--search--disabled .#{$prefix}--label {
     color: $text-disabled;
     cursor: not-allowed;
-  }
-
-  @if not enabled('enable-v12-release') {
-    .#{$prefix}--search--fluid.#{$prefix}--search--disabled
-      .#{$prefix}--search-input[disabled] {
-      border-block-end: 1px solid $border-subtle;
-    }
   }
 }

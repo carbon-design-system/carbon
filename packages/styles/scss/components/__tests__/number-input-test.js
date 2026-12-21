@@ -14,14 +14,6 @@ const { SassRenderer } = require('@carbon/test-utils/scss');
 
 const { render } = SassRenderer.create(__dirname);
 
-const V12 = `
-  @use '../../feature-flags' with (
-    $feature-flags: (
-      'enable-v12-release': true,
-    )
-  );
-`;
-
 const HEIGHT_VAR = 'var(--cds-layout-size-height-local)';
 const ICON_GAP_VAR = 'var(--cds-layout-size-icon-gap-local)';
 
@@ -46,7 +38,7 @@ describe('scss/components/number-input', () => {
     let css;
 
     beforeAll(async () => {
-      const { result } = await render(`${V12} @use '../number-input';`);
+      const { result } = await render(`@use '../number-input';`);
       css = result.css.toString();
     });
 

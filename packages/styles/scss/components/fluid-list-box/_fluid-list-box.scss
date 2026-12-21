@@ -13,7 +13,6 @@
 @use '../../spacing' as *;
 @use '../../theme' as *;
 @use '../../border-radius' as *;
-@use '../../feature-flags' as *;
 @use '../../utilities/convert';
 @use '../../utilities/focus-outline' as *;
 @use '../../utilities/skeleton' as *;
@@ -27,50 +26,48 @@
       background-color $duration-fast-01 motion(standard, productive),
       outline $duration-fast-01 motion(standard, productive);
 
-    @if enabled('enable-v12-release') {
-      .#{$prefix}--list-box[data-invalid],
-      .#{$prefix}--list-box--warning {
-        background: none;
+    .#{$prefix}--list-box[data-invalid],
+    .#{$prefix}--list-box--warning {
+      background: none;
+    }
+
+    &:has(.#{$prefix}--list-box--warning) {
+      border: 1px solid transparent;
+      background:
+        linear-gradient($field, $field) padding-box,
+        linear-gradient(
+            to bottom,
+            $border-subtle calc(100% - 4px),
+            $border-strong 100%
+          )
+          border-box;
+
+      // 2px to offset the wrapper's border, keeping the field 64px.
+      .#{$prefix}--list-box {
+        border: none;
+        min-block-size: convert.to-rem(62px);
+      }
+      .#{$prefix}--label {
+        inline-size: calc(100% - 2rem + 2px);
+        inset-block-start: convert.to-rem(12px);
+        inset-inline-start: calc(#{$spacing-05} - 1px);
       }
 
-      &:has(.#{$prefix}--list-box--warning) {
-        border: 1px solid transparent;
-        background:
-          linear-gradient($field, $field) padding-box,
-          linear-gradient(
-              to bottom,
-              $border-subtle calc(100% - 4px),
-              $border-strong 100%
-            )
-            border-box;
-
-        // 2px to offset the wrapper's border, keeping the field 64px.
+      &:focus-within {
         .#{$prefix}--list-box {
-          border: none;
-          min-block-size: convert.to-rem(62px);
-        }
-        .#{$prefix}--label {
-          inline-size: calc(100% - 2rem + 2px);
-          inset-block-start: convert.to-rem(12px);
-          inset-inline-start: calc(#{$spacing-05} - 1px);
-        }
-
-        &:focus-within {
-          .#{$prefix}--list-box {
-            outline-offset: -1px;
-          }
+          outline-offset: -1px;
         }
       }
+    }
 
-      &:not(
-          :has(
-              .#{$prefix}--dropdown--readonly,
-              .#{$prefix}--combo-box--readonly,
-              .#{$prefix}--multi-select--readonly
-            )
-        ) {
-        border-radius: $border-radius-04;
-      }
+    &:not(
+        :has(
+            .#{$prefix}--dropdown--readonly,
+            .#{$prefix}--combo-box--readonly,
+            .#{$prefix}--multi-select--readonly
+          )
+      ) {
+      border-radius: $border-radius-04;
     }
   }
 
@@ -179,29 +176,6 @@
       .#{$prefix}--list-box__wrapper--fluid--focus
     ) {
     @include focus-outline('invalid');
-
-    @if not enabled('enable-v12-release') {
-      z-index: 2;
-      &:not(:has(.#{$prefix}--list-box__wrapper--fluid-invalid)) {
-        outline-offset: 0;
-      }
-    }
-  }
-
-  @if not enabled('enable-v12-release') {
-    .#{$prefix}--list-box__wrapper--fluid.#{$prefix}--list-box__wrapper--fluid--focus
-      .#{$prefix}--list-box:not(.#{$prefix}--list-box--invalid),
-    .#{$prefix}--list-box__wrapper--fluid.#{$prefix}--list-box__wrapper--fluid--focus
-      .#{$prefix}--list-box
-      .#{$prefix}--text-input,
-    .#{$prefix}--list-box__wrapper--fluid.#{$prefix}--list-box__wrapper--fluid--invalid
-      .#{$prefix}--list-box
-      .#{$prefix}--text-input,
-    .#{$prefix}--list-box__wrapper--fluid
-      .#{$prefix}--combo-box.#{$prefix}--list-box--warning
-      .#{$prefix}--text-input {
-      border-block-end: 1px solid transparent;
-    }
   }
 
   .#{$prefix}--list-box__wrapper--fluid.#{$prefix}--list-box__wrapper--fluid--invalid
@@ -215,41 +189,14 @@
     outline-offset: 0;
   }
 
-  .#{$prefix}--list-box__wrapper--fluid.#{$prefix}--list-box__wrapper--fluid--invalid:focus-within {
-    @if not enabled('enable-v12-release') {
-      &:not(:has(.#{$prefix}--list-box__wrapper--fluid-invalid)) {
-        outline-offset: 0;
-      }
-    }
-  }
-
-  @if not enabled('enable-v12-release') {
-    .#{$prefix}--list-box__wrapper--fluid.#{$prefix}--list-box__wrapper--fluid--invalid
-      .#{$prefix}--list-box,
-    .#{$prefix}--list-box__wrapper--fluid .#{$prefix}--list-box--warning {
-      border-block-end: 1px solid transparent;
-    }
-  }
-
   .#{$prefix}--list-box__wrapper--fluid.#{$prefix}--list-box__wrapper--fluid--invalid
     .#{$prefix}--form-requirement,
   .#{$prefix}--list-box__wrapper--fluid
     .#{$prefix}--list-box--warning
     ~ .#{$prefix}--form-requirement {
     padding: convert.to-rem(8px) 4rem convert.to-rem(8px) $spacing-05;
+    border-radius: $border-radius-04;
     margin-block-start: 0;
-
-    @if enabled('enable-v12-release') {
-      border-radius: $border-radius-04;
-    }
-  }
-
-  .#{$prefix}--list-box__wrapper--fluid
-    .#{$prefix}--list-box--warning
-    ~ .#{$prefix}--form-requirement {
-    @if not enabled('enable-v12-release') {
-      border-block-end: 1px solid $border-strong;
-    }
   }
 
   .#{$prefix}--list-box__wrapper--fluid.#{$prefix}--list-box__wrapper--fluid--invalid
@@ -318,21 +265,16 @@
 
   // Skeleton styles
   .#{$prefix}--list-box__wrapper--fluid .#{$prefix}--skeleton {
-    @if enabled('enable-v12-release') {
-      border: 1px solid transparent;
-      border-radius: $border-radius-04;
-      background:
-        linear-gradient($skeleton-background, $skeleton-background) padding-box,
-        linear-gradient(
-            to bottom,
-            $border-subtle calc(100% - 4px),
-            $skeleton-element 100%
-          )
-          border-box;
-    } @else {
-      background: $skeleton-background;
-      border-block-end: 1px solid $skeleton-element;
-    }
+    border: 1px solid transparent;
+    border-radius: $border-radius-04;
+    background:
+      linear-gradient($skeleton-background, $skeleton-background) padding-box,
+      linear-gradient(
+          to bottom,
+          $border-subtle calc(100% - 4px),
+          $skeleton-element 100%
+        )
+        border-box;
   }
 
   .#{$prefix}--list-box__wrapper--fluid

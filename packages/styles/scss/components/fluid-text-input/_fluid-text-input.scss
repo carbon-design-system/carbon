@@ -13,7 +13,6 @@
 @use '../../spacing' as *;
 @use '../../theme' as *;
 @use '../../border-radius' as *;
-@use '../../feature-flags' as *;
 @use '../../utilities/convert';
 @use '../../utilities/focus-outline' as *;
 @use '../../utilities/high-contrast-mode' as *;
@@ -26,10 +25,6 @@
     transition:
       background-color $duration-fast-01 motion(standard, productive),
       outline $duration-fast-01 motion(standard, productive);
-
-    @if not enabled('enable-v12-release') {
-      background: $field;
-    }
   }
 
   .#{$prefix}--text-input--fluid .#{$prefix}--label {
@@ -98,16 +93,13 @@
   .#{$prefix}--text-input--fluid
     .#{$prefix}--text-input__field-wrapper--warning {
     display: block;
+    border-radius: $border-radius-04;
+    background: $field;
 
-    @if enabled('enable-v12-release') {
-      border-radius: $border-radius-04;
-      background: $field;
-
-      .#{$prefix}--text-input {
-        border: none;
-        border-radius: $border-radius-00;
-        background: transparent;
-      }
+    .#{$prefix}--text-input {
+      border: none;
+      border-radius: $border-radius-00;
+      background: transparent;
     }
   }
 
@@ -212,23 +204,17 @@
   // Skeleton
   .#{$prefix}--text-input--fluid__skeleton {
     position: relative;
+    border: 1px solid transparent;
+    border-radius: $border-radius-04;
+    background:
+      linear-gradient($skeleton-background, $skeleton-background) padding-box,
+      linear-gradient(
+          to bottom,
+          $border-subtle calc(100% - 4px),
+          $skeleton-element 100%
+        )
+        border-box;
     block-size: convert.to-rem(64px);
-
-    @if enabled('enable-v12-release') {
-      border: 1px solid transparent;
-      border-radius: $border-radius-04;
-      background:
-        linear-gradient($skeleton-background, $skeleton-background) padding-box,
-        linear-gradient(
-            to bottom,
-            $border-subtle calc(100% - 4px),
-            $skeleton-element 100%
-          )
-          border-box;
-    } @else {
-      background: $skeleton-background;
-      border-block-end: 1px solid $skeleton-element;
-    }
   }
 
   .#{$prefix}--text-input--fluid__skeleton .#{$prefix}--skeleton {

@@ -13,7 +13,6 @@
 @use '../tooltip';
 @use '../../border-radius' as *;
 @use '../../config' as *;
-@use '../../feature-flags' as *;
 @use '../../spacing' as *;
 @use '../../theme' as *;
 @use '../../type' as *;
@@ -263,9 +262,7 @@
     .#{$prefix}--btn__icon {
       position: static;
 
-      @if enabled('enable-v12-release') {
-        margin-inline-start: 0;
-      }
+      margin-inline-start: 0;
     }
 
     &.#{$prefix}--btn--ghost {
@@ -289,19 +286,6 @@
   // Adjust text positioning in extra small variant only
   .#{$prefix}--btn--xs:not(.#{$prefix}--btn--icon-only) {
     padding-block-start: 1.5px;
-  }
-
-  // Adjust icon positioning in extra small, small, medium variants only. v12
-  // icons size their own block margins.
-  @if not enabled('enable-v12-release') {
-    .#{$prefix}--btn--xs:not(.#{$prefix}--btn--icon-only)
-      .#{$prefix}--btn__icon,
-    .#{$prefix}--btn--sm:not(.#{$prefix}--btn--icon-only)
-      .#{$prefix}--btn__icon,
-    .#{$prefix}--btn--md:not(.#{$prefix}--btn--icon-only)
-      .#{$prefix}--btn__icon {
-      margin-block-start: 0;
-    }
   }
 
   .#{$prefix}--btn--icon-only.#{$prefix}--btn--selected {
@@ -490,25 +474,23 @@
 
   // button set styles
   .#{$prefix}--btn-set {
+    @include button-radius.radius($border-radius-00);
+
+    // Buttons stretch to fill a set, so keep the label at the start, the
+    // icon at the end and the v11 16px inset. Custom properties inherit into
+    // web component shadow roots.
+    @include custom-property.declaration(
+      'button-justify-content',
+      space-between
+    );
+    @include custom-property.declaration('button-text-align', start);
+    // -1px to compensate for border width
+    @include custom-property.declaration(
+      'button-padding-inline',
+      calc(#{$spacing-05} - #{convert.to-rem(1px)})
+    );
+
     display: flex;
-
-    @if enabled('enable-v12-release') {
-      @include button-radius.radius($border-radius-00);
-
-      // Buttons stretch to fill a set, so keep the label at the start, the
-      // icon at the end and the v11 16px inset. Custom properties inherit into
-      // web component shadow roots.
-      @include custom-property.declaration(
-        'button-justify-content',
-        space-between
-      );
-      @include custom-property.declaration('button-text-align', start);
-      // -1px to compensate for border width
-      @include custom-property.declaration(
-        'button-padding-inline',
-        calc(#{$spacing-05} - #{convert.to-rem(1px)})
-      );
-    }
   }
 
   .#{$prefix}--btn-set--stacked {

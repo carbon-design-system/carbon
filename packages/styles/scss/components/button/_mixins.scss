@@ -159,17 +159,15 @@ $button-focus-color: custom-property.get-var('button-focus-color', $focus);
 /// @access private
 /// @group button
 @mixin button-v12-structure {
-  @if enabled('enable-v12-release') {
-    $legacy-sizes: '.#{$prefix}--layout--size-xl, .#{$prefix}--layout--size-2xl';
+  $legacy-sizes: '.#{$prefix}--layout--size-xl, .#{$prefix}--layout--size-2xl';
 
-    &:where(
-        :not(
-            #{$legacy-sizes},
-            :where(#{$legacy-sizes}) :not([class*='#{$prefix}--layout--size-'])
-          )
-      ) {
-      @content;
-    }
+  &:where(
+      :not(
+          #{$legacy-sizes},
+          :where(#{$legacy-sizes}) :not([class*='#{$prefix}--layout--size-'])
+        )
+    ) {
+    @content;
   }
 }
 

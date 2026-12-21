@@ -56,14 +56,11 @@ describe('scss/components/file-uploader', () => {
     ).toBe(true);
   });
 
-  describe.each([false, true])('enable-v12-release: %s', (v12) => {
+  describe('selected file geometry', () => {
     let css;
 
     beforeAll(async () => {
       const { result } = await render(`
-        @use '../../feature-flags' with (
-          $feature-flags: ('enable-v12-release': ${v12})
-        );
         @use '../file-uploader';
       `);
       css = postcss.parse(result.css.toString());
@@ -72,7 +69,7 @@ describe('scss/components/file-uploader', () => {
     test('uses the intended default size without a layout context', () => {
       const item = declarationsFor('.cds--file__selected-file');
       expect(item['--cds-layout-size-height-local']).toContain(
-        `var(--cds-layout-size-height, var(--cds-layout-size-height-${v12 ? 'md' : 'lg'}))`
+        'var(--cds-layout-size-height, var(--cds-layout-size-height-md))'
       );
     });
 
@@ -97,35 +94,20 @@ describe('scss/components/file-uploader', () => {
           '.cds--file-browse-btn:has(> .cds--file__drop-container)'
         );
 
-        expect(item['margin-block-end']).toBe(v12 ? '0.25rem' : '0.5rem');
-        expect(
-          item['border-radius'] && toPx(item['border-radius'], height)
-        ).toBe(v12 ? radius : undefined);
-        expect(
-          dropContainer['border-radius'] &&
-            toPx(dropContainer['border-radius'], height)
-        ).toBe(v12 ? radius : undefined);
-        expect(
-          dropTrigger['border-radius'] &&
-            toPx(dropTrigger['border-radius'], height)
-        ).toBe(v12 ? radius : undefined);
-        expect(toPx(button['block-size'], height)).toBe(v12 ? buttonSize : 24);
-        expect(toPx(button['inline-size'], height)).toBe(v12 ? buttonSize : 24);
-        expect(toPx(state['padding-inline-end'], height)).toBe(
-          v12 ? iconPadding : 12
+        expect(item['margin-block-end']).toBe('0.25rem');
+        expect(toPx(item['border-radius'], height)).toBe(radius);
+        expect(toPx(dropContainer['border-radius'], height)).toBe(radius);
+        expect(toPx(dropTrigger['border-radius'], height)).toBe(radius);
+        expect(toPx(button['block-size'], height)).toBe(buttonSize);
+        expect(toPx(button['inline-size'], height)).toBe(buttonSize);
+        expect(toPx(state['padding-inline-end'], height)).toBe(iconPadding);
+        expect(toPx(button['border-radius'], height)).toBeGreaterThanOrEqual(
+          buttonSize / 2
         );
-        if (v12) {
-          expect(toPx(button['border-radius'], height)).toBeGreaterThanOrEqual(
-            buttonSize / 2
-          );
-          expect(item['column-gap']).toBe('0.5rem');
-          expect(toPx(editState['padding-inline-end'], height)).toBe(
-            buttonPadding
-          );
-        } else {
-          expect(button['border-radius']).toBeUndefined();
-          expect(editState).toEqual({});
-        }
+        expect(item['column-gap']).toBe('0.5rem');
+        expect(toPx(editState['padding-inline-end'], height)).toBe(
+          buttonPadding
+        );
       }
     );
 
@@ -144,20 +126,14 @@ describe('scss/components/file-uploader', () => {
       });
 
       expect(legacySelector).toBeDefined();
-      expect(declarationsFor(legacySelector)['column-gap']).toBe(
-        v12 ? undefined : '0'
-      );
+      expect(declarationsFor(legacySelector)['column-gap']).toBeUndefined();
       const item = declarationsFor('.cds--file__selected-file', legacySelector);
-      expect(toPx(item['column-gap'], height)).toBe(v12 ? 8 : 0);
+      expect(toPx(item['column-gap'], height)).toBe(8);
       expect(item['row-gap']).toBe(
         declarationsFor('.cds--file__selected-file')['row-gap']
       );
       expect(item['--cds-layout-size-icon-gap-local'].replace(/\s/g, '')).toBe(
-        v12
-          ? `var(--cds-layout-size-icon-gap-${size})`
-          : declarationsFor('.cds--file__selected-file')[
-              '--cds-layout-size-icon-gap-local'
-            ].replace(/\s/g, '')
+        `var(--cds-layout-size-icon-gap-${size})`
       );
     });
 
@@ -185,24 +161,18 @@ describe('scss/components/file-uploader', () => {
           expect(toPx(inlinePadding, height)).toBe(16);
           expect(
             toPx(message['padding-inline-end'] ?? inlinePadding, height)
-          ).toBe(v12 ? endPadding : 16);
+          ).toBe(endPadding);
         }
 
-        expect(error['border-block-start']).toBe(
-          v12 ? '0' : '1px solid var(--cds-border-subtle)'
-        );
+        expect(error['border-block-start']).toBe('0');
         expect(item['grid-template-rows']).toBe(
-          v12
-            ? 'minmax(var(--cds-layout-size-height-local), auto)'
-            : 'minmax(1.5rem, auto)'
+          'minmax(var(--cds-layout-size-height-local), auto)'
         );
-        if (v12) {
-          expect(item['padding-block']).toBe('0');
-          expect(item['row-gap']).toBe('0');
-          const [top, bottom] = postcss.list.space(error['padding-block']);
-          expect(toPx(top, height)).toBe(0);
-          expect(toPx(bottom, height)).toBe(bottomPadding);
-        }
+        expect(item['padding-block']).toBe('0');
+        expect(item['row-gap']).toBe('0');
+        const [top, bottom] = postcss.list.space(error['padding-block']);
+        expect(toPx(top, height)).toBe(0);
+        expect(toPx(bottom, height)).toBe(bottomPadding);
       }
     );
 
@@ -218,18 +188,10 @@ describe('scss/components/file-uploader', () => {
       const selector = '.cds--file__state-container .cds--file-close';
       expect(
         declarationsFor(`${selector}:hover:not(:disabled)`)['background-color']
-      ).toBe(
-        v12
-          ? 'var(--cds-background-hover, rgba(141, 141, 141, 0.12))'
-          : undefined
-      );
+      ).toBe('var(--cds-background-hover, rgba(141, 141, 141, 0.12))');
       expect(
         declarationsFor(`${selector}:active:not(:disabled)`)['background-color']
-      ).toBe(
-        v12
-          ? 'var(--cds-background-active, rgba(141, 141, 141, 0.5))'
-          : undefined
-      );
+      ).toBe('var(--cds-background-active, rgba(141, 141, 141, 0.5))');
     });
 
     function declarationsFor(...selectors) {

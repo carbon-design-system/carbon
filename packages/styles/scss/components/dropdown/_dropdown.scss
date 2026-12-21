@@ -8,7 +8,6 @@
 @use '../list-box';
 @use '../../config' as *;
 @use '../../border-radius' as *;
-@use '../../feature-flags' as *;
 @use '../../layer' as *;
 @use '../../motion' as *;
 @use '../../spacing' as *;
@@ -56,10 +55,9 @@
 
     position: relative;
     display: block;
-    border: none;
+    border: 1px solid transparent;
     background-color: $field;
     block-size: convert.to-rem(40px);
-    border-block-end: 1px solid $border-strong;
     color: $text-primary;
     cursor: pointer;
     inline-size: 100%;
@@ -69,10 +67,6 @@
 
     &:hover {
       background-color: $field-hover;
-    }
-
-    @if enabled('enable-v12-release') {
-      border: 1px solid transparent;
     }
   }
 
@@ -99,33 +93,21 @@
     inset-block-start: convert.to-rem(8px);
   }
 
-  .#{$prefix}--dropdown--open {
-    @if not enabled('enable-v12-release') {
-      border-block-end-color: $border-subtle;
-    }
-  }
-
   .#{$prefix}--dropdown--open .#{$prefix}--list-box__field {
     outline: none;
   }
 
-  @if not enabled('enable-v12-release') {
-    .#{$prefix}--dropdown--focus .#{$prefix}--list-box__field {
-      @include focus-outline('outline');
-    }
-  } @else {
-    // v12 focus outline is on the dropdown itself
-    .#{$prefix}--dropdown--focus,
-    .#{$prefix}--dropdown:not(.#{$prefix}--dropdown--open):has(
-        .#{$prefix}--list-box__field:focus
-      ) {
-      @include focus-outline('outline');
-    }
+  // v12 focus outline is on the dropdown itself
+  .#{$prefix}--dropdown--focus,
+  .#{$prefix}--dropdown:not(.#{$prefix}--dropdown--open):has(
+      .#{$prefix}--list-box__field:focus
+    ) {
+    @include focus-outline('outline');
+  }
 
-    // prevent nested borders
-    .#{$prefix}--dropdown .#{$prefix}--list-box__field:focus {
-      outline: transparent;
-    }
+  // prevent nested borders
+  .#{$prefix}--dropdown .#{$prefix}--list-box__field:focus {
+    outline: transparent;
   }
 
   .#{$prefix}--dropdown--invalid {

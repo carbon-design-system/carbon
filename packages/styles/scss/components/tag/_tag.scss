@@ -11,7 +11,6 @@
 @use '../../motion' as *;
 @use '../../config' as *;
 @use '../../border-radius' as *;
-@use '../../feature-flags' as *;
 @use '../../utilities/component-tokens' as *;
 @use '../../utilities/convert';
 @use '../../utilities/high-contrast-mode' as *;
@@ -46,7 +45,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: convert.to-rem(16px);
+    border-radius: $border-radius-04;
     cursor: default;
     // restricts size of contained elements
     max-inline-size: convert.to-rem(208px);
@@ -56,10 +55,6 @@
     padding-inline: $spacing-03;
     vertical-align: middle;
     word-break: break-word;
-
-    @if enabled('enable-v12-release') {
-      border-radius: $border-radius-04;
-    }
 
     &.#{$prefix}--tag--lg {
       padding-inline-start: $spacing-04;
@@ -331,7 +326,7 @@
     justify-content: center;
     padding: 0;
     border: 0;
-    border-radius: 50%;
+    border-radius: $border-radius-04;
     margin: 0 0 0 convert.to-rem(2px);
     background-color: transparent;
     block-size: layout.size('height');
@@ -341,10 +336,6 @@
     transition:
       background-color $duration-fast-01 motion(standard, productive),
       box-shadow $duration-fast-01 motion(standard, productive);
-
-    @if enabled('enable-v12-release') {
-      border-radius: $border-radius-04;
-    }
 
     svg {
       fill: currentColor;
@@ -396,16 +387,14 @@
     margin-inline-start: convert.to-rem(5px);
   }
 
-  @if enabled('enable-v12-release') {
-    .#{$prefix}--tag--sm,
-    .#{$prefix}--tag.#{$prefix}--layout--size-sm {
-      border-radius: $border-radius-02;
-    }
+  .#{$prefix}--tag--sm,
+  .#{$prefix}--tag.#{$prefix}--layout--size-sm {
+    border-radius: $border-radius-02;
+  }
 
-    .#{$prefix}--tag--sm .#{$prefix}--tag__close-icon,
-    .#{$prefix}--tag.#{$prefix}--layout--size-sm .#{$prefix}--tag__close-icon {
-      border-radius: $border-radius-02;
-    }
+  .#{$prefix}--tag--sm .#{$prefix}--tag__close-icon,
+  .#{$prefix}--tag.#{$prefix}--layout--size-sm .#{$prefix}--tag__close-icon {
+    border-radius: $border-radius-02;
   }
 
   // Skeleton state
