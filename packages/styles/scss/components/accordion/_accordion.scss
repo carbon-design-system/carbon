@@ -7,6 +7,8 @@
 
 @use '../../config' as *;
 @use '../../breakpoint' as *;
+@use '../../border-radius' as *;
+@use '../../feature-flags' as *;
 @use '../../motion' as *;
 @use '../../theme' as *;
 @use '../../spacing' as *;
@@ -425,5 +427,73 @@ $content-padding: 0 0 0 $spacing-05 !default;
   [dir='rtl'] .#{$prefix}--accordion--start .#{$prefix}--accordion__title {
     margin-inline-end: 0;
     padding-inline-start: 0;
+  }
+
+  @if enabled('enable-v12-release') {
+    .#{$prefix}--accordion {
+      display: flex;
+      flex-direction: column;
+      gap: $spacing-02;
+    }
+
+    .#{$prefix}--accordion__item,
+    .#{$prefix}--accordion__item:last-child,
+    .#{$prefix}--accordion__item--disabled,
+    .#{$prefix}--accordion__item--disabled + .#{$prefix}--accordion__item,
+    li.#{$prefix}--accordion__item--disabled:last-of-type {
+      border: 0;
+      border-radius: $border-radius-08;
+    }
+
+    .#{$prefix}--accordion__heading {
+      border-radius: $border-radius-08;
+
+      &:focus {
+        border-radius: $border-radius-08;
+        box-shadow: none;
+        outline: 2px solid $focus;
+        outline-offset: -2px;
+      }
+    }
+
+    .#{$prefix}--accordion__item--active > .#{$prefix}--accordion__heading {
+      border-end-end-radius: 0;
+      border-end-start-radius: 0;
+    }
+
+    @media (any-hover: hover) {
+      .#{$prefix}--accordion__heading:hover {
+        border-radius: $border-radius-08;
+      }
+
+      .#{$prefix}--accordion__item--active
+        > .#{$prefix}--accordion__heading:hover {
+        border-radius: $border-radius-08;
+      }
+    }
+
+    .#{$prefix}--accordion__heading:focus,
+    .#{$prefix}--accordion__item--active
+      > .#{$prefix}--accordion__heading:focus {
+      border-radius: $border-radius-08;
+    }
+
+    .#{$prefix}--accordion--flush .#{$prefix}--accordion__item {
+      &::before,
+      &::after {
+        display: none;
+        content: none;
+      }
+    }
+
+    @media (any-hover: hover) {
+      .#{$prefix}--accordion--flush .#{$prefix}--accordion__heading:hover {
+        &::before,
+        &::after {
+          display: none;
+          content: none;
+        }
+      }
+    }
   }
 }
