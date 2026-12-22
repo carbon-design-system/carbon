@@ -1694,6 +1694,36 @@ describe.each([
     await userEvent.keyboard('{Escape}');
     expect(onRequestClose).toHaveBeenCalled();
   });
+
+  it('should call the current onRequestClose when Escape is pressed after rerender', async () => {
+    const onRequestCloseA = jest.fn();
+    const onRequestCloseB = jest.fn();
+
+    const { rerender } = render(
+      <Component
+        open
+        primaryButtonText="Primary"
+        secondaryButtonText="Secondary"
+        onRequestClose={onRequestCloseA}>
+        <p>Modal content</p>
+      </Component>
+    );
+
+    rerender(
+      <Component
+        open
+        primaryButtonText="Primary"
+        secondaryButtonText="Secondary"
+        onRequestClose={onRequestCloseB}>
+        <p>Modal content</p>
+      </Component>
+    );
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(onRequestCloseB).toHaveBeenCalledTimes(1);
+    expect(onRequestCloseA).not.toHaveBeenCalled();
+  });
 });
 
 describe('enableDialogElement role attribute', () => {
