@@ -15,7 +15,6 @@ $css--plex: true !default;
 @use '@carbon/styles/scss/utilities/convert';
 @use '@carbon/styles/scss/utilities/skeleton' as *;
 @use '@carbon/styles/scss/components/fluid-date-picker' as *;
-@use '@carbon/styles/scss/components/date-picker/index';
 @use '@carbon/styles/scss/utilities/focus-outline' as *;
 
 // ── Fluid date picker (wrapper) ──────────────────────────────────────────────
@@ -215,18 +214,12 @@ $css--plex: true !default;
   min-inline-size: 0;
 
   .#{$prefix}--date-picker__input {
-    inline-size: convert.to-rem(143.5px);
-  }
-
-  .#{$prefix}--date-picker__input {
     inline-size: 100%;
   }
 }
 
 :host(#{$prefix}-fluid-date-picker-input[kind='to']) {
-  border-inline-start: 1px solid $border-strong;
-
-  border-inline-start-color: $border-subtle;
+  border-inline-start: 1px solid $border-subtle;
 }
 
 :host(#{$prefix}-fluid-date-picker-input[kind='to'][disabled]),

@@ -3450,7 +3450,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/colors@npm:^12.0.0-beta.1, @carbon/colors@workspace:packages/colors":
+"@carbon/colors@npm:^12.0.0-beta.2, @carbon/colors@workspace:packages/colors":
   version: 0.0.0-use.local
   resolution: "@carbon/colors@workspace:packages/colors"
   dependencies:
@@ -3462,7 +3462,7 @@ __metadata:
     rimraf: "npm:^6.0.1"
     style-dictionary: "npm:^5.5.0"
     typescript: "npm:^6.0.3"
-    typescript-config-carbon: "workspace:^0.11.0"
+    typescript-config-carbon: "workspace:^0.11.1-beta.0"
   languageName: unknown
   linkType: soft
 
@@ -3471,19 +3471,19 @@ __metadata:
   resolution: "@carbon/elements@workspace:packages/elements"
   dependencies:
     "@carbon/cli": "npm:^12.0.0-beta.0"
-    "@carbon/colors": "npm:^12.0.0-beta.1"
-    "@carbon/grid": "npm:^12.0.0-beta.1"
-    "@carbon/icons": "npm:^12.0.0-beta.1"
-    "@carbon/layout": "npm:^12.0.0-beta.1"
-    "@carbon/motion": "npm:^12.0.0-beta.2"
-    "@carbon/themes": "npm:^12.0.0-beta.1"
-    "@carbon/type": "npm:^12.0.0-beta.1"
+    "@carbon/colors": "npm:^12.0.0-beta.2"
+    "@carbon/grid": "npm:^12.0.0-beta.2"
+    "@carbon/icons": "npm:^12.0.0-beta.2"
+    "@carbon/layout": "npm:^12.0.0-beta.2"
+    "@carbon/motion": "npm:^12.0.0-beta.3"
+    "@carbon/themes": "npm:^12.0.0-beta.2"
+    "@carbon/type": "npm:^12.0.0-beta.2"
     "@ibm/telemetry-js": "npm:^1.5.0"
     fs-extra: "npm:^11.0.0"
     klaw-sync: "npm:^8.0.0"
     rimraf: "npm:^6.0.1"
     typescript: "npm:^6.0.3"
-    typescript-config-carbon: "workspace:^0.11.0"
+    typescript-config-carbon: "workspace:^0.11.1-beta.0"
   languageName: unknown
   linkType: soft
 
@@ -3496,7 +3496,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/feature-flags@npm:^2.0.0-beta.1, @carbon/feature-flags@workspace:packages/feature-flags":
+"@carbon/feature-flags@npm:^2.0.0-beta.2, @carbon/feature-flags@workspace:packages/feature-flags":
   version: 0.0.0-use.local
   resolution: "@carbon/feature-flags@workspace:packages/feature-flags"
   dependencies:
@@ -3514,7 +3514,7 @@ __metadata:
     rimraf: "npm:^6.0.1"
     tsdown: "npm:^0.23.0"
     typescript: "npm:^6.0.3"
-    typescript-config-carbon: "workspace:^0.11.0"
+    typescript-config-carbon: "workspace:^0.11.1-beta.0"
   languageName: unknown
   linkType: soft
 
@@ -3528,12 +3528,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/grid@npm:^12.0.0-beta.1, @carbon/grid@workspace:packages/grid":
+"@carbon/grid@npm:^12.0.0-beta.2, @carbon/grid@workspace:packages/grid":
   version: 0.0.0-use.local
   resolution: "@carbon/grid@workspace:packages/grid"
   dependencies:
     "@carbon/cli": "npm:^12.0.0-beta.0"
-    "@carbon/layout": "npm:^12.0.0-beta.1"
+    "@carbon/layout": "npm:^12.0.0-beta.2"
     "@ibm/telemetry-js": "npm:^1.5.0"
     rimraf: "npm:^6.0.1"
   languageName: unknown
@@ -3573,7 +3573,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/icon-build-helpers@npm:^2.0.0-beta.0, @carbon/icon-build-helpers@workspace:packages/icon-build-helpers":
+"@carbon/icon-build-helpers@npm:^2.0.0-beta.1, @carbon/icon-build-helpers@workspace:packages/icon-build-helpers":
   version: 0.0.0-use.local
   resolution: "@carbon/icon-build-helpers@workspace:packages/icon-build-helpers"
   dependencies:
@@ -3581,7 +3581,7 @@ __metadata:
     "@babel/template": "npm:^8.0.0"
     "@babel/types": "npm:^8.0.0"
     "@carbon/cli-reporter": "npm:^10.9.0"
-    "@carbon/icon-helpers": "npm:^11.0.0-beta.0"
+    "@carbon/icon-helpers": "npm:^11.0.0-beta.1"
     change-case-all: "npm:^2.1.0"
     fs-extra: "npm:^11.0.0"
     joi: "npm:^18.0.0"
@@ -3593,7 +3593,7 @@ __metadata:
     svgo: "npm:^4.0.0"
     svgson: "npm:^5.2.1"
     tsdown: "npm:^0.23.0"
-    typescript-config-carbon: "workspace:^0.11.0"
+    typescript-config-carbon: "workspace:^0.11.1-beta.0"
   languageName: unknown
   linkType: soft
 
@@ -3615,24 +3615,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/icon-helpers@npm:^11.0.0-beta.0, @carbon/icon-helpers@workspace:^, @carbon/icon-helpers@workspace:packages/icon-helpers":
+"@carbon/icon-helpers@npm:^11.0.0-beta.1, @carbon/icon-helpers@workspace:^, @carbon/icon-helpers@workspace:packages/icon-helpers":
   version: 0.0.0-use.local
   resolution: "@carbon/icon-helpers@workspace:packages/icon-helpers"
   dependencies:
     "@carbon/cli": "npm:^12.0.0-beta.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     rimraf: "npm:^6.0.1"
-    typescript-config-carbon: "workspace:^0.11.0"
+    typescript-config-carbon: "workspace:^0.11.1-beta.0"
   languageName: unknown
   linkType: soft
 
-"@carbon/icons-react@npm:^12.0.0-beta.1, @carbon/icons-react@workspace:packages/icons-react":
+"@carbon/icons-react@npm:^12.0.0-beta.2, @carbon/icons-react@workspace:packages/icons-react":
   version: 0.0.0-use.local
   resolution: "@carbon/icons-react@workspace:packages/icons-react"
   dependencies:
-    "@carbon/icon-build-helpers": "npm:^2.0.0-beta.0"
-    "@carbon/icon-helpers": "npm:^11.0.0-beta.0"
-    "@carbon/icons": "npm:^12.0.0-beta.1"
+    "@carbon/icon-build-helpers": "npm:^2.0.0-beta.1"
+    "@carbon/icon-helpers": "npm:^11.0.0-beta.1"
+    "@carbon/icons": "npm:^12.0.0-beta.2"
     "@ibm/telemetry-js": "npm:^1.5.0"
     prop-types: "npm:^15.8.1"
     rimraf: "npm:^6.0.1"
@@ -3645,8 +3645,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@carbon/icons-vue@workspace:packages/icons-vue"
   dependencies:
-    "@carbon/icon-helpers": "npm:^11.0.0-beta.0"
-    "@carbon/icons": "npm:^12.0.0-beta.1"
+    "@carbon/icon-helpers": "npm:^11.0.0-beta.1"
+    "@carbon/icons": "npm:^12.0.0-beta.2"
     "@ibm/telemetry-js": "npm:^1.5.0"
     rimraf: "npm:^6.0.1"
     vue: "npm:^3.0.0"
@@ -3662,12 +3662,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/icons@npm:^12.0.0-beta.1, @carbon/icons@workspace:^, @carbon/icons@workspace:packages/icons":
+"@carbon/icons@npm:^12.0.0-beta.2, @carbon/icons@workspace:^, @carbon/icons@workspace:packages/icons":
   version: 0.0.0-use.local
   resolution: "@carbon/icons@workspace:packages/icons"
   dependencies:
     "@carbon/cli": "npm:^12.0.0-beta.0"
-    "@carbon/icon-build-helpers": "npm:^2.0.0-beta.0"
+    "@carbon/icon-build-helpers": "npm:^2.0.0-beta.1"
     "@ibm/telemetry-js": "npm:^1.5.0"
     rimraf: "npm:^6.0.1"
   languageName: unknown
@@ -3682,7 +3682,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/layout@npm:^12.0.0-beta.1, @carbon/layout@workspace:packages/layout":
+"@carbon/layout@npm:^12.0.0-beta.2, @carbon/layout@workspace:packages/layout":
   version: 0.0.0-use.local
   resolution: "@carbon/layout@workspace:packages/layout"
   dependencies:
@@ -3692,7 +3692,7 @@ __metadata:
     rimraf: "npm:^6.0.1"
     style-dictionary: "npm:^5.5.0"
     typescript: "npm:^6.0.3"
-    typescript-config-carbon: "workspace:^0.11.0"
+    typescript-config-carbon: "workspace:^0.11.1-beta.0"
   languageName: unknown
   linkType: soft
 
@@ -3705,7 +3705,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/motion@npm:^12.0.0-beta.2, @carbon/motion@workspace:packages/motion":
+"@carbon/motion@npm:^12.0.0-beta.3, @carbon/motion@workspace:packages/motion":
   version: 0.0.0-use.local
   resolution: "@carbon/motion@workspace:packages/motion"
   dependencies:
@@ -3715,7 +3715,7 @@ __metadata:
     rimraf: "npm:^6.0.1"
     style-dictionary: "npm:^5.5.0"
     typescript: "npm:^6.0.3"
-    typescript-config-carbon: "workspace:^0.11.0"
+    typescript-config-carbon: "workspace:^0.11.1-beta.0"
   languageName: unknown
   linkType: soft
 
@@ -3736,9 +3736,9 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@carbon/pictograms-react@workspace:packages/pictograms-react"
   dependencies:
-    "@carbon/icon-build-helpers": "npm:^2.0.0-beta.0"
-    "@carbon/icon-helpers": "npm:^11.0.0-beta.0"
-    "@carbon/pictograms": "npm:^13.0.0-beta.0"
+    "@carbon/icon-build-helpers": "npm:^2.0.0-beta.1"
+    "@carbon/icon-helpers": "npm:^11.0.0-beta.1"
+    "@carbon/pictograms": "npm:^13.0.0-beta.1"
     "@ibm/telemetry-js": "npm:^1.5.0"
     prop-types: "npm:^15.8.1"
     rimraf: "npm:^6.0.1"
@@ -3747,11 +3747,11 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon/pictograms@npm:^13.0.0-beta.0, @carbon/pictograms@workspace:packages/pictograms":
+"@carbon/pictograms@npm:^13.0.0-beta.1, @carbon/pictograms@workspace:packages/pictograms":
   version: 0.0.0-use.local
   resolution: "@carbon/pictograms@workspace:packages/pictograms"
   dependencies:
-    "@carbon/icon-build-helpers": "npm:^2.0.0-beta.0"
+    "@carbon/icon-build-helpers": "npm:^2.0.0-beta.1"
     "@ibm/telemetry-js": "npm:^1.5.0"
     rimraf: "npm:^6.0.1"
   languageName: unknown
@@ -3770,16 +3770,16 @@ __metadata:
     "@babel/preset-react": "npm:^8.0.0"
     "@babel/preset-typescript": "npm:^8.0.0"
     "@babel/runtime": "npm:^8.0.0"
-    "@carbon/feature-flags": "npm:^2.0.0-beta.1"
-    "@carbon/icons-react": "npm:^12.0.0-beta.1"
-    "@carbon/layout": "npm:^12.0.0-beta.1"
-    "@carbon/motion": "npm:^12.0.0-beta.2"
+    "@carbon/feature-flags": "npm:^2.0.0-beta.2"
+    "@carbon/icons-react": "npm:^12.0.0-beta.2"
+    "@carbon/layout": "npm:^12.0.0-beta.2"
+    "@carbon/motion": "npm:^12.0.0-beta.3"
     "@carbon/pictograms-react": "npm:^11.115.0"
-    "@carbon/styles": "npm:^2.0.0-beta.12"
+    "@carbon/styles": "npm:^2.0.0-beta.13"
     "@carbon/test-utils": "npm:^10.43.0-beta.0"
-    "@carbon/themes": "npm:^12.0.0-beta.1"
-    "@carbon/utilities": "npm:^1.0.0-beta.0"
-    "@carbon/utilities-react": "workspace:^1.0.0-beta.0"
+    "@carbon/themes": "npm:^12.0.0-beta.2"
+    "@carbon/utilities": "npm:^1.0.0-beta.1"
+    "@carbon/utilities-react": "workspace:^1.0.0-beta.1"
     "@floating-ui/react": "npm:^0.27.4"
     "@ibm/telemetry-js": "npm:^1.5.0"
     "@rolldown/plugin-babel": "npm:^0.3.0"
@@ -3824,7 +3824,7 @@ __metadata:
     tinyclip: "npm:^1.0.0"
     tsdown: "npm:^0.23.0"
     typescript: "npm:^6.0.3"
-    typescript-config-carbon: "workspace:^0.11.0"
+    typescript-config-carbon: "workspace:^0.11.1-beta.0"
     use-sync-external-store: "npm:^1.5.0"
     vite: "npm:^8.0.0"
   peerDependencies:
@@ -3876,18 +3876,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/styles@npm:^2.0.0-beta.12, @carbon/styles@workspace:^, @carbon/styles@workspace:packages/styles":
+"@carbon/styles@npm:^2.0.0-beta.13, @carbon/styles@workspace:^, @carbon/styles@workspace:packages/styles":
   version: 0.0.0-use.local
   resolution: "@carbon/styles@workspace:packages/styles"
   dependencies:
-    "@carbon/colors": "npm:^12.0.0-beta.1"
-    "@carbon/feature-flags": "npm:^2.0.0-beta.1"
-    "@carbon/grid": "npm:^12.0.0-beta.1"
-    "@carbon/layout": "npm:^12.0.0-beta.1"
-    "@carbon/motion": "npm:^12.0.0-beta.2"
+    "@carbon/colors": "npm:^12.0.0-beta.2"
+    "@carbon/feature-flags": "npm:^2.0.0-beta.2"
+    "@carbon/grid": "npm:^12.0.0-beta.2"
+    "@carbon/layout": "npm:^12.0.0-beta.2"
+    "@carbon/motion": "npm:^12.0.0-beta.3"
     "@carbon/test-utils": "npm:^10.43.0-beta.0"
-    "@carbon/themes": "npm:^12.0.0-beta.1"
-    "@carbon/type": "npm:^12.0.0-beta.1"
+    "@carbon/themes": "npm:^12.0.0-beta.2"
+    "@carbon/type": "npm:^12.0.0-beta.2"
     "@ibm/plex": "npm:6.4.1"
     "@ibm/plex-mono": "npm:2.5.0"
     "@ibm/plex-sans": "npm:2.0.0"
@@ -3946,7 +3946,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/themes@npm:^12.0.0-beta.1, @carbon/themes@workspace:packages/themes":
+"@carbon/themes@npm:^12.0.0-beta.2, @carbon/themes@workspace:packages/themes":
   version: 0.0.0-use.local
   resolution: "@carbon/themes@workspace:packages/themes"
   dependencies:
@@ -3954,11 +3954,11 @@ __metadata:
     "@babel/preset-env": "npm:^8.0.0"
     "@carbon/cli": "npm:^12.0.0-beta.0"
     "@carbon/cli-reporter": "npm:^10.9.0"
-    "@carbon/colors": "npm:^12.0.0-beta.1"
-    "@carbon/layout": "npm:^12.0.0-beta.1"
+    "@carbon/colors": "npm:^12.0.0-beta.2"
+    "@carbon/layout": "npm:^12.0.0-beta.2"
     "@carbon/scss-generator": "npm:^10.21.0-alpha.0"
     "@carbon/test-utils": "npm:^10.43.0-beta.0"
-    "@carbon/type": "npm:^12.0.0-beta.1"
+    "@carbon/type": "npm:^12.0.0-beta.2"
     "@ibm/telemetry-js": "npm:^1.5.0"
     "@types/color": "npm:^4.2.1"
     color: "npm:^4.0.0"
@@ -3966,7 +3966,7 @@ __metadata:
     rimraf: "npm:^6.0.1"
     style-dictionary: "npm:^5.5.0"
     typescript: "npm:^6.0.3"
-    typescript-config-carbon: "workspace:^0.11.0"
+    typescript-config-carbon: "workspace:^0.11.1-beta.0"
   languageName: unknown
   linkType: soft
 
@@ -3981,20 +3981,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/type@npm:^12.0.0-beta.1, @carbon/type@workspace:packages/type":
+"@carbon/type@npm:^12.0.0-beta.2, @carbon/type@workspace:packages/type":
   version: 0.0.0-use.local
   resolution: "@carbon/type@workspace:packages/type"
   dependencies:
     "@carbon/cli": "npm:^12.0.0-beta.0"
-    "@carbon/grid": "npm:^12.0.0-beta.1"
-    "@carbon/layout": "npm:^12.0.0-beta.1"
+    "@carbon/grid": "npm:^12.0.0-beta.2"
+    "@carbon/layout": "npm:^12.0.0-beta.2"
     "@carbon/test-utils": "npm:^10.43.0-beta.0"
     "@ibm/telemetry-js": "npm:^1.5.0"
     change-case-all: "npm:^2.1.0"
     postcss: "npm:^8.5.6"
     rimraf: "npm:^6.0.1"
     typescript: "npm:^6.0.3"
-    typescript-config-carbon: "workspace:^0.11.0"
+    typescript-config-carbon: "workspace:^0.11.1-beta.0"
   languageName: unknown
   linkType: soft
 
@@ -4025,15 +4025,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@carbon/utilities-react@workspace:^1.0.0-beta.0, @carbon/utilities-react@workspace:packages/utilities-react":
+"@carbon/utilities-react@workspace:^1.0.0-beta.1, @carbon/utilities-react@workspace:packages/utilities-react":
   version: 0.0.0-use.local
   resolution: "@carbon/utilities-react@workspace:packages/utilities-react"
   dependencies:
-    "@carbon/utilities": "npm:^1.0.0-beta.0"
+    "@carbon/utilities": "npm:^1.0.0-beta.1"
     "@ibm/telemetry-js": "npm:^1.6.1"
     rimraf: "npm:^6.0.1"
     tsdown: "npm:^0.23.0"
-    typescript-config-carbon: "workspace:^0.11.0"
+    typescript-config-carbon: "workspace:^0.11.1-beta.0"
   peerDependencies:
     react: ^16.8.6 || ^17.0.1 || ^18.2.0 || ^19.0.0
   languageName: unknown
@@ -4061,7 +4061,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@carbon/utilities@npm:^1.0.0-beta.0, @carbon/utilities@workspace:^, @carbon/utilities@workspace:packages/utilities":
+"@carbon/utilities@npm:^1.0.0-beta.1, @carbon/utilities@workspace:^, @carbon/utilities@workspace:packages/utilities":
   version: 0.0.0-use.local
   resolution: "@carbon/utilities@workspace:packages/utilities"
   dependencies:
@@ -4070,7 +4070,7 @@ __metadata:
     rimraf: "npm:^6.0.1"
     temporal-polyfill: "npm:^1.0.4"
     tsdown: "npm:^0.23.0"
-    typescript-config-carbon: "workspace:^0.11.0"
+    typescript-config-carbon: "workspace:^0.11.1-beta.0"
   languageName: unknown
   linkType: soft
 
@@ -4119,13 +4119,13 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@carbon/web-components@workspace:packages/web-components"
   dependencies:
-    "@carbon/icon-helpers": "npm:^11.0.0-beta.0"
-    "@carbon/icons": "npm:^12.0.0-beta.1"
-    "@carbon/layout": "npm:^12.0.0-beta.1"
-    "@carbon/motion": "npm:^12.0.0-beta.2"
-    "@carbon/pictograms": "npm:^13.0.0-beta.0"
-    "@carbon/styles": "npm:^2.0.0-beta.12"
-    "@carbon/utilities": "npm:^1.0.0-beta.0"
+    "@carbon/icon-helpers": "npm:^11.0.0-beta.1"
+    "@carbon/icons": "npm:^12.0.0-beta.2"
+    "@carbon/layout": "npm:^12.0.0-beta.2"
+    "@carbon/motion": "npm:^12.0.0-beta.3"
+    "@carbon/pictograms": "npm:^13.0.0-beta.1"
+    "@carbon/styles": "npm:^2.0.0-beta.13"
+    "@carbon/utilities": "npm:^1.0.0-beta.1"
     "@custom-elements-manifest/analyzer": "npm:^0.11.0"
     "@floating-ui/dom": "npm:^1.6.3"
     "@ibm/telemetry-js": "npm:^1.10.2"
@@ -4139,7 +4139,7 @@ __metadata:
     "@storybook/addon-links": "npm:^10.3.5"
     "@storybook/web-components-vite": "npm:^10.3.5"
     "@types/lodash-es": "npm:^4.17.5"
-    "@types/node": "npm:^24.0.0"
+    "@types/node": "npm:^26.0.0"
     "@web/test-runner": "npm:^1.0.0"
     "@web/test-runner-commands": "npm:^1.0.0"
     "@web/test-runner-playwright": "npm:^1.0.0"
@@ -4159,7 +4159,7 @@ __metadata:
     tsdown: "npm:^0.23.0"
     tslib: "npm:^2.6.3"
     typescript: "npm:^6.0.3"
-    typescript-config-carbon: "workspace:^0.11.0"
+    typescript-config-carbon: "workspace:^0.11.1-beta.0"
     vite: "npm:^8.0.0"
   bin:
     create-prefixed-build: ./bin/create-prefixed-build.js
@@ -10752,21 +10752,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node@npm:*, @types/node@npm:^25.9.3":
-  version: 25.9.3
-  resolution: "@types/node@npm:25.9.3"
+"@types/node@npm:*, @types/node@npm:^26.0.0":
+  version: 26.6.11
+  resolution: "@types/node@npm:26.6.11"
   dependencies:
-    undici-types: "npm:>=7.24.0 <7.24.7"
-  checksum: 10/40c5f5c91450689b255dbf8cbd6cf0bb05e1013a353830b15eb9b5c9cda6448510be572d1ecadc38c8a4ac472e61381de9ae28df82094abece59f4c1eccffbc5
-  languageName: node
-  linkType: hard
-
-"@types/node@npm:^24.0.0":
-  version: 24.10.0
-  resolution: "@types/node@npm:24.10.0"
-  dependencies:
-    undici-types: "npm:~7.16.0"
-  checksum: 10/bc3abd9adc61423b1a72324208f3fcfe4f957b9fc8b9e81bf3fed584deb0b40f0e2af63cd0e2afa8f408d06f14bdba899ac638ac619f646badf8e72de246c052
+    undici-types: "npm:~8.9.0"
+  checksum: 10/684887f6f6d1fec32605d9707a11614ededc482b270708d7da0aad6ef2a8641d3aad52c060178450373f88d770743cd43f0d43f9d977da6813b020639e800f58
   languageName: node
   linkType: hard
 
@@ -17810,9 +17801,9 @@ __metadata:
   linkType: hard
 
 "http-cache-semantics@npm:^4.1.1, http-cache-semantics@npm:^4.2.0":
-  version: 4.2.0
-  resolution: "http-cache-semantics@npm:4.2.0"
-  checksum: 10/4efd2dfcfeea9d5e88c84af450b9980be8a43c2c8179508b1c57c7b4421c855f3e8efe92fa53e0b3f4a43c85824ada930eabbc306d1b3beab750b6dcc5187693
+  version: 4.3.0
+  resolution: "http-cache-semantics@npm:4.3.0"
+  checksum: 10/3f7b17565d3a046f069ecfc220d790ccfbef4a94a486502c5d1a23c50d71880393175416845579487a91bfefca393614d16a99bd566d474807a4ebb1139da9cd
   languageName: node
   linkType: hard
 
@@ -19036,7 +19027,7 @@ __metadata:
     react-dom: "npm:^19.2.3"
     sass: "npm:^1.77.7"
     typescript: "npm:^6.0.3"
-    typescript-config-carbon: "workspace:^0.11.0"
+    typescript-config-carbon: "workspace:^0.11.1-beta.0"
   languageName: unknown
   linkType: soft
 
@@ -27046,10 +27037,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:8.1.8":
-  version: 8.1.8
-  resolution: "tar@npm:8.1.8"
-  checksum: 10/4ab2a73c7fed82dd59b716f6df90fccd683186fe7a6e7bcfb2e446846862a2061476f5801c76525f412d51b1709c2b510d2c2de1fad69e96f13ce543310b61e2
+"tar@npm:8.1.9":
+  version: 8.1.9
+  resolution: "tar@npm:8.1.9"
+  checksum: 10/79a84535f1b7d84bcae0575194b04d24e46529fc002488c95b347e996929d1c23cca76995382c3f001652327ed48a9bb90bb0bf5527dfb382da89a9ff69185a7
   languageName: node
   linkType: hard
 
@@ -27699,11 +27690,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"typescript-config-carbon@workspace:^0.11.0, typescript-config-carbon@workspace:config/typescript-config-carbon":
+"typescript-config-carbon@workspace:^0.11.1-beta.0, typescript-config-carbon@workspace:config/typescript-config-carbon":
   version: 0.0.0-use.local
   resolution: "typescript-config-carbon@workspace:config/typescript-config-carbon"
   dependencies:
-    "@types/node": "npm:^25.9.3"
+    "@types/node": "npm:^26.0.0"
     rimraf: "npm:^6.0.1"
     typescript: "npm:^6.0.3"
   languageName: unknown
@@ -27819,17 +27810,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"undici-types@npm:>=7.24.0 <7.24.7":
-  version: 7.24.6
-  resolution: "undici-types@npm:7.24.6"
-  checksum: 10/defc9538b952e3c15b8526596c591f7c1f0c7605ad27a2b7feddbea7ef2e3003f3eda2cdb051a3cb1a2185e3893100fd9cb925c799db99d48131ea63b5233d10
-  languageName: node
-  linkType: hard
-
-"undici-types@npm:~7.16.0":
-  version: 7.16.0
-  resolution: "undici-types@npm:7.16.0"
-  checksum: 10/db43439f69c2d94cc29f75cbfe9de86df87061d6b0c577ebe9bb3255f49b22c50162a7d7eb413b0458b6510b8ca299ac7cff38c3a29fbd31af9f504bcf7fbc0d
+"undici-types@npm:~8.9.0":
+  version: 8.9.0
+  resolution: "undici-types@npm:8.9.0"
+  checksum: 10/8785591929de2b71d281c684e915c4a8c41becc225adbf42a3e89148f8b384724a21533494c30a1cbb85b4cbccd088d020788ff4f2d605013eb2863cd47a1639
   languageName: node
   linkType: hard
 

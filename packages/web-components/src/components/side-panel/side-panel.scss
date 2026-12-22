@@ -179,11 +179,6 @@ $block-class-action-set: #{$prefix}--action-set;
     white-space: nowrap;
   }
 
-  .#{$block-class}__title-text {
-    // v12 keeps the shared title padding so the title stays clear of the
-    // close button
-  }
-
   .#{$block-class}__subtitle-text {
     &[hidden] {
       @extend .#{$prefix}--visually-hidden !optional;
