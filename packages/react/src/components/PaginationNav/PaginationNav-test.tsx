@@ -162,6 +162,23 @@ describe('PaginationNav', () => {
     });
   });
 
+  describe('translateWithId', () => {
+    it('should translate the overflow selects', () => {
+      const translateWithId = (id: string) =>
+        id === 'carbon.pagination-nav.item' ? 'Seite' : id;
+      render(
+        <PaginationNav
+          totalItems={10}
+          itemsShown={4}
+          page={5}
+          translateWithId={translateWithId}
+        />
+      );
+
+      expect(screen.getAllByLabelText('Select Seite number')).toHaveLength(2);
+    });
+  });
+
   describe('behaves as expected', () => {
     it('should move to next page when "Next" is pressed', async () => {
       render(<PaginationNav totalItems={4} loop />);

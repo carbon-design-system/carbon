@@ -10,7 +10,7 @@ import Select from '../Select';
 import SelectItem from '../../SelectItem';
 import SelectSkeleton from '../../Select/Select.Skeleton';
 import userEvent from '@testing-library/user-event';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { AILabel } from '../../AILabel';
 
 const prefix = 'cds';
@@ -337,6 +337,110 @@ describe('Select', () => {
       expect(fireEvent.keyDown(theSelect, { key: 'ArrowUp' })).toBe(false);
       expect(fireEvent.keyDown(theSelect, { key: ' ' })).toBe(false);
       expect(onChange).toHaveBeenCalledTimes(0);
+    });
+
+    it('should keep its option when readOnly, whatever changes it', async () => {
+      const onChange = jest.fn();
+
+      render(
+        <Select
+          id="select-1"
+          labelText="Select label"
+          readOnly
+          defaultValue="option-2"
+          onChange={onChange}>
+          <SelectItem text="Option 1" value="option-1" />
+          <SelectItem text="Option 2" value="option-2" />
+          <SelectItem text="Option 3" value="option-3" />
+        </Select>
+      );
+      const theSelect = screen.getByRole('combobox');
+
+      // A change with no focus, key or press first, as autofill makes
+      fireEvent.change(theSelect, { target: { value: 'option-1' } });
+      expect(theSelect).toHaveValue('option-2');
+
+      // A key that changes the option, as type-ahead does
+      fireEvent.keyDown(theSelect, { key: 'o' });
+      fireEvent.change(theSelect, { target: { value: 'option-3' } });
+      expect(theSelect).toHaveValue('option-2');
+
+      await userEvent.selectOptions(theSelect, 'option-1');
+      expect(theSelect).toHaveValue('option-2');
+      expect(theSelect).toHaveAttribute('title', 'Option 2');
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('should keep the option it has when it becomes readOnly', () => {
+      const options = [
+        <SelectItem key="1" text="Option 1" value="option-1" />,
+        <SelectItem key="2" text="Option 2" value="option-2" />,
+        <SelectItem key="3" text="Option 3" value="option-3" />,
+      ];
+      const { rerender } = render(
+        <Select id="select-1" labelText="Select label" defaultValue="option-1">
+          {options}
+        </Select>
+      );
+      const theSelect = screen.getByRole('combobox');
+      fireEvent.change(theSelect, { target: { value: 'option-3' } });
+
+      rerender(
+        <Select
+          id="select-1"
+          labelText="Select label"
+          defaultValue="option-1"
+          readOnly>
+          {options}
+        </Select>
+      );
+      // Focused, then changed with no key or press, as voice control can
+      act(() => theSelect.focus());
+      fireEvent.change(theSelect, { target: { value: 'option-2' } });
+      expect(theSelect).toHaveValue('option-3');
+    });
+
+    it('should keep a controlled readOnly select at its value', () => {
+      const onChange = jest.fn();
+
+      render(
+        <Select
+          id="select-1"
+          labelText="Select label"
+          readOnly
+          value="option-2"
+          onChange={onChange}>
+          <SelectItem text="Option 1" value="option-1" />
+          <SelectItem text="Option 2" value="option-2" />
+        </Select>
+      );
+      const theSelect = screen.getByRole('combobox');
+
+      fireEvent.keyDown(theSelect, { key: 'o' });
+      fireEvent.change(theSelect, { target: { value: 'option-1' } });
+      expect(theSelect).toHaveValue('option-2');
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('should call onMouseDown and onKeyDown unless readOnly', () => {
+      const onMouseDown = jest.fn();
+      const onKeyDown = jest.fn();
+
+      render(
+        <Select
+          id="select-1"
+          labelText="Select label"
+          onMouseDown={onMouseDown}
+          onKeyDown={onKeyDown}>
+          <SelectItem text="Option 1" value="option-1" />
+        </Select>
+      );
+      const theSelect = screen.getByRole('combobox');
+
+      fireEvent.mouseDown(theSelect);
+      fireEvent.keyDown(theSelect, { key: 'ArrowDown' });
+      expect(onMouseDown).toHaveBeenCalledTimes(1);
+      expect(onKeyDown).toHaveBeenCalledTimes(1);
     });
 
     it('should respect size prop', () => {
