@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { observeViewSweep } from '@carbon/motion';
+import { ref } from 'lit/directives/ref.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { LitElement, html } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
@@ -516,6 +518,7 @@ class CDSTreeNode extends LitElement {
                   </a>
                   <ul
                     id="subtree-id-${id}"
+                    ${ref(observeViewSweep)}
                     role="group"
                     class="${subTreeClasses}">
                     <slot @slotchange=${handleSlotChange}></slot>
@@ -540,6 +543,7 @@ class CDSTreeNode extends LitElement {
                   </div>
                   <ul
                     id="subtree-id-${id}"
+                    ${ref(observeViewSweep)}
                     role="group"
                     class="${subTreeClasses}">
                     <slot @slotchange=${handleSlotChange}></slot>
