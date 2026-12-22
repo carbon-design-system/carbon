@@ -151,7 +151,7 @@ Default.args = sharedArgs;
 
 Default.argTypes = sharedArgTypes;
 
-export const _WithLayer = (args) => {
+export const _WithLayer = function TimePickerWithLayer(args) {
   const [value, setValue] = React.useState(args.value);
 
   React.useEffect(() => {
