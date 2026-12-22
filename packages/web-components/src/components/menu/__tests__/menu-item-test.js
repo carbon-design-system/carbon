@@ -55,15 +55,15 @@ describe('cds-menu-item', () => {
       html`<cds-menu-item label="Test Item" kind="danger"></cds-menu-item>`
     );
     await el.updateComplete;
-    expect(el).to.have.class('cds--menu-item--danger');
+    expect(el.classList.contains('cds--menu-item--danger')).to.be.true;
 
     el.disabled = true;
     await el.updateComplete;
-    expect(el).to.have.class('cds--menu-item--danger');
+    expect(el.classList.contains('cds--menu-item--danger')).to.be.true;
 
     el.disabled = false;
     await el.updateComplete;
-    expect(el).to.have.class('cds--menu-item--danger');
+    expect(el.classList.contains('cds--menu-item--danger')).to.be.true;
   });
 
   it('should remove danger kind class when kind changes from danger to default', async () => {
@@ -71,11 +71,11 @@ describe('cds-menu-item', () => {
       html`<cds-menu-item label="Test Item" kind="danger"></cds-menu-item>`
     );
     await el.updateComplete;
-    expect(el).to.have.class('cds--menu-item--danger');
+    expect(el.classList.contains('cds--menu-item--danger')).to.be.true;
 
     el.kind = 'default';
     await el.updateComplete;
-    expect(el).to.not.have.class('cds--menu-item--danger');
+    expect(el.classList.contains('cds--menu-item--danger')).to.be.false;
   });
 
   it('should not render default danger description when none is provided', async () => {
