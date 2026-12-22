@@ -13,7 +13,6 @@
 @use '@carbon/styles/scss/motion' as *;
 @use '@carbon/styles/scss/type' as *;
 @use '@carbon/styles/scss/border-radius' as *;
-@use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/components/button/tokens' as *;
 @use '@carbon/styles/scss/components/button/radius' as button-radius;
 @use '@carbon/styles/scss/components/tooltip/tooltip';
@@ -778,15 +777,13 @@ $inset-transition: inset 110ms motion(standard, productive);
 }
 :host(#{$prefix}-tab) {
   .#{$prefix}--tabs__nav-item--close {
+    @include button-radius.radius($border-radius-00);
+
     position: relative;
     display: flex;
     align-items: center;
     inset-inline-start: calc(-#{$spacing-04} - 1px);
     margin-inline-start: calc(-#{$spacing-06} + 1px);
-
-    @if flags.enabled('enable-v12-release') {
-      @include button-radius.radius($border-radius-00);
-    }
 
     &[disabled] {
       pointer-events: none;

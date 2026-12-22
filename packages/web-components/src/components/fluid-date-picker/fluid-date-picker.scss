@@ -16,17 +16,14 @@ $css--plex: true !default;
 @use '@carbon/styles/scss/utilities/skeleton' as *;
 @use '@carbon/styles/scss/components/fluid-date-picker' as *;
 @use '@carbon/styles/scss/utilities/focus-outline' as *;
-@use '@carbon/styles/scss/feature-flags' as flags;
 
 // ── Fluid date picker (wrapper) ──────────────────────────────────────────────
 
 :host(#{$prefix}-fluid-date-picker) {
-  @if not flags.enabled('enable-v12-release') {
-    @extend .#{$prefix}--date-picker--fluid;
-  }
   @include emit-layout-tokens();
 
   display: inline-flex;
+  border: 1px solid transparent;
   inline-size: fit-content;
   max-inline-size: 100%;
 
@@ -36,11 +33,7 @@ $css--plex: true !default;
   }
 
   .#{$prefix}--date-picker__calendar.open {
-    @if flags.enabled('enable-v12-release') {
-      margin-block-start: $spacing-02;
-    } @else {
-      margin-block-start: 0;
-    }
+    margin-block-start: $spacing-02;
   }
 
   .flatpickr-next-month,
@@ -75,10 +68,6 @@ $css--plex: true !default;
       }
     }
   }
-
-  @if flags.enabled('enable-v12-release') {
-    border: 1px solid transparent;
-  }
 }
 
 :host(#{$prefix}-fluid-date-picker[invalid]) {
@@ -89,89 +78,67 @@ $css--plex: true !default;
   @extend .#{$prefix}--date-picker--fluid--warn;
 }
 
-:host(#{$prefix}-fluid-date-picker[readonly]),
-:host(#{$prefix}-fluid-date-picker[data-input-readonly]) {
-  @if not flags.enabled('enable-v12-release') {
-    @extend .#{$prefix}--date-picker--fluid--readonly;
-  }
-}
-
 // ── Fluid date picker input ──────────────────────────────────────────────────
 
 :host(#{$prefix}-fluid-date-picker-input) {
   position: relative;
   display: block;
   box-sizing: border-box;
+  border: 1px solid transparent;
   background: $field;
   block-size: convert.to-rem(64px);
   inline-size: 100%;
   max-inline-size: 100%;
   outline: none;
-
-  @if flags.enabled('enable-v12-release') {
-    border: 1px solid transparent;
-  } @else {
-    border-block-end: 1px solid $border-strong;
-  }
 }
 
-@if flags.enabled('enable-v12-release') {
-  :host(#{$prefix}-fluid-date-picker-input:not([readonly])) {
-    border-radius: $border-radius-04;
-  }
+:host(#{$prefix}-fluid-date-picker-input:not([readonly])) {
+  border-radius: $border-radius-04;
 }
 
-@if not flags.enabled('enable-v12-release') {
-  :host(#{$prefix}-fluid-date-picker-input[readonly]) {
-    border-block-end: 1px solid $border-subtle;
-  }
+:host(
+    #{$prefix}-fluid-date-picker:not([disabled]):not([readonly]):not(
+        [data-input-disabled]
+      ):not([data-input-readonly])
+  ) {
+  border-radius: $border-radius-04;
+  // (gray-20 → gray-50)
+  background:
+    linear-gradient($field, $field) padding-box,
+    linear-gradient(
+        to bottom,
+        $border-subtle calc(100% - 4px),
+        $border-strong 100%
+      )
+      border-box;
 }
 
-@if flags.enabled('enable-v12-release') {
-  :host(
-      #{$prefix}-fluid-date-picker:not([disabled]):not([readonly]):not(
-          [data-input-disabled]
-        ):not([data-input-readonly])
-    ) {
-    border-radius: $border-radius-04;
-    // (gray-20 → gray-50)
-    background:
-      linear-gradient($field, $field) padding-box,
-      linear-gradient(
-          to bottom,
-          $border-subtle calc(100% - 4px),
-          $border-strong 100%
-        )
-        border-box;
-  }
+:host(#{$prefix}-fluid-date-picker-input[readonly]) {
+  border-block-end-color: $border-subtle;
+}
 
-  :host(#{$prefix}-fluid-date-picker-input[readonly]) {
-    border-block-end-color: $border-subtle;
-  }
+:host(#{$prefix}-fluid-date-picker-input[kind='from']) {
+  border-end-end-radius: $border-radius-00;
+  border-inline-end: none;
+  border-start-end-radius: $border-radius-00;
+}
 
-  :host(#{$prefix}-fluid-date-picker-input[kind='from']) {
-    border-end-end-radius: $border-radius-00;
-    border-inline-end: none;
-    border-start-end-radius: $border-radius-00;
-  }
+:host(#{$prefix}-fluid-date-picker-input[kind='to']) {
+  border-end-start-radius: $border-radius-00;
+  border-inline-start: none;
+  border-start-start-radius: $border-radius-00;
+}
 
-  :host(#{$prefix}-fluid-date-picker-input[kind='to']) {
-    border-end-start-radius: $border-radius-00;
-    border-inline-start: none;
-    border-start-start-radius: $border-radius-00;
-  }
+:host(#{$prefix}-fluid-date-picker-input:focus-within) {
+  @include focus-outline('outline');
 
-  :host(#{$prefix}-fluid-date-picker-input:focus-within) {
-    @include focus-outline('outline');
+  z-index: 1;
+  outline-offset: convert.to-rem(-1.5px);
+}
 
-    z-index: 1;
-    outline-offset: convert.to-rem(-1.5px);
-  }
-
-  :host(#{$prefix}-fluid-date-picker:focus-within)
-    ::slotted(#{$prefix}-fluid-date-picker-input[kind='to']) {
-    border-inline-start-color: transparent;
-  }
+:host(#{$prefix}-fluid-date-picker:focus-within)
+  ::slotted(#{$prefix}-fluid-date-picker-input[kind='to']) {
+  border-inline-start-color: transparent;
 }
 
 // When invalid or warn, allow host to grow beyond 64px for error message
@@ -185,9 +152,6 @@ $css--plex: true !default;
   ) {
   block-size: auto;
   min-block-size: convert.to-rem(64px);
-  @if not flags.enabled('enable-v12-release') {
-    border-block-end: none;
-  }
 }
 
 // Divider between input area and error/warn message
@@ -247,26 +211,15 @@ $css--plex: true !default;
 :host(#{$prefix}-fluid-date-picker-input[kind='from']),
 :host(#{$prefix}-fluid-date-picker-input[kind='to']) {
   inline-size: convert.to-rem(143.5px);
+  min-inline-size: 0;
 
   .#{$prefix}--date-picker__input {
-    inline-size: convert.to-rem(143.5px);
-  }
-
-  @if flags.enabled('enable-v12-release') {
-    min-inline-size: 0;
-
-    .#{$prefix}--date-picker__input {
-      inline-size: 100%;
-    }
+    inline-size: 100%;
   }
 }
 
 :host(#{$prefix}-fluid-date-picker-input[kind='to']) {
-  border-inline-start: 1px solid $border-strong;
-
-  @if flags.enabled('enable-v12-release') {
-    border-inline-start-color: $border-subtle;
-  }
+  border-inline-start: 1px solid $border-subtle;
 }
 
 :host(#{$prefix}-fluid-date-picker-input[kind='to'][disabled]),
@@ -280,9 +233,7 @@ $css--plex: true !default;
   @extend .#{$prefix}--date-picker--fluid--invalid;
   @include focus-outline('invalid');
 
-  @if flags.enabled('enable-v12-release') {
-    outline-offset: convert.to-rem(-0.5px);
-  }
+  outline-offset: convert.to-rem(-0.5px);
 }
 
 :host(#{$prefix}-fluid-date-picker-input[warn]:not([invalid])) {
@@ -306,24 +257,17 @@ $css--plex: true !default;
 }
 
 :host(#{$prefix}-fluid-date-picker-input) .#{$prefix}--date-picker__input {
+  // outline is drawn on the host instead
+  @include focus-outline('reset');
+
   border: none;
   background: transparent;
   block-size: calc(100% - #{convert.to-rem(1px)});
   inline-size: 100%;
   max-inline-size: 100%;
-  outline: none;
   padding-block-end: convert.to-rem(13px);
   padding-block-start: convert.to-rem(32px);
   padding-inline: $spacing-05;
-
-  @if flags.enabled('enable-v12-release') {
-    // outline is drawn on the host instead
-    @include focus-outline('reset');
-  } @else {
-    &:focus {
-      @include focus-outline('outline');
-    }
-  }
 }
 
 // Push the calendar icon down to account for the floating label above the input value

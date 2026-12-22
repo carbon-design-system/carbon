@@ -12,7 +12,6 @@
 @use '@carbon/styles/scss/spacing' as *;
 @use '@carbon/styles/scss/theme' as *;
 @use '@carbon/styles/scss/utilities' as *;
-@use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/border-radius' as *;
 
 @include date-picker;
@@ -99,29 +98,25 @@
 :host(#{$prefix}-preview-date-picker-input-skeleton) {
   @extend .#{$prefix}--date-picker-input-skeleton;
 
-  @if flags.enabled('enable-v12-release') {
-    display: inline-flex;
-    flex-direction: row;
-  }
+  display: inline-flex;
+  flex-direction: row;
 }
 
 :host(#{$prefix}-preview-date-picker-input-skeleton[range]) {
   @extend .#{$prefix}--date-picker-input-skeleton--range;
 
-  @if flags.enabled('enable-v12-release') {
-    column-gap: rem(1px);
+  column-gap: rem(1px);
 
-    .#{$prefix}--date-picker-input-skeleton-container:first-of-type
-      .#{$prefix}--date-picker__input {
-      border-end-end-radius: $border-radius-00;
-      border-start-end-radius: $border-radius-00;
-    }
+  .#{$prefix}--date-picker-input-skeleton-container:first-of-type
+    .#{$prefix}--date-picker__input {
+    border-end-end-radius: $border-radius-00;
+    border-start-end-radius: $border-radius-00;
+  }
 
-    .#{$prefix}--date-picker-input-skeleton-container:last-of-type
-      .#{$prefix}--date-picker__input {
-      border-end-start-radius: $border-radius-00;
-      border-start-start-radius: $border-radius-00;
-    }
+  .#{$prefix}--date-picker-input-skeleton-container:last-of-type
+    .#{$prefix}--date-picker__input {
+    border-end-start-radius: $border-radius-00;
+    border-start-start-radius: $border-radius-00;
   }
 }
 

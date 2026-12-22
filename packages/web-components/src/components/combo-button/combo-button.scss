@@ -9,7 +9,6 @@ $css--plex: true !default;
 @use '@carbon/styles/scss/config' as *;
 @use '@carbon/styles/scss/motion' as *;
 @use '@carbon/styles/scss/border-radius' as *;
-@use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/components/button/radius' as button;
 @use '@carbon/styles/scss/components/menu/menu';
 @use '@carbon/styles/scss/components/combo-button/combo-button' as *;
@@ -20,24 +19,22 @@ $css--plex: true !default;
 :host(#{$prefix}-combo-button) {
   @extend .#{$prefix}--combo-button__container;
 
-  @if flags.enabled('enable-v12-release') {
-    #{$prefix}-button {
-      @include button.radius(
-        $ss: $border-radius-max,
-        $se: $border-radius-00,
-        $es: $border-radius-max,
-        $ee: $border-radius-00
-      );
-    }
+  #{$prefix}-button {
+    @include button.radius(
+      $ss: $border-radius-max,
+      $se: $border-radius-00,
+      $es: $border-radius-max,
+      $ee: $border-radius-00
+    );
+  }
 
-    #{$prefix}-icon-button {
-      @include button.radius(
-        $ss: $border-radius-00,
-        $se: $border-radius-max,
-        $es: $border-radius-00,
-        $ee: $border-radius-max
-      );
-    }
+  #{$prefix}-icon-button {
+    @include button.radius(
+      $ss: $border-radius-00,
+      $se: $border-radius-max,
+      $es: $border-radius-00,
+      $ee: $border-radius-max
+    );
   }
 }
 

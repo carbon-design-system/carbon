@@ -11,7 +11,6 @@
 @use '@carbon/styles/scss/spacing' as *;
 @use '@carbon/styles/scss/breakpoint' as *;
 @use '@carbon/styles/scss/border-radius' as *;
-@use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/layer' as *;
 @use '@carbon/styles/scss/type' as *;
 @use '@carbon/styles/scss/utilities/convert' as *;
@@ -20,7 +19,6 @@
 @use '@carbon/styles/scss/components/modal' as *;
 @use '@carbon/styles/scss/components/button' as *;
 @use '@carbon/styles/scss/utilities/focus-outline' as *;
-@use '@carbon/styles/scss/utilities/convert';
 
 :host(#{$prefix}-modal[open]) {
   @extend .#{$prefix}--modal;
@@ -142,18 +140,16 @@
   box-shadow: inherit;
 }
 
-// Round the outer footer button corners in v12 to follow the container radius
+// Round the outer footer button corners to follow the container radius
 // (container radius minus its 1px border).
 // first-of-type gets the block-start-end (es) corner rounded,
 // last-of-type gets the block-end-end (ee) corner rounded.
-@if flags.enabled('enable-v12-release') {
-  :host(#{$prefix}-modal-footer-button:first-of-type) {
-    @include radius($es: calc(#{$border-radius-08} - 1px));
-  }
+:host(#{$prefix}-modal-footer-button:first-of-type) {
+  @include radius($es: calc(#{$border-radius-08} - 1px));
+}
 
-  :host(#{$prefix}-modal-footer-button:last-of-type) {
-    @include radius($ee: calc(#{$border-radius-08} - 1px));
-  }
+:host(#{$prefix}-modal-footer-button:last-of-type) {
+  @include radius($ee: calc(#{$border-radius-08} - 1px));
 }
 
 :host(#{$prefix}-modal-footer-button) {
@@ -242,46 +238,31 @@
   inset-inline-end: 0;
 }
 
-// Close button geometry (v12): inset from the container edge and md size.
+// Close button geometry: inset from the container edge and md size.
 // $spacing-05 = 16px inset, $spacing-08 = 40px (md) size, $spacing-03 = 8px gap.
-// v12 header-padding-end: 16 + 40 + 8 = 64px (== $spacing-09).
-// Non-v12 header-padding-end: $spacing-09 (48px).
+// header-padding-end: 16 + 40 + 8 = 64px.
 
 :host(#{$prefix}-modal-header[close-button]) ::slotted(#{$prefix}-ai-label),
 :host(#{$prefix}-modal-header[close-button]) ::slotted(#{$prefix}-slug) {
   position: absolute;
-  inset-block-start: to-rem(10px);
-  // Non-v12: same 48px as before (to-rem(48px) == $spacing-09)
-  inset-inline-end: $spacing-09;
-
-  @if flags.enabled('enable-v12-release') {
-    // v12: inset(16px) + md size(40px) + gap(8px) = 64px
-    inset-block-start: custom-property.get-var(
-      'modal-decorator-offset',
-      to-rem(20px)
-    );
-    inset-inline-end: $spacing-05 + $spacing-08 + $spacing-03;
-  }
+  inset-block-start: custom-property.get-var(
+    'modal-decorator-offset',
+    to-rem(20px)
+  );
+  // inset (16px) + md size (40px) + gap (8px) = 64px
+  inset-inline-end: $spacing-05 + $spacing-08 + $spacing-03;
 }
 
 // The revert AI label is shifted up by half its height (`translateY(-50%)` in
-// the AI label styles), so `inset-block-start` is its center line. Same value
-// as `.cds--ai-label--revert` in the React modal styles.
+// the AI label styles), so `inset-block-start` is its center line: the center
+// of the md (40px) close button, offset + half the close button size (16px + 20px).
 :host(#{$prefix}-modal-header[close-button])
   ::slotted(#{$prefix}-ai-label[revert-active]) {
-  inset-block-start: 1.475rem;
-  inset-inline-end: convert.to-rem(56px);
-
-  // In v12 the center line is the center of the md (40px) close button:
-  // offset + half the close button size (16px + 20px)
-  @if flags.enabled('enable-v12-release') {
-    inset-block-start: calc(
-      #{custom-property.get-var('modal-decorator-offset', $spacing-05)} +
-        #{$spacing-08 *
-        0.5}
-    );
-    inset-inline-end: $spacing-10;
-  }
+  inset-block-start: calc(
+    #{custom-property.get-var('modal-decorator-offset', $spacing-05)} + #{$spacing-08 *
+      0.5}
+  );
+  inset-inline-end: $spacing-10;
 }
 
 // `enable-dialog-element` feature flag styles

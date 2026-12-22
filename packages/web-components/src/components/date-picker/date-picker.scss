@@ -13,7 +13,6 @@ $css--plex: true !default;
 @use '@carbon/styles/scss/colors' as *;
 @use '@carbon/styles/scss/spacing' as *;
 @use '@carbon/styles/scss/border-radius' as *;
-@use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/components/form';
 @use '@carbon/styles/scss/components/date-picker/date-picker' as *;
 @use '@carbon/styles/scss/utilities/ai-gradient' as *;
@@ -31,11 +30,7 @@ $css--plex: true !default;
   }
 
   .#{$prefix}--date-picker__calendar.open {
-    @if flags.enabled('enable-v12-release') {
-      margin-block-start: $spacing-02;
-    } @else {
-      margin-block-start: 0;
-    }
+    margin-block-start: $spacing-02;
   }
 
   .flatpickr-next-month,
@@ -138,21 +133,19 @@ $css--plex: true !default;
   }
 }
 
-@if flags.enabled('enable-v12-release') {
-  :host(#{$prefix}-date-picker-input[kind='from']) {
-    .#{$prefix}--date-picker__input {
-      border-end-end-radius: $border-radius-00;
-      border-inline-end: none;
-      border-start-end-radius: $border-radius-00;
-    }
+:host(#{$prefix}-date-picker-input[kind='from']) {
+  .#{$prefix}--date-picker__input {
+    border-end-end-radius: $border-radius-00;
+    border-inline-end: none;
+    border-start-end-radius: $border-radius-00;
   }
+}
 
-  :host(#{$prefix}-date-picker-input[kind='to']) {
-    .#{$prefix}--date-picker__input {
-      border-end-start-radius: $border-radius-00;
-      border-inline-start: none;
-      border-start-start-radius: $border-radius-00;
-    }
+:host(#{$prefix}-date-picker-input[kind='to']) {
+  .#{$prefix}--date-picker__input {
+    border-end-start-radius: $border-radius-00;
+    border-inline-start: none;
+    border-start-start-radius: $border-radius-00;
   }
 }
 
@@ -183,12 +176,8 @@ $css--plex: true !default;
 }
 
 :host(#{$prefix}-date-picker-input-skeleton) {
-  @if flags.enabled('enable-v12-release') {
-    display: inline-flex;
-    flex-direction: row;
-  } @else {
-    display: inline-block;
-  }
+  display: inline-flex;
+  flex-direction: row;
 
   .#{$prefix}--label {
     @include skeleton($border-radius: $border-radius-04);
@@ -204,6 +193,8 @@ $css--plex: true !default;
 }
 
 :host(#{$prefix}-date-picker-input-skeleton[range]) {
+  column-gap: rem(1px);
+
   .#{$prefix}--date-picker-input-skeleton-container {
     inline-size: rem(143.5px);
 
@@ -212,20 +203,16 @@ $css--plex: true !default;
     }
   }
 
-  @if flags.enabled('enable-v12-release') {
-    column-gap: rem(1px);
+  .#{$prefix}--date-picker-input-skeleton-container:first-of-type
+    .#{$prefix}--date-picker__input {
+    border-end-end-radius: $border-radius-00;
+    border-start-end-radius: $border-radius-00;
+  }
 
-    .#{$prefix}--date-picker-input-skeleton-container:first-of-type
-      .#{$prefix}--date-picker__input {
-      border-end-end-radius: $border-radius-00;
-      border-start-end-radius: $border-radius-00;
-    }
-
-    .#{$prefix}--date-picker-input-skeleton-container:last-of-type
-      .#{$prefix}--date-picker__input {
-      border-end-start-radius: $border-radius-00;
-      border-start-start-radius: $border-radius-00;
-    }
+  .#{$prefix}--date-picker-input-skeleton-container:last-of-type
+    .#{$prefix}--date-picker__input {
+    border-end-start-radius: $border-radius-00;
+    border-start-start-radius: $border-radius-00;
   }
 }
 
@@ -233,28 +220,26 @@ $css--plex: true !default;
   .#{$prefix}--date-picker__input--decorator {
   @include ai-gradient;
 
-  @if flags.enabled('enable-v12-release') {
-    // Reset the bottom-edge color override from @include ai-gradient so the
-    // border-box gradient layer controls all four sides uniformly.
-    background:
-      linear-gradient(
-          0deg,
-          $ai-aura-start-sm 0%,
-          15%,
-          $ai-aura-end 50%,
-          transparent 100%
-        )
-        padding-box,
-      linear-gradient($field, $field) padding-box,
-      // (ai-border-start → ai-border-end), mirroring the default v12 border gradient
-      linear-gradient(
-          to bottom,
-          $ai-border-start calc(100% - 4px),
-          $ai-border-strong 100%
-        )
-        border-box;
-    border-block-end-color: transparent;
-  }
+  // Reset the bottom-edge color override from @include ai-gradient so the
+  // border-box gradient layer controls all four sides uniformly.
+  background:
+    linear-gradient(
+        0deg,
+        $ai-aura-start-sm 0%,
+        15%,
+        $ai-aura-end 50%,
+        transparent 100%
+      )
+      padding-box,
+    linear-gradient($field, $field) padding-box,
+    // (ai-border-start → ai-border-end), mirroring the default v12 border gradient
+    linear-gradient(
+        to bottom,
+        $ai-border-start calc(100% - 4px),
+        $ai-border-strong 100%
+      )
+      border-box;
+  border-block-end-color: transparent;
 }
 
 .#{$prefix}--form-requirement {

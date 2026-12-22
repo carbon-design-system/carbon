@@ -7,7 +7,6 @@
 
 $css--plex: true !default;
 @use '@carbon/styles/scss/config' as *;
-@use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/components/fluid-search/index';
 @use '@carbon/styles/scss/utilities/layout' as *;
 @use '@carbon/styles/scss/spacing' as *;
@@ -47,11 +46,5 @@ $css--plex: true !default;
   .#{$prefix}--label {
     color: $text-disabled;
     cursor: not-allowed;
-  }
-
-  @if not flags.enabled('enable-v12-release') {
-    .#{$prefix}--search-input[disabled] {
-      border-block-end: 1px solid $border-subtle;
-    }
   }
 }

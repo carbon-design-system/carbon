@@ -9,7 +9,6 @@ $css--plex: true !default;
 
 @use '@carbon/styles/scss/border-radius' as *;
 @use '@carbon/styles/scss/config' as *;
-@use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/spacing' as *;
 @use '@carbon/styles/scss/utilities/focus-outline' as *;
 @use '@carbon/styles/scss/theme' as *;
@@ -149,11 +148,9 @@ $css--plex: true !default;
   outline-offset: 0;
 }
 
-@if flags.enabled('enable-v12-release') {
-  :host(#{$prefix}-card) [role='button']:not([aria-disabled='true']):focus,
-  :host(#{$prefix}-card) a[part='link']:focus {
-    border-radius: $border-radius-08;
-  }
+:host(#{$prefix}-card) [role='button']:not([aria-disabled='true']):focus,
+:host(#{$prefix}-card) a[part='link']:focus {
+  border-radius: $border-radius-08;
 }
 
 :host(#{$prefix}-card-header) {
@@ -209,138 +206,136 @@ $css--plex: true !default;
   align-self: stretch;
 }
 
-@if flags.enabled('enable-v12-release') {
-  // Footer action buttons: the shared card styles square the buttons with
-  // `.cds--card__footer:has(> .cds--card__action)`, but `cds-card-footer`,
-  // `cds-card-action` and the button live in different shadow roots, so that
-  // selector can never match. Set the same `--cds-button-radius-*` custom
-  // properties on the hosts instead; they inherit down to the slotted button.
-  :host(#{$prefix}-card-footer[has-actions]) {
-    @include button-radius.radius($border-radius-00);
-  }
+// Footer action buttons: the shared card styles square the buttons with
+// `.cds--card__footer:has(> .cds--card__action)`, but `cds-card-footer`,
+// `cds-card-action` and the button live in different shadow roots, so that
+// selector can never match. Set the same `--cds-button-radius-*` custom
+// properties on the hosts instead; they inherit down to the slotted button.
+:host(#{$prefix}-card-footer[has-actions]) {
+  @include button-radius.radius($border-radius-00);
+}
 
-  // Bottom-start corner: first action that is NOT icon-only. A horizontal card
-  // squares it (via the custom property below) when media covers that corner.
-  .#{$prefix}--card__footer
-    > slot::slotted(#{$prefix}-card-action:first-child:not([icon-only])) {
-    @include button-radius.radius(
-      $es: var(--#{$prefix}--card--footer-es-radius, #{$border-radius-08})
-    );
-  }
+// Bottom-start corner: first action that is NOT icon-only. A horizontal card
+// squares it (via the custom property below) when media covers that corner.
+.#{$prefix}--card__footer
+  > slot::slotted(#{$prefix}-card-action:first-child:not([icon-only])) {
+  @include button-radius.radius(
+    $es: var(--#{$prefix}--card--footer-es-radius, #{$border-radius-08})
+  );
+}
 
-  // Bottom-end corner: last action (icon-only or text). A horizontal card
-  // squares it (via the custom property below) when media covers that corner.
-  .#{$prefix}--card__footer > slot::slotted(#{$prefix}-card-action:last-child) {
-    @include button-radius.radius(
-      $ee: var(--#{$prefix}--card--footer-ee-radius, #{$border-radius-08})
-    );
-  }
+// Bottom-end corner: last action (icon-only or text). A horizontal card
+// squares it (via the custom property below) when media covers that corner.
+.#{$prefix}--card__footer > slot::slotted(#{$prefix}-card-action:last-child) {
+  @include button-radius.radius(
+    $ee: var(--#{$prefix}--card--footer-ee-radius, #{$border-radius-08})
+  );
+}
 
-  // Horizontal card, media at the start: the media occupies the bottom-start
-  // corner of the card, so the footer's first action must stay flush.
-  .#{$prefix}--card--horizontal:has(> slot[name='media']:first-child)
-    > .#{$prefix}--card__content
-    > slot::slotted(#{$prefix}-card-footer) {
-    --#{$prefix}--card--footer-es-radius: #{$border-radius-00};
-  }
+// Horizontal card, media at the start: the media occupies the bottom-start
+// corner of the card, so the footer's first action must stay flush.
+.#{$prefix}--card--horizontal:has(> slot[name='media']:first-child)
+  > .#{$prefix}--card__content
+  > slot::slotted(#{$prefix}-card-footer) {
+  --#{$prefix}--card--footer-es-radius: #{$border-radius-00};
+}
 
-  // Horizontal card, media at the end: the media occupies the bottom-end
-  // corner of the card, so the footer's last action must stay flush.
-  .#{$prefix}--card--horizontal:has(
-      > .#{$prefix}--card__content + slot[name='media']
-    )
-    > .#{$prefix}--card__content
-    > slot::slotted(#{$prefix}-card-footer) {
-    --#{$prefix}--card--footer-ee-radius: #{$border-radius-00};
-  }
+// Horizontal card, media at the end: the media occupies the bottom-end
+// corner of the card, so the footer's last action must stay flush.
+.#{$prefix}--card--horizontal:has(
+    > .#{$prefix}--card__content + slot[name='media']
+  )
+  > .#{$prefix}--card__content
+  > slot::slotted(#{$prefix}-card-footer) {
+  --#{$prefix}--card--footer-ee-radius: #{$border-radius-00};
+}
 
-  // Vertical layout: same problem as horizontal below — the inner shadow <div>
-  // is the only child of cds-card-media's shadow root, so the shared
-  // `:first-child` / `:last-child` radius rules match it twice and round all
-  // four corners. Reset them and round the host instead, where the card's
-  // shadow DOM knows whether the media is the first and/or last child.
-  :host(#{$prefix}-card-media:not([slot='media'])) .#{$prefix}--card__media {
+// Vertical layout: same problem as horizontal below — the inner shadow <div>
+// is the only child of cds-card-media's shadow root, so the shared
+// `:first-child` / `:last-child` radius rules match it twice and round all
+// four corners. Reset them and round the host instead, where the card's
+// shadow DOM knows whether the media is the first and/or last child.
+:host(#{$prefix}-card-media:not([slot='media'])) .#{$prefix}--card__media {
+  border-radius: 0;
+}
+
+.#{$prefix}--card
+  > slot:not([name])::slotted(#{$prefix}-card-media:first-child),
+.#{$prefix}--card
+  > slot:not([name])::slotted(#{$prefix}-card-media:last-child) {
+  overflow: hidden;
+}
+
+// Top edge of card: round the top-start and top-end corners.
+.#{$prefix}--card
+  > slot:not([name])::slotted(#{$prefix}-card-media:first-child) {
+  border-start-end-radius: $border-radius-08;
+  border-start-start-radius: $border-radius-08;
+}
+
+// Bottom edge of card: round the bottom-start and bottom-end corners.
+.#{$prefix}--card
+  > slot:not([name])::slotted(#{$prefix}-card-media:last-child) {
+  border-end-end-radius: $border-radius-08;
+  border-end-start-radius: $border-radius-08;
+}
+
+// Clickable card has a 1px border — inset the media radius so it sits flush
+// inside that border without creating a visible gap.
+.#{$prefix}--card--clickable
+  > slot:not([name])::slotted(#{$prefix}-card-media:first-child) {
+  border-start-end-radius: calc(#{$border-radius-08} - 1px);
+  border-start-start-radius: calc(#{$border-radius-08} - 1px);
+}
+
+.#{$prefix}--card--clickable
+  > slot:not([name])::slotted(#{$prefix}-card-media:last-child) {
+  border-end-end-radius: calc(#{$border-radius-08} - 1px);
+  border-end-start-radius: calc(#{$border-radius-08} - 1px);
+}
+
+// The inner shadow <div> is the only child of cds-card-media's shadow root,
+// so the shared `:first-child` / `:last-child` radius rules always match it
+// regardless of `media-position`. Reset them and round the host instead,
+// where the card's shadow DOM knows which side the media slot is on.
+:host(#{$prefix}-card-media[slot='media'])
+  .#{$prefix}--card__media--horizontal {
+  &:first-child,
+  &:last-child {
     border-radius: 0;
   }
+}
 
-  .#{$prefix}--card
-    > slot:not([name])::slotted(#{$prefix}-card-media:first-child),
-  .#{$prefix}--card
-    > slot:not([name])::slotted(#{$prefix}-card-media:last-child) {
-    overflow: hidden;
-  }
+// Media-start: the slot is the first child of the card, so clip the card's
+// start-start and end-start outer corners.
+.#{$prefix}--card--horizontal
+  > slot[name='media']:first-child::slotted(#{$prefix}-card-media) {
+  border-end-start-radius: $border-radius-08;
+  border-start-start-radius: $border-radius-08;
+}
 
-  // Top edge of card: round the top-start and top-end corners.
-  .#{$prefix}--card
-    > slot:not([name])::slotted(#{$prefix}-card-media:first-child) {
-    border-start-end-radius: $border-radius-08;
-    border-start-start-radius: $border-radius-08;
-  }
+// Media-end: the slot follows the content div, so clip the card's
+// start-end and end-end outer corners.
+.#{$prefix}--card--horizontal
+  > .#{$prefix}--card__content
+  + slot[name='media']::slotted(#{$prefix}-card-media) {
+  border-end-end-radius: $border-radius-08;
+  border-start-end-radius: $border-radius-08;
+}
 
-  // Bottom edge of card: round the bottom-start and bottom-end corners.
-  .#{$prefix}--card
-    > slot:not([name])::slotted(#{$prefix}-card-media:last-child) {
-    border-end-end-radius: $border-radius-08;
-    border-end-start-radius: $border-radius-08;
-  }
+// Clickable card has a 1px border — inset the media radius so it sits flush
+// inside that border without creating a visible gap.
+.#{$prefix}--card--horizontal.#{$prefix}--card--clickable
+  > slot[name='media']:first-child::slotted(#{$prefix}-card-media) {
+  border-end-start-radius: calc(#{$border-radius-08} - 1px);
+  border-start-start-radius: calc(#{$border-radius-08} - 1px);
+}
 
-  // Clickable card has a 1px border — inset the media radius so it sits flush
-  // inside that border without creating a visible gap.
-  .#{$prefix}--card--clickable
-    > slot:not([name])::slotted(#{$prefix}-card-media:first-child) {
-    border-start-end-radius: calc(#{$border-radius-08} - 1px);
-    border-start-start-radius: calc(#{$border-radius-08} - 1px);
-  }
-
-  .#{$prefix}--card--clickable
-    > slot:not([name])::slotted(#{$prefix}-card-media:last-child) {
-    border-end-end-radius: calc(#{$border-radius-08} - 1px);
-    border-end-start-radius: calc(#{$border-radius-08} - 1px);
-  }
-
-  // The inner shadow <div> is the only child of cds-card-media's shadow root,
-  // so the shared `:first-child` / `:last-child` radius rules always match it
-  // regardless of `media-position`. Reset them and round the host instead,
-  // where the card's shadow DOM knows which side the media slot is on.
-  :host(#{$prefix}-card-media[slot='media'])
-    .#{$prefix}--card__media--horizontal {
-    &:first-child,
-    &:last-child {
-      border-radius: 0;
-    }
-  }
-
-  // Media-start: the slot is the first child of the card, so clip the card's
-  // start-start and end-start outer corners.
-  .#{$prefix}--card--horizontal
-    > slot[name='media']:first-child::slotted(#{$prefix}-card-media) {
-    border-end-start-radius: $border-radius-08;
-    border-start-start-radius: $border-radius-08;
-  }
-
-  // Media-end: the slot follows the content div, so clip the card's
-  // start-end and end-end outer corners.
-  .#{$prefix}--card--horizontal
-    > .#{$prefix}--card__content
-    + slot[name='media']::slotted(#{$prefix}-card-media) {
-    border-end-end-radius: $border-radius-08;
-    border-start-end-radius: $border-radius-08;
-  }
-
-  // Clickable card has a 1px border — inset the media radius so it sits flush
-  // inside that border without creating a visible gap.
-  .#{$prefix}--card--horizontal.#{$prefix}--card--clickable
-    > slot[name='media']:first-child::slotted(#{$prefix}-card-media) {
-    border-end-start-radius: calc(#{$border-radius-08} - 1px);
-    border-start-start-radius: calc(#{$border-radius-08} - 1px);
-  }
-
-  .#{$prefix}--card--horizontal.#{$prefix}--card--clickable
-    > .#{$prefix}--card__content
-    + slot[name='media']::slotted(#{$prefix}-card-media) {
-    border-end-end-radius: calc(#{$border-radius-08} - 1px);
-    border-start-end-radius: calc(#{$border-radius-08} - 1px);
-  }
+.#{$prefix}--card--horizontal.#{$prefix}--card--clickable
+  > .#{$prefix}--card__content
+  + slot[name='media']::slotted(#{$prefix}-card-media) {
+  border-end-end-radius: calc(#{$border-radius-08} - 1px);
+  border-start-end-radius: calc(#{$border-radius-08} - 1px);
 }
 
 // The title is a flex item of the header: it is as wide as its content and
