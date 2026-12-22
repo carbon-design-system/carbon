@@ -13,13 +13,17 @@ import React, {
   useEffect,
   useRef,
   useState,
+  type AnchorHTMLAttributes,
   type ComponentProps,
   type ElementType,
   type ForwardedRef,
+  type HTMLAttributeAnchorTarget,
+  type HTMLAttributes,
   type KeyboardEvent,
   type LiHTMLAttributes,
   type MouseEvent,
   type ReactNode,
+  type Ref,
 } from 'react';
 import {
   useHover,
@@ -45,7 +49,23 @@ import { useFeatureFlag } from '../FeatureFlags';
 import { Text } from '../Text';
 import { defaultItemToString } from '../../internal';
 
-export interface MenuItemProps extends LiHTMLAttributes<HTMLLIElement> {
+// `HTMLAnchorElement` if `href` is set
+type MenuItemElement = HTMLLIElement | HTMLAnchorElement;
+
+type MenuItemAnchorProps = Pick<
+  AnchorHTMLAttributes<HTMLAnchorElement>,
+  | 'download'
+  | 'href'
+  | 'hrefLang'
+  | 'ping'
+  | 'referrerPolicy'
+  | 'rel'
+  | 'target'
+>;
+
+export interface MenuItemProps
+  extends LiHTMLAttributes<HTMLLIElement>,
+    MenuItemAnchorProps {
   /**
    * Optionally provide another Menu to create a submenu. props.children can't be used to specify the content of the MenuItem itself. Use props.label instead.
    */
@@ -65,6 +85,11 @@ export interface MenuItemProps extends LiHTMLAttributes<HTMLLIElement> {
    * Specify whether the MenuItem is disabled or not.
    */
   disabled?: boolean;
+
+  /**
+   * Provide a URL to render the MenuItem as a link. Has no effect if the MenuItem has a submenu.
+   */
+  href?: string;
 
   /**
    * Specify the kind of the MenuItem.
@@ -89,23 +114,40 @@ export interface MenuItemProps extends LiHTMLAttributes<HTMLLIElement> {
   renderIcon?: ElementType;
 
   /**
+   * Specify the relationship between the current page and the linked URL. Only applies if `href` is set.
+   */
+  rel?: string;
+
+  /**
    * Provide a shortcut for the action of this MenuItem. Note that the component will only render it as a hint but not actually register the shortcut.
    */
   shortcut?: string;
+
+  /**
+   * Specify where to open the linked URL. Only applies if `href` is set.
+   */
+  target?: HTMLAttributeAnchorTarget;
 }
 
-export const MenuItem = forwardRef<HTMLLIElement, MenuItemProps>(
+export const MenuItem = forwardRef<MenuItemElement, MenuItemProps>(
   function MenuItem(
     {
       children,
       className,
       dangerDescription = '',
       disabled,
+      download,
+      href,
+      hrefLang,
       kind = 'default',
       label,
       onClick,
+      ping,
+      referrerPolicy,
+      rel,
       renderIcon: IconElement,
       shortcut,
+      target,
       ...rest
     },
     forwardRef
@@ -191,11 +233,12 @@ export const MenuItem = forwardRef<HTMLLIElement, MenuItemProps>(
     const prefix = usePrefix();
     const context = useContext(MenuContext);
 
-    const menuItem = useRef<HTMLLIElement>(null);
+    const menuItem = useRef<MenuItemElement>(null);
     const ref = useMergedRefs([forwardRef, menuItem, refs.setReference]);
 
     const isDisabled = disabled && !hasChildren;
     const isDanger = kind === 'danger' && !hasChildren;
+    const isLink = Boolean(href) && !hasChildren;
     const hasDangerDescription = isDanger && Boolean(dangerDescription);
 
     function registerItem() {
@@ -260,7 +303,17 @@ export const MenuItem = forwardRef<HTMLLIElement, MenuItemProps>(
         e.preventDefault();
       }
 
-      pendingKeyboardClick.current = keyboardClickEvent(e);
+      if (isLink) {
+        // The browser follows a focused link on Enter, but not on Space.
+        pendingKeyboardClick.current = match(e, keys.Space);
+
+        if (pendingKeyboardClick.current) {
+          // Keep the page from scrolling.
+          e.preventDefault();
+        }
+      } else {
+        pendingKeyboardClick.current = keyboardClickEvent(e);
+      }
 
       if (rest.onKeyDown) {
         rest.onKeyDown(e);
@@ -269,7 +322,11 @@ export const MenuItem = forwardRef<HTMLLIElement, MenuItemProps>(
 
     function handleKeyUp(e: KeyboardEvent<HTMLLIElement>) {
       if (pendingKeyboardClick.current && keyboardClickEvent(e)) {
-        handleClick(e);
+        if (isLink) {
+          menuItem.current?.click();
+        } else {
+          handleClick(e);
+        }
       }
 
       pendingKeyboardClick.current = false;
@@ -313,62 +370,89 @@ export const MenuItem = forwardRef<HTMLLIElement, MenuItemProps>(
 
     const assistiveId = useId('danger-description');
 
+    const itemProps: LiHTMLAttributes<HTMLLIElement> = {
+      role: 'menuitem',
+      ...rest,
+      className: classNames,
+      tabIndex: !disabled ? 0 : -1,
+      'aria-disabled': isDisabled ?? undefined,
+      'aria-haspopup': hasChildren ?? undefined,
+      'aria-expanded': hasChildren ? submenuOpen : undefined,
+      onMouseDown: handleMouseDown,
+      onClick: handleClick,
+      onKeyDown: handleKeyDown,
+      onKeyUp: handleKeyUp,
+      title: label,
+      ...getReferenceProps(),
+    };
+
+    const content = (
+      <>
+        <div className={`${prefix}--menu-item__selection-icon`}>
+          {rest['aria-checked'] && <Checkmark />}
+        </div>
+        <div className={`${prefix}--menu-item__icon`}>
+          {IconElement && <IconElement />}
+        </div>
+        <Text as="div" className={`${prefix}--menu-item__label`}>
+          {label}
+        </Text>
+        {hasDangerDescription && (
+          <span id={assistiveId} className={`${prefix}--visually-hidden`}>
+            {dangerDescription}
+          </span>
+        )}
+        {shortcut && !hasChildren && (
+          <div className={`${prefix}--menu-item__shortcut`}>{shortcut}</div>
+        )}
+        {hasChildren && (
+          <>
+            <div className={`${prefix}--menu-item__shortcut`}>
+              {rtl ? <CaretLeft /> : <CaretRight />}
+            </div>
+            <Menu
+              label={label}
+              open={submenuOpen}
+              onClose={() => {
+                closeSubmenu();
+                menuItem.current?.focus();
+              }}
+              ref={refs.setFloating}
+              {...getFloatingProps()}>
+              {children}
+            </Menu>
+          </>
+        )}
+      </>
+    );
+
     return (
       <FloatingFocusManager
         context={floatingContext}
         order={['reference', 'floating']}
         modal={false}>
-        <li
-          role="menuitem"
-          {...rest}
-          ref={ref}
-          className={classNames}
-          tabIndex={!disabled ? 0 : -1}
-          aria-disabled={isDisabled ?? undefined}
-          aria-haspopup={hasChildren ?? undefined}
-          aria-expanded={hasChildren ? submenuOpen : undefined}
-          onMouseDown={handleMouseDown}
-          onClick={handleClick}
-          onKeyDown={handleKeyDown}
-          onKeyUp={handleKeyUp}
-          title={label}
-          {...getReferenceProps()}>
-          <div className={`${prefix}--menu-item__selection-icon`}>
-            {rest['aria-checked'] && <Checkmark />}
-          </div>
-          <div className={`${prefix}--menu-item__icon`}>
-            {IconElement && <IconElement />}
-          </div>
-          <Text as="div" className={`${prefix}--menu-item__label`}>
-            {label}
-          </Text>
-          {hasDangerDescription && (
-            <span id={assistiveId} className={`${prefix}--visually-hidden`}>
-              {dangerDescription}
-            </span>
-          )}
-          {shortcut && !hasChildren && (
-            <div className={`${prefix}--menu-item__shortcut`}>{shortcut}</div>
-          )}
-          {hasChildren && (
-            <>
-              <div className={`${prefix}--menu-item__shortcut`}>
-                {rtl ? <CaretLeft /> : <CaretRight />}
-              </div>
-              <Menu
-                label={label}
-                open={submenuOpen}
-                onClose={() => {
-                  closeSubmenu();
-                  menuItem.current?.focus();
-                }}
-                ref={refs.setFloating}
-                {...getFloatingProps()}>
-                {children}
-              </Menu>
-            </>
-          )}
-        </li>
+        {isLink ? (
+          <li role="none" className={`${prefix}--menu-item-link`}>
+            <a
+              {...(itemProps as HTMLAttributes<HTMLElement>)}
+              // A disabled link has no `href`, so that it can't be followed.
+              // https://www.scottohara.me/blog/2021/05/28/disabled-links.html
+              href={isDisabled ? undefined : href}
+              download={download}
+              hrefLang={hrefLang}
+              ping={ping}
+              referrerPolicy={referrerPolicy}
+              rel={rel ?? (target === '_blank' ? 'noopener' : undefined)}
+              target={target}
+              ref={ref as Ref<HTMLAnchorElement>}>
+              {content}
+            </a>
+          </li>
+        ) : (
+          <li {...itemProps} ref={ref as Ref<HTMLLIElement>}>
+            {content}
+          </li>
+        )}
       </FloatingFocusManager>
     );
   }
@@ -396,6 +480,11 @@ MenuItem.propTypes = {
   disabled: PropTypes.bool,
 
   /**
+   * Provide a URL to render the MenuItem as a link. Has no effect if the MenuItem has a submenu.
+   */
+  href: PropTypes.string,
+
+  /**
    * Specify the kind of the MenuItem.
    */
   kind: PropTypes.oneOf(['default', 'danger']),
@@ -416,13 +505,23 @@ MenuItem.propTypes = {
   renderIcon: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
 
   /**
+   * Specify the relationship between the current page and the linked URL. Only applies if `href` is set.
+   */
+  rel: PropTypes.string,
+
+  /**
    * Provide a shortcut for the action of this MenuItem. Note that the component will only render it as a hint but not actually register the shortcut.
    */
   shortcut: PropTypes.string,
+
+  /**
+   * Specify where to open the linked URL. Only applies if `href` is set.
+   */
+  target: PropTypes.string,
 };
 
 export interface MenuItemSelectableProps
-  extends Omit<MenuItemProps, 'onChange'> {
+  extends Omit<MenuItemProps, 'onChange' | keyof MenuItemAnchorProps> {
   /**
    * Specify whether the option should be selected by default.
    */
