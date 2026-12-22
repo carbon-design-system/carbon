@@ -242,14 +242,8 @@ $css--plex: true !default;
     border-radius: $border-radius-08;
   }
 
-  :host(#{$prefix}-accordion-item[open]:not([disabled]))
-    > .#{$prefix}--accordion__heading:focus {
-    border-radius: $border-radius-08;
-  }
-
   @media (any-hover: hover) {
-    :host(#{$prefix}-accordion-item[open]:not([disabled]))
-      > .#{$prefix}--accordion__heading:hover {
+    .#{$prefix}--accordion__heading:hover {
       border-radius: $border-radius-08;
     }
   }

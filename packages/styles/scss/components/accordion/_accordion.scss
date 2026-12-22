@@ -436,6 +436,7 @@ $content-padding: 0 0 0 $spacing-05 !default;
       gap: $spacing-02;
     }
 
+    .#{$prefix}--accordion__heading,
     .#{$prefix}--accordion__item,
     .#{$prefix}--accordion__item:last-child,
     .#{$prefix}--accordion__item--disabled,
@@ -445,37 +446,12 @@ $content-padding: 0 0 0 $spacing-05 !default;
       border-radius: $border-radius-08;
     }
 
-    .#{$prefix}--accordion__heading {
-      border-radius: $border-radius-08;
-
-      &:focus {
-        border-radius: $border-radius-08;
-        box-shadow: none;
-        outline: 2px solid $focus;
-        outline-offset: -2px;
-      }
-    }
-
-    .#{$prefix}--accordion__item--active > .#{$prefix}--accordion__heading {
-      border-end-end-radius: 0;
-      border-end-start-radius: 0;
-    }
-
     @media (any-hover: hover) {
-      .#{$prefix}--accordion__heading:hover {
-        border-radius: $border-radius-08;
-      }
-
+      .#{$prefix}--accordion__heading:hover,
       .#{$prefix}--accordion__item--active
         > .#{$prefix}--accordion__heading:hover {
         border-radius: $border-radius-08;
       }
-    }
-
-    .#{$prefix}--accordion__heading:focus,
-    .#{$prefix}--accordion__item--active
-      > .#{$prefix}--accordion__heading:focus {
-      border-radius: $border-radius-08;
     }
 
     .#{$prefix}--accordion--flush .#{$prefix}--accordion__item {
