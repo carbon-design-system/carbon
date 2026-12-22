@@ -29,6 +29,24 @@ describe('<cds-number-input>', () => {
     expect(el.classList.contains('custom-class')).to.be.true;
   });
 
+  it('should pass placeholder to the inner input', async () => {
+    const el = await fixture(
+      html`<cds-number-input
+        placeholder="Enter a number"
+        label="Label"></cds-number-input>`
+    );
+    const input = el.shadowRoot.querySelector('input');
+    expect(input.getAttribute('placeholder')).to.equal('Enter a number');
+  });
+
+  it('should not set placeholder on the inner input when it is empty', async () => {
+    const el = await fixture(
+      html`<cds-number-input label="Label"></cds-number-input>`
+    );
+    const input = el.shadowRoot.querySelector('input');
+    expect(input.hasAttribute('placeholder')).to.be.false;
+  });
+
   it('should set min, max, step attributes', async () => {
     const el = await fixture(
       html`<cds-number-input
