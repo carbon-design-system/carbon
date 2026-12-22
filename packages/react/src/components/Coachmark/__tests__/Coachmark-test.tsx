@@ -358,4 +358,158 @@ describe(componentName, () => {
       expect(currentTransform).toContain('8px');
     });
   });
+
+  describe('target', () => {
+    const TargetHarness = ({ useRef: asRef }: { useRef?: boolean }) => {
+      const [open, setOpen] = React.useState(false);
+      const [el, setEl] = React.useState<HTMLButtonElement | null>(null);
+      const ref = React.useRef<HTMLButtonElement | null>(null);
+
+      return (
+        <>
+          <button
+            type="button"
+            ref={(node) => {
+              ref.current = node;
+              setEl(node);
+            }}
+            onClick={() => setOpen((prev) => !prev)}>
+            External help
+          </button>
+          <Coachmark
+            open={open}
+            onClose={() => setOpen(false)}
+            target={asRef ? ref : el}>
+            <Coachmark.Content aria-label="Coachmark content">
+              <Coachmark.ContentHeader closeIconDescription="Close" />
+              <Coachmark.ContentBody>
+                <p>Anchored content</p>
+              </Coachmark.ContentBody>
+            </Coachmark.Content>
+          </Coachmark>
+        </>
+      );
+    };
+
+    it.each([
+      ['an element', false],
+      ['a ref', true],
+    ])(
+      'should open from a click on a target passed as %s',
+      async (_, asRef) => {
+        const user = userEvent.setup();
+        render(<TargetHarness useRef={asRef} />);
+        const trigger = screen.getByRole('button', { name: 'External help' });
+
+        await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded'));
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+        await user.click(trigger);
+
+        expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        expect(
+          document.querySelector(`.${prefix}--popover--open`)
+        ).toBeInTheDocument();
+      }
+    );
+
+    it('should toggle closed when the target is clicked again', async () => {
+      const user = userEvent.setup();
+      render(<TargetHarness />);
+      const trigger = screen.getByRole('button', { name: 'External help' });
+
+      await user.click(trigger);
+      expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+      await user.click(trigger);
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('should close from the close button', async () => {
+      const user = userEvent.setup();
+      render(<TargetHarness />);
+      const trigger = screen.getByRole('button', { name: 'External help' });
+
+      await user.click(trigger);
+      await user.click(screen.getByRole('button', { name: 'Close' }));
+
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('should use an element target on the first render', () => {
+      const trigger = document.createElement('button');
+      document.body.appendChild(trigger);
+
+      // Floating UI's position update resolves asynchronously, so unmounting
+      // is flushed in `act` afterwards.
+      const { unmount } = render(
+        <Coachmark open target={trigger}>
+          <Coachmark.Content aria-label="Coachmark content">
+            <Coachmark.ContentBody>
+              <p>Anchored content</p>
+            </Coachmark.ContentBody>
+          </Coachmark.Content>
+        </Coachmark>
+      );
+
+      // Behavior check only: `render` runs inside `act`, which also flushes
+      // passive effects, so this cannot tell a pre-paint resolution from a
+      // post-paint one. The pre-paint guarantee comes from the element being
+      // read during render and from the layout effect for refs.
+      expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+      return act(async () => {
+        unmount();
+        trigger.remove();
+      });
+    });
+
+    it('should pick up a ref target that mounts after the first render', async () => {
+      const ref: { current: HTMLButtonElement | null } = { current: null };
+      const renderCoachmark = (props = {}) => (
+        <Coachmark open target={ref} {...props}>
+          <Coachmark.Content aria-label="Coachmark content">
+            <Coachmark.ContentBody>
+              <p>Anchored content</p>
+            </Coachmark.ContentBody>
+          </Coachmark.Content>
+        </Coachmark>
+      );
+
+      const { rerender, unmount } = render(renderCoachmark());
+
+      const trigger = document.createElement('button');
+      document.body.appendChild(trigger);
+      ref.current = trigger;
+      expect(trigger).not.toHaveAttribute('aria-expanded');
+
+      // The element now exists, so the next render of the Coachmark reads it
+      await act(async () => {
+        rerender(renderCoachmark({ className: 'rerendered' }));
+      });
+
+      expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+      await act(async () => {
+        unmount();
+        trigger.remove();
+      });
+    });
+
+    it('should return focus to the target when Escape closes the coachmark', async () => {
+      const user = userEvent.setup();
+      render(<TargetHarness />);
+      const trigger = screen.getByRole('button', { name: 'External help' });
+
+      await user.click(trigger);
+      await user.keyboard('{Escape}');
+
+      // `waitFor` runs outside the act environment, so Floating UI's pending
+      // position update cannot trip the "not wrapped in act" check
+      await waitFor(() =>
+        expect(trigger).toHaveAttribute('aria-expanded', 'false')
+      );
+      expect(trigger).toHaveFocus();
+    });
+  });
 });

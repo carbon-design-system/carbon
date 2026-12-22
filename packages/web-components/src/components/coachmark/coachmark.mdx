@@ -69,6 +69,40 @@ import Crossroads from '@carbon/icons/es/crossroads/16.js';
 </cds-coachmark>
 ```
 
+### Anchoring to an existing element
+
+When the trigger is not rendered by you, for example a button in a shared
+header, set the `target` property to that element instead of using the `trigger`
+slot. `target` is a property only, so set it from JavaScript. `cds-coachmark`
+does not add click handlers to the target, so toggle `open` from your own
+listener. Clicks on the target do not close the Coachmark, `aria-expanded` is
+managed on it, and focus returns to it when the Coachmark closes.
+
+```html
+<button id="help">Help</button>
+
+<cds-coachmark align="bottom" high-contrast caret>
+  <cds-coachmark-header
+    class="coachmark-header"
+    close-icon-description="Close"></cds-coachmark-header>
+  <cds-coachmark-body class="coachmark-body">
+    <h2>Hello World</h2>
+    <p>this is a description test</p>
+    <cds-button size="sm">Done</cds-button>
+  </cds-coachmark-body>
+</cds-coachmark>
+```
+
+```javascript
+const help = document.getElementById('help');
+const coachmark = document.querySelector('cds-coachmark');
+
+coachmark.target = help;
+help.addEventListener('click', () => {
+  coachmark.open = !coachmark.open;
+});
+```
+
 ## `<cds-coachmark>` attributes, properties and events
 
 <ArgTypes of="cds-coachmark" />
