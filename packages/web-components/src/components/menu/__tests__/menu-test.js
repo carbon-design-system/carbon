@@ -471,7 +471,9 @@ describe('cds-menu', () => {
 
 it('uses immediate pointer movement and glides after a key press', async () => {
   const el = await fixture(
-    html`<cds-menu open style="--cds-selection-limit:150ms"
+    html`<cds-menu
+      open
+      style="--cds-selection-limit:150ms;--cds-selection-travel:1"
       ><cds-menu-item label="A"></cds-menu-item
       ><cds-menu-item label="B"></cds-menu-item
     ></cds-menu>`
@@ -494,6 +496,11 @@ it('uses immediate pointer movement and glides after a key press', async () => {
     })
   );
   expect(document.activeElement).to.equal(first);
+  // An inactive headless page can change activeElement without a focusin
+  // event. Exercise the same composed event as the foreground menu.
+  first.dispatchEvent(
+    new FocusEvent('focusin', { bubbles: true, composed: true })
+  );
   expect(
     parseFloat(surface.style.getPropertyValue('--cds-select-time'))
   ).to.be.greaterThan(0);
