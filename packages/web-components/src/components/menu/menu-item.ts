@@ -178,8 +178,10 @@ class CDSmenuItem extends HostListenerMixin(HostListenerMixin(LitElement)) {
     } else {
       this.removeAttribute('aria-expanded');
     }
-    if (this.kind === MENU_ITEM_KIND.DANGER)
-      this.classList.toggle(`${prefix}--menu-item--danger`);
+    this.classList.toggle(
+      `${prefix}--menu-item--danger`,
+      this.kind === MENU_ITEM_KIND.DANGER
+    );
   }
 
   @HostListener('click', { capture: true })

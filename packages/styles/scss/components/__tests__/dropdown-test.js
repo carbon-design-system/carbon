@@ -15,7 +15,7 @@ const { SassRenderer } = require('@carbon/test-utils/scss');
 const { render } = SassRenderer.create(__dirname);
 
 const dropdown =
-  '.cds--list-box.cds--dropdown:not(.cds--dropdown--inline, .cds--combo-box, .cds--list-box__wrapper--fluid *)';
+  '.cds--list-box.cds--dropdown:not(.cds--dropdown--inline, .cds--combo-box, .cds--list-box__wrapper--fluid *, :where(:host(cds-fluid-dropdown) *))';
 
 describe('scss/components/dropdown', () => {
   test('Public API', async () => {

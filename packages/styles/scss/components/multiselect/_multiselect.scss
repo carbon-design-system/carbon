@@ -5,8 +5,7 @@
 // LICENSE file in the root directory of this source tree.
 //
 
-@use '../checkbox';
-@use '../list-box';
+@use '../list-box/list-box';
 @use '../../config' as *;
 @use '../../motion' as *;
 @use '../../spacing' as *;
