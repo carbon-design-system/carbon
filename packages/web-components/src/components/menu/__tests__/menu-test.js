@@ -468,3 +468,29 @@ describe('cds-menu', () => {
     });
   });
 });
+
+it('uses immediate pointer movement and glides after a key press', async () => {
+  const el = await fixture(
+    html`<cds-menu open style="--cds-selection-limit:150ms"
+      ><cds-menu-item label="A"></cds-menu-item
+      ><cds-menu-item label="B"></cds-menu-item
+    ></cds-menu>`
+  );
+  const surface = el.shadowRoot.querySelector('[role="menu"]');
+  const [first, second] = el.children;
+  second.dispatchEvent(
+    new PointerEvent('pointerover', { bubbles: true, composed: true })
+  );
+  expect(surface.style.getPropertyValue('--cds-select-time')).to.equal('0ms');
+  second.dispatchEvent(
+    new KeyboardEvent('keydown', {
+      key: 'ArrowUp',
+      bubbles: true,
+      composed: true,
+    })
+  );
+  first.focus();
+  expect(
+    parseFloat(surface.style.getPropertyValue('--cds-select-time'))
+  ).to.be.greaterThan(0);
+});

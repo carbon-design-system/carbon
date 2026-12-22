@@ -596,3 +596,30 @@ describe('MenuItem', () => {
     }
   });
 });
+
+it('jumps on pointer entry and glides on arrow focus', async () => {
+  render(
+    <Menu open style={{ '--cds-selection-limit': '150ms' }}>
+      <MenuItem label="First" />
+      <MenuItem label="Second" />
+    </Menu>
+  );
+  const menu = screen.getByRole('menu');
+  const [first, second] = screen.getAllByRole('menuitem');
+  for (const [i, item] of [first, second].entries()) {
+    Object.defineProperty(item, 'offsetWidth', { value: 50 });
+    item.getBoundingClientRect = () => ({
+      left: 0,
+      top: i * 30,
+      width: 50,
+      height: 30,
+    });
+  }
+  fireEvent.pointerOver(second);
+  expect(menu.style.getPropertyValue('--cds-select-time')).toBe('0ms');
+  fireEvent.keyDown(second, { key: 'ArrowUp' });
+  fireEvent.focusIn(first);
+  expect(
+    parseFloat(menu.style.getPropertyValue('--cds-select-time'))
+  ).toBeGreaterThan(0);
+});

@@ -555,3 +555,12 @@ Sass uses kebab-case (`clip-path`, `enter-easing`); JavaScript uses camelCase
 - Story demos use `DemoDialog`, not the production `Modal` API
 - Reveal surfaces (`disclosure`, `contextual`) are defined and resolved, but do
   not yet have dedicated Storybook demos alongside expand / invoke
+
+## Tab and menu selection
+
+Use `trackSelection` on a positioned surface with an option selector. Supply a
+selected selector for horizontal navigation, or follow focus and pointer entry
+for a vertical surface. Pass the light DOM root for slotted options. Include
+`selection-highlight` with the desired fill, easing and duration ceiling.
+Dispose on close or unmount. The two pseudo-elements share one moving box and
+provide the two layers of a reduced-motion crossfade.

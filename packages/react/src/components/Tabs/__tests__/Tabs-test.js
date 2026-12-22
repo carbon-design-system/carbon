@@ -2345,3 +2345,27 @@ describe('TabListVertical', () => {
     );
   });
 });
+
+it('retains keyboard selection and skips disabled tabs with the highlight enabled', async () => {
+  const user = userEvent.setup();
+  const changed = jest.fn();
+  render(
+    <Tabs onChange={changed}>
+      <TabList
+        aria-label="Views"
+        style={{
+          '--cds-selection-limit': '240ms',
+          '--cds-selection-travel': '0',
+        }}>
+        <Tab>First</Tab>
+        <Tab disabled>Hidden</Tab>
+        <Tab>Last</Tab>
+      </TabList>
+    </Tabs>
+  );
+  const tabs = screen.getAllByRole('tab');
+  tabs[0].focus();
+  await user.keyboard('{ArrowRight}');
+  expect(tabs[2]).toHaveAttribute('aria-selected', 'true');
+  expect(changed).toHaveBeenCalledTimes(1);
+});

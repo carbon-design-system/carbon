@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { trackSelection } from '@carbon/motion';
 import { LitElement, html } from 'lit';
 import { prefix } from '../../globals/settings';
 import { property, state, query } from 'lit/decorators.js';
@@ -199,6 +200,7 @@ class CDSMenu extends HostListenerMixin(LitElement) {
       );
     }
     if (changedProperties.has('open')) {
+      this._syncSelection();
       if (this.open) {
         this._handleOpen();
       } else {
@@ -206,8 +208,19 @@ class CDSMenu extends HostListenerMixin(LitElement) {
       }
     }
   }
+  private _stopSelection?: () => void;
+  private _syncSelection() {
+    this._stopSelection?.();
+    const surface = this._menuElement;
+    if (surface && this.open)
+      this._stopSelection = trackSelection(surface, {
+        root: this,
+        option: '[role^="menuitem"]',
+      });
+  }
   connectedCallback() {
     super.connectedCallback();
+    if (this.hasUpdated) this._syncSelection();
     this.addEventListener('icon-detect', () => {
       this._menuElement?.classList.add(`${prefix}--menu--with-icons`);
     });
@@ -218,6 +231,7 @@ class CDSMenu extends HostListenerMixin(LitElement) {
   }
 
   disconnectedCallback() {
+    this._stopSelection?.();
     this.removeEventListener(
       MENU_CLOSE_ROOT_EVENT,
       this._handleRootCloseRequest as EventListener

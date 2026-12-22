@@ -51,6 +51,7 @@ exports[`@carbon/motion Public API 1`] = `
   "motion": [Function],
   "resolveDuration": [Function],
   "resolveEasing": [Function],
+  "selectionDuration": [Function],
   "slow01": "400ms",
   "slow02": "700ms",
   "surfaces": {
@@ -128,6 +129,7 @@ exports[`@carbon/motion Public API 1`] = `
       "origin": "trigger",
     },
   },
+  "trackSelection": [Function],
   "unstable_tokens": [
     "durationFast01",
     "durationFast02",

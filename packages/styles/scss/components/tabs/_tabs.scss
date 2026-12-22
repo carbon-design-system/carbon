@@ -12,6 +12,7 @@
 @use 'vars' as *;
 @use '../button/tokens' as button;
 @use '../../config' as *;
+@use '../../feature-flags' as flags;
 @use '../../theme' as *;
 @use '../../colors' as *;
 @use '../../type' as *;
@@ -48,6 +49,36 @@
     @include layout.use('size', $min: 'lg', $max: 'xl', $default: 'xl');
   }
 
+  @if flags.enabled('enable-v12-release') {
+    .#{$prefix}--tab--list {
+      position: relative;
+      --cds-selection-edge: to top;
+      @include selection-highlight(
+        linear-gradient(
+          var(--cds-selection-edge),
+          $border-interactive 2px,
+          transparent 2px
+        ),
+        motion(standard, expressive)
+      ) {
+        z-index: 1;
+      }
+
+      &[data-carbon-selection] {
+        --cds-tab-static-edge: transparent;
+        .#{$prefix}--tabs__nav-item--selected {
+          border-block-end-color: transparent;
+        }
+      }
+    }
+    .#{$prefix}--tabs.#{$prefix}--tabs--contained .#{$prefix}--tab--list {
+      --cds-selection-edge: to bottom;
+      &[data-carbon-selection]
+        .#{$prefix}--tabs__nav-item.#{$prefix}--tabs__nav-item--selected {
+        box-shadow: none;
+      }
+    }
+  }
   .#{$prefix}--tabs {
     @include reset;
     @include type-style('body-compact-01');
