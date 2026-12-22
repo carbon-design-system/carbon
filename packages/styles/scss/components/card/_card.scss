@@ -18,7 +18,7 @@
 @use '../../type' as *;
 @use '../../utilities/ai-gradient' as *;
 @use '../../utilities/focus-outline' as *;
-@use '../button';
+@use '../button/radius' as button;
 
 /// Card styles
 /// @access public
@@ -435,6 +435,8 @@
   // ─── Title text row ──────────────────────────────────────────────────
   .#{$prefix}--card__title-text-row {
     display: block;
+    // Rendered as a heading element; drop the user-agent margins.
+    margin-block: 0;
     overflow-wrap: break-word;
   }
 
@@ -553,6 +555,12 @@
     max-inline-size: 100%;
   }
 
+  // Overflow menu wrapper (the `data-floating-menu-container`). It must be a
+  // positioned element so OverflowMenu places its menu relative to it.
+  .#{$prefix}--card__actions-overflow {
+    position: relative;
+  }
+
   // createOverflowHandler marks overflowed items with [data-hidden].
   // Hide them so only the overflow menu button remains visible.
   .#{$prefix}--card__actions [data-hidden]:not([data-fixed]) {
@@ -571,7 +579,6 @@
 
   .#{$prefix}--card__decorator {
     position: absolute;
-    z-index: 1;
     display: flex;
     align-items: center;
     block-size: $spacing-07;
