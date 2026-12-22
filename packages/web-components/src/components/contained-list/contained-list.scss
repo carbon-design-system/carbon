@@ -8,6 +8,7 @@
 $css--plex: true !default;
 
 @use '@carbon/styles/scss/config' as *;
+@use '@carbon/styles/scss/motion' as *;
 @use '@carbon/styles/scss/spacing' as *;
 @use '@carbon/styles/scss/theme' as *;
 @use '@carbon/styles/scss/type' as *;
@@ -77,4 +78,16 @@ $css--plex: true !default;
 :host(#{$prefix}-contained-list-item) ::slotted([slot='icon']) {
   display: inline-flex;
   margin-block-start: $spacing-01;
+}
+
+@if flags.enabled('enable-v12-release') {
+  ::slotted(#{$prefix}-contained-list-item) {
+    @include stagger-item(
+      enter,
+      cds-row-arrive,
+      $duration-fast-02,
+      motion(entrance, productive),
+      "::slotted(#{$prefix}-contained-list-item[data-carbon-stagger='enter'])"
+    );
+  }
 }

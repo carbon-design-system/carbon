@@ -548,3 +548,24 @@ describe('cds-notification-footer', () => {
     expect(event).to.exist;
   });
 });
+
+it('dismisses both time groups in order after the last exit', async () => {
+  const el = await fixture(panelTemplate());
+  const rows = el.querySelectorAll('cds-notification');
+  rows[0].style.setProperty('--cds-stagger-exit', '1');
+  rows[2].style.setProperty('--cds-stagger-animation', 'fade');
+  rows[2].getAnimations = () => [
+    { animationName: 'fade', finished: Promise.resolve() },
+  ];
+  let count = 0;
+  el.addEventListener('cds-notification-dismiss-all', () => count++);
+  el.shadowRoot.querySelector(`.${blockClass}__dismiss-button`).click();
+  expect(count).to.equal(0);
+  expect(rows[0].style.getPropertyValue('--cds-stagger-delay')).to.equal('0ms');
+  expect(
+    parseFloat(rows[2].style.getPropertyValue('--cds-stagger-delay'))
+  ).to.be.greaterThan(0);
+  await el.updateComplete;
+  await Promise.resolve();
+  expect(count).to.equal(1);
+});

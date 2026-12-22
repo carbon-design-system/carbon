@@ -261,6 +261,31 @@ describe(componentName, () => {
     expect(onDismissAllFn).toHaveBeenCalled();
   });
 
+  it('finishes the last row animation before dismissing once', async () => {
+    const done = jest.fn();
+    const { container } = renderNotifications({
+      data: testData,
+      onDismissAllNotifications: done,
+    });
+    const rows = Array.from(
+      container.querySelectorAll(`.${blockClass}__notification`)
+    );
+    const first = rows[0];
+    const last = rows.at(-1);
+    first.style.setProperty('--cds-stagger-exit', '1');
+    last.style.setProperty('--cds-stagger-animation', 'fade');
+    let finish;
+    const finished = new Promise((resolve) => {
+      finish = resolve;
+    });
+    last.getAnimations = () => [{ animationName: 'fade', finished }];
+    fireEvent.click(screen.getByText(/Dismiss all/i));
+    expect(done).not.toHaveBeenCalled();
+    expect(last.dataset.carbonStagger).toBe('exit');
+    finish();
+    await waitFor(() => expect(done).toHaveBeenCalledTimes(1));
+  });
+
   it('should call the onViewAll and onSettings event handlers', async () => {
     const onViewAllFn = jest.fn();
     const onSettingsFn = jest.fn();

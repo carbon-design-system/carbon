@@ -6,6 +6,7 @@
 //
 
 @use '../../config' as *;
+@use '../../feature-flags' as *;
 @use '../../theme' as *;
 @use '../../spacing' as *;
 @use '../../motion' as *;
@@ -18,6 +19,22 @@
 /// @access public
 /// @group notifications-panel
 @mixin notifications-panel {
+  @if enabled('enable-v12-release') {
+    @keyframes cds-row-dismiss {
+      to {
+        opacity: 0;
+      }
+    }
+    .#{$prefix}--notifications-panel__notification {
+      @include stagger-item(
+        exit,
+        cds-row-dismiss,
+        $duration-fast-01,
+        motion(exit, productive)
+      );
+    }
+  }
+
   $block-class: #{$prefix}--notifications-panel;
   $block-size: 38.5rem;
 

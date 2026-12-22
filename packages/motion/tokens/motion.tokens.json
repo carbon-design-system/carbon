@@ -39,6 +39,13 @@
       }
     }
   },
+  "stagger": {
+    "step": {
+      "small": { "$type": "duration", "$value": { "value": 16, "unit": "ms" }, "$description": "Step between compact rows." },
+      "medium": { "$type": "duration", "$value": { "value": 24, "unit": "ms" }, "$description": "Step between regular rows." },
+      "large": { "$type": "duration", "$value": { "value": 32, "unit": "ms" }, "$description": "Step between large tiles." }
+    }
+  },
   "easing": {
     "standard": {
       "productive": {
