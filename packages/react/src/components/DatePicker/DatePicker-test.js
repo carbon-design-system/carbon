@@ -8,9 +8,10 @@
 import React, { createRef, useState } from 'react';
 import DatePicker from './DatePicker';
 import DatePickerInput from '../DatePickerInput';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AILabel } from '../AILabel';
+import Modal from '../Modal';
 import { FormContext } from '../FluidForm';
 
 const prefix = 'cds';
@@ -1233,6 +1234,127 @@ describe('Single date picker', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('should close only the calendar on Escape inside a modal', async () => {
+    const onRequestClose = jest.fn();
+    render(
+      <Modal
+        open
+        passiveModal
+        modalHeading="Modal heading"
+        onRequestClose={onRequestClose}>
+        <DatePicker datePickerType="single">
+          <DatePickerInput
+            id="date-picker-escape-modal"
+            labelText="Date Picker label"
+          />
+        </DatePicker>
+      </Modal>
+    );
+    const input = screen.getByLabelText('Date Picker label');
+    const calendar = screen.getByRole('application');
+
+    await userEvent.click(input);
+    expect(calendar).toHaveClass('open');
+    await userEvent.keyboard('{escape}');
+    expect(calendar).not.toHaveClass('open');
+    expect(onRequestClose).not.toHaveBeenCalled();
+
+    await userEvent.click(input);
+    await userEvent.tab();
+    expect(document.activeElement).toHaveClass('flatpickr-day');
+    // Flatpickr reads `keyCode`, which `userEvent` leaves at 0
+    fireEvent.keyDown(document.activeElement, { key: 'Escape', keyCode: 27 });
+    expect(calendar).not.toHaveClass('open');
+    expect(onRequestClose).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{escape}');
+    expect(onRequestClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('should close the calendar on Escape when `allowInput` is false', async () => {
+    render(
+      <DatePicker datePickerType="single" allowInput={false}>
+        <DatePickerInput
+          id="date-picker-escape-no-input"
+          labelText="Date Picker label"
+        />
+      </DatePicker>
+    );
+
+    const input = screen.getByLabelText('Date Picker label');
+    await userEvent.click(input);
+    expect(screen.getByRole('application')).toHaveClass('open');
+
+    // A native dialog closes on an Escape whose keydown isn't prevented
+    expect(fireEvent.keyDown(input, { key: 'Escape', keyCode: 27 })).toBe(
+      false
+    );
+    expect(screen.getByRole('application')).not.toHaveClass('open');
+  });
+
+  it('should close the calendar on Escape in the end input of a range', async () => {
+    render(
+      <DatePicker datePickerType="range">
+        <DatePickerInput id="date-picker-escape-start" labelText="Start date" />
+        <DatePickerInput id="date-picker-escape-end" labelText="End date" />
+      </DatePicker>
+    );
+    const end = screen.getByLabelText('End date');
+
+    await userEvent.click(end);
+    expect(screen.getByRole('application')).toHaveClass('open');
+
+    expect(fireEvent.keyDown(end, { key: 'Escape', keyCode: 27 })).toBe(false);
+    expect(screen.getByRole('application')).not.toHaveClass('open');
+  });
+
+  it('should not open the calendar on ArrowDown when `readOnly` is true', async () => {
+    const onOpen = jest.fn();
+    render(
+      <DatePicker datePickerType="single" readOnly onOpen={onOpen}>
+        <DatePickerInput
+          id="date-picker-arrow-down-readonly"
+          labelText="Date Picker label"
+        />
+      </DatePicker>
+    );
+
+    await userEvent.tab();
+    expect(screen.getByLabelText('Date Picker label')).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('application')).not.toHaveClass('open');
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('should close the calendar on a click outside after Escape and Tab', async () => {
+    const onOpen = jest.fn();
+    render(
+      <>
+        <DatePicker datePickerType="single" onOpen={onOpen}>
+          <DatePickerInput
+            placeholder="mm/dd/yyyy"
+            labelText="Date Picker label"
+            id="date-picker-escape-tab"
+          />
+        </DatePicker>
+        <button type="button">Outside</button>
+      </>
+    );
+    const input = screen.getByLabelText('Date Picker label');
+    const calendar = screen.getByRole('application');
+
+    await userEvent.click(input);
+    await userEvent.keyboard('{escape}');
+    expect(calendar).not.toHaveClass('open');
+
+    await userEvent.tab();
+    expect(calendar).toHaveClass('open');
+    expect(onOpen).toHaveBeenCalledTimes(2);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Outside' }));
+    expect(calendar).not.toHaveClass('open');
+  });
+
   it('should close calendar with single type on focus loss', async () => {
     const onClose = jest.fn();
     render(
@@ -1505,6 +1627,118 @@ describe('Range date picker', () => {
     await userEvent.click(outside);
 
     expect(outside).toHaveFocus();
+  });
+
+  const clickOutsideTypedRange = async () => {
+    render(
+      <>
+        <DatePicker
+          dateFormat="m/d/Y"
+          onChange={() => {}}
+          datePickerType="range">
+          <DatePickerInput id="start-date-input-id" labelText="Start date" />
+          <DatePickerInput id="end-date-input-id" labelText="End date" />
+        </DatePicker>
+        <input id="outside-input-id" aria-label="Outside input" />
+      </>
+    );
+
+    const start = screen.getByLabelText('Start date');
+    const end = screen.getByLabelText('End date');
+    const outside = screen.getByLabelText('Outside input');
+
+    await userEvent.click(start);
+    await userEvent.type(start, '01/10/2024');
+    await userEvent.click(end);
+    await userEvent.type(end, '01/20/2024');
+    await userEvent.click(outside);
+    // Flatpickr's range plugin focuses the end date on a timer
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+
+    expect(outside).toHaveFocus();
+    expect(screen.getByRole('application')).not.toHaveClass('open');
+    expect(start).toHaveValue('01/10/2024');
+    expect(end).toHaveValue('01/20/2024');
+  };
+
+  it('should leave focus outside after a click outside a range with typed dates', async () => {
+    await clickOutsideTypedRange();
+  });
+
+  it('should leave focus outside after a click outside a range with typed dates, with a mouse', async () => {
+    // Without `ontouchstart`, as on a desktop browser, Flatpickr clears the
+    // dates as a `mousedown` outside closes the calendar, and DatePicker puts
+    // them back
+    const ontouchstart = Object.getOwnPropertyDescriptor(
+      window,
+      'ontouchstart'
+    );
+    delete window.ontouchstart;
+    try {
+      await clickOutsideTypedRange();
+    } finally {
+      Object.defineProperty(window, 'ontouchstart', ontouchstart);
+    }
+  });
+
+  it('should keep focus in the date picker after Tab from a typed end date', async () => {
+    const onChange = jest.fn();
+    render(
+      <DatePicker
+        dateFormat="m/d/Y"
+        onChange={onChange}
+        datePickerType="range"
+        value={['01/10/2024', '01/20/2024']}>
+        <DatePickerInput id="start-date-input-id" labelText="Start date" />
+        <DatePickerInput id="end-date-input-id" labelText="End date" />
+      </DatePicker>
+    );
+
+    const end = screen.getByLabelText('End date');
+
+    await userEvent.click(end);
+    await userEvent.clear(end);
+    await userEvent.type(end, '01/25/2024');
+    // Setting the date redraws the day focus goes to
+    await userEvent.tab();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).not.toBeNull();
+    expect(document.activeElement.isConnected).toBe(true);
+    expect(onChange.mock.lastCall[0]).toEqual([
+      new Date(2024, 0, 10),
+      new Date(2024, 0, 25),
+    ]);
+  });
+
+  it('should leave focus on the start date after Shift+Tab from a typed end date', async () => {
+    const onChange = jest.fn();
+    render(
+      <DatePicker
+        dateFormat="m/d/Y"
+        onChange={onChange}
+        datePickerType="range"
+        value={['01/10/2024', '01/20/2024']}>
+        <DatePickerInput id="start-date-input-id" labelText="Start date" />
+        <DatePickerInput id="end-date-input-id" labelText="End date" />
+      </DatePicker>
+    );
+
+    const start = screen.getByLabelText('Start date');
+    const end = screen.getByLabelText('End date');
+
+    await userEvent.click(end);
+    await userEvent.clear(end);
+    await userEvent.type(end, '01/25/2024');
+    await userEvent.tab({ shift: true });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+
+    expect(start).toHaveFocus();
+    expect(onChange.mock.lastCall[0]).toEqual([
+      new Date(2024, 0, 10),
+      new Date(2024, 0, 25),
+    ]);
   });
 
   it('clearing end date should not cause console warnings', async () => {
@@ -1847,6 +2081,35 @@ describe('Range date picker', () => {
     // focus shouldn't stay stuck on start input when end input can't
     // receive focus
     expect(startInput).not.toHaveFocus();
+  });
+
+  it('should let Tab leave the end input when the start input is disabled', async () => {
+    render(
+      <>
+        <DatePicker datePickerType="range">
+          <DatePickerInput
+            id="date-picker-disabled-start"
+            placeholder="mm/dd/yyyy"
+            labelText="Start date"
+            disabled
+          />
+          <DatePickerInput
+            id="date-picker-enabled-end"
+            placeholder="mm/dd/yyyy"
+            labelText="End date"
+          />
+        </DatePicker>
+        <button type="button">After</button>
+      </>
+    );
+    const endDateInput = screen.getByLabelText('End date');
+
+    await userEvent.click(endDateInput);
+    expect(screen.getByRole('application')).not.toHaveClass('open');
+
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+    expect(screen.getByRole('application')).not.toHaveClass('open');
   });
 
   it('should close calendar with range type on focus loss', async () => {
@@ -2393,5 +2656,45 @@ describe('Date picker with minDate and maxDate', () => {
     expect(screen.getByRole('application').parentElement).toBe(customContainer);
 
     document.body.removeChild(customContainer);
+  });
+
+  it('should not throw an unhandled rejection when unmounted before the deferred calendar position update', async () => {
+    // https://github.com/carbon-design-system/carbon/issues/24084
+    const rejections = [];
+    const onUnhandledRejection = (event) => {
+      rejections.push(event.reason);
+    };
+    window.addEventListener('unhandledrejection', onUnhandledRejection);
+
+    const customContainer = document.createElement('div');
+    document.body.appendChild(customContainer);
+
+    const { unmount } = render(
+      <DatePicker
+        datePickerType="single"
+        appendTo={customContainer}
+        value="01/01/2025">
+        <DatePickerInput
+          id="date-picker-input-id-deferred"
+          placeholder="mm/dd/yyyy"
+          labelText="Label"
+          data-testid="date-picker-1"
+        />
+      </DatePicker>
+    );
+
+    // `fireEvent` is synchronous, unlike `userEvent`, so the calendar opens
+    // and the component unmounts before the microtask queued by
+    // `onPreCalendarPosition` runs. Flatpickr's `destroy()` deletes the
+    // instance fields the deferred update relies on.
+    fireEvent.click(screen.getByTestId('date-picker-1'));
+    unmount();
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    window.removeEventListener('unhandledrejection', onUnhandledRejection);
+    document.body.removeChild(customContainer);
+
+    expect(rejections).toEqual([]);
   });
 });
