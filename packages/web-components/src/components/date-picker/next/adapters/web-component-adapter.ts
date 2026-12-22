@@ -45,6 +45,7 @@ export class WebComponentAdapter {
   private component: CDSDatePicker;
   private config: AdapterConfig;
   private unsubscribe?: () => void;
+  private wasOpen: boolean;
 
   /**
    * Create a new adapter
@@ -55,6 +56,7 @@ export class WebComponentAdapter {
     this.config = config;
     this.component = config.component;
     this.machine = new DatePickerStateMachine(config.initialContext);
+    this.wasOpen = this.machine.getContext().isOpen;
 
     // Subscribe to state changes
     this.unsubscribe = this.machine.subscribe((transition) => {
@@ -117,13 +119,13 @@ export class WebComponentAdapter {
    * @param {StateTransition} transition - State transition
    */
   private handleStateChange(transition: StateTransition): void {
-    const { from, to, context } = transition;
+    const { to, context } = transition;
 
     // Sync component properties with state machine context
     this.syncComponentProperties(context);
 
     // Handle specific state transitions
-    this.handleTransitionEffects(from, to, context);
+    this.handleTransitionEffects(to, context);
 
     // Call user callback
     if (this.config.onStateChange) {
@@ -170,33 +172,22 @@ export class WebComponentAdapter {
   /**
    * Handle transition-specific effects
    *
-   * @param {string} from - Previous state
    * @param {string} to - New state
    * @param {DatePickerContext} context - Current context
    */
   private handleTransitionEffects(
-    from: string,
     to: string,
     context: DatePickerContext
   ): void {
-    // Handle calendar opening
-    if (
-      to === DatePickerState.CALENDAR_OPEN &&
-      from !== DatePickerState.CALENDAR_OPEN
-    ) {
-      if (this.config.onCalendarOpen) {
-        this.config.onCalendarOpen();
-      }
+    // Handle calendar opening and closing. A range reopened with only its
+    // start picked opens into SELECTING_END, so follow isOpen, not the state.
+    const { wasOpen } = this;
+    this.wasOpen = context.isOpen;
+    if (!wasOpen && context.isOpen && this.config.onCalendarOpen) {
+      this.config.onCalendarOpen();
     }
-
-    // Handle calendar closing
-    if (
-      from === DatePickerState.CALENDAR_OPEN &&
-      to !== DatePickerState.CALENDAR_OPEN
-    ) {
-      if (this.config.onCalendarClose) {
-        this.config.onCalendarClose();
-      }
+    if (wasOpen && !context.isOpen && this.config.onCalendarClose) {
+      this.config.onCalendarClose();
     }
 
     // Handle date selection
@@ -240,8 +231,7 @@ export class WebComponentAdapter {
    * Handle calendar open event
    */
   public handleCalendarOpen(): void {
-    const currentState = this.getState();
-    if (currentState !== DatePickerState.CALENDAR_OPEN) {
+    if (!this.getContext().isOpen) {
       this.send(DatePickerEvent.CALENDAR_OPEN);
     }
   }
@@ -250,8 +240,7 @@ export class WebComponentAdapter {
    * Handle calendar close event
    */
   public handleCalendarClose(): void {
-    const currentState = this.getState();
-    if (currentState === DatePickerState.CALENDAR_OPEN) {
+    if (this.getContext().isOpen) {
       this.send(DatePickerEvent.CALENDAR_CLOSE);
     }
   }

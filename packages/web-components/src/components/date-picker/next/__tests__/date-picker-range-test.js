@@ -96,3 +96,67 @@ describe('cds-preview-date-picker range focus restoration', () => {
     expect(endInput.shadowRoot?.activeElement).to.equal(endInput.input);
   });
 });
+
+describe('cds-preview-date-picker range reopening', () => {
+  /**
+   * Select a date the way the calendar does.
+   *
+   * @param {HTMLElement} el - The date picker
+   * @param {string} isoString - The date to select
+   */
+  async function selectDate(el, isoString) {
+    const calendar = el.shadowRoot?.querySelector(
+      'cds-preview-date-picker-calendar'
+    );
+    calendar.dispatchEvent(
+      new CustomEvent('cds-preview-date-picker-calendar-date-select', {
+        detail: { date: parseISOToPlainDate(isoString) },
+        bubbles: true,
+        composed: true,
+      })
+    );
+    await el.updateComplete;
+  }
+
+  for (const [reason, closeEvent] of [
+    ['Escape', 'ESCAPE_KEY'],
+    ['an outside click', 'OUTSIDE_CLICK'],
+  ]) {
+    it(`finishes the range when reopened after ${reason}`, async () => {
+      const el = await fixture(html`
+        <cds-preview-date-picker>
+          <cds-preview-date-picker-input
+            kind="from"
+            label-text="Start date"></cds-preview-date-picker-input>
+          <cds-preview-date-picker-input
+            kind="to"
+            label-text="End date"></cds-preview-date-picker-input>
+        </cds-preview-date-picker>
+      `);
+      await el.updateComplete;
+
+      // Open through the adapter: focus events are unreliable headless.
+      el._adapter.send('INPUT_FOCUS', { inputType: 'from' });
+      el._adapter.send('CALENDAR_OPEN');
+      await el.updateComplete;
+      await selectDate(el, '2026-01-01');
+
+      el._adapter.send(closeEvent);
+      await el.updateComplete;
+      expect(el._adapter.getContext().isOpen).to.be.false;
+
+      let changes = 0;
+      el.addEventListener('cds-preview-date-picker-changed', () => changes++);
+      el._adapter.send('INPUT_FOCUS', { inputType: 'from' });
+      el._adapter.send('CALENDAR_OPEN');
+      await el.updateComplete;
+      expect(el.open).to.be.true;
+      expect(changes, 'reopening selects nothing').to.equal(0);
+
+      await selectDate(el, '2026-01-05');
+      const { startDate, endDate } = el._adapter.getContext();
+      expect(startDate?.toString()).to.equal('2026-01-01');
+      expect(endDate?.toString()).to.equal('2026-01-05');
+    });
+  }
+});

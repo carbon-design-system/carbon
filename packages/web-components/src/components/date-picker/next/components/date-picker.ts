@@ -287,9 +287,12 @@ class CDSDatePicker extends FormAssociatedMixin(
 
     // Dispatch change event and update input when dates are selected
     // This handles DATE_SELECTED state, FOCUSED state (from ENTER_KEY), and SELECTING_END state (after start date selected)
+    // Reopening a range with only its start picked also enters SELECTING_END, from a closed calendar, and selects nothing
     const shouldUpdateInput =
       newState === DatePickerState.DATE_SELECTED ||
-      newState === DatePickerState.SELECTING_END ||
+      (newState === DatePickerState.SELECTING_END &&
+        (from === DatePickerState.CALENDAR_OPEN ||
+          from === DatePickerState.SELECTING_END)) ||
       (newState === DatePickerState.FOCUSED &&
         from === DatePickerState.CALENDAR_OPEN &&
         context.startDate);
