@@ -340,6 +340,68 @@ describe('cds-overflow-menu', () => {
     expect(menuBody.open).to.be.false;
   });
 
+  describe('menu height', () => {
+    const manyItems = Array.from(
+      { length: 60 },
+      (_, i) => html`<cds-overflow-menu-item>Item ${i}</cds-overflow-menu-item>`
+    );
+
+    it('should keep a long menu within the viewport and let it scroll', async () => {
+      const el = await fixture(html`
+        <cds-overflow-menu>
+          <span slot="tooltip-content">Options</span>
+          <cds-overflow-menu-body>${manyItems}</cds-overflow-menu-body>
+        </cds-overflow-menu>
+      `);
+      const menuBody = el.querySelector('cds-overflow-menu-body');
+
+      el.open = true;
+      await el.updateComplete;
+      await menuBody.updateComplete;
+
+      const { bottom } = menuBody.getBoundingClientRect();
+      expect(bottom).to.be.at.most(window.innerHeight);
+      expect(getComputedStyle(menuBody).overflowY).to.equal('auto');
+      expect(menuBody.scrollHeight).to.be.above(menuBody.clientHeight);
+    });
+
+    it('should keep a long menu opening upward within the viewport', async () => {
+      const el = await fixture(html`
+        <div style="padding-block-start: 200px">
+          <cds-overflow-menu>
+            <span slot="tooltip-content">Options</span>
+            <cds-overflow-menu-body direction="top"
+              >${manyItems}</cds-overflow-menu-body
+            >
+          </cds-overflow-menu>
+        </div>
+      `);
+      const trigger = el.querySelector('cds-overflow-menu');
+      const menuBody = el.querySelector('cds-overflow-menu-body');
+
+      trigger.open = true;
+      await trigger.updateComplete;
+      await menuBody.updateComplete;
+
+      const { top, bottom } = menuBody.getBoundingClientRect();
+      expect(top).to.be.at.least(0);
+      expect(bottom).to.be.at.most(trigger.getBoundingClientRect().top);
+      expect(getComputedStyle(menuBody).overflowY).to.equal('auto');
+    });
+
+    it('should not limit the height of a menu that fits', async () => {
+      const el = await fixture(basicOverflowMenu);
+      const menuBody = el.querySelector('cds-overflow-menu-body');
+
+      el.open = true;
+      await el.updateComplete;
+      await menuBody.updateComplete;
+
+      expect(menuBody.style.maxBlockSize).to.equal('');
+      expect(menuBody.style.overflowY).to.equal('');
+    });
+  });
+
   it('should render icon slot in menu item', async () => {
     const el = await fixture(html`
       <cds-overflow-menu>

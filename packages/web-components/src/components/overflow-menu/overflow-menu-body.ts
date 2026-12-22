@@ -245,7 +245,51 @@ class CDSOverflowMenuBody extends CDSFloatingMenu {
       });
     }
 
+    const shouldFit =
+      changedProperties.has('open') ||
+      changedProperties.has('direction') ||
+      changedProperties.has('flipped');
+    if (shouldFit) {
+      this.style.removeProperty('max-block-size');
+      this.style.removeProperty('overflow-y');
+    }
+
     super.updated(changedProperties);
+
+    if (shouldFit && this.open) {
+      this._fitToViewport();
+    }
+  }
+
+  /**
+   * Limits the height of the menu to the space between the trigger button and
+   * the edge of the viewport, so a long menu scrolls instead of going past it.
+   */
+  private _fitToViewport() {
+    const { direction, parent } = this;
+    const triggerPosition = parent?.triggerPosition;
+    if (!triggerPosition) {
+      return;
+    }
+
+    const { top, height } = this.getBoundingClientRect();
+    let availableHeight: number;
+    if (direction === FLOATING_MENU_DIRECTION.BOTTOM) {
+      availableHeight = window.innerHeight - top;
+    } else if (direction === FLOATING_MENU_DIRECTION.TOP) {
+      availableHeight = triggerPosition.top;
+    } else {
+      return;
+    }
+
+    if (height > availableHeight) {
+      this.style.maxBlockSize = `${Math.max(availableHeight, 0)}px`;
+      this.style.overflowY = 'auto';
+      if (direction === FLOATING_MENU_DIRECTION.TOP) {
+        // The top position depends on the menu height
+        this.style.top = `${this.position.top}px`;
+      }
+    }
   }
 
   render() {
