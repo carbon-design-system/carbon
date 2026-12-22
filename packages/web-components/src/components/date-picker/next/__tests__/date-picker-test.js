@@ -233,4 +233,159 @@ describe('cds-preview-date-picker', () => {
       expect(formRequirement?.textContent?.trim()).to.equal(warnText);
     });
   });
+
+  describe('value', () => {
+    it('shows the date it is given', async () => {
+      const el = await fixture(html`
+        <cds-preview-date-picker value="2026-01-15">
+          <cds-preview-date-picker-input
+            kind="single"
+            label-text="Date"></cds-preview-date-picker-input>
+        </cds-preview-date-picker>
+      `);
+      await el.updateComplete;
+
+      const input = el.querySelector('cds-preview-date-picker-input');
+      expect(input.value).to.equal('01/15/2026');
+      expect(el._adapter.getContext().startDate?.toString()).to.equal(
+        '2026-01-15'
+      );
+    });
+
+    it('shows the range it is given, and a new one', async () => {
+      const el = await fixture(html`
+        <cds-preview-date-picker value="2026-01-05/2026-01-09">
+          <cds-preview-date-picker-input
+            kind="from"
+            label-text="Start date"></cds-preview-date-picker-input>
+          <cds-preview-date-picker-input
+            kind="to"
+            label-text="End date"></cds-preview-date-picker-input>
+        </cds-preview-date-picker>
+      `);
+      await el.updateComplete;
+
+      const [startInput, endInput] = el.querySelectorAll(
+        'cds-preview-date-picker-input'
+      );
+      expect(startInput.value).to.equal('01/05/2026');
+      expect(endInput.value).to.equal('01/09/2026');
+
+      el.value = '2026-02-02/2026-02-06';
+      await el.updateComplete;
+
+      expect(startInput.value).to.equal('02/02/2026');
+      expect(endInput.value).to.equal('02/06/2026');
+      expect(el._adapter.getContext().endDate?.toString()).to.equal(
+        '2026-02-06'
+      );
+
+      el.value = 'not a date';
+      await el.updateComplete;
+
+      expect(startInput.value).to.equal('02/02/2026');
+      expect(endInput.value).to.equal('02/06/2026');
+    });
+
+    it('clears the selection for an empty value', async () => {
+      const el = await fixture(html`
+        <cds-preview-date-picker value="2026-01-15">
+          <cds-preview-date-picker-input
+            kind="single"
+            label-text="Date"></cds-preview-date-picker-input>
+        </cds-preview-date-picker>
+      `);
+      await el.updateComplete;
+
+      el.value = '';
+      await el.updateComplete;
+
+      const input = el.querySelector('cds-preview-date-picker-input');
+      expect(input.value).to.equal('');
+      expect(el._adapter.getContext().startDate).to.be.null;
+    });
+
+    it('does not apply again the value a pick writes back', async () => {
+      const el = await fixture(html`
+        <cds-preview-date-picker>
+          <cds-preview-date-picker-input
+            kind="single"
+            label-text="Date"></cds-preview-date-picker-input>
+        </cds-preview-date-picker>
+      `);
+      await el.updateComplete;
+
+      let applied = 0;
+      const applyValue = el._applyValue.bind(el);
+      el._applyValue = () => {
+        applied++;
+        applyValue();
+      };
+
+      el._adapter.send('INPUT_FOCUS', { inputType: 'from' });
+      el._adapter.send('CALENDAR_OPEN');
+      el._adapter.send('DATE_SELECT', {
+        date: Temporal.PlainDate.from('2026-01-15'),
+      });
+      await el.updateComplete;
+
+      expect(el.value).to.equal('2026-01-15');
+      expect(applied).to.equal(0);
+    });
+  });
+
+  describe('readonly', () => {
+    it('closes the calendar once it is read-only, without a change event', async () => {
+      const el = await fixture(html`
+        <cds-preview-date-picker value="2026-01-15">
+          <cds-preview-date-picker-input
+            kind="single"
+            label-text="Date"></cds-preview-date-picker-input>
+        </cds-preview-date-picker>
+      `);
+      await el.updateComplete;
+
+      el._adapter.send('INPUT_FOCUS', { inputType: 'from' });
+      el._adapter.send('CALENDAR_OPEN');
+      await el.updateComplete;
+      expect(el.open).to.be.true;
+
+      let changes = 0;
+      el.addEventListener('cds-preview-date-picker-changed', () => changes++);
+      el.readonly = true;
+      await el.updateComplete;
+      await el.updateComplete;
+
+      expect(el.open).to.be.false;
+      expect(el._adapter.getContext().isOpen).to.be.false;
+      expect(changes).to.equal(0);
+    });
+
+    it('closes a calendar kept open after a pick once it is read-only', async () => {
+      const el = await fixture(html`
+        <cds-preview-date-picker>
+          <cds-preview-date-picker-input
+            kind="single"
+            label-text="Date"></cds-preview-date-picker-input>
+        </cds-preview-date-picker>
+      `);
+      el.closeOnSelect = false;
+      await el.updateComplete;
+
+      el._adapter.send('INPUT_FOCUS', { inputType: 'from' });
+      el._adapter.send('CALENDAR_OPEN');
+      el._adapter.send('DATE_SELECT', {
+        date: Temporal.PlainDate.from('2026-01-15'),
+      });
+      await el.updateComplete;
+      expect(el._adapter.getContext().isOpen).to.be.true;
+
+      el.readonly = true;
+      await el.updateComplete;
+      await el.updateComplete;
+
+      expect(el.open).to.be.false;
+      expect(el._adapter.getContext().isOpen).to.be.false;
+    });
+  });
 });
