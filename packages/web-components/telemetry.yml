@@ -521,7 +521,6 @@ collect:
         - header-title
         - hideProgressIndicator
         # cds-layer
-        - layers
         - level
         - oncds-use-layer
         - with-background
@@ -742,6 +741,7 @@ collect:
         - row-count
         - show-header
         - show-toolbar
+        - toolbar-label
         - zebra
         # cds-table-toolbar-content
         - has-batch-actions

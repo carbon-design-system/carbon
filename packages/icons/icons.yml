@@ -6966,6 +6966,29 @@
     - consumer
   sizes:
     - 32
+- name: customer-brought--ip
+  friendly_name: Customer-brought IP (BYOIP)
+  aliases:
+    - customer
+    - customer-brought
+    - customer-owned
+    - customer-provided
+    - person
+    - man
+    - BYOIP
+    - Bring Your Own IP
+    - Customer-brought IP
+    - Customer-owned IP
+    - Customer-provided IP
+    - Custom authorized CIDRs
+    - IP
+    - IP address
+    - Public IP
+    - IP range
+    - IPv4
+    - IPv6
+  sizes:
+    - 32
 - name: customer-service
   friendly_name: Customer service
   aliases:
@@ -27057,6 +27080,30 @@
     - engine
     - machine
     - vehicle
+  sizes:
+    - 32
+- name: tire
+  friendly_name: Tire
+  aliases:
+    - tire
+    - tire pressure
+    - tire condition
+    - tyre
+    - wheel
+    - rim
+    - spokes
+    - cap
+    - wheel cap
+    - lug
+    - nut
+    - lug nut
+    - tread
+    - rubber
+    - transportation
+    - car
+    - bus
+    - shuttle
+    - truck
   sizes:
     - 32
 - name: toggle--off--fill

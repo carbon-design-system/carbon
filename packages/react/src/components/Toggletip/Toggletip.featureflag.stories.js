@@ -30,7 +30,6 @@ const args = {
   linkText: 'Link action',
 };
 
-// eslint-disable-next-line storybook/csf-component
 export default {
   title: 'Components/Toggletip/Feature Flag',
   component: Toggletip,

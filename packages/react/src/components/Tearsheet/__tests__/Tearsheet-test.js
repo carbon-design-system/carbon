@@ -20,7 +20,9 @@ import {
   act,
   waitFor,
 } from '@testing-library/react';
+import { FeatureFlags } from '../../FeatureFlags';
 import { StackProvider } from '../StackContext';
+import { TearsheetContext } from '../context';
 
 const prefix = 'cds';
 const blockClass = `${prefix}--tearsheet`;
@@ -41,6 +43,7 @@ Object.defineProperty(window, 'matchMedia', {
 });
 
 let mockOverflowOnChange;
+const mockOverflowDisconnect = jest.fn();
 
 jest.mock('../../../internal/useResizeObserver', () => ({
   useResizeObserver: () => ({ width: 800 }), // arbitrary test width
@@ -48,6 +51,7 @@ jest.mock('../../../internal/useResizeObserver', () => ({
 jest.mock('@carbon/utilities', () => ({
   createOverflowHandler: jest.fn(({ onChange }) => {
     mockOverflowOnChange = onChange;
+    return { disconnect: mockOverflowDisconnect };
   }),
 }));
 
@@ -198,6 +202,49 @@ describe(Tearsheet.displayName, () => {
     expect(setSummaryPanelOpen).toHaveBeenCalledWith(true);
   });
 
+  it('renders close button in mobile panels and triggers close on click and ESC', () => {
+    const onInfluencerClose = jest.fn();
+    const onSummaryClose = jest.fn();
+
+    render(
+      <TearsheetContext.Provider
+        value={{ isSm: true, variant: 'wide', fullyCollapsed: false }}>
+        <Tearsheet.Influencer
+          influencerPanelOpen
+          onInfluencerPanelClose={onInfluencerClose}
+          closeIconDescription="Close influencer">
+          <div>Influencer Content</div>
+        </Tearsheet.Influencer>
+        <Tearsheet.SummaryContent
+          summaryPanelOpen
+          onSummaryPanelClose={onSummaryClose}
+          closeIconDescription="Close summary">
+          <div>Summary Content</div>
+        </Tearsheet.SummaryContent>
+      </TearsheetContext.Provider>
+    );
+
+    // Influencer close button
+    const influencerCloseBtn = screen.getByRole('button', {
+      name: 'Close influencer',
+    });
+    expect(influencerCloseBtn).toBeInTheDocument();
+    fireEvent.click(influencerCloseBtn);
+    expect(onInfluencerClose).toHaveBeenCalledTimes(1);
+
+    // Summary close button
+    const summaryCloseBtn = screen.getByRole('button', {
+      name: 'Close summary',
+    });
+    expect(summaryCloseBtn).toBeInTheDocument();
+    fireEvent.click(summaryCloseBtn);
+    expect(onSummaryClose).toHaveBeenCalledTimes(1);
+
+    // ESC keypress closes open panel
+    fireEvent.keyDown(influencerCloseBtn, { key: 'Escape' });
+    expect(onInfluencerClose).toHaveBeenCalledTimes(2);
+  });
+
   it('does not render when open is false', () => {
     const { container } = renderTearsheet(false);
 
@@ -309,12 +356,16 @@ describe(Tearsheet.displayName, () => {
     await act(async () => {
       mockOverflowOnChange?.(
         [
-          <Tearsheet.HeaderActionItem overflowItemLabel="Action 1">
+          <Tearsheet.HeaderActionItem
+            key="action-1"
+            overflowItemLabel="Action 1">
             <Button kind="tertiary" size="sm">
               Action 1
             </Button>
           </Tearsheet.HeaderActionItem>,
-          <Tearsheet.HeaderActionItem overflowItemLabel="Action 2">
+          <Tearsheet.HeaderActionItem
+            key="action-2"
+            overflowItemLabel="Action 2">
             <Button kind="tertiary" size="sm">
               Action 2
             </Button>
@@ -357,14 +408,18 @@ describe(Tearsheet.displayName, () => {
     await act(async () => {
       mockOverflowOnChange?.(
         [
-          <Tearsheet.HeaderActionItem overflowItemLabel="Action 1">
+          <Tearsheet.HeaderActionItem
+            key="action-1"
+            overflowItemLabel="Action 1">
             <Button kind="tertiary" size="sm">
               Action 1
             </Button>
           </Tearsheet.HeaderActionItem>,
         ],
         [
-          <Tearsheet.HeaderActionItem overflowItemLabel="Action 2">
+          <Tearsheet.HeaderActionItem
+            key="action-2"
+            overflowItemLabel="Action 2">
             <Button kind="tertiary" size="sm">
               Action 2
             </Button>
@@ -377,6 +432,108 @@ describe(Tearsheet.displayName, () => {
       `.${blockClass}__header-actions-menuButton.${blockClass}____header-actions-menuButton--hidden`
     );
     expect(menuButton).toBeDefined();
+  });
+
+  it('shows the menu button as items overflow and hides it again as they return', async () => {
+    const { unmount } = render(
+      <Tearsheet.HeaderActions
+        menuButtonProps={{ label: 'Actions', kind: 'tertiary' }}>
+        <Tearsheet.HeaderActionItem overflowItemLabel="Action 1">
+          <Button kind="tertiary" size="sm">
+            Action 1
+          </Button>
+        </Tearsheet.HeaderActionItem>
+        <Tearsheet.HeaderActionItem overflowItemLabel="Action 2">
+          <Button kind="tertiary" size="sm">
+            Action 2
+          </Button>
+        </Tearsheet.HeaderActionItem>
+      </Tearsheet.HeaderActions>
+    );
+
+    const menuButtonWrapper = () =>
+      document.querySelector(`.${blockClass}__header-actions-menuButton`);
+    const hiddenClass = `${blockClass}__header-actions-menuButton--hidden`;
+
+    // Nothing has overflowed yet.
+    expect(menuButtonWrapper()).toHaveClass(hiddenClass);
+
+    // One item overflows.
+    await act(async () => {
+      mockOverflowOnChange([{}], [{}]);
+    });
+    expect(menuButtonWrapper()).not.toHaveClass(hiddenClass);
+
+    // The item returns.
+    await act(async () => {
+      mockOverflowOnChange([{}, {}], []);
+    });
+    expect(menuButtonWrapper()).toHaveClass(hiddenClass);
+
+    // The overflow observer is cleaned up on unmount.
+    mockOverflowDisconnect.mockClear();
+    unmount();
+    expect(mockOverflowDisconnect).toHaveBeenCalled();
+  });
+
+  describe('header action offset (v12)', () => {
+    const aiLabelWidth = 100;
+    const closeButtonWidth = 40;
+    const offsetProperty = '--tearsheet-header-action-offset';
+    let offsetWidthSpy;
+
+    const getOffset = () =>
+      document.documentElement.style.getPropertyValue(offsetProperty);
+
+    const renderV12Tearsheet = ({ decorator, hideCloseButton } = {}) =>
+      render(
+        <FeatureFlags enableV12Release>
+          <Tearsheet open={true} decorator={decorator} disablePortal={true}>
+            <Tearsheet.Header hideCloseButton={hideCloseButton}>
+              <Tearsheet.HeaderContent title="Title" decorator={decorator} />
+            </Tearsheet.Header>
+          </Tearsheet>
+        </FeatureFlags>
+      );
+
+    beforeEach(() => {
+      document.documentElement.style.removeProperty(offsetProperty);
+      offsetWidthSpy = jest
+        .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+        .mockImplementation(function () {
+          if (this.classList.contains(`${prefix}--ai-label`)) {
+            return aiLabelWidth;
+          }
+          if (this.classList.contains(`${blockClass}__close-button`)) {
+            return closeButtonWidth;
+          }
+          return 0;
+        });
+    });
+
+    afterEach(() => {
+      offsetWidthSpy.mockRestore();
+    });
+
+    it('equals the measured AI label and close button widths plus gaps', () => {
+      renderV12Tearsheet({ decorator: <AILabel /> });
+      expect(getOffset()).toBe(`${aiLabelWidth + 8 + closeButtonWidth + 8}px`);
+    });
+
+    it('only includes the close button when there is no AI label', () => {
+      renderV12Tearsheet();
+      expect(getOffset()).toBe(`${closeButtonWidth + 8}px`);
+    });
+
+    it('only includes the AI label when the close button is hidden', () => {
+      renderV12Tearsheet({ decorator: <AILabel />, hideCloseButton: true });
+      expect(getOffset()).toBe(`${aiLabelWidth + 8}px`);
+    });
+
+    it('is 0px with neither an AI label nor a close button', () => {
+      renderV12Tearsheet({ hideCloseButton: true });
+      expect(getOffset()).toBe('0px');
+    });
   });
 
   describe('portal behavior', () => {

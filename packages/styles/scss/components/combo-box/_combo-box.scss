@@ -5,7 +5,6 @@
 // LICENSE file in the root directory of this source tree.
 //
 
-@use '../list-box';
 @use '../../config' as *;
 @use '../../theme' as *;
 @use '../../utilities/convert';
@@ -101,5 +100,16 @@
   .#{$prefix}--combo-box--readonly .#{$prefix}--list-box__menu-icon svg,
   .#{$prefix}--combo-box--readonly .#{$prefix}--list-box__selection svg {
     fill: $icon-disabled;
+  }
+
+  // Disabled takes precedence over read-only
+  .#{$prefix}--combo-box.#{$prefix}--list-box--disabled,
+  .#{$prefix}--combo-box.#{$prefix}--list-box--disabled:hover {
+    background-color: $field;
+  }
+
+  .#{$prefix}--combo-box.#{$prefix}--list-box--disabled
+    .#{$prefix}--text-input {
+    border-block-end: 1px solid transparent;
   }
 }

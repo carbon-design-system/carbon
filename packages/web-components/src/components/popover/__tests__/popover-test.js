@@ -5,12 +5,12 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { expect, fixture, html } from '@open-wc/testing';
-import { sendKeys } from '@web/test-runner-commands';
+import { expect, fixture, html, nextFrame } from '@open-wc/testing';
+import { resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
 import '@carbon/web-components/es/components/popover/index.js';
 import '@carbon/web-components/es/components/feature-flags/index.js';
 
-describe('cds-popover', function () {
+describe('cds-popover', () => {
   it('should support a custom class', async () => {
     const el = await fixture(
       html`<cds-popover class="test-class"></cds-popover>`
@@ -47,7 +47,7 @@ describe('cds-popover', function () {
     }
   });
 });
-describe('cds-popover-content', function () {
+describe('cds-popover-content', () => {
   it('should support a custom class', async () => {
     const el = await fixture(
       html`<cds-popover-content class="test-class"></cds-popover-content>`
@@ -331,6 +331,55 @@ describe('cds-popover-content', function () {
         c.includes('--popover--tab-tip__button')
       )
     ).to.be.false;
+  });
+
+  describe('tab tip trigger interaction styles', () => {
+    const center = (node) => {
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return [Math.round(x + width / 2), Math.round(y + height / 2)];
+    };
+
+    // define tokens for the test since the test page doesn't load themes
+    const renderTabTip = () =>
+      fixture(html`
+        <cds-popover
+          tabTip
+          style="--cds-layer-hover: rgb(1, 2, 3); --cds-focus: rgb(4, 5, 6)">
+          <button type="button">Test</button>
+          <cds-popover-content></cds-popover-content>
+        </cds-popover>
+      `);
+
+    afterEach(async () => {
+      await resetMouse();
+    });
+
+    it('applies the hover background to the slotted trigger', async () => {
+      const el = await renderTabTip();
+      await el.updateComplete;
+      const btn = el.querySelector('button');
+
+      await sendMouse({ type: 'move', position: center(btn) });
+
+      expect(getComputedStyle(btn).backgroundColor).to.equal('rgb(1, 2, 3)');
+    });
+
+    it('applies the focus outline to the slotted trigger', async () => {
+      const el = await renderTabTip();
+      await el.updateComplete;
+      const btn = el.querySelector('button');
+
+      // simulate user click; focus the trigger and give the page window focus
+      await sendMouse({ type: 'click', position: center(btn) });
+      expect(document.activeElement).to.equal(btn);
+
+      const { outlineColor, outlineStyle, outlineWidth, outlineOffset } =
+        getComputedStyle(btn);
+      expect(outlineColor).to.equal('rgb(4, 5, 6)');
+      expect(outlineStyle).to.equal('solid');
+      expect(outlineWidth).to.equal('2px');
+      expect(outlineOffset).to.equal('-2px');
+    });
   });
 });
 describe('cds-popover focusout/outsideclick', () => {
@@ -782,6 +831,40 @@ describe('cds-popover autoAlignBoundary', () => {
     expect(resolvedBoundary).to.have.property('y').that.is.a('number');
     expect(resolvedBoundary).to.have.property('width').that.is.a('number');
     expect(resolvedBoundary).to.have.property('height').that.is.a('number');
+  });
+});
+
+describe('cds-popover autoalign with a forwarded trigger slot', () => {
+  it('should position against the real trigger, not the forwarding <slot>', async () => {
+    // Mirrors components such as `cds-coachmark` that re-slot their trigger:
+    // the popover's first assigned element is a `<slot>`, not the trigger.
+    const host = await fixture(html`
+      <div style="padding: 200px;">
+        <div id="host">
+          <button type="button" slot="trigger">Trigger</button>
+        </div>
+      </div>
+    `);
+    const hostEl = host.querySelector('#host');
+    hostEl.attachShadow({ mode: 'open' }).innerHTML = `
+      <cds-popover open autoalign align="bottom">
+        <slot name="trigger"></slot>
+        <cds-popover-content>Content</cds-popover-content>
+      </cds-popover>
+    `;
+    const popover = hostEl.shadowRoot.querySelector('cds-popover');
+    await popover.updateComplete;
+    await nextFrame();
+    await nextFrame();
+
+    const content = popover
+      .querySelector('cds-popover-content')
+      .shadowRoot.querySelector('.cds--popover-content');
+    const trigger = hostEl.querySelector('button').getBoundingClientRect();
+
+    expect(content.style.visibility).to.equal('visible');
+    expect(parseFloat(content.style.left)).to.be.greaterThan(0);
+    expect(parseFloat(content.style.top)).to.be.greaterThan(trigger.top);
   });
 });
 
