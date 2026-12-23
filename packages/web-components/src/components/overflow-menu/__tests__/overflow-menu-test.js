@@ -21,6 +21,9 @@ describe('cds-overflow-menu', () => {
 
   afterEach(() => {
     document.body.style.position = originalBodyPosition;
+    document
+      .querySelectorAll('body > cds-overflow-menu-body')
+      .forEach((menuBody) => menuBody.remove());
   });
 
   const basicOverflowMenu = html`<cds-overflow-menu>
