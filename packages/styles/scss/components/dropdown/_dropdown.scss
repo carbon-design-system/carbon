@@ -5,6 +5,7 @@
 // LICENSE file in the root directory of this source tree.
 //
 
+@use '../list-box/list-box';
 @use '../../config' as *;
 @use '../../border-radius' as *;
 @use '../../feature-flags' as *;
@@ -520,5 +521,13 @@
 
   .#{$prefix}--dropdown--readonly .#{$prefix}--list-box__menu-icon svg {
     fill: $icon-disabled;
+  }
+
+  @if enabled('enable-v12-release') {
+    // `cds-fluid-dropdown` inherits these styles and its fluid wrapper is the
+    // host, so exclude it by host. `:where()` keeps the specificity unchanged.
+    @include list-box.trailing-controls(
+      '.#{$prefix}--list-box.#{$prefix}--dropdown:not(.#{$prefix}--dropdown--inline, .#{$prefix}--combo-box, .#{$prefix}--list-box__wrapper--fluid *, :where(:host(#{$prefix}-fluid-dropdown) *))'
+    );
   }
 }
