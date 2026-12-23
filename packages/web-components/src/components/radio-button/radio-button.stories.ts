@@ -375,15 +375,19 @@ export const WithAILabel = {
     labelText,
     required,
   }) => {
-    const renderRadioButton = (option, index, aiLabel) => html`
-      <cds-radio-button
-        ?hide-label="${hideLabel}"
-        label-position="${ifDefined(labelPosition)}"
-        label-text="${ifDefined(index === 0 ? labelText : option.label)}"
-        value="${option.value}">
-        ${aiLabel}
-      </cds-radio-button>
-    `;
+    const renderRadioButton = (option, index, aiLabel) => {
+      const radioLabel = index === 0 ? labelText : option.label;
+
+      return html`
+        <cds-radio-button
+          ?hide-label="${hideLabel}"
+          label-position="${ifDefined(labelPosition)}"
+          label-text="${ifDefined(radioLabel)}"
+          value="${option.value}">
+          ${radioLabel}${aiLabel}
+        </cds-radio-button>
+      `;
+    };
     const renderGroup = (groupNumber, aiLabels, groupAILabel) => {
       const options = aiLabelRadioButtonOptions[groupNumber - 1];
 
