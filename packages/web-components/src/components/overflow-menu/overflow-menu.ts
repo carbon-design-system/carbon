@@ -177,10 +177,17 @@ class CDSOverflowMenu
 
   /**
    * Prevents the trigger click from immediately re-opening the menu after blur.
+   * Since that stops the browser from focusing the trigger, focus it explicitly
+   * while the menu is closed so Escape and focus loss can dismiss the menu.
+   * It is skipped while open, because focusing the trigger would blur the menu.
    */
   private _handleMousedownTrigger = (event: MouseEvent) => {
     if (this._isMenuCompositionEnabled() && this._isTriggerEvent(event)) {
       event.preventDefault();
+
+      if (!this.open) {
+        this._getTriggerButton()?.focus();
+      }
     }
   };
 

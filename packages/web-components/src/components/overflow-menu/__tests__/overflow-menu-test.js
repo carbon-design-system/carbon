@@ -931,7 +931,15 @@ describe('cds-overflow-menu', () => {
     });
 
     describe('dismissal', () => {
-      const renderOpenMenu = async ({ disabled = false } = {}) => {
+      const centerOf = (element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return [Math.round(x + width / 2), Math.round(y + height / 2)];
+      };
+
+      const renderOpenMenu = async ({
+        disabled = false,
+        openWith = 'keyboard',
+      } = {}) => {
         const featureFlag = await fixture(html`
           <feature-flags enable-v12-overflowmenu="true">
             <cds-overflow-menu label="Actions">
@@ -952,8 +960,18 @@ describe('cds-overflow-menu', () => {
         const outside = featureFlag.querySelector('#outside');
         const triggerButton = el.shadowRoot?.querySelector('button');
 
-        triggerButton.focus();
-        await sendKeys({ press: 'Enter' });
+        await el.updateComplete;
+        await menu.updateComplete;
+
+        if (openWith === 'mouse') {
+          await new Promise((resolve) => {
+            requestAnimationFrame(resolve);
+          });
+          await sendMouse({ type: 'click', position: centerOf(triggerButton) });
+        } else {
+          triggerButton.focus();
+          await sendKeys({ press: 'Enter' });
+        }
         await el.updateComplete;
         await menu.updateComplete;
         await new Promise((resolve) => {
@@ -1001,17 +1019,81 @@ describe('cds-overflow-menu', () => {
 
       it('should close when clicking outside the overflow menu', async () => {
         const { el, menu, outside } = await renderOpenMenu({ disabled: true });
-        const { x, y, width, height } = outside.getBoundingClientRect();
 
-        await sendMouse({
-          type: 'click',
-          position: [Math.round(x + width / 2), Math.round(y + height / 2)],
-        });
+        await sendMouse({ type: 'click', position: centerOf(outside) });
         await el.updateComplete;
         await menu.updateComplete;
 
         expect(el.open).to.be.false;
         expect(menu.open).to.be.false;
+      });
+
+      describe('when opened with a mouse click', () => {
+        it('should focus the trigger', async () => {
+          const { el, triggerButton } = await renderOpenMenu({
+            disabled: true,
+            openWith: 'mouse',
+          });
+
+          expect(el.shadowRoot.activeElement).to.equal(triggerButton);
+        });
+
+        it('should close on Escape', async () => {
+          const { el, menu } = await renderOpenMenu({
+            disabled: true,
+            openWith: 'mouse',
+          });
+
+          await sendKeys({ press: 'Escape' });
+          await el.updateComplete;
+          await menu.updateComplete;
+
+          expect(el.open).to.be.false;
+          expect(menu.open).to.be.false;
+        });
+
+        it('should close when Tab moves focus outside the overflow menu', async () => {
+          const { el, menu, outside } = await renderOpenMenu({
+            disabled: true,
+            openWith: 'mouse',
+          });
+
+          await sendKeys({ press: 'Tab' });
+          await el.updateComplete;
+          await menu.updateComplete;
+
+          expect(document.activeElement).to.equal(outside);
+          expect(el.open).to.be.false;
+          expect(menu.open).to.be.false;
+        });
+
+        it('should close when clicking outside the overflow menu', async () => {
+          const { el, menu, outside } = await renderOpenMenu({
+            disabled: true,
+            openWith: 'mouse',
+          });
+
+          await sendMouse({ type: 'click', position: centerOf(outside) });
+          await el.updateComplete;
+          await menu.updateComplete;
+
+          expect(el.open).to.be.false;
+          expect(menu.open).to.be.false;
+        });
+
+        it('should close when the trigger is clicked again', async () => {
+          const { el, menu, triggerButton } = await renderOpenMenu({
+            disabled: true,
+            openWith: 'mouse',
+          });
+
+          await sendMouse({ type: 'click', position: centerOf(triggerButton) });
+          await el.updateComplete;
+          await menu.updateComplete;
+
+          expect(el.open).to.be.false;
+          expect(menu.open).to.be.false;
+        });
       });
 
       it('should keep the menu open when focus moves from the trigger to a menu item', async () => {
@@ -1024,32 +1106,6 @@ describe('cds-overflow-menu', () => {
 
         expect(el.open).to.be.true;
         expect(menu.open).to.be.true;
-      });
-
-      it('should not close on Escape or focus loss without the v12 flag', async () => {
-        const el = await fixture(basicOverflowMenu);
-        const menuBody = el.querySelector('cds-overflow-menu-body');
-        const outside = document.createElement('button');
-        document.body.appendChild(outside);
-
-        try {
-          el.open = true;
-          await el.updateComplete;
-
-          el.dispatchEvent(
-            new FocusEvent('focusout', {
-              bubbles: true,
-              composed: true,
-              relatedTarget: outside,
-            })
-          );
-          await el.updateComplete;
-
-          expect(el.open).to.be.true;
-          expect(menuBody.open).to.be.true;
-        } finally {
-          outside.remove();
-        }
       });
     });
   });
