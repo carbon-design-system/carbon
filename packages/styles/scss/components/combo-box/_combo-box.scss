@@ -5,6 +5,7 @@
 // LICENSE file in the root directory of this source tree.
 //
 
+@use '../list-box/list-box';
 @use '../../config' as *;
 @use '../../theme' as *;
 @use '../../utilities/convert';
@@ -111,5 +112,11 @@
   .#{$prefix}--combo-box.#{$prefix}--list-box--disabled
     .#{$prefix}--text-input {
     border-block-end: 1px solid transparent;
+  }
+
+  @if enabled('enable-v12-release') {
+    @include list-box.trailing-controls(
+      '.#{$prefix}--list-box.#{$prefix}--combo-box:not(.#{$prefix}--dropdown, .#{$prefix}--multi-select, .#{$prefix}--list-box__wrapper--fluid *)'
+    );
   }
 }
