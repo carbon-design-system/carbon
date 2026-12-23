@@ -1779,12 +1779,23 @@ describe('DataTable', () => {
     it.each<[string, (i: number) => DataTableTestRow[]]>([
       [
         'rows with fields that are not headers',
-        (i) => [{ id: `row-${i}`, fieldA: `Value ${i}`, fieldB: `Extra ${i}` }],
+        (i) => {
+          return [
+            { id: `row-${i}`, fieldA: `Value ${i}`, fieldB: `Extra ${i}` },
+          ];
+        },
       ],
-      ['empty rows', () => []],
+      [
+        'empty rows',
+        () => {
+          return [];
+        },
+      ],
     ])('should not exceed the maximum update depth with %s', (_, getRows) => {
       // React's limit is 50 nested updates. Mounting tables one at a time
       // with `flushSync` exceeds it if each mount leaves a pending update.
+      // `render()` from Testing Library wraps updates in `act()`, which would
+      // batch them, so this test renders into its own root outside of `act()`.
       const count = 60;
       const globalWithAct = globalThis as typeof globalThis & {
         IS_REACT_ACT_ENVIRONMENT?: boolean;
@@ -1826,8 +1837,8 @@ describe('DataTable', () => {
           }
         }).not.toThrow();
 
-        expect(container.querySelectorAll('table')).toHaveLength(count);
-        expect(container.querySelectorAll('td')).toHaveLength(
+        expect(screen.getAllByRole('table')).toHaveLength(count);
+        expect(screen.queryAllByRole('cell')).toHaveLength(
           getRows(0).length * count
         );
       } finally {
@@ -1846,7 +1857,10 @@ describe('DataTable', () => {
       const staleRenders: string[][] = [];
       const renderTable = jest.fn<TableRender>(({ rows, getRowProps }) => {
         const ids = rows.map((row) => row.id);
-        if (ids.some((id) => !currentRowIds.includes(id))) {
+        const hasStaleIds = ids.some((id) => {
+          return !currentRowIds.includes(id);
+        });
+        if (hasStaleIds) {
           staleRenders.push(ids);
         }
 
