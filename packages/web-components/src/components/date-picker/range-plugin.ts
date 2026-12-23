@@ -99,6 +99,9 @@ export default (config: Config): Plugin => {
     };
     return Object.assign(origRangePlugin, {
       onReady() {
+        // By default, all calendars share this array, and Flatpickr's range
+        // plugin adds the end `<input>` to it
+        fp.config.ignoredFocusElements = [...fp.config.ignoredFocusElements];
         origOnReady.call(this);
         const { ignoredFocusElements } = fp.config;
         ignoredFocusElements.push(

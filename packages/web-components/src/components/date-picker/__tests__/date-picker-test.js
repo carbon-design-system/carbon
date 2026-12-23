@@ -283,6 +283,39 @@ describe('cds-date-picker', () => {
       expect(el).to.exist;
     });
 
+    it("should not add its end input to other date pickers' calendars", async () => {
+      const el = await fixture(html`
+        <div>
+          <cds-date-picker>
+            <cds-date-picker-input
+              kind="from"
+              label-text="Start date 1"></cds-date-picker-input>
+            <cds-date-picker-input
+              kind="to"
+              label-text="End date 1"></cds-date-picker-input>
+          </cds-date-picker>
+          <cds-date-picker>
+            <cds-date-picker-input
+              kind="from"
+              label-text="Start date 2"></cds-date-picker-input>
+            <cds-date-picker-input
+              kind="to"
+              label-text="End date 2"></cds-date-picker-input>
+          </cds-date-picker>
+        </div>
+      `);
+      const datePickers = [...el.querySelectorAll('cds-date-picker')];
+      await Promise.all(datePickers.map((picker) => picker.updateComplete));
+
+      datePickers.forEach((picker) => {
+        const inputTo = picker.querySelector('[kind="to"]');
+        expect(picker.calendar.config.ignoredFocusElements).to.have.members([
+          inputTo,
+          inputTo.shadowRoot,
+        ]);
+      });
+    });
+
     it('should handle disabled state', async () => {
       const el = await fixture(html`
         <cds-date-picker disabled>
