@@ -1030,6 +1030,20 @@ slot::slotted(.#{$prefix}--popover--tab-tip__button:focus) {
   }
 }
 
+// A filter on `.cds--popover` makes it the containing block of the fixed
+// content, so `overflow: hidden` ancestors clip the content. With autoalign
+// the caret is inside the content, so set the drop shadow on the content.
+:host(#{$prefix}-tooltip-content[dropShadow][autoalign]),
+:host(#{$prefix}-popover-content[dropShadow][autoalign]) {
+  .#{$prefix}--popover {
+    filter: none;
+  }
+
+  .#{$prefix}--popover-content {
+    filter: $popover-drop-shadow;
+  }
+}
+
 // autoalign caret
 :host(#{$prefix}-popover-content[open][caret][autoalign]),
 :host(#{$prefix}-tooltip-content[open][caret][autoalign]) {
