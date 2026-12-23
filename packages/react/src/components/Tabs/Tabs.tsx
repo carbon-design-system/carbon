@@ -790,6 +790,20 @@ function TabList({
     },
   });
 
+  const handleOverflowButtonMouseDown = useCallback(
+    (event: MouseEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+    },
+    []
+  );
+
+  const handleOverflowButtonClick = useCallback(
+    (event: MouseEvent<HTMLButtonElement>) => {
+      event.currentTarget.blur();
+    },
+    []
+  );
+
   // In RTL, CSS swaps the buttons to opposite sides. Pick icons that always
   // point outward from the tab list regardless of direction.
   const rtl = isRTL();
@@ -801,11 +815,20 @@ function TabList({
       <button
         aria-hidden="true"
         tabIndex={-1}
+        inert={!isPreviousButtonVisible ? true : undefined}
         aria-label={rtl ? 'Scroll right' : 'Scroll left'}
         ref={previousButton}
         className={previousButtonClasses}
         type="button"
-        {...leftOverflowButtonProps}>
+        {...leftOverflowButtonProps}
+        onMouseDown={(event) => {
+          leftOverflowButtonProps?.onMouseDown?.(event);
+          handleOverflowButtonMouseDown(event);
+        }}
+        onClick={(event) => {
+          leftOverflowButtonProps?.onClick?.(event);
+          handleOverflowButtonClick(event);
+        }}>
         <PreviousIcon />
       </button>
       {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus */}
@@ -840,11 +863,20 @@ function TabList({
       <button
         aria-hidden="true"
         tabIndex={-1}
+        inert={!isNextButtonVisible ? true : undefined}
         aria-label={rtl ? 'Scroll left' : 'Scroll right'}
         ref={nextButton}
         className={nextButtonClasses}
         type="button"
-        {...rightOverflowButtonProps}>
+        {...rightOverflowButtonProps}
+        onMouseDown={(event) => {
+          rightOverflowButtonProps?.onMouseDown?.(event);
+          handleOverflowButtonMouseDown(event);
+        }}
+        onClick={(event) => {
+          rightOverflowButtonProps?.onClick?.(event);
+          handleOverflowButtonClick(event);
+        }}>
         <NextIcon />
       </button>
     </div>
