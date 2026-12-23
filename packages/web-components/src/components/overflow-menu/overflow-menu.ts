@@ -158,6 +158,17 @@ class CDSOverflowMenu
       return;
     }
 
+    if (
+      this._isMenuCompositionEnabled() &&
+      this.open &&
+      event.key === 'Escape'
+    ) {
+      event.stopPropagation();
+      event.preventDefault();
+      this.open = false;
+      return;
+    }
+
     if (event.key === ' ' || event.key === 'Enter') {
       this._handleUserInitiatedToggle();
       event.preventDefault();
@@ -170,6 +181,19 @@ class CDSOverflowMenu
   private _handleMousedownTrigger = (event: MouseEvent) => {
     if (this._isMenuCompositionEnabled() && this._isTriggerEvent(event)) {
       event.preventDefault();
+    }
+  };
+
+  /**
+   * Closes the menu when focus moves outside the overflow menu.
+   */
+  private _handleBlur = ({ relatedTarget }: FocusEvent) => {
+    if (
+      this._isMenuCompositionEnabled() &&
+      this.open &&
+      !this.contains(relatedTarget as Node | null)
+    ) {
+      this.open = false;
     }
   };
 
@@ -379,6 +403,7 @@ class CDSOverflowMenu
     this.addEventListener('click', this._handleClickTrigger);
     this.addEventListener('keydown', this._handleKeydownTrigger);
     this.addEventListener('mousedown', this._handleMousedownTrigger);
+    this.addEventListener('focusout', this._handleBlur);
   }
 
   disconnectedCallback() {
@@ -389,6 +414,7 @@ class CDSOverflowMenu
     this.removeEventListener('click', this._handleClickTrigger);
     this.removeEventListener('keydown', this._handleKeydownTrigger);
     this.removeEventListener('mousedown', this._handleMousedownTrigger);
+    this.removeEventListener('focusout', this._handleBlur);
     this._clearProgrammaticFocus();
     super.disconnectedCallback();
   }
