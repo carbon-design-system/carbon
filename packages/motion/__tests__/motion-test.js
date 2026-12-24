@@ -13,6 +13,28 @@ import * as CarbonMotion from '../src';
 const { render } = SassRenderer.create(__dirname);
 
 describe('@carbon/motion', () => {
+  test('can read the default during server rendering', () => {
+    expect(CarbonMotion.getMotionLevel()).toBe('full');
+  });
+
+  test.each([
+    ['full', 1, 1],
+    ['reduced', 0.5, 0],
+    ['none', 0, 0],
+  ])('sets the %s fade and travel factors', async (level, fade, travel) => {
+    const { result } = await render(`
+      @use '../index.scss' as motion;
+      .scope {
+        @include motion.motion-level(${level});
+        transition-duration: motion.motion-fade-duration(motion.$duration-moderate-02);
+      }
+    `);
+    expect(result.css).toContain(`--cds-motion-level: ${level};`);
+    expect(result.css).toContain(`--cds-motion-fade: ${fade};`);
+    expect(result.css).toContain(`--cds-motion-travel: ${travel};`);
+    expect(result.css).toContain('max(1ms, 240ms * var(--cds-motion-fade');
+  });
+
   test('Public API', () => {
     expect(CarbonMotion).toMatchSnapshot();
   });
