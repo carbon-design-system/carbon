@@ -259,3 +259,44 @@ describe('ContainedListItem', () => {
     });
   });
 });
+
+it('staggers added rows in order and cancels on rapid updates', () => {
+  const animation = { animationName: 'arrive', finished: Promise.resolve() };
+  const style = {
+    '--cds-stagger-enter': '1',
+    '--cds-stagger-animation': 'arrive',
+  };
+  const getAnimations = jest.fn(() => [animation]);
+  const original = HTMLElement.prototype.getAnimations;
+  HTMLElement.prototype.getAnimations = getAnimations;
+  try {
+    const view = render(
+      <ContainedList label="Rows">
+        {['A', 'B'].map((text) => (
+          <ContainedListItem key={text} style={style}>
+            {text}
+          </ContainedListItem>
+        ))}
+      </ContainedList>
+    );
+    const [a, b] = within(view.container).getAllByRole('listitem');
+    expect(a.style.getPropertyValue('--cds-stagger-delay')).toBe('0ms');
+    expect(b.style.getPropertyValue('--cds-stagger-delay')).toBe('16ms');
+    view.rerender(
+      <ContainedList label="Rows">
+        {['A', 'B', 'C'].map((text) => (
+          <ContainedListItem key={text} style={style}>
+            {text}
+          </ContainedListItem>
+        ))}
+      </ContainedList>
+    );
+    expect(a.dataset.carbonStagger).toBeUndefined();
+    expect(
+      within(view.container).getAllByRole('listitem')[2]
+    ).toHaveTextContent('C');
+  } finally {
+    if (original) HTMLElement.prototype.getAnimations = original;
+    else delete HTMLElement.prototype.getAnimations;
+  }
+});

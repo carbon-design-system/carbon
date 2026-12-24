@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { staggerItems } from '@carbon/motion';
+import useIsomorphicEffect from '../../internal/useIsomorphicEffect';
 import React, { ReactNode } from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
@@ -97,6 +99,19 @@ const ContainedList = ({
     className
   );
 
+  const list = React.useRef<HTMLUListElement>(null);
+  useIsomorphicEffect(() => {
+    const node = list.current;
+    if (node)
+      staggerItems(
+        node,
+        Array.from(
+          node.querySelectorAll<HTMLElement>(
+            `:scope > .${prefix}--contained-list-item`
+          )
+        )
+      );
+  });
   const filteredChildren = filterChildren(children);
   const isActionSearch = isSearchComponent(action);
 
@@ -122,8 +137,11 @@ const ContainedList = ({
          *
          * Ref https://bugs.webkit.org/show_bug.cgi?id=170179#c1
          */
-        // eslint-disable-next-line jsx-a11y/no-redundant-roles
-        <ul role="list" aria-labelledby={label ? labelId : undefined}>
+        <ul
+          ref={list}
+          // eslint-disable-next-line jsx-a11y/no-redundant-roles
+          role="list"
+          aria-labelledby={label ? labelId : undefined}>
           {isActionSearch ? filteredChildren : children}
         </ul>
       )}

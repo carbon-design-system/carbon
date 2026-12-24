@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { staggerItems } from '@carbon/motion';
 import React, {
   MutableRefObject,
   RefObject,
@@ -789,7 +790,19 @@ export const NotificationsPanel = React.forwardRef<
                 size="sm"
                 kind="ghost"
                 className={`${blockClass}__dismiss-button`}
-                onClick={onDismissAllNotifications}>
+                onClick={(event) => {
+                  const panel = event.currentTarget.closest('[role="dialog"]');
+                  if (!panel) return onDismissAllNotifications();
+                  staggerItems(
+                    panel,
+                    Array.from(
+                      panel.querySelectorAll<HTMLElement>(
+                        `.${blockClass}__notification`
+                      )
+                    ),
+                    onDismissAllNotifications
+                  );
+                }}>
                 {dismissAllLabel}
               </Button>
             </div>

@@ -555,3 +555,10 @@ Sass uses kebab-case (`clip-path`, `enter-easing`); JavaScript uses camelCase
 - Story demos use `DemoDialog`, not the production `Modal` API
 - Reveal surfaces (`disclosure`, `contextual`) are defined and resolved, but do
   not yet have dedicated Storybook demos alongside expand / invoke
+
+## List and notification timing
+
+Use `staggerItems` with a stable owner and rows in document order after a
+change. Only added rows enter. Pass an exit callback for a set leaving together.
+Opt the rows in with the `stagger-item` mixin, supplying a local keyframe name,
+duration and curve. The stagger controls delay only.

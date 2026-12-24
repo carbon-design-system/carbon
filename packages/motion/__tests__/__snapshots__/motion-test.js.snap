@@ -53,6 +53,8 @@ exports[`@carbon/motion Public API 1`] = `
   "resolveEasing": [Function],
   "slow01": "400ms",
   "slow02": "700ms",
+  "staggerDelays": [Function],
+  "staggerItems": [Function],
   "surfaces": {
     "contextual": {
       "duration": "fast-02",

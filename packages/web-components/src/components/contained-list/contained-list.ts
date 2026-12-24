@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { staggerItems } from '@carbon/motion';
 import { LitElement, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
@@ -48,6 +49,17 @@ class CDSContainedList extends LitElement {
   @property({ reflect: true })
   size?: 'sm' | 'md' | 'lg' | 'xl';
 
+  private _staggerRows(event: Event) {
+    const slot = event.currentTarget as HTMLSlotElement;
+    staggerItems(
+      slot,
+      slot
+        .assignedElements()
+        .filter((row): row is HTMLElement =>
+          row.matches(`${prefix}-contained-list-item`)
+        )
+    );
+  }
   render() {
     const { isInset, kind, label, size } = this;
 
@@ -75,7 +87,7 @@ class CDSContainedList extends LitElement {
             `
           : ''}
         <ul role="list">
-          <slot></slot>
+          <slot @slotchange=${this._staggerRows}></slot>
         </ul>
       </div>
     `;
