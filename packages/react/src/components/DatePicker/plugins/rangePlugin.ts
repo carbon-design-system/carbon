@@ -38,6 +38,7 @@ export const setDateAsFocusLeaves = (
  *     Workaround for: https://github.com/flatpickr/flatpickr/issues/1944
  *   * A logic to ensure `fp.setDate()` call won't end up with "startDate to endDate" set to the first `<input>`
  *   * Doesn't focus the end `<input>` again after `setDateAsFocusLeaves()`
+ *   * Keeps the end `<input>` out of other calendars' `ignoredFocusElements`
  */
 export const rangePlugin = (config: Config = {}) => {
   const factory = baseRangePlugin(Object.assign({ position: 'left' }, config));
@@ -45,6 +46,10 @@ export const rangePlugin = (config: Config = {}) => {
     const { setDate: origSetDate } = fp;
 
     const init = () => {
+      // By default, all calendars share this array, and Flatpickr's range plugin
+      // adds the end `<input>` to it
+      fp.config.ignoredFocusElements = [...fp.config.ignoredFocusElements];
+
       fp.setDate = (dates, triggerChange, format) => {
         origSetDate(dates, triggerChange, format);
         // If `triggerChange` is `true`, `onValueUpdate` Flatpickr event is fired
