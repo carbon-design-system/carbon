@@ -1320,8 +1320,6 @@ describe('DataTable', () => {
         expect(calls.length).toBeGreaterThan(0);
         calls.forEach(expectCellsToMatchHeaders);
 
-        // State is derived during render, so every render after the change
-        // uses the new versions of both headers and rows.
         calls.forEach((call) => {
           expect(call.headers.map((header) => header.key)).toEqual([
             'fieldB',
@@ -1774,8 +1772,6 @@ describe('DataTable', () => {
   describe('repeated synchronous commits', () => {
     const headers = [{ key: 'fieldA', header: 'Field A' }];
 
-    // Each case makes DataTable re-derive its state on mount: a row field that
-    // isn't a header, or no rows at all.
     it.each<[string, (i: number) => DataTableTestRow[]]>([
       [
         'rows with fields that are not headers',
@@ -1792,10 +1788,6 @@ describe('DataTable', () => {
         },
       ],
     ])('should not exceed the maximum update depth with %s', (_, getRows) => {
-      // React's limit is 50 nested updates. Mounting tables one at a time
-      // with `flushSync` exceeds it if each mount leaves a pending update.
-      // `render()` from Testing Library wraps updates in `act()`, which would
-      // batch them, so this test renders into its own root outside of `act()`.
       const count = 60;
       const globalWithAct = globalThis as typeof globalThis & {
         IS_REACT_ACT_ENVIRONMENT?: boolean;
@@ -1850,7 +1842,6 @@ describe('DataTable', () => {
   });
 
   describe('when the rows prop changes', () => {
-    // https://github.com/carbon-design-system/carbon/issues/24569
     it('should never pass the render prop rows missing from the rows prop', () => {
       const headers = [{ key: 'fieldA', header: 'Field A' }];
       let currentRowIds: string[] = [];

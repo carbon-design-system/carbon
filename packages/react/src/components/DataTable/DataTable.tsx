@@ -378,13 +378,6 @@ export const DataTable = <RowType, ColTypes extends any[]>(
   }));
   const [prevInputs, setPrevInputs] = useState({ headers, rows });
 
-  // Re-derive state during render when `rows` or `headers` change, instead of
-  // in an effect, so the render prop never receives stale rows. The derived
-  // state is used for the rest of this render, and `setState` stores it for
-  // later renders. Builds on #23772, which fixed "Maximum update depth
-  // exceeded" (#23285) in React 19.
-  // https://react.dev/reference/react/useState#storing-information-from-previous-renders
-  // https://github.com/carbon-design-system/carbon/issues/24569
   let state = storedState;
   if (prevInputs.headers !== headers || prevInputs.rows !== rows) {
     const nextRowIds = rows.map((row) => row.id);
@@ -414,9 +407,6 @@ export const DataTable = <RowType, ColTypes extends any[]>(
     const hasRowsChanged = !isEqual(nextRows, currentRows);
 
     if (hasRowIdsChanged || hasHeadersChanged || hasRowsChanged) {
-      // Only sync `prevInputs` on a meaningful change. Setting state during
-      // render makes React run this component again before committing, so
-      // new but equal `rows` or `headers` shouldn't trigger it.
       setPrevInputs({ headers, rows });
       state = getDerivedStateFromProps(props, state);
       setState(state);
