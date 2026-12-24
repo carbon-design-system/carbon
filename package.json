@@ -38,7 +38,7 @@
     "flatpickr@4.6.13": "patch:flatpickr@npm%3A4.6.13#./.yarn/patches/flatpickr-npm-4.6.13-06399933fc.patch",
     "@octokit/rest": "^22.0.0",
     "immutable": "^5.1.8",
-    "tar@7.5.20": "8.1.9",
+    "tar@7.5.20": "8.1.10",
     "vite@5.0.10": "6.4.6"
   },
   "devDependencies": {
@@ -57,7 +57,7 @@
     "@commitlint/cli": "^21.0.0",
     "@commitlint/config-conventional": "^21.0.0",
     "@figma/code-connect": "2.2.0",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@storybook/angular": "10.3.5",
     "@testing-library/dom": "^10.1.0",
     "@testing-library/jest-dom": "^8.0.0",
