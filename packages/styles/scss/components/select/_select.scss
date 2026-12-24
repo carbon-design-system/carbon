@@ -287,7 +287,9 @@
     color: $text-disabled;
     cursor: not-allowed;
 
-    ~ * {
+    // Exclude options so that browsers do not check every option's previous
+    // siblings, which slows down selects with many options
+    ~ :not(option, optgroup) {
       cursor: not-allowed;
     }
   }
