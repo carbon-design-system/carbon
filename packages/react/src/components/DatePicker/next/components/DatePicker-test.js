@@ -354,3 +354,136 @@ describe('DatePicker v12 focus restoration', () => {
     });
   });
 });
+
+describe('DatePicker v12 closing and reopening', () => {
+  it('finishes a range after Escape closes it and it is reopened', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DatePicker datePickerType="range">
+        <DatePickerInput id="range-escape-start" labelText="Start date" />
+        <DatePickerInput id="range-escape-end" labelText="End date" />
+      </DatePicker>
+    );
+
+    const startInput = screen.getByLabelText('Start date');
+    const endInput = screen.getByLabelText('End date');
+
+    await user.click(startInput);
+    await user.click(
+      await screen.findByRole('button', { name: 'January 1, 2026' })
+    );
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('grid', { name: 'Calendar' })).toBe(null);
+
+    await user.click(startInput);
+    await user.click(
+      await screen.findByRole('button', { name: 'January 5, 2026' })
+    );
+
+    await waitFor(() => {
+      expect(startInput).toHaveValue('01/01/2026');
+      expect(endInput).toHaveValue('01/05/2026');
+      expect(document.activeElement).toBe(endInput);
+    });
+  });
+
+  it('closes on an outside click while picking a range end, and finishes the range once reopened', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <div>
+        <DatePicker datePickerType="range">
+          <DatePickerInput id="range-outside-start" labelText="Start date" />
+          <DatePickerInput id="range-outside-end" labelText="End date" />
+        </DatePicker>
+        <button type="button">Outside</button>
+      </div>
+    );
+
+    const startInput = screen.getByLabelText('Start date');
+    const endInput = screen.getByLabelText('End date');
+
+    await user.click(startInput);
+    await user.click(
+      await screen.findByRole('button', { name: 'January 1, 2026' })
+    );
+    await user.click(screen.getByRole('button', { name: 'Outside' }));
+
+    expect(screen.queryByRole('grid', { name: 'Calendar' })).toBe(null);
+
+    await user.click(startInput);
+    await user.click(
+      await screen.findByRole('button', { name: 'January 5, 2026' })
+    );
+
+    await waitFor(() => {
+      expect(endInput).toHaveValue('01/05/2026');
+      expect(document.activeElement).toBe(endInput);
+    });
+  });
+
+  it('calls onOpen and onClose when a range with only its start picked closes and reopens', async () => {
+    const user = userEvent.setup();
+    const onOpen = jest.fn();
+    const onClose = jest.fn();
+
+    render(
+      <DatePicker datePickerType="range" onOpen={onOpen} onClose={onClose}>
+        <DatePickerInput id="range-reopen-start" labelText="Start date" />
+        <DatePickerInput id="range-reopen-end" labelText="End date" />
+      </DatePicker>
+    );
+
+    const startInput = screen.getByLabelText('Start date');
+
+    await user.click(startInput);
+    await user.click(
+      await screen.findByRole('button', { name: 'January 1, 2026' })
+    );
+    await user.keyboard('{Escape}');
+    await user.click(startInput);
+
+    expect(await screen.findByRole('grid', { name: 'Calendar' })).toBeVisible();
+    expect(onOpen).toHaveBeenCalledTimes(2);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls onOpen once while the calendar is navigated', async () => {
+    const user = userEvent.setup();
+    const onOpen = jest.fn();
+
+    render(
+      <DatePicker datePickerType="single" onOpen={onOpen}>
+        <DatePickerInput id="single-on-open" labelText="Date input" />
+      </DatePicker>
+    );
+
+    await user.click(screen.getByLabelText('Date input'));
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    await user.click(screen.getByRole('button', { name: 'Previous month' }));
+
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks the days around the month by whether they come before or after it', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DatePicker datePickerType="single">
+        <DatePickerInput id="single-adjacent-months" labelText="Date input" />
+      </DatePicker>
+    );
+
+    await user.click(screen.getByLabelText('Date input'));
+
+    const december = screen.getByRole('button', { name: 'December 31, 2025' });
+    const february = screen.getByRole('button', { name: 'February 1, 2026' });
+
+    expect(december).toHaveClass('prevMonthDay');
+    expect(december).not.toHaveClass('nextMonthDay');
+    expect(february).toHaveClass('nextMonthDay');
+    expect(february).not.toHaveClass('prevMonthDay');
+  });
+});

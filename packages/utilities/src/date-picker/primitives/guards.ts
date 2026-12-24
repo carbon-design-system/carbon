@@ -75,6 +75,9 @@ export const guards: GuardMap = {
   },
 
   [DatePickerState.SELECTING_END]: {
+    // Reopening a range with only its start picked
+    CALENDAR_OPEN: isInteractive,
+    CALENDAR_ICON_CLICK: isInteractive,
     /**
      * Guard for range start selection
      *

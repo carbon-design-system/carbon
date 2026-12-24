@@ -422,6 +422,7 @@ export const actions: ActionMap = {
     GO_TO_TODAY: () => ({ viewDate: Temporal.Now.plainDateISO() }),
     ESCAPE_KEY: closeCalendar,
     TAB_KEY: closeCalendar,
+    CALENDAR_CLOSE: closeCalendar,
     ...gridNavigation,
     PAGE_UP: shiftView({ months: -1 }, { carryFocus: true, bound: 'min' }),
     PAGE_DOWN: shiftView({ months: 1 }, { carryFocus: true, bound: 'max' }),
@@ -501,8 +502,10 @@ export const actions: ActionMap = {
         shouldRestoreFocus: true,
       };
     },
+    OUTSIDE_CLICK: dismissCalendar,
     ESCAPE_KEY: closeCalendarAndCancelRestore,
     TAB_KEY: closeCalendarAndCancelRestore,
+    CALENDAR_CLOSE: closeCalendarAndCancelRestore,
     ...gridNavigation,
     PAGE_UP: pageFocusByMonth(-1, 'min'),
     PAGE_DOWN: pageFocusByMonth(1, 'max'),

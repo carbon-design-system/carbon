@@ -248,15 +248,15 @@ export function useDatePicker(
       return;
     }
 
-    // Track whether calendar was open to detect close transitions
+    // Track whether calendar was open to detect open and close transitions
     let wasCalendarOpen = machine.getContext().isOpen;
 
     const unsubscribe = machine.subscribe((transition) => {
       setContext(transition.context);
       setState(transition.to as DatePickerState);
 
-      // Call Carbon API callbacks
-      if (transition.to === DatePickerState.CALENDAR_OPEN && onOpen) {
+      // Call onOpen when calendar opens, not on every transition while open
+      if (!wasCalendarOpen && transition.context.isOpen && onOpen) {
         onOpen();
       }
 

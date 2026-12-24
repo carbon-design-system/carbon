@@ -233,4 +233,29 @@ describe('cds-preview-date-picker', () => {
       expect(formRequirement?.textContent?.trim()).to.equal(warnText);
     });
   });
+
+  describe('open', () => {
+    it('closes the calendar when set to false', async () => {
+      const el = await fixture(html`
+        <cds-preview-date-picker>
+          <cds-preview-date-picker-input
+            kind="single"
+            label-text="Date"></cds-preview-date-picker-input>
+        </cds-preview-date-picker>
+      `);
+      await el.updateComplete;
+
+      el._adapter.send('INPUT_FOCUS', { inputType: 'from' });
+      el._adapter.send('CALENDAR_OPEN');
+      await el.updateComplete;
+      expect(el.open).to.be.true;
+
+      el.open = false;
+      await el.updateComplete;
+      await el.updateComplete;
+
+      expect(el.open).to.be.false;
+      expect(el._adapter.getContext().isOpen).to.be.false;
+    });
+  });
 });
