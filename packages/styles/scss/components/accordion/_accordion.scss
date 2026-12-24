@@ -6,6 +6,7 @@
 //
 
 @use '../../config' as *;
+@use '../../feature-flags' as flags;
 @use '../../breakpoint' as *;
 @use '../../motion' as *;
 @use '../../theme' as *;
@@ -425,5 +426,13 @@ $content-padding: 0 0 0 $spacing-05 !default;
   [dir='rtl'] .#{$prefix}--accordion--start .#{$prefix}--accordion__title {
     margin-inline-end: 0;
     padding-inline-start: 0;
+  }
+  @if flags.enabled('enable-v12-release') {
+    .#{$prefix}--accordion__wrapper {
+      @include view-sweep(
+        '.#{$prefix}--accordion__item--active > #{&}',
+        $spacing-06
+      );
+    }
   }
 }

@@ -678,3 +678,22 @@ describe('TreeView', () => {
     expect(parentNode).toHaveClass(`${prefix}--tree-node--selected`); // Should still be selected
   });
 });
+
+it('clears the disclosure sweep when the size transition ends', () => {
+  const { container } = render(
+    <TreeView label="Files">
+      <TreeNode id="one" label="Folder">
+        <TreeNode id="two" label="File" />
+      </TreeNode>
+    </TreeView>
+  );
+  const body = container.querySelector('.cds--tree-node__children');
+  const send = (type) =>
+    body.dispatchEvent(
+      Object.assign(new Event(type), { propertyName: 'height' })
+    );
+  send('transitionrun');
+  expect(body).toHaveAttribute('data-carbon-sweeping');
+  send('transitionend');
+  expect(body).not.toHaveAttribute('data-carbon-sweeping');
+});

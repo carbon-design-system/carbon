@@ -75,6 +75,7 @@
   "dependencies": {
     "@carbon/icon-helpers": "10.47.0",
     "@carbon/icons": "^11.94.0",
+    "@carbon/motion": "^11.59.0",
     "@carbon/styles": "^1.122.0",
     "@carbon/utilities": "^0.32.0",
     "@floating-ui/dom": "^1.6.3",
@@ -86,7 +87,6 @@
   },
   "devDependencies": {
     "@carbon/layout": "^11.65.0",
-    "@carbon/motion": "^11.59.0",
     "@carbon/pictograms": "^12.90.0",
     "@juggle/resize-observer": "^3.4.0",
     "@mordech/vite-lit-loader": "^0.40.0",

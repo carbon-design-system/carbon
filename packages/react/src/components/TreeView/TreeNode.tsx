@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { observeViewSweep } from '@carbon/motion';
 import { CaretDown } from '@carbon/icons-react';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
@@ -617,6 +618,7 @@ const TreeNode = React.forwardRef<HTMLElement, TreeNodeProps>(
           {children && (
             <ul
               id={`${id}-subtree`}
+              ref={observeViewSweep}
               role="group"
               aria-labelledby={nodeLabelId}
               className={classNames(`${prefix}--tree-node__children`, {
@@ -642,6 +644,7 @@ const TreeNode = React.forwardRef<HTMLElement, TreeNodeProps>(
           {children && (
             <ul
               id={`${id}-subtree`}
+              ref={observeViewSweep}
               role="group"
               aria-labelledby={nodeLabelId}
               className={classNames(`${prefix}--tree-node__children`, {
