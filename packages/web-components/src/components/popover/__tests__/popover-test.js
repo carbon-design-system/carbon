@@ -905,3 +905,39 @@ describe('cds-popover autoalign default', () => {
     expect(el.querySelector('cds-popover-content').autoalign).to.not.be.true;
   });
 });
+
+describe('cds-popover autoalign inside an overflow: hidden ancestor', () => {
+  it('should not be clipped when a positioned parent sits in between', async () => {
+    const el = await fixture(html`
+      <div style="padding: 100px;">
+        <div id="clip" style="overflow: hidden; block-size: 48px;">
+          <div style="position: relative;">
+            <cds-popover open autoalign align="bottom">
+              <button type="button">Trigger</button>
+              <cds-popover-content>
+                <div id="inner" style="block-size: 200px; inline-size: 100px;">
+                  Content
+                </div>
+              </cds-popover-content>
+            </cds-popover>
+          </div>
+        </div>
+      </div>
+    `);
+    const popover = el.querySelector('cds-popover');
+    await popover.updateComplete;
+    await nextFrame();
+    await nextFrame();
+
+    const clip = el.querySelector('#clip').getBoundingClientRect();
+    const inner = el.querySelector('#inner');
+    const rect = inner.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.bottom - 10;
+
+    // The point is in the popover content but outside the clipping ancestor,
+    // so it is only painted if the content escapes that ancestor.
+    expect(y).to.be.greaterThan(clip.bottom);
+    expect(document.elementFromPoint(x, y)?.id).to.equal('inner');
+  });
+});
