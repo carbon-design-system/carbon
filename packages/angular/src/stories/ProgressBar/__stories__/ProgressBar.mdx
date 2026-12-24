@@ -1,0 +1,78 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as ProgressBarStories from './ProgressBar.stories';
+
+<Meta of={ProgressBarStories} />
+
+# Progress bar
+
+[Source code](https://github.com/carbon-design-system/carbon/tree/main/packages/angular/src/stories/ProgressBar)
+&nbsp;|&nbsp;
+[Usage guidelines](https://www.carbondesignsystem.com/components/progress-bar/usage)
+&nbsp;|&nbsp;
+[Accessibility](https://www.carbondesignsystem.com/components/progress-bar/accessibility)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Determinate](#determinate)
+- [Indeterminate](#indeterminate)
+- [With Layer](#with-layer)
+- [Component API](#component-api)
+- [Angular-specific notes](#angular-specific-notes)
+- [Feedback](#feedback)
+
+## Overview
+
+A progress bar is a visual representation of the current status of a process. It
+gives the user an indication of how much of the process has completed.
+
+```ts
+import { ProgressBarComponent } from '@carbon/angular/progress-bar';
+
+@Component({
+  standalone: true,
+  imports: [ProgressBarComponent],
+  template: `
+    <cds-ng-progress-bar
+      label="Uploading files"
+      helperText="75 MB of 100 MB"
+      [value]="75"
+      [max]="100" />
+  `,
+})
+export class MyComponent {}
+```
+
+<Canvas of={ProgressBarStories.Default} />
+
+## Determinate
+
+When the amount of work is known, bind `[value]` and `[max]` and update `value`
+as the work advances.
+
+<Canvas of={ProgressBarStories.Determinate} />
+
+## Indeterminate
+
+Omit `[value]` when the amount of work is unknown.
+
+<Canvas of={ProgressBarStories.Indeterminate} />
+
+## With Layer
+
+<Canvas of={ProgressBarStories.WithLayer} />
+
+## Component API
+
+<ArgTypes of={ProgressBarStories.Default} />
+
+## Angular-specific notes
+
+- Bind `[status]="'finished'"` or `[status]="'error'"` to reflect the end state
+  of the process.
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/ProgressBar/__stories__/ProgressBar.mdx).

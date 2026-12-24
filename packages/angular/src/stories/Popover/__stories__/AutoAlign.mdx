@@ -1,0 +1,56 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as AutoAlignStories from './AutoAlign.stories';
+
+<Meta of={AutoAlignStories} />
+
+# Auto align
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Popover](#popover)
+- [Toggletip](#toggletip)
+- [Tooltip](#tooltip)
+- [AI Label](#ai-label)
+- [Feedback](#feedback)
+
+## Overview
+
+The experimental `align` input allows you to specify where your content should
+be placed relative to the popover. For example, if you provide `align="top"` to
+the popover component then the popover will render above your component.
+Similarly, if you provide `align="bottom"` then the popover will render below
+your component.
+
+You can also configure the placement of the caret, if it is enabled, by choosing
+between `left` and `right` or `bottom` and `top`, depending on where your
+popover is being rendered.
+
+If you are using `align="top"`, then you can choose between `align="top-left"`
+and `align="top-right"`. These options will place the caret closer to the left
+or right edges of the popover.
+
+If you are using `align="left"` or `align="right"`, you can use `top` or
+`bottom` to control this alignment.
+
+## Popover
+
+<Canvas of={AutoAlignStories.Popover} />
+
+## Toggletip
+
+<Canvas of={AutoAlignStories.Toggletip} />
+
+## Tooltip
+
+<Canvas of={AutoAlignStories.Tooltip} />
+
+## AI Label
+
+<Canvas of={AutoAlignStories.AILabel} />
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/Popover/__stories__/AutoAlign.mdx).

@@ -1,0 +1,71 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as PaginationStories from './Pagination.stories';
+
+<Meta of={PaginationStories} />
+
+# Pagination
+
+[Source code](https://github.com/carbon-design-system/carbon/tree/main/packages/angular/src/stories/Pagination)
+&nbsp;|&nbsp;
+[Usage guidelines](https://www.carbondesignsystem.com/components/pagination/usage)
+&nbsp;|&nbsp;
+[Accessibility](https://www.carbondesignsystem.com/components/pagination/accessibility)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Multiple pagination components](#multiple-pagination-components)
+- [Pagination unknown pages](#pagination-unknown-pages)
+- [Pagination with custom page sizes label](#pagination-with-custom-page-sizes-label)
+- [Component API](#component-api)
+- [Angular-specific notes](#angular-specific-notes)
+- [Feedback](#feedback)
+
+## Overview
+
+```ts
+import { PaginationComponent } from '@carbon/angular/pagination';
+import { SelectItemComponent } from '@carbon/angular/select';
+
+@Component({
+  standalone: true,
+  imports: [PaginationComponent, SelectItemComponent],
+  template: `
+    <cds-ng-pagination [totalItems]="103" [pageSize]="10">
+      <cds-ng-select-item value="10">10</cds-ng-select-item>
+      <cds-ng-select-item value="20">20</cds-ng-select-item>
+    </cds-ng-pagination>
+  `,
+})
+export class MyComponent {}
+```
+
+<Canvas of={PaginationStories.Default} />
+
+## Multiple pagination components
+
+<Canvas of={PaginationStories.MultiplePaginationComponents} />
+
+## Pagination unknown pages
+
+<Canvas of={PaginationStories.PaginationUnknownPages} />
+
+## Pagination with custom page sizes label
+
+<Canvas of={PaginationStories.PaginationWithCustomPageSizesLabel} />
+
+## Component API
+
+<ArgTypes of={PaginationStories.Default} />
+
+## Angular-specific notes
+
+- Page size options are projected as `cds-ng-select-item` children.
+- Listen to `(paginationChangedCurrent)` and `(pageSizesSelectChanged)` for page
+  and page-size changes.
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/Pagination/__stories__/Pagination.mdx).
