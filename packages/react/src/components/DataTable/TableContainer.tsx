@@ -92,11 +92,11 @@ const TableContainer = ({
                   </Heading>
                 )}
                 {description && (
-                  <p
+                  <div
                     className={`${prefix}--data-table-header__description`}
                     id={descriptionId}>
                     {description}
-                  </p>
+                  </div>
                 )}
               </div>
             )}
