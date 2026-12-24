@@ -97,6 +97,12 @@ class CDSDatePicker extends FormAssociatedMixin(
   private _restoringFocus = false;
 
   /**
+   * Set while the calendar closes because the picker became read-only, which
+   * selects nothing.
+   */
+  private _closingReadonly = false;
+
+  /**
    * @returns The effective date picker mode, determined by the child `<cds-preview-date-picker-input>`.
    */
   private get _mode() {
@@ -288,11 +294,12 @@ class CDSDatePicker extends FormAssociatedMixin(
     // Dispatch change event and update input when dates are selected
     // This handles DATE_SELECTED state, FOCUSED state (from ENTER_KEY), and SELECTING_END state (after start date selected)
     const shouldUpdateInput =
-      newState === DatePickerState.DATE_SELECTED ||
-      newState === DatePickerState.SELECTING_END ||
-      (newState === DatePickerState.FOCUSED &&
-        from === DatePickerState.CALENDAR_OPEN &&
-        context.startDate);
+      !this._closingReadonly &&
+      (newState === DatePickerState.DATE_SELECTED ||
+        newState === DatePickerState.SELECTING_END ||
+        (newState === DatePickerState.FOCUSED &&
+          from === DatePickerState.CALENDAR_OPEN &&
+          context.startDate));
 
     if (shouldUpdateInput) {
       // Only include non-null dates in selectedDates array
@@ -481,6 +488,54 @@ class CDSDatePicker extends FormAssociatedMixin(
   }
 
   /**
+   * Shows the date(s) in `value`, or clears the selection for an empty one.
+   * The selection events would be ignored while the calendar is closed, so this
+   * sets the context and the inputs directly, without a change event, as for a
+   * selection made outside the picker. A value it can't read changes nothing.
+   */
+  private _applyValue() {
+    const { _adapter: adapter, _mode: mode } = this;
+    if (!adapter) {
+      return;
+    }
+
+    const value = this.value || '';
+    const [startDate = null, endDate = null] = value
+      .split('/')
+      .filter(Boolean)
+      .map((date) => parseISOToPlainDate(date));
+    if (value && !startDate) {
+      return;
+    }
+
+    const rangeEndDate = mode === DATE_PICKER_MODE.RANGE ? endDate : null;
+    const { dateFormat } = adapter.updateContext({
+      value,
+      startDate,
+      endDate: rangeEndDate,
+      viewDate: startDate ?? adapter.getContext().viewDate,
+    });
+
+    const { selectorInputFrom, selectorInputTo } = this
+      .constructor as typeof CDSDatePicker;
+    const inputFrom = this.querySelector(
+      selectorInputFrom
+    ) as CDSDatePickerInput | null;
+    const inputTo = this.querySelector(
+      selectorInputTo
+    ) as CDSDatePickerInput | null;
+    if (inputFrom) {
+      inputFrom.value = startDate ? formatPlainDate(startDate, dateFormat) : '';
+    }
+    if (inputTo) {
+      inputTo.value = rangeEndDate
+        ? formatPlainDate(rangeEndDate, dateFormat)
+        : '';
+    }
+    this.requestUpdate();
+  }
+
+  /**
    * Initializes the date picker with a state machine.
    */
   private _initializeDatePicker() {
@@ -517,21 +572,7 @@ class CDSDatePicker extends FormAssociatedMixin(
 
     // Set initial value if provided
     if (this.value) {
-      const dates = this.value.split('/').filter(Boolean);
-      if (dates.length > 0) {
-        this._adapter.send(
-          mode === DATE_PICKER_MODE.RANGE
-            ? DatePickerEvent.RANGE_START_SELECT
-            : DatePickerEvent.DATE_SELECT,
-          { date: dates[0] }
-        );
-
-        if (mode === DATE_PICKER_MODE.RANGE && dates.length > 1) {
-          this._adapter.send(DatePickerEvent.RANGE_END_SELECT, {
-            date: dates[1],
-          });
-        }
-      }
+      this._applyValue();
     }
   }
 
@@ -1001,31 +1042,25 @@ class CDSDatePicker extends FormAssociatedMixin(
           isDisabled: this.disabled,
           isReadonly: this.readonly,
         });
+        // A read-only picker has no calendar: close it as Escape does, or as
+        // CALENDAR_CLOSE does a calendar kept open after a pick
+        if (this.readonly && this._adapter.getContext().isOpen) {
+          this._closingReadonly = true;
+          this._adapter.send(DatePickerEvent.ESCAPE_KEY);
+          if (this._adapter.getContext().isOpen) {
+            this._adapter.send(DatePickerEvent.CALENDAR_CLOSE);
+          }
+          this._closingReadonly = false;
+        }
       }
 
-      if (changedProperties.has('value') && this.value) {
-        const dates = this.value.split('/').filter(Boolean);
-        if (dates.length > 0) {
-          // Convert ISO string to Temporal.PlainDate
-          const startDate = parseISOToPlainDate(dates[0]);
-          if (startDate) {
-            this._adapter.send(
-              this._mode === DATE_PICKER_MODE.RANGE
-                ? DatePickerEvent.RANGE_START_SELECT
-                : DatePickerEvent.DATE_SELECT,
-              { date: startDate }
-            );
-
-            if (this._mode === DATE_PICKER_MODE.RANGE && dates.length > 1) {
-              const endDate = parseISOToPlainDate(dates[1]);
-              if (endDate) {
-                this._adapter.send(DatePickerEvent.RANGE_END_SELECT, {
-                  date: endDate,
-                });
-              }
-            }
-          }
-        }
+      // The adapter writes each selection back to `value`: only a new one is
+      // applied
+      if (
+        changedProperties.has('value') &&
+        (this.value || '') !== this._adapter.getContext().value
+      ) {
+        this._applyValue();
       }
     }
   }

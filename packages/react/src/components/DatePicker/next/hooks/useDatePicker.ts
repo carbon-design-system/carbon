@@ -18,6 +18,7 @@ import {
   DatePickerState,
   parseDateToPlainDate,
   plainDateToDate,
+  areDatesEqual,
   mapKeyboardToStateMachineEvent,
   ClickOutsideHandler,
   type DatePickerContext,
@@ -35,7 +36,8 @@ export interface UseDatePickerConfig {
   datePickerType?: 'simple' | 'single' | 'range';
 
   /**
-   * Initial value as ISO date string
+   * Value as an ISO date, an ISO range (`2026-01-05/2026-01-09`), or a
+   * mm/dd/yyyy date
    */
   value?: string;
 
@@ -186,6 +188,52 @@ export interface UseDatePickerReturn {
 // - plainDateToDate() converts Temporal.PlainDate to Date objects
 
 /**
+ * Read the dates a `value` holds: ISO dates, as the state machine writes a
+ * range (`2026-01-05/2026-01-09`), or one date in another form
+ *
+ * @param {string} value - The value
+ * @param {DatePickerMode} mode - The picker's mode
+ * @returns {Pick<DatePickerContext, 'startDate' | 'endDate'>} Its dates
+ */
+function parseValue(
+  value: string,
+  mode: DatePickerMode
+): Pick<DatePickerContext, 'startDate' | 'endDate'> {
+  const dates = value.match(/\d{4}-\d{2}-\d{2}/g) ?? (value ? [value] : []);
+  const [startDate = null, endDate = null] = dates.map((date) =>
+    parseDateToPlainDate(date)
+  );
+
+  return { startDate, endDate: mode === 'range' ? endDate : null };
+}
+
+/**
+ * The selected dates, as `onChange` receives them
+ *
+ * @param {Temporal.PlainDate | null} startDate - The start date
+ * @param {Temporal.PlainDate | null} endDate - The end date, in a range
+ * @returns {Date[]} The selected dates
+ */
+function selectedDates(
+  startDate: Temporal.PlainDate | null,
+  endDate: Temporal.PlainDate | null
+): Date[] {
+  return [startDate, endDate].flatMap((date) => {
+    const converted = date && plainDateToDate(date);
+    return converted ? [converted] : [];
+  });
+}
+
+/**
+ * A key that changes when the selected dates do
+ *
+ * @param {Date[]} dates - The selected dates
+ * @returns {string} The key
+ */
+const datesKey = (dates: Date[]) =>
+  dates.map((date) => date.toISOString()).join(',');
+
+/**
  * React hook for managing date picker state using the shared state machine
  * Maintains 100% backwards compatibility with Carbon React v11 API
  *
@@ -227,6 +275,7 @@ export function useDatePicker(
     const machine = new DatePickerStateMachine({
       mode: datePickerType as DatePickerMode,
       value,
+      ...parseValue(value, datePickerType as DatePickerMode),
       minDate: parseDateToPlainDate(minDate),
       maxDate: parseDateToPlainDate(maxDate),
       dateFormat,
@@ -300,8 +349,11 @@ export function useDatePicker(
     };
   }, [context.shouldRestoreFocus, context.restoreFocusTo]);
 
-  // Track previous dates to prevent infinite loops
-  const prevDatesRef = useRef<string>('');
+  // Track previous dates to prevent infinite loops. The dates `value` starts
+  // with are no change.
+  const prevDatesRef = useRef<string>(
+    datesKey(selectedDates(context.startDate, context.endDate))
+  );
 
   // Handle onChange callback (convert Temporal.PlainDate to Date[])
   useEffect(() => {
@@ -309,29 +361,49 @@ export function useDatePicker(
       return;
     }
 
-    const dates: Date[] = [];
-    if (context.startDate) {
-      const date = plainDateToDate(context.startDate);
-      if (date) {
-        dates.push(date);
-      }
-    }
-    if (context.endDate) {
-      const date = plainDateToDate(context.endDate);
-      if (date) {
-        dates.push(date);
-      }
-    }
-
-    // Create a string representation of dates for comparison
-    const datesKey = dates.map((d) => d.toISOString()).join(',');
+    const dates = selectedDates(context.startDate, context.endDate);
+    const key = datesKey(dates);
 
     // Only call onChange if dates have actually changed
-    if (dates.length > 0 && datesKey !== prevDatesRef.current) {
-      prevDatesRef.current = datesKey;
+    if (dates.length > 0 && key !== prevDatesRef.current) {
+      prevDatesRef.current = key;
       onChange(dates);
     }
   }, [context.startDate, context.endDate, onChange]);
+
+  // Follow a new `value`, which the first render already applied. Like a
+  // selection made outside the picker, it doesn't call onChange.
+  const prevValueRef = useRef(value);
+  useEffect(() => {
+    const machine = machineRef.current;
+    if (!machine || value === prevValueRef.current) {
+      return;
+    }
+
+    prevValueRef.current = value;
+    const dates = parseValue(value, datePickerType as DatePickerMode);
+    const current = machine.getContext();
+    // Leave the selection alone for a value it can't read, or for the one it
+    // already has, such as a controlled parent passing back what onChange gave
+    if (
+      (value && !dates.startDate) ||
+      (areDatesEqual(dates.startDate, current.startDate) &&
+        areDatesEqual(dates.endDate, current.endDate))
+    ) {
+      return;
+    }
+
+    machine.updateContext({
+      value,
+      ...dates,
+      viewDate: dates.startDate ?? current.viewDate,
+    });
+    const updated = machine.getContext();
+    prevDatesRef.current = datesKey(
+      selectedDates(updated.startDate, updated.endDate)
+    );
+    setContext(updated);
+  }, [value, datePickerType]);
 
   // Update state machine when config changes
   useEffect(() => {
@@ -345,30 +417,28 @@ export function useDatePicker(
       machine.send(disabled ? DatePickerEvent.DISABLE : DatePickerEvent.ENABLE);
     }
 
-    // Update readonly state
-    if (readOnly !== context.isReadonly) {
-      machine.send(
-        readOnly ? DatePickerEvent.SET_READONLY : DatePickerEvent.UNSET_READONLY
-      );
-    }
-
-    // Update min/max dates
+    // The machine has no transitions for read-only and min/max date changes
+    // in most states, so update its context, as the web component does
+    const current = machine.getContext();
     const newMinDate = parseDateToPlainDate(minDate);
     const newMaxDate = parseDateToPlainDate(maxDate);
-    if (newMinDate) {
-      machine.send(DatePickerEvent.SET_MIN_DATE, { date: newMinDate });
+    if (
+      readOnly !== current.isReadonly ||
+      !areDatesEqual(newMinDate, current.minDate) ||
+      !areDatesEqual(newMaxDate, current.maxDate)
+    ) {
+      machine.updateContext({
+        isReadonly: readOnly,
+        minDate: newMinDate,
+        maxDate: newMaxDate,
+      });
+      if (readOnly && current.isOpen) {
+        // A read-only picker has no calendar: close it as Escape does
+        machine.send(DatePickerEvent.ESCAPE_KEY);
+      }
+      setContext(machine.getContext());
     }
-    if (newMaxDate) {
-      machine.send(DatePickerEvent.SET_MAX_DATE, { date: newMaxDate });
-    }
-  }, [
-    disabled,
-    readOnly,
-    minDate,
-    maxDate,
-    context.isDisabled,
-    context.isReadonly,
-  ]);
+  }, [disabled, readOnly, minDate, maxDate, context.isDisabled]);
 
   // Event handlers
   const send = useCallback((eventType: string, payload?: unknown) => {

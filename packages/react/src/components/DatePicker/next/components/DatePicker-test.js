@@ -21,6 +21,11 @@ const mockTemporal = {
               Date.UTC(input.year, input.month - 1, input.day, 0, 0, 0, 0)
             );
 
+      // Like Temporal, refuse a string that isn't an ISO date
+      if (Number.isNaN(date.getTime())) {
+        throw new RangeError(`Invalid date: ${input}`);
+      }
+
       return createPlainDate(date);
     },
     compare(a, b) {
@@ -352,5 +357,219 @@ describe('DatePicker v12 focus restoration', () => {
         expect(screen.getByRole('grid', { name: 'Calendar' })).toBeTruthy();
       });
     });
+  });
+});
+
+describe('DatePicker v12 value and prop changes', () => {
+  it('shows the value it is given without calling onChange', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+
+    render(
+      <DatePicker
+        datePickerType="single"
+        value="2026-01-15"
+        onChange={onChange}>
+        <DatePickerInput id="single-value" labelText="Date input" />
+      </DatePicker>
+    );
+
+    const dateInput = screen.getByLabelText('Date input');
+
+    expect(dateInput).toHaveValue('01/15/2026');
+
+    await user.click(dateInput);
+
+    expect(
+      screen.getByRole('button', { name: 'January 15, 2026' })
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('shows a range value', () => {
+    render(
+      <DatePicker datePickerType="range" value="2026-01-05/2026-01-09">
+        <DatePickerInput id="range-value-start" labelText="Start date" />
+        <DatePickerInput id="range-value-end" labelText="End date" />
+      </DatePicker>
+    );
+
+    expect(screen.getByLabelText('Start date')).toHaveValue('01/05/2026');
+    expect(screen.getByLabelText('End date')).toHaveValue('01/09/2026');
+  });
+
+  it('follows a new value without calling onChange', () => {
+    const onChange = jest.fn();
+    const { rerender } = render(
+      <DatePicker
+        datePickerType="single"
+        value="2026-01-15"
+        onChange={onChange}>
+        <DatePickerInput id="single-new-value" labelText="Date input" />
+      </DatePicker>
+    );
+
+    rerender(
+      <DatePicker
+        datePickerType="single"
+        value="2026-01-20"
+        onChange={onChange}>
+        <DatePickerInput id="single-new-value" labelText="Date input" />
+      </DatePicker>
+    );
+
+    expect(screen.getByLabelText('Date input')).toHaveValue('01/20/2026');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('follows a new minDate and maxDate', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <DatePicker datePickerType="single">
+        <DatePickerInput id="single-new-bounds" labelText="Date input" />
+      </DatePicker>
+    );
+
+    rerender(
+      <DatePicker
+        datePickerType="single"
+        minDate="2026-01-10"
+        maxDate="2026-01-20">
+        <DatePickerInput id="single-new-bounds" labelText="Date input" />
+      </DatePicker>
+    );
+
+    await user.click(screen.getByLabelText('Date input'));
+
+    expect(
+      screen.getByRole('button', { name: 'January 5, 2026' })
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: 'January 15, 2026' })
+    ).toBeEnabled();
+    expect(
+      screen.getByRole('button', { name: 'January 25, 2026' })
+    ).toBeDisabled();
+  });
+
+  it('shows a mm/dd/yyyy value', () => {
+    render(
+      <DatePicker datePickerType="single" value="01/15/2026">
+        <DatePickerInput id="single-us-value" labelText="Date input" />
+      </DatePicker>
+    );
+
+    expect(screen.getByLabelText('Date input')).toHaveValue('01/15/2026');
+  });
+
+  it('leaves the selection alone for a value it cannot read, and clears it for an empty one', () => {
+    const onChange = jest.fn();
+    const picker = (value) => (
+      <DatePicker datePickerType="single" value={value} onChange={onChange}>
+        <DatePickerInput id="single-unreadable-value" labelText="Date input" />
+      </DatePicker>
+    );
+    const { rerender } = render(picker('2026-01-15'));
+    const dateInput = screen.getByLabelText('Date input');
+
+    rerender(picker('not a date'));
+
+    expect(dateInput).toHaveValue('01/15/2026');
+
+    rerender(picker(''));
+
+    expect(dateInput).toHaveValue('');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('calls onChange for a date picked after a new value', async () => {
+    const user = userEvent.setup();
+    const onChange = jest.fn();
+    const picker = (value) => (
+      <DatePicker datePickerType="single" value={value} onChange={onChange}>
+        <DatePickerInput id="single-pick-after-value" labelText="Date input" />
+      </DatePicker>
+    );
+    const { rerender } = render(picker('2026-01-15'));
+
+    rerender(picker('2026-01-20'));
+    await user.click(screen.getByLabelText('Date input'));
+    await user.click(screen.getByRole('button', { name: 'January 25, 2026' }));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0][0][0].toISOString()).toContain('2026-01-25');
+  });
+
+  it('keeps the view where it is when a controlled parent passes back the range start', async () => {
+    const user = userEvent.setup();
+
+    function Controlled() {
+      const [value, setValue] = React.useState('');
+
+      return (
+        <DatePicker
+          datePickerType="range"
+          value={value}
+          onChange={(dates) =>
+            setValue(
+              dates.map((date) => date.toISOString().slice(0, 10)).join('/')
+            )
+          }>
+          <DatePickerInput id="range-controlled-start" labelText="Start date" />
+          <DatePickerInput id="range-controlled-end" labelText="End date" />
+        </DatePicker>
+      );
+    }
+
+    render(<Controlled />);
+
+    await user.click(screen.getByLabelText('Start date'));
+    await user.click(screen.getByRole('button', { name: 'January 5, 2026' }));
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'February 10, 2026' })
+    ).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'February 10, 2026' }));
+
+    expect(screen.getByLabelText('Start date')).toHaveValue('01/05/2026');
+    expect(screen.getByLabelText('End date')).toHaveValue('02/10/2026');
+  });
+
+  it('closes the calendar, and keeps it closed, once readOnly is set', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <DatePicker datePickerType="single">
+        <DatePickerInput id="single-new-read-only" labelText="Date input" />
+      </DatePicker>
+    );
+
+    const dateInput = screen.getByLabelText('Date input');
+
+    await user.click(dateInput);
+
+    expect(screen.getByRole('grid', { name: 'Calendar' })).toBeTruthy();
+
+    rerender(
+      <DatePicker datePickerType="single" readOnly>
+        <DatePickerInput id="single-new-read-only" labelText="Date input" />
+      </DatePicker>
+    );
+
+    expect(screen.queryByRole('grid', { name: 'Calendar' })).toBe(null);
+
+    await user.click(dateInput);
+
+    expect(screen.queryByRole('grid', { name: 'Calendar' })).toBe(null);
+
+    rerender(
+      <DatePicker datePickerType="single">
+        <DatePickerInput id="single-new-read-only" labelText="Date input" />
+      </DatePicker>
+    );
+    await user.click(dateInput);
+
+    expect(screen.getByRole('grid', { name: 'Calendar' })).toBeTruthy();
   });
 });
