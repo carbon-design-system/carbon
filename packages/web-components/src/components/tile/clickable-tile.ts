@@ -15,6 +15,7 @@ import AILabel24 from '@carbon/icons/es/ai-label/24.js';
 import ArrowRight16 from '@carbon/icons/es/arrow--right/16.js';
 import Error16 from '@carbon/icons/es/error/16.js';
 import { iconLoader } from '../../globals/internal/icon-loader';
+import { HoverPressController } from '../../globals/controllers/hover-press-controller';
 
 /**
  * Clickable tile.
@@ -23,6 +24,15 @@ import { iconLoader } from '../../globals/internal/icon-loader';
  */
 class CDSClickableTile extends CDSLink {
   static is = `${prefix}-clickable-tile`;
+
+  constructor() {
+    super();
+    // Pointer-aware hover and press on the painted `<a>`
+    new HoverPressController(this, {
+      surface: (host) => host.shadowRoot?.querySelector<HTMLElement>('#link'),
+      disabled: (host) => host.disabled,
+    });
+  }
 
   protected get _classes(): ReturnType<typeof classMap> {
     const { disabled, hasRoundedCorners, aiLabel, slug } = this;

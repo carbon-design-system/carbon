@@ -5,10 +5,12 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import React, { type JSX } from 'react';
+import React, { useRef, type JSX } from 'react';
 import classNames from 'classnames';
 import { usePrefix } from '../../internal/usePrefix';
 import { useId } from '../../internal/useId';
+import { useMergedRefs } from '../../internal/useMergedRefs';
+import { useHoverPress } from '../../internal/motion/useHoverPress';
 import { ButtonBaseProps, ButtonProps } from './Button';
 
 const ButtonBase = React.forwardRef(function ButtonBase<
@@ -40,6 +42,12 @@ const ButtonBase = React.forwardRef(function ButtonBase<
   ref: React.Ref<unknown>
 ) {
   const prefix = usePrefix();
+  const buttonRef = useRef<HTMLElement>(null);
+  const mergedRef = useMergedRefs([
+    ref as React.ForwardedRef<HTMLElement>,
+    buttonRef,
+  ]);
+  useHoverPress(buttonRef, { disabled });
 
   const buttonClasses = classNames(className, {
     [`${prefix}--btn`]: true,
@@ -60,7 +68,7 @@ const ButtonBase = React.forwardRef(function ButtonBase<
   const commonProps = {
     tabIndex,
     className: buttonClasses,
-    ref,
+    ref: mergedRef,
   };
 
   const buttonImage = !ButtonImageElement ? null : (

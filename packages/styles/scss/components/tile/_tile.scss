@@ -62,9 +62,22 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     cursor: pointer;
     transition: $duration-moderate-01 motion(standard, productive);
 
-    &:hover {
-      background: $layer-hover;
-    }
+    // Hover follows the cursor, and the press is held flat until release, then
+    // opens out from the release point, over the layer color. AI tiles don't
+    // get this: their gradient sets `background`, which overrides the
+    // `background-image` painted here, so they keep their own hover.
+    // The press uses `layer-selected-hover`, not `layer-active`: with
+    // `text-primary` on top, `layer-active` is 3.02:1 in g90 layer-02 and
+    // g100 layer-03, and `layer-selected-hover` is 5.46:1 or better in every
+    // theme and layer.
+    @include hover-press(
+      $hover: $layer-hover,
+      $press: $layer-selected-hover,
+      $duration: fast-02,
+      $keep: (
+        $duration-moderate-01 motion(standard, productive),
+      )
+    );
   }
 
   .#{$prefix}--tile--clickable {
@@ -254,6 +267,18 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
 
     @include type-style('body-compact-01');
 
+    // Hover only. The tile grows or shrinks when it is pressed, so an effect
+    // from the pressed point would be left behind. The script only attaches
+    // when the tile is itself the toggle, never to an interactive tile
+    @include hover-press(
+      $hover: $layer-hover,
+      $press: false,
+      $duration: fast-02,
+      $keep: (
+        max-height $duration-moderate-01 motion(standard, productive),
+      )
+    );
+
     @if (
       enabled('enable-experimental-tile-contrast') or
         $enable-experimental-tile-contrast or
@@ -261,10 +286,6 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
         $enable-tile-contrast
     ) {
       border: 1px solid $border-tile;
-    }
-
-    &:hover {
-      background: $layer-hover;
     }
   }
 

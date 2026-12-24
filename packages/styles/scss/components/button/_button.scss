@@ -132,7 +132,8 @@
       $text-on-color,
       $button-primary-hover,
       currentColor,
-      $button-primary-active
+      $button-primary-active,
+      $pointer-feedback: true
     );
 
     &:hover {
@@ -147,7 +148,8 @@
       $text-on-color,
       $button-secondary-hover,
       currentColor,
-      $button-secondary-active
+      $button-secondary-active,
+      $pointer-feedback: true
     );
 
     &:hover,
@@ -349,7 +351,8 @@
       $text-on-color,
       $button-danger-hover,
       currentColor,
-      $button-danger-active
+      $button-danger-active,
+      $pointer-feedback: true
     );
 
     &:hover {
