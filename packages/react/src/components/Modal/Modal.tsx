@@ -35,6 +35,7 @@ import { useId } from '../../internal/useId';
 import { useMergedRefs } from '../../internal/useMergedRefs';
 import { usePrefix } from '../../internal/usePrefix';
 import { usePreviousValue } from '../../internal/usePreviousValue';
+import { useSavedCallback } from '../../internal/useSavedCallback';
 import { keys, match } from '../../internal/keyboard';
 import { selectorTabbable } from '../../internal/keyboard/navigation';
 import { IconButton } from '../IconButton';
@@ -498,6 +499,7 @@ const ModalDialog = React.forwardRef(function ModalDialog(
   const onSecondaryButtonClick = onSecondarySubmit
     ? onSecondarySubmit
     : onRequestClose;
+  const savedOnRequestClose = useSavedCallback(onRequestClose);
 
   const { height } = useResizeObserver({ ref: contentRef });
 
@@ -596,7 +598,7 @@ const ModalDialog = React.forwardRef(function ModalDialog(
         isTopmostVisibleModal(modalRef.current, prefix)
       ) {
         event.preventDefault();
-        onRequestClose(event);
+        savedOnRequestClose(event);
       }
     };
     document.addEventListener('keydown', handleEscapeKey);
@@ -604,8 +606,7 @@ const ModalDialog = React.forwardRef(function ModalDialog(
     return () => {
       document.removeEventListener('keydown', handleEscapeKey);
     };
-    // eslint-disable-next-line  react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
-  }, [open, enableDialogElement]);
+  }, [open, enableDialogElement, prefix, savedOnRequestClose]);
 
   useEffect(() => {
     return () => {
