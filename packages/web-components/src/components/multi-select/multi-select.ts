@@ -304,7 +304,11 @@ class CDSMultiSelect extends CDSDropdown {
       (action === TRIGGERING || key === ' ')
     ) {
       this._handleUserInitiatedClearInput();
-    } else if (this._selectionButtonNode?.contains(event.target as Node)) {
+    } else if (
+      this._selectionButtonNode?.contains(event.target as Node) &&
+      !this.readOnly &&
+      !this.disabled
+    ) {
       this._handleUserInitiatedSelectItem();
       this.open = true;
       if (this.filterable) {
@@ -360,6 +364,9 @@ class CDSMultiSelect extends CDSDropdown {
     const { key } = event;
     const action = (this.constructor as typeof CDSDropdown).getAction(key);
     if (!this.open) {
+      if (this.readOnly) {
+        return;
+      }
       switch (action) {
         case DROPDOWN_KEYBOARD_ACTION.TRIGGERING:
           this._handleUserInitiatedToggle(true);
@@ -470,7 +477,9 @@ class CDSMultiSelect extends CDSDropdown {
    */
   protected _renderLabel(): TemplateResult {
     const {
+      disabled,
       label,
+      readOnly,
       value,
       autocomplete,
       _selectedItemContent: selectedItemContent,
@@ -491,6 +500,8 @@ class CDSMultiSelect extends CDSDropdown {
           <input
             id="trigger-label"
             class="${inputClasses}"
+            ?disabled=${disabled}
+            ?readonly=${readOnly && !disabled}
             placeholder="${label}"
             role="combobox"
             aria-controls="menu-body"
