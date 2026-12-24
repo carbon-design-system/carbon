@@ -29,6 +29,8 @@ const flagsToRemove = [
   'enable-v11-release',
   'enable-css-custom-properties',
   'enable-css-grid',
+  'enable-v12-tile-default-icons',
+  'enable-v12-tile-radio-icons',
   'enable-v12-toggle-reduced-label-spacing',
 ];
 
