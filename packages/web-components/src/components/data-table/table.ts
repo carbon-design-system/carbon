@@ -15,7 +15,7 @@ import { carbonElement as customElement } from '../../globals/decorators/carbon-
 
 import HostListener from '../../globals/decorators/host-listener';
 import HostListenerMixin from '../../globals/mixins/host-listener';
-import {
+import type {
   CDSRadioButton,
   CDSTableBatchActions,
   CDSTableCell,
