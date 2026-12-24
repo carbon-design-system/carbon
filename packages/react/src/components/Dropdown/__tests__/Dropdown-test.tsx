@@ -16,6 +16,7 @@ import {
 import React, { createRef, type ComponentProps } from 'react';
 import { render, screen, act, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useFloating, type Middleware } from '@floating-ui/react';
 import {
   assertMenuOpen,
   assertMenuClosed,
@@ -28,6 +29,26 @@ import Dropdown from '..';
 import DropdownSkeleton from '../Dropdown.Skeleton';
 import { AILabel } from '../../AILabel';
 import { FeatureFlags } from '../../FeatureFlags';
+
+jest.mock('@floating-ui/react', () => {
+  const actual =
+    jest.requireActual<typeof import('@floating-ui/react')>(
+      '@floating-ui/react'
+    );
+  return { ...actual, useFloating: jest.fn(actual.useFloating) };
+});
+
+const mockedUseFloating = jest.mocked(useFloating);
+
+const lastFloatingOptions = () => {
+  const options = mockedUseFloating.mock.lastCall?.[0];
+  return {
+    placement: options?.placement,
+    middleware: options?.middleware
+      ?.filter((middleware): middleware is Middleware => Boolean(middleware))
+      .map(({ name }) => name),
+  };
+};
 
 const prefix = 'cds';
 
@@ -530,6 +551,45 @@ describe('Dropdown', () => {
       expect(container.querySelector(`.${prefix}--dropdown`)).not.toHaveClass(
         `${prefix}--autoalign`
       );
+    });
+
+    it('should open an inline menu from the start edge and keep it in view with `autoAlign`', async () => {
+      render(<Dropdown {...mockProps} type="inline" autoAlign />);
+      await waitForPosition();
+      expect(lastFloatingOptions()).toEqual({
+        placement: 'bottom-start',
+        middleware: ['flip', 'shift', 'size', 'hide'],
+      });
+    });
+
+    it('should open an inline menu above from the start edge with `direction="top"`', async () => {
+      render(
+        <Dropdown {...mockProps} type="inline" direction="top" autoAlign />
+      );
+      await waitForPosition();
+      expect(lastFloatingOptions().placement).toBe('top-start');
+    });
+
+    it('should open an inline menu from the start edge with `enable-v12-dynamic-floating-styles`', async () => {
+      render(
+        <FeatureFlags enableV12DynamicFloatingStyles>
+          <Dropdown {...mockProps} type="inline" />
+        </FeatureFlags>
+      );
+      await waitForPosition();
+      expect(lastFloatingOptions()).toEqual({
+        placement: 'bottom-start',
+        middleware: ['size'],
+      });
+    });
+
+    it('should keep the menu of a default dropdown, as wide as its field, under it', async () => {
+      render(<Dropdown {...mockProps} autoAlign />);
+      await waitForPosition();
+      expect(lastFloatingOptions()).toEqual({
+        placement: 'bottom',
+        middleware: ['flip', 'size', 'hide'],
+      });
     });
   });
 });
