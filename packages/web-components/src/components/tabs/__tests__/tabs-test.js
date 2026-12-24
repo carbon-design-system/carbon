@@ -399,3 +399,21 @@ describe('cds-tabs', () => {
     expect(tabs[1].hasAttribute('hide-divider')).to.be.true;
   });
 });
+
+it('moves only to enabled options and crossfades without travel', async () => {
+  const el = await fixture(
+    html`<cds-tabs style="--cds-selection-limit:240ms;--cds-selection-travel:0"
+      ><cds-tab value="a">A</cds-tab><cds-tab disabled value="b">B</cds-tab
+      ><cds-tab value="c">C</cds-tab></cds-tabs
+    >`
+  );
+  const surface = el.shadowRoot.querySelector('[role="tablist"]');
+  const tabs = el.querySelectorAll('cds-tab');
+  tabs[2].click();
+  await waitUntil(() => tabs[2].selected);
+  expect(tabs[1].selected).to.be.false;
+  expect(surface.style.getPropertyValue('--cds-select-time')).to.equal('0ms');
+  expect(
+    parseFloat(surface.style.getPropertyValue('--cds-select-fade'))
+  ).to.be.greaterThan(0);
+});

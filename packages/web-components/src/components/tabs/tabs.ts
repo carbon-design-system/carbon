@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { trackSelection } from '@carbon/motion';
 import { TemplateResult, html } from 'lit';
 import { property, state, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
@@ -527,14 +528,28 @@ export default class CDSTabs extends HostListenerMixin(CDSContentSwitcher) {
     this._updateScrollButtonVisibility();
   }
 
+  private _stopSelection?: () => void;
+  private _syncSelection() {
+    this._stopSelection?.();
+    const surface =
+      this.shadowRoot?.querySelector<HTMLElement>('[role=tablist]');
+    if (surface)
+      this._stopSelection = trackSelection(surface, {
+        root: this,
+        option: `${prefix}-tab`,
+        selected: '[selected]',
+      });
+  }
   connectedCallback() {
     super.connectedCallback();
+    if (this.hasUpdated) this._syncSelection();
     if (this.hasUpdated) {
       this._observeSize();
     }
   }
 
   disconnectedCallback() {
+    this._stopSelection?.();
     this._resizeObserver?.disconnect();
     this._resizeObserver = null;
     super.disconnectedCallback();
@@ -566,6 +581,7 @@ export default class CDSTabs extends HostListenerMixin(CDSContentSwitcher) {
     // Call super to run content-switcher init logic (initial selection)
     super.firstUpdated();
     this._tabInitialLoad();
+    this._syncSelection();
     this._observeSize();
     this._syncSecondaryLabels();
     this._syncSizeToTabs();

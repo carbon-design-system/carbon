@@ -300,3 +300,95 @@ $-durations: (
     }
   }
 }
+
+/// Animate opposite edges independently. CSS retargets an interrupted transition
+/// from its interpolated value. The second layer is used only for crossfades.
+@mixin selection-highlight($fill, $curve, $limit: null, $grow: false) {
+  $recipe: surface(invoke);
+  $limit: $limit or map.get($-durations, map.get($recipe, duration));
+  --cds-selection-limit: #{$limit};
+  --cds-selection-travel: var(--cds-motion-travel, 1);
+  @media (prefers-reduced-motion: reduce) {
+    --cds-selection-travel: var(--cds-motion-travel, 0);
+  }
+
+  @keyframes cds-selection-arrival {
+    from {
+      transform: scale(var(--cds-selection-origin));
+    }
+  }
+  @each $phase in a, b {
+    @keyframes cds-selection-in-#{$phase} {
+      from {
+        opacity: 0;
+      }
+    }
+    @keyframes cds-selection-out-#{$phase} {
+      to {
+        opacity: 0;
+      }
+    }
+  }
+
+  &[data-carbon-selection] {
+    --cds-selection-origin: calc(1 - var(--cds-selection-travel));
+
+    &::after,
+    &::before {
+      position: absolute;
+      background: $fill;
+      content: '';
+      inset: var(--cds-select-to);
+      pointer-events: none;
+      @content;
+    }
+
+    &::after {
+      transition-duration: var(--cds-select-time);
+      transition-property: top, right, bottom, left;
+      transition-timing-function: $curve, motion(entrance, productive),
+        motion(entrance, productive), $curve;
+      @media (prefers-reduced-motion: reduce) {
+        transition-duration: 0ms;
+      }
+      @if $grow {
+        animation: cds-selection-arrival $duration-fast-02 $curve;
+      }
+    }
+
+    &::before {
+      inset: var(--cds-select-from);
+      opacity: 0;
+    }
+  }
+
+  &[data-carbon-selection='backward']::after {
+    transition-timing-function: motion(entrance, productive), $curve, $curve,
+      motion(entrance, productive);
+  }
+  @each $phase in a, b {
+    $selector: '[data-carbon-crossfade]';
+    @if $phase == b {
+      $selector: ':not([data-carbon-crossfade])';
+    }
+    &[data-carbon-fade]#{$selector} {
+      &::before {
+        animation: cds-selection-out-#{$phase} var(--cds-select-fade) both;
+        @media (prefers-reduced-motion: reduce) {
+          animation-duration: var(--cds-select-fade);
+          transform: none;
+        }
+
+        opacity: 1;
+      }
+
+      &::after {
+        animation: cds-selection-in-#{$phase} var(--cds-select-fade) both;
+        @media (prefers-reduced-motion: reduce) {
+          animation-duration: var(--cds-select-fade);
+          transform: none;
+        }
+      }
+    }
+  }
+}
