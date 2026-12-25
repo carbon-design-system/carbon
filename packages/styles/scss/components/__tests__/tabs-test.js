@@ -9,6 +9,7 @@
 
 'use strict';
 
+const postcss = require('postcss');
 const { SassRenderer } = require('@carbon/test-utils/scss');
 
 const { render } = SassRenderer.create(__dirname);
@@ -33,7 +34,30 @@ describe('scss/components/tabs', () => {
         @include tabs.tabs;
       `);
     const cssText = result.css.toString();
-    expect(cssText).toContain('var(--test-body-compact-01-line-height)');
-    expect(cssText).not.toContain('var(--cds-body-compact-01-line-height)');
+    expect(cssText).toContain(
+      'var(--test-body-compact-01-line-height, 1.28572)'
+    );
+    expect(cssText).not.toContain('var(--cds-body-compact-01-line-height');
+  });
+
+  test('falls back to body-compact-01 for the vertical tabs nav-item-label line-height', async () => {
+    const { result } = await render(`
+        @use '../tabs';
+
+        @include tabs.tabs;
+      `);
+    const values = [];
+    postcss.parse(result.css.toString()).walkRules((rule) => {
+      if (
+        rule.selector.includes(
+          '--vertical:not(.cds--tabs--tall) .cds--tabs__nav-item-label'
+        )
+      ) {
+        rule.walkDecls('line-height', ({ value }) => values.push(value));
+      }
+    });
+    expect(new Set(values)).toEqual(
+      new Set(['var(--cds-body-compact-01-line-height, 1.28572)'])
+    );
   });
 });

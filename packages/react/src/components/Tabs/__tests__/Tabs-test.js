@@ -2344,4 +2344,128 @@ describe('TabListVertical', () => {
       `${prefix}--layout--size-sm`
     );
   });
+
+  it('should set aria-orientation to vertical', () => {
+    jest.spyOn(hooks, 'useMatchMedia').mockImplementation(() => false);
+    render(
+      <TabsVertical>
+        <TabListVertical aria-label="List of tabs">
+          <Tab>Tab Label 1</Tab>
+          <Tab>Tab Label 2</Tab>
+        </TabListVertical>
+        <TabPanels>
+          <TabPanel>Tab Panel 1</TabPanel>
+          <TabPanel>Tab Panel 2</TabPanel>
+        </TabPanels>
+      </TabsVertical>
+    );
+
+    expect(screen.getByRole('tablist')).toHaveAttribute(
+      'aria-orientation',
+      'vertical'
+    );
+  });
+
+  it('should pass activation, className and scrollIntoView to TabList below md', async () => {
+    jest.spyOn(hooks, 'useMatchMedia').mockImplementation(() => true);
+    HTMLElement.prototype.scrollIntoView = jest.fn();
+
+    try {
+      const { container } = render(
+        <TabsVertical>
+          <TabListVertical
+            aria-label="List of tabs"
+            activation="manual"
+            className="custom-class"
+            scrollIntoView>
+            <Tab>Tab Label 1</Tab>
+            <Tab>Tab Label 2</Tab>
+            <Tab>Tab Label 3</Tab>
+          </TabListVertical>
+          <TabPanels>
+            <TabPanel>Tab Panel 1</TabPanel>
+            <TabPanel>Tab Panel 2</TabPanel>
+            <TabPanel>Tab Panel 3</TabPanel>
+          </TabPanels>
+        </TabsVertical>
+      );
+
+      expect(container.firstChild).toHaveClass('custom-class');
+      expect(HTMLElement.prototype.scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(HTMLElement.prototype.scrollIntoView.mock.contexts[0]).toBe(
+        screen.getByRole('tab', { name: 'Tab Label 1' })
+      );
+
+      await userEvent.tab();
+      await userEvent.keyboard('[ArrowRight]');
+
+      expect(screen.getByRole('tab', { name: 'Tab Label 2' })).toHaveFocus();
+      expect(screen.getByRole('tab', { name: 'Tab Label 1' })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      );
+    } finally {
+      // jsdom has no scrollIntoView.
+      delete HTMLElement.prototype.scrollIntoView;
+    }
+  });
+
+  it('should scroll by the height of its tabs', () => {
+    jest.spyOn(hooks, 'useMatchMedia').mockImplementation(() => false);
+    HTMLElement.prototype.scrollTo = jest.fn();
+    // The list is 100px tall, 10px down the page, and sm tabs are 32px tall.
+    const spies = [
+      jest
+        .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+        .mockImplementation(function () {
+          return this.getAttribute('role') === 'tablist' ? 100 : 0;
+        }),
+      jest
+        .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+        .mockImplementation(function () {
+          const index = [...document.querySelectorAll('[role="tab"]')].indexOf(
+            this
+          );
+          const top = index < 0 ? 10 : 10 + index * 32;
+          const height = index < 0 ? 100 : 32;
+          return {
+            x: 0,
+            y: top,
+            top,
+            left: 0,
+            right: 0,
+            bottom: top + height,
+            width: 0,
+            height,
+          };
+        }),
+    ];
+
+    try {
+      render(
+        <TabsVertical defaultSelectedIndex={6}>
+          <TabListVertical aria-label="List of tabs" size="sm">
+            {Array.from({ length: 10 }, (_, index) => (
+              <Tab key={index}>Tab Label {index + 1}</Tab>
+            ))}
+          </TabListVertical>
+          <TabPanels>
+            {Array.from({ length: 10 }, (_, index) => (
+              <TabPanel key={index}>Tab Panel {index + 1}</TabPanel>
+            ))}
+          </TabPanels>
+        </TabsVertical>
+      );
+
+      // The tab before the selected one goes to the top.
+      expect(HTMLElement.prototype.scrollTo).toHaveBeenLastCalledWith({
+        top: 5 * 32,
+        behavior: 'smooth',
+      });
+    } finally {
+      spies.forEach((spy) => spy.mockRestore());
+      // jsdom has no scrollTo.
+      delete HTMLElement.prototype.scrollTo;
+    }
+  });
 });
