@@ -7,7 +7,6 @@
 
 import PropTypes from 'prop-types';
 import {
-  useEffect,
   useMemo,
   useState,
   type MouseEvent,
@@ -372,13 +371,15 @@ export const DataTable = <RowType, ColTypes extends any[]>(
 
   const instanceId = useMemo(() => getInstanceId(), []);
 
-  const [state, setState] = useState<DataTableState<ColTypes>>(() => ({
+  const [storedState, setState] = useState<DataTableState<ColTypes>>(() => ({
     ...getDerivedStateFromProps(props, {}),
     // Initialize to collapsed. A value of `undefined` is treated as neutral.
     isExpandedAll: false,
   }));
+  const [prevInputs, setPrevInputs] = useState({ headers, rows });
 
-  useEffect(() => {
+  let state = storedState;
+  if (prevInputs.headers !== headers || prevInputs.rows !== rows) {
     const nextRowIds = rows.map((row) => row.id);
     const hasRowIdsChanged = !isEqual(nextRowIds, state.rowIds);
     const hasHeadersChanged = !isEqual(headers, state.headers);
@@ -406,10 +407,11 @@ export const DataTable = <RowType, ColTypes extends any[]>(
     const hasRowsChanged = !isEqual(nextRows, currentRows);
 
     if (hasRowIdsChanged || hasHeadersChanged || hasRowsChanged) {
-      setState((prev) => getDerivedStateFromProps(props, prev));
+      setPrevInputs({ headers, rows });
+      state = getDerivedStateFromProps(props, state);
+      setState(state);
     }
-    // eslint-disable-next-line  react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
-  }, [headers, rows]);
+  }
 
   const getHeaderProps: RenderProps['getHeaderProps'] = ({
     header,
