@@ -39,7 +39,11 @@
 
     @each $size, $size-value in $side-panel-sizes {
       &.#{$block-class}--#{$size} {
-        inline-size: clamp(16rem, $size-value, 100%);
+        inline-size: clamp(
+          16rem,
+          var(--#{$prefix}-side-panel-modified-size, #{$size-value}),
+          100%
+        );
       }
     }
 
@@ -64,6 +68,41 @@
       box-shadow:
         inset 0 -80px 70px -65px $ai-inner-shadow,
         0 4px 10px 2px $ai-drop-shadow;
+    }
+  }
+
+  // ──────────────────────────────────────────────────────────────
+  // Resizer (`resizable` in `slideOver` on > 768px viewports)
+  // ──────────────────────────────────────────────────────────────
+  .#{$block-class}__resizer {
+    position: absolute;
+    z-index: 1;
+    background-color: transparent;
+    block-size: 100%;
+    inset-block: 0;
+
+    // Expand the pointer hit target without widening the visible handle.
+    &::after {
+      position: absolute;
+      block-size: 100%;
+      content: '';
+      inline-size: $spacing-03;
+      inset-block: 0;
+      inset-inline-start: -$spacing-01;
+    }
+
+    &:hover,
+    &:focus,
+    &:active {
+      background-color: $border-interactive;
+    }
+
+    .#{$block-class}--right & {
+      inset-inline-start: 0;
+    }
+
+    .#{$block-class}--left & {
+      inset-inline-end: 0;
     }
   }
 
