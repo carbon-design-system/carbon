@@ -523,10 +523,7 @@ class CDSSelect extends FormMixin(LitElement) {
       })}
       <slot
         name="ai-label"
-        style="--${prefix}-show-before: ${normalizedProps.warn ||
-        normalizedProps.invalid
-          ? 'block'
-          : 'none'}"
+        ?data-validation="${normalizedProps.warn || normalizedProps.invalid}"
         @slotchange=${handleAILabelSlotChange}></slot>
       <slot name="slug" @slotchange=${handleAILabelSlotChange}></slot>
       ${!normalizedProps.invalid
