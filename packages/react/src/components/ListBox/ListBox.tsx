@@ -10,7 +10,6 @@ import React, {
   forwardRef,
   useContext,
   type HTMLAttributes,
-  type KeyboardEvent,
   type MouseEvent,
 } from 'react';
 import PropTypes from 'prop-types';
@@ -21,14 +20,9 @@ import {
   type ListBoxSize,
   type ListBoxType,
 } from './ListBoxPropTypes';
+import { keys, match } from '../../internal/keyboard';
 import { usePrefix } from '../../internal/usePrefix';
 import { FormContext } from '../FluidForm';
-
-const handleOnKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-  if (event.keyCode === 27) {
-    event.stopPropagation();
-  }
-};
 
 const handleClick = (event: MouseEvent<HTMLDivElement>) => {
   event.preventDefault();
@@ -144,7 +138,12 @@ const ListBox = forwardRef<HTMLDivElement, ListBoxProps>((props, ref) => {
         {...rest}
         className={className}
         ref={ref}
-        onKeyDown={handleOnKeyDown}
+        onKeyDown={(event) => {
+          if (match(event, keys.Escape) && (isOpen || event.defaultPrevented)) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
         onClick={handleClick}
         data-invalid={invalid || undefined}>
         {children}
