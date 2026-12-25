@@ -106,6 +106,36 @@
     "$value": "{green.70Hover}",
     "$description": "Background color for green tags on hover. Use when green tags are interactive or dismissible."
   },
+  "tag-background-yellow": {
+    "$type": "color",
+    "$value": "{yellow.70}",
+    "$description": "Background color for yellow tags. Use for warning states or items requiring attention."
+  },
+  "tag-color-yellow": {
+    "$type": "color",
+    "$value": "{yellow.20}",
+    "$description": "Text color for yellow tags. Ensures readable contrast against yellow tag backgrounds."
+  },
+  "tag-hover-yellow": {
+    "$type": "color",
+    "$value": "{yellow.70Hover}",
+    "$description": "Background color for yellow tags on hover. Use when yellow tags are interactive or dismissible."
+  },
+  "tag-background-orange": {
+    "$type": "color",
+    "$value": "{orange.70}",
+    "$description": "Background color for orange tags. Use for medium-severity or cautionary statuses."
+  },
+  "tag-color-orange": {
+    "$type": "color",
+    "$value": "{orange.20}",
+    "$description": "Text color for orange tags. Ensures readable contrast against orange tag backgrounds."
+  },
+  "tag-hover-orange": {
+    "$type": "color",
+    "$value": "{orange.70Hover}",
+    "$description": "Background color for orange tags on hover. Use when orange tags are interactive or dismissible."
+  },
   "tag-background-gray": {
     "$type": "color",
     "$value": "{gray.70}",
@@ -145,6 +175,16 @@
     "$type": "color",
     "$value": "{green.50}",
     "$description": "Border color for green tags. Provides visual definition and contrast for green tag variants."
+  },
+  "tag-border-yellow": {
+    "$type": "color",
+    "$value": "{yellow.50}",
+    "$description": "Border color for yellow tags. Provides visual definition and contrast for yellow tag variants."
+  },
+  "tag-border-orange": {
+    "$type": "color",
+    "$value": "{orange.50}",
+    "$description": "Border color for orange tags. Provides visual definition and contrast for orange tag variants."
   },
   "tag-border-magenta": {
     "$type": "color",
