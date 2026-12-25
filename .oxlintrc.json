@@ -2,7 +2,7 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "react", "jsx-a11y"],
   "categories": {
-    "correctness": "off"
+    "correctness": "error"
   },
   "options": {
     "reportUnusedDisableDirectives": "warn"
@@ -159,6 +159,17 @@
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
 
+    // React Compiler rules (react-hooks v7 `recommended`), in the correctness
+    // category. Off until the existing violations are fixed.
+    "react/globals": "off",
+    "react/immutability": "off",
+    "react/no-did-update-set-state": "off",
+    "react/purity": "off",
+    "react/refs": "off",
+    "react/set-state-in-effect": "off",
+    "react/static-components": "off",
+    "react/use-memo": "off",
+
     // inline styles are blocked by CSP `style-src`, see
     // docs/style.md#authoring-dynamicinline-styles
     "react/forbid-component-props": [
@@ -185,6 +196,23 @@
     "jsx-a11y/aria-unsupported-elements": "error",
     "jsx-a11y/autocomplete-valid": "error",
     "jsx-a11y/click-events-have-key-events": "error",
+    // Empty table cells aren't controls. Listing `ignoreElements` replaces the
+    // default list, so it's repeated here (jsx-a11y's recommended set).
+    "jsx-a11y/control-has-associated-label": [
+      "error",
+      {
+        "ignoreElements": [
+          "audio",
+          "canvas",
+          "embed",
+          "input",
+          "td",
+          "textarea",
+          "tr",
+          "video"
+        ]
+      }
+    ],
     "jsx-a11y/heading-has-content": "error",
     "jsx-a11y/html-has-lang": "error",
     "jsx-a11y/iframe-has-title": "error",

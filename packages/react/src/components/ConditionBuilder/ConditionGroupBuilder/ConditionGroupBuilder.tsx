@@ -470,6 +470,7 @@ const ConditionGroupBuilder = ({
         {
           <div
             tabIndex={0}
+            // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA treegrid pattern on non-table markup
             role="row"
             aria-level={aria.level}
             aria-posinset={aria.posinset}

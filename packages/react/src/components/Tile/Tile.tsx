@@ -577,6 +577,7 @@ export const SelectableTile = React.forwardRef<
       <div
         className={classes}
         onClick={!disabled ? handleClick : undefined}
+        // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- a native input moves focus and changes the onChange event; planned for v12
         role="checkbox"
         aria-checked={isSelected}
         onKeyDown={!disabled ? handleKeyDown : undefined}

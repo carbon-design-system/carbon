@@ -36,6 +36,7 @@ const ListBoxMenu = frFn(({ children, id, ...rest }, ref) => {
       ref={ref}
       id={id}
       className={`${prefix}--list-box__menu`}
+      // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- custom listbox; `<select>` can't render this content
       role="listbox"
       {...rest}>
       {children}

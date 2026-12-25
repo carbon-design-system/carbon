@@ -18,9 +18,9 @@ const TestComponent = () => {
   const { shouldRender } = useSidePanelPresence(open, ref, EXIT_ANIMATION);
 
   return shouldRender ? (
-    <div ref={ref} role="dialog">
+    <dialog open ref={ref}>
       <button onClick={() => setOpen(false)}>Close</button>
-    </div>
+    </dialog>
   ) : null;
 };
 
@@ -33,11 +33,14 @@ describe('useSidePanelPresence', () => {
     originalGetAnimations = Element.prototype.getAnimations;
     originalCSSAnimation = global.CSSAnimation;
 
-    function MockCSSAnimation(animationName) {
-      this.animationName = animationName;
-      this.finished = new Promise((resolve, reject) => {
+    class MockCSSAnimation {
+      finished = new Promise((resolve, reject) => {
         exitAnimation = { resolve, reject };
       });
+
+      constructor(animationName) {
+        this.animationName = animationName;
+      }
     }
 
     global.CSSAnimation = MockCSSAnimation;

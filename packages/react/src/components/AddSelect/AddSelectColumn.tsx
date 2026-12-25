@@ -235,7 +235,10 @@ const AddSelectColumn = forwardRef<HTMLDivElement, AddSelectColumnProps>(
           )}
 
           {/* Rows Container */}
-          <div className={`${blockClass}-column__rows`} role="rowgroup">
+          <div
+            className={`${blockClass}-column__rows`}
+            // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA grid pattern on non-table markup
+            role="rowgroup">
             {children}
           </div>
         </div>

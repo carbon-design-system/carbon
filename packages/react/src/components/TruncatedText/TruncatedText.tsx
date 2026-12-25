@@ -90,13 +90,6 @@ export const TruncatedText = forwardRef<HTMLDivElement, TruncatedTextProps>(
       setExpanded(!expanded);
     };
 
-    const handleExpandKey = (evt: React.KeyboardEvent) => {
-      const { key } = evt;
-      if (key === 'Enter' || key === ' ') {
-        handleExpand();
-      }
-    };
-
     const valueBody = (
       <span
         ref={contentRef}
@@ -123,16 +116,14 @@ export const TruncatedText = forwardRef<HTMLDivElement, TruncatedTextProps>(
     const expandVariant = (
       <>
         {valueBody}
-        <span
+        <button
+          type="button"
           aria-controls={id}
           aria-expanded={expanded}
           className={`${blockClass}__expand-toggle`}
-          onClick={handleExpand}
-          onKeyDown={handleExpandKey}
-          role="button"
-          tabIndex={0}>
+          onClick={handleExpand}>
           {expanded ? collapseLabel : expandLabel}
-        </span>
+        </button>
       </>
     );
 

@@ -306,6 +306,7 @@ const Search = React.forwardRef<HTMLInputElement, SearchProps>(
     );
 
     return (
+      // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- `<search>` isn't supported in Firefox ESR 115 or jsdom
       <div role="search" aria-labelledby={searchId} className={searchClasses}>
         {magnifierWithTooltip}
         {/* the magnifier is used in ExpandableSearch as a click target to expand,

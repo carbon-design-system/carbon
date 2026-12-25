@@ -7,6 +7,7 @@
 
 import React, { createRef, useState } from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, it, expect, jest } from '@jest/globals';
 import '@testing-library/jest-dom/jest-globals';
 import { AddSelect } from '../AddSelect';
@@ -662,7 +663,7 @@ describe('AddSelect.Row', () => {
     expect(onNavigate).toHaveBeenCalledWith('r1', 'Row 1', 'root');
   });
 
-  it('calls onNavigate via the nav indicator keyboard Enter key', () => {
+  it('calls onNavigate via the nav indicator keyboard Enter key', async () => {
     const onNavigate = jest.fn();
     render(
       <AddSelect>
@@ -679,13 +680,13 @@ describe('AddSelect.Row', () => {
         </AddSelect.Body>
       </AddSelect>
     );
-    fireEvent.keyDown(screen.getByLabelText('Navigate into Row 1'), {
-      key: 'Enter',
-    });
+    screen.getByLabelText('Navigate into Row 1').focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onNavigate).toHaveBeenCalledTimes(1);
     expect(onNavigate).toHaveBeenCalledWith('r1', 'Row 1', 'root');
   });
 
-  it('calls onNavigate via the nav indicator keyboard Space key', () => {
+  it('calls onNavigate via the nav indicator keyboard Space key', async () => {
     const onNavigate = jest.fn();
     render(
       <AddSelect>
@@ -702,9 +703,9 @@ describe('AddSelect.Row', () => {
         </AddSelect.Body>
       </AddSelect>
     );
-    fireEvent.keyDown(screen.getByLabelText('Navigate into Row 1'), {
-      key: ' ',
-    });
+    screen.getByLabelText('Navigate into Row 1').focus();
+    await userEvent.keyboard(' ');
+    expect(onNavigate).toHaveBeenCalledTimes(1);
     expect(onNavigate).toHaveBeenCalledWith('r1', 'Row 1', 'root');
   });
 

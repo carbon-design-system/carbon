@@ -204,7 +204,7 @@ const AddSelectRow = forwardRef<HTMLDivElement, AddSelectRowProps>(
       onItemSelect?.(itemId, newSelected, value);
     };
 
-    const handleNavigate = (event: MouseEvent<HTMLDivElement>) => {
+    const handleNavigate = (event: MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation();
       if (!hasChildren) {
         return;
@@ -257,13 +257,17 @@ const AddSelectRow = forwardRef<HTMLDivElement, AddSelectRowProps>(
     return (
       <div
         className={rowClasses}
+        // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA grid pattern on non-table markup
         role="row"
         aria-selected={isSelected}
         tabIndex={-1}
         data-has-children={hasChildren || undefined}
         ref={ref}
         {...rest}>
-        <div className={`${blockClass}-row__cell`} role="gridcell">
+        <div
+          className={`${blockClass}-row__cell`}
+          // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA grid pattern on non-table markup
+          role="gridcell">
           <div className={`${blockClass}-row__cell-wrapper`}>
             {multi ? (
               <Checkbox
@@ -322,23 +326,21 @@ const AddSelectRow = forwardRef<HTMLDivElement, AddSelectRowProps>(
             )}
 
             {hasChildren && (
-              <div
+              <button
+                type="button"
                 className={`${blockClass}-row__nav-indicator`}
                 onClick={handleNavigate}
                 onKeyDown={(e) => {
+                  // Keep the list's Enter/Space handler from toggling the row;
+                  // the button's own activation calls handleNavigate.
                   if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
                     e.stopPropagation();
-                    if (hasChildren) {
-                      onNavigate?.(itemId, title, parentId);
-                    }
                   }
                 }}
-                role="button"
                 tabIndex={-1}
                 aria-label={navIndicatorLabel ?? `Navigate into ${title}`}>
                 <ChevronRight size={16} />
-              </div>
+              </button>
             )}
           </div>
         </div>

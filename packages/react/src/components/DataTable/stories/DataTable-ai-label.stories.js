@@ -175,7 +175,7 @@ export const AILabelWithSelection = (args) => (
         <Table {...getTableProps()} aria-label="sample table">
           <TableHead>
             <TableRow>
-              <th scope="col" />
+              <th scope="col" aria-label="AI label" />
               <TableSelectAll {...getSelectionProps()} />
               {headers.map((header, i) => (
                 <TableHeader key={i} {...getHeaderProps({ header })}>
@@ -226,8 +226,8 @@ export const AILabelWithRadioSelection = (args) => (
         <Table {...getTableProps()} aria-label="sample table">
           <TableHead>
             <TableRow>
-              <th scope="col" />
-              <th scope="col" />
+              <th scope="col" aria-label="AI label" />
+              <th scope="col" aria-label="Selection" />
               {headers.map((header, i) => (
                 <TableHeader key={i} {...getHeaderProps({ header })}>
                   {header.header}
@@ -284,7 +284,7 @@ export const AILabelWithSelectionAndExpansion = (args) => (
         <Table {...getTableProps()} aria-label="sample table">
           <TableHead>
             <TableRow>
-              <th scope="col" />
+              <th scope="col" aria-label="AI label" />
               <TableExpandHeader
                 enableToggle={true}
                 {...getExpandHeaderProps()}
@@ -353,7 +353,7 @@ export const AILabelWithExpansion = (args) => (
         <Table {...getTableProps()} aria-label="sample table">
           <TableHead>
             <TableRow>
-              <th scope="col" />
+              <th scope="col" aria-label="AI label" />
               <TableExpandHeader
                 enableToggle={true}
                 {...getExpandHeaderProps()}

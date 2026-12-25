@@ -255,6 +255,7 @@ const ConditionBlock = (props: ConditionBlockProps) => {
           [`${blockClass}__condition--interacting`]: showAllActions,
         }
       )}
+      // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA treegrid pattern on non-table markup
       role="row"
       aria-label={conditionRowText}
       {...getAriaAttributes()}
@@ -342,7 +343,10 @@ const ConditionBlock = (props: ConditionBlockProps) => {
         )}
       </div>
       {!readOnly && (
-        <span role="gridcell" aria-label={removeConditionText}>
+        <span
+          // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA treegrid pattern on non-table markup
+          role="gridcell"
+          aria-label={removeConditionText}>
           <ConditionBuilderButton
             hideLabel
             label={removeConditionText}

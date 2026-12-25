@@ -100,6 +100,7 @@ export function StructuredListWrapper(props: StructuredListWrapperProps) {
     <GridSelectedRowStateContext.Provider value={selectedRow}>
       <GridSelectedRowDispatchContext.Provider value={setSelectedRow}>
         <div
+          // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- div-based table layout; `<table>` would change the public DOM
           role="table"
           className={classes}
           {...other}
@@ -172,7 +173,11 @@ export function StructuredListHead(props) {
   const prefix = usePrefix();
   const classes = classNames(`${prefix}--structured-list-thead`, className);
   return (
-    <div role="rowgroup" className={classes} {...other}>
+    <div
+      // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- div-based table layout; `<table>` would change the public DOM
+      role="rowgroup"
+      className={classes}
+      {...other}>
       {children}
     </div>
   );
@@ -213,7 +218,11 @@ export function StructuredListBody(props: StructuredListBodyProps) {
   const classes = classNames(`${prefix}--structured-list-tbody`, className);
 
   return (
-    <div className={classes} role="rowgroup" {...other}>
+    <div
+      className={classes}
+      // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- div-based table layout; `<table>` would change the public DOM
+      role="rowgroup"
+      {...other}>
       {children}
     </div>
   );
@@ -313,13 +322,18 @@ export function StructuredListRow(props: StructuredListRowProps) {
   };
   useOutsideClick(itemRef, handleClick);
   return head ? (
-    <div role="row" {...other} className={classes}>
+    <div
+      // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- div-based table layout; `<table>` would change the public DOM
+      role="row"
+      {...other}
+      className={classes}>
       {selection && <StructuredListCell head></StructuredListCell>}
       {children}
     </div>
   ) : (
     <div
       {...other}
+      // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- div-based table layout; `<table>` would change the public DOM
       role="row"
       className={classes}
       ref={itemRef}
@@ -545,14 +559,23 @@ export function StructuredListCell(props: StructuredListCellProps) {
 
   if (head) {
     return (
-      <Text className={classes} role="columnheader" {...other}>
+      <Text
+        className={classes}
+        // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- div-based table layout; `<table>` would change the public DOM
+        role="columnheader"
+        {...other}>
         {children}
       </Text>
     );
   }
 
   return (
-    <Text as="div" className={classes} role="cell" {...other}>
+    <Text
+      as="div"
+      className={classes}
+      // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- div-based table layout; `<table>` would change the public DOM
+      role="cell"
+      {...other}>
       {children}
     </Text>
   );

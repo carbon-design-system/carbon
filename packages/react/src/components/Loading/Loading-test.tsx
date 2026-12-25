@@ -217,9 +217,9 @@ describe('Loading', () => {
       render(
         <div>
           <Loading withOverlay active />
-          <div role="dialog" aria-modal="true" aria-label="Layered modal">
+          <dialog open aria-modal="true" aria-label="Layered modal">
             <button data-testid="modal-button">Confirm</button>
-          </div>
+          </dialog>
         </div>
       );
 
@@ -238,9 +238,9 @@ describe('Loading', () => {
 
     it('should not claim focus when mounted under an already open modal', () => {
       render(
-        <div role="dialog" aria-modal="true" aria-label="Layered modal">
+        <dialog open aria-modal="true" aria-label="Layered modal">
           <button data-testid="modal-button">Confirm</button>
-        </div>
+        </dialog>
       );
 
       const modalButton = screen.getByTestId('modal-button');
@@ -324,10 +324,10 @@ describe('Loading', () => {
 
     it('should keep trapping focus when rendered inside a modal', async () => {
       render(
-        <div role="dialog" aria-modal="true" aria-label="Enclosing modal">
+        <dialog open aria-modal="true" aria-label="Enclosing modal">
           <button data-testid="modal-button">Confirm</button>
           <Loading withOverlay active />
-        </div>
+        </dialog>
       );
 
       const overlayDialog = screen.getByRole('dialog', { name: 'loading' });
@@ -347,10 +347,10 @@ describe('Loading', () => {
       render(
         <div>
           <Loading withOverlay active />
-          <div role="dialog" aria-modal="true" aria-label="Layered modal">
+          <dialog open aria-modal="true" aria-label="Layered modal">
             <button data-testid="modal-cancel">Cancel</button>
             <button data-testid="modal-confirm">Confirm</button>
-          </div>
+          </dialog>
         </div>
       );
 
@@ -559,9 +559,9 @@ describe('Loading', () => {
 
     const withLayeredModal = (loader: ReactNode) => (
       <div>
-        <div role="dialog" aria-modal="true" aria-label="Layered modal">
+        <dialog open aria-modal="true" aria-label="Layered modal">
           <button data-testid="modal-button">Confirm</button>
-        </div>
+        </dialog>
         <button data-testid="trigger">Trigger</button>
         {loader}
       </div>

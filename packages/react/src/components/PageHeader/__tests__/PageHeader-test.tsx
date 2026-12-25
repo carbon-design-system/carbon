@@ -55,14 +55,10 @@ const DefaultFixture = (
     'data-testid'?: string;
   }
 ) => {
-  const { className, 'data-testid': testId, role, ...rest } = props;
+  const { className, 'data-testid': testId, ...rest } = props;
   return (
     <Tabs>
-      <PageHeader.Root
-        className={className}
-        data-testid={testId}
-        role={role}
-        {...rest}>
+      <PageHeader.Root className={className} data-testid={testId} {...rest}>
         <PageHeader.BreadcrumbBar
           border
           contentActions={<button>Actions</button>}
@@ -301,14 +297,16 @@ describe('PageHeader', () => {
     });
 
     it('should place className on the outermost element', () => {
-      render(<DefaultFixture className="custom-class" role="banner" />);
-      const pageHeaderOuter = screen.getByRole('banner');
+      render(
+        <DefaultFixture className="custom-class" data-testid="page-header" />
+      );
+      const pageHeaderOuter = screen.getByTestId('page-header');
       expect(pageHeaderOuter).toHaveClass('custom-class');
     });
 
     it('should apply fullWidth to internal grids when fullWidthGrid=true', () => {
       const { container } = render(
-        <PageHeader.Root fullWidthGrid role="banner">
+        <PageHeader.Root fullWidthGrid data-testid="page-header">
           <PageHeader.BreadcrumbBar>
             <Breadcrumb>
               <BreadcrumbItem href="/#">Breadcrumb 1</BreadcrumbItem>
@@ -327,7 +325,7 @@ describe('PageHeader', () => {
 
     it('should apply --width--xl class when fullWidthGrid="xl"', () => {
       const { container } = render(
-        <PageHeader.Root fullWidthGrid="xl" role="banner">
+        <PageHeader.Root fullWidthGrid="xl" data-testid="page-header">
           <PageHeader.Content title="title" />
         </PageHeader.Root>
       );
@@ -338,7 +336,7 @@ describe('PageHeader', () => {
 
     it('should apply narrow to internal grids when narrowGrid=true', () => {
       const { container } = render(
-        <PageHeader.Root narrowGrid role="banner">
+        <PageHeader.Root narrowGrid data-testid="page-header">
           <PageHeader.BreadcrumbBar>
             <Breadcrumb>
               <BreadcrumbItem href="/#">Breadcrumb 1</BreadcrumbItem>
@@ -393,9 +391,9 @@ describe('PageHeader', () => {
     });
 
     it('should render breadcrumb items', () => {
-      render(<DefaultFixture role="banner" />);
+      render(<DefaultFixture data-testid="page-header" />);
 
-      const pageHeaderOuter = screen.getByRole('banner');
+      const pageHeaderOuter = screen.getByTestId('page-header');
       const breadcrumbs = pageHeaderOuter.getElementsByClassName(
         `${carbonPrefix}--breadcrumb-item`
       );
@@ -1655,23 +1653,23 @@ describe('PageHeader', () => {
   describe('PageHeader.TabBar disableStickyTabBar', () => {
     it('adds the disable-sticky-tab-bar class to PageHeader.Root when disableStickyTabBar is true', () => {
       render(
-        <PageHeader.Root role="banner">
+        <PageHeader.Root data-testid="page-header">
           <PageHeader.TabBar disableStickyTabBar={true} />
         </PageHeader.Root>
       );
 
-      const root = screen.getByRole('banner');
+      const root = screen.getByTestId('page-header');
       expect(root).toHaveClass(`${blockClass}--disable-sticky-tab-bar`);
     });
 
     it('does not add the disable-sticky-tab-bar class to PageHeader.Root when disableStickyTabBar is false', () => {
       render(
-        <PageHeader.Root role="banner">
+        <PageHeader.Root data-testid="page-header">
           <PageHeader.TabBar disableStickyTabBar={false} />
         </PageHeader.Root>
       );
 
-      const root = screen.getByRole('banner');
+      const root = screen.getByTestId('page-header');
       expect(root).not.toHaveClass(`${blockClass}--disable-sticky-tab-bar`);
     });
   });

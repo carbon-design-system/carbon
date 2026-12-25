@@ -1050,6 +1050,7 @@ export function ActionableNotification({
         <span
           ref={startTrap}
           tabIndex={0}
+          // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- focus-trap sentinel, replaced by the native `<dialog>` migration
           role="link"
           className={`${prefix}--visually-hidden`}>
           Focus sentinel
@@ -1115,6 +1116,7 @@ export function ActionableNotification({
         <span
           ref={endTrap}
           tabIndex={0}
+          // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- focus-trap sentinel, replaced by the native `<dialog>` migration
           role="link"
           className={`${prefix}--visually-hidden`}>
           Focus sentinel

@@ -226,13 +226,11 @@ describe('Tile', () => {
     it('does not invoke the click handler if SelectableTile is disabled', async () => {
       const onClick = jest.fn();
       render(
-        <div role="group" aria-label="selectable tiles">
+        <fieldset aria-label="selectable tiles">
           <SelectableTile disabled id="tile-1" onClick={onClick}>
-            <span role="img" aria-label="vertical traffic light">
-              🚦
-            </span>
+            <span aria-hidden="true">🚦</span>
           </SelectableTile>
-        </div>
+        </fieldset>
       );
       await userEvent.click(screen.getByText('🚦'));
       expect(onClick).not.toHaveBeenCalled();
@@ -240,7 +238,7 @@ describe('Tile', () => {
 
     it('should cycle elements in document tab order', async () => {
       render(
-        <div role="group" aria-label="selectable tiles">
+        <fieldset aria-label="selectable tiles">
           <SelectableTile data-testid="element" id="tile-1">
             tile 1
           </SelectableTile>
@@ -250,7 +248,7 @@ describe('Tile', () => {
           <SelectableTile data-testid="element" id="tile-3">
             tile 3
           </SelectableTile>
-        </div>
+        </fieldset>
       );
       const [id1, id2, id3] = screen.getAllByTestId('element');
       expect(document.body).toHaveFocus();
@@ -333,14 +331,14 @@ describe('Tile', () => {
 
     it('should not give all tiles the same accessible name when title is omitted', () => {
       render(
-        <div role="group" aria-label="selectable tiles">
+        <fieldset aria-label="selectable tiles">
           <SelectableTile data-testid="tile-a" id="tile-1">
             Tile 1
           </SelectableTile>
           <SelectableTile data-testid="tile-b" id="tile-2">
             Tile 2
           </SelectableTile>
-        </div>
+        </fieldset>
       );
       const tileA = screen.getByTestId('tile-a');
       const tileB = screen.getByTestId('tile-b');
@@ -558,7 +556,7 @@ describe('Tile', () => {
       const { container } = render(
         <ExpandableTile onClick={onClick}>
           <TileAboveTheFoldContent>
-            <div role="table" className="testing">
+            <div role="note" className="testing">
               TestAbove
             </div>
           </TileAboveTheFoldContent>

@@ -198,7 +198,7 @@ export const BigNumber = forwardRef<HTMLDivElement, BigNumberProps>(
         </span>
 
         {/* Value row */}
-        <span className={`${blockClass}__row`} role="math">
+        <span className={`${blockClass}__row`}>
           {/* Trending up arrow */}
           {trending && (
             <ArrowUp

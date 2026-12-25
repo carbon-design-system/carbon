@@ -334,6 +334,7 @@ export const Resizer = forwardRef<HTMLDivElement, ResizerProps>(
       <div
         {...rest}
         ref={ref as React.RefObject<HTMLDivElement>}
+        // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- focusable window splitter; `<hr>` can't take focus
         role="separator"
         tabIndex={0}
         aria-orientation={orientation}

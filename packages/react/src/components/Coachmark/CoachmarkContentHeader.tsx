@@ -170,9 +170,8 @@ export const CoachmarkContentHeader = forwardRef<
               ? 'Use arrow keys to move the coachmark. Press Enter or Space to exit drag mode.'
               : 'Press Enter or Space to activate drag mode.'}
           </span>
-          <div
+          <output
             id={dragStatusId}
-            role="status"
             aria-live="polite"
             aria-atomic="true"
             className={`${prefix}--visually-hidden`}>
@@ -181,15 +180,14 @@ export const CoachmarkContentHeader = forwardRef<
               : isDragging === false
                 ? 'Drag mode ended.'
                 : ''}
-          </div>
-          <div
+          </output>
+          <output
             id={dragMoveId}
-            role="status"
             aria-live="assertive"
             aria-atomic="true"
             className={`${prefix}--visually-hidden`}>
             {moveAnnouncement}
-          </div>
+          </output>
           <Button
             kind="ghost"
             size="sm"

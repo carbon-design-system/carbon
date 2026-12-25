@@ -847,6 +847,7 @@ const ModalDialog = React.forwardRef(function ModalDialog(
         <span
           ref={startTrap}
           tabIndex={0}
+          // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- focus-trap sentinel, replaced by the native `<dialog>` migration
           role="link"
           className={`${prefix}--visually-hidden`}>
           Focus sentinel
@@ -854,6 +855,7 @@ const ModalDialog = React.forwardRef(function ModalDialog(
       )}
       <div
         ref={innerModal}
+        // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- native `<dialog>` migration is separate work
         role="dialog"
         {...alertDialogProps}
         className={containerClasses}
@@ -943,6 +945,7 @@ const ModalDialog = React.forwardRef(function ModalDialog(
         <span
           ref={endTrap}
           tabIndex={0}
+          // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- focus-trap sentinel, replaced by the native `<dialog>` migration
           role="link"
           className={`${prefix}--visually-hidden`}>
           Focus sentinel

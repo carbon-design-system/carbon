@@ -244,7 +244,7 @@ class DynamicRows extends React.Component {
                       {...getExpandHeaderProps()}
                     />
                     {args.radio ? (
-                      <th scope="col" />
+                      <th scope="col" aria-label="Selection" />
                     ) : (
                       <TableSelectAll {...getSelectionProps()} />
                     )}

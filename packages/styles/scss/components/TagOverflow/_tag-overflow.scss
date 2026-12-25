@@ -105,7 +105,9 @@
   }
 
   .#{$block-class-popover}__el .#{$block-class-popover}__show-all-tags-link {
+    background: none;
     color: $link-inverse;
+    cursor: pointer;
   }
 
   .#{$block-class-popover}__el

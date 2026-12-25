@@ -164,6 +164,7 @@ function ProgressBar({
       </div>
       <div
         className={`${prefix}--progress-bar__track`}
+        // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- `<progress>` can't contain the custom bar element
         role="progressbar"
         aria-busy={!isFinished && !isError}
         // eslint-disable-next-line jsx-a11y/role-supports-aria-props -- https://github.com/carbon-design-system/carbon/issues/20452

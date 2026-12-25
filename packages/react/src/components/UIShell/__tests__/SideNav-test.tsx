@@ -325,7 +325,7 @@ describe('SideNav', () => {
   it('should focus SideNav after tabbing from headerMenuButton', () => {
     render(
       <>
-        <button className="cds--header__menu-toggle"></button>
+        <button className="cds--header__menu-toggle" aria-label="Open menu" />
         <SideNav
           aria-label="test"
           expanded

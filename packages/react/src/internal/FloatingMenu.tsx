@@ -521,6 +521,7 @@ export const FloatingMenu = ({
           <span
             ref={startSentinelRef}
             tabIndex={0}
+            // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- focus-wrap sentinel, not a link
             role="link"
             className={`${prefix}--visually-hidden`}>
             Focus sentinel
@@ -532,6 +533,7 @@ export const FloatingMenu = ({
           <span
             ref={endSentinelRef}
             tabIndex={0}
+            // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- focus-wrap sentinel, not a link
             role="link"
             className={`${prefix}--visually-hidden`}>
             Focus sentinel

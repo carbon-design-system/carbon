@@ -40,6 +40,7 @@ export const GuidebannerElementLink = React.forwardRef<
       {...rest}
       className={cx(blockClass, className)}
       ref={ref}
+      // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- `href` is optional, and an `<a>` without one has no link role
       role="link"
       size="md"
       data-component-name={componentName}>

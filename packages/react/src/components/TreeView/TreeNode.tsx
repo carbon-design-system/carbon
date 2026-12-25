@@ -617,6 +617,7 @@ const TreeNode = React.forwardRef<HTMLElement, TreeNodeProps>(
           {children && (
             <ul
               id={`${id}-subtree`}
+              // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA tree pattern subtree; `<fieldset>` doesn't apply
               role="group"
               aria-labelledby={nodeLabelId}
               className={classNames(`${prefix}--tree-node__children`, {
@@ -642,6 +643,7 @@ const TreeNode = React.forwardRef<HTMLElement, TreeNodeProps>(
           {children && (
             <ul
               id={`${id}-subtree`}
+              // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA tree pattern subtree; `<fieldset>` doesn't apply
               role="group"
               aria-labelledby={nodeLabelId}
               className={classNames(`${prefix}--tree-node__children`, {

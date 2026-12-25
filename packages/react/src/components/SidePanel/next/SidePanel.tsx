@@ -255,6 +255,7 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
           </Section>
         ) : (
           <Section
+            // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- native `<dialog>` migration is separate work
             role="dialog"
             aria-modal={includeOverlay ? true : undefined}
             {...panelProps}>

@@ -214,6 +214,7 @@ export const ItemOptionForValueField = ({
 
       <ul
         aria-label={getAriaLabel()}
+        // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- custom listbox; `<select>` can't render this content
         role="listbox"
         data-multi-select={multiSelectable}
         aria-multiselectable={multiSelectable ? true : undefined}>
@@ -227,6 +228,7 @@ export const ItemOptionForValueField = ({
             <li
               tabIndex={0}
               key={option.id}
+              // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- custom listbox; `<option>` can't render this content
               role="option"
               aria-selected={isSelected}
               className={`${blockClass}__item-option__option`}

@@ -58,6 +58,7 @@ const TableToolbar = ({
   return (
     <TableToolbarContext.Provider value={{ size }}>
       <section
+        // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- toolbar container; `<fieldset>` is for form fields
         role="group"
         aria-label={deprecatedAriaLabel || ariaLabel}
         {...rest}

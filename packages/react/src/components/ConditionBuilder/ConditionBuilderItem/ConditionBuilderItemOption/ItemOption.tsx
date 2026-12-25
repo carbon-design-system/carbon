@@ -125,7 +125,10 @@ export const ItemOption = ({
         </div>
       ) : null}
 
-      <ul aria-label={getAriaLabel()} role="listbox">
+      <ul
+        aria-label={getAriaLabel()}
+        // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- custom listbox; `<select>` can't render this content
+        role="listbox">
         {filteredItems?.map((option) => {
           const isSelected = selection === option.id;
           const Icon = (option as option).icon;
@@ -142,6 +145,7 @@ export const ItemOption = ({
             <li
               tabIndex={0}
               key={option.id}
+              // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- custom listbox; `<option>` can't render this content
               role="option"
               aria-selected={isSelected}
               className={`${blockClass}__item-option__option`}

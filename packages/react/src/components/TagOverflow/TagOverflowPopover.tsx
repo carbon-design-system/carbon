@@ -154,10 +154,10 @@ export const TagOverflowPopover = forwardRef(
               {(overflowTags?.length ?? 0) >
                 (allTagsModalSearchThreshold ?? 0) && (
                 <Link
+                  as="button"
+                  type="button"
                   className={`${blockClass}__show-all-tags-link`}
-                  href=""
-                  onClick={handleShowAllTagsClick}
-                  role="button">
+                  onClick={handleShowAllTagsClick}>
                   {showAllTagsLabel}
                 </Link>
               )}
