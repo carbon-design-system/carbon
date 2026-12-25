@@ -31,6 +31,7 @@ import {
   wrapFocusWithoutSentinels,
 } from '../../internal/wrapFocus';
 import { useResizeObserver } from '../../internal/useResizeObserver';
+import { focusElementOrDescendant } from '../../internal/focusElementOrDescendant';
 import { useId } from '../../internal/useId';
 import { useMergedRefs } from '../../internal/useMergedRefs';
 import { usePrefix } from '../../internal/usePrefix';
@@ -671,30 +672,25 @@ const ModalDialog = React.forwardRef(function ModalDialog(
 
   useEffect(() => {
     if (!enableDialogElement) {
-      const initialFocus = (focusContainerElement: HTMLElement | null) => {
+      const focusButton = (focusContainerElement: HTMLElement | null) => {
         const containerElement = focusContainerElement || innerModal.current;
         const primaryFocusElement =
-          containerElement &&
-          (containerElement.querySelector<HTMLElement | SVGElement>(
-            selectorPrimaryFocus
-          ) ||
-            (danger &&
-              containerElement.querySelector<HTMLElement | SVGElement>(
-                `.${prefix}--btn--secondary`
-              )));
+          containerElement?.querySelector(selectorPrimaryFocus);
 
-        if (primaryFocusElement) {
-          return primaryFocusElement;
+        if (
+          primaryFocusElement &&
+          focusElementOrDescendant(primaryFocusElement)
+        ) {
+          return;
         }
 
-        return button && button.current;
-      };
-
-      const focusButton = (focusContainerElement: HTMLElement | null) => {
-        const target = initialFocus(focusContainerElement);
-        if (target !== null) {
-          target.focus();
-        }
+        const target =
+          (danger &&
+            containerElement?.querySelector<HTMLElement>(
+              `.${prefix}--btn--secondary`
+            )) ||
+          button.current;
+        target?.focus();
       };
 
       if (open) {

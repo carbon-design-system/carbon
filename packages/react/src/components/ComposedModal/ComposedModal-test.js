@@ -26,6 +26,8 @@ import { ModalHeader } from './ModalHeader';
 import { ModalFooter } from './ModalFooter';
 import { TextInput, OverflowMenu, OverflowMenuItem } from '../../';
 import { AILabel, AILabelContent } from '../AILabel';
+import Button from '../Button';
+import Dropdown from '../Dropdown';
 
 const prefix = 'cds';
 
@@ -303,6 +305,25 @@ describe.each([
 
       const elementInput = screen.getByRole('button', { name: 'Cancel' });
       expect(elementInput).toHaveFocus();
+    });
+
+    it('should not focus the danger button when the secondary button is disabled', () => {
+      render(
+        <Component open danger>
+          <ModalBody>
+            <Button kind="secondary" disabled>
+              Disabled
+            </Button>
+          </ModalBody>
+          <ModalFooter
+            danger
+            primaryButtonText="Delete"
+            secondaryButtonText="Cancel"
+          />
+        </Component>
+      );
+
+      expect(screen.getByRole('button', { name: /Delete/ })).not.toHaveFocus();
     });
 
     it('should focus on the close button if there is no focusable element', async () => {
@@ -1343,5 +1364,95 @@ describe('ModalBody scrollable content accessibility', () => {
     expect(modalBody).not.toHaveAttribute('role', 'region');
     expect(modalBody).not.toHaveAttribute('aria-label');
     expect(modalBody).not.toHaveAttribute('aria-labelledby');
+  });
+});
+
+describe('primary focus on an element that cannot be focused itself', () => {
+  it.each([
+    [
+      'Dropdown',
+      <Dropdown
+        key="field"
+        data-modal-primary-focus
+        id="dropdown"
+        titleText="Field"
+        label="Choose"
+        items={['one']}
+      />,
+      () => screen.getByRole('combobox'),
+    ],
+    [
+      'a wrapper around a button',
+      <div key="field" data-modal-primary-focus>
+        <button type="button">Inside</button>
+      </div>,
+      () => screen.getByRole('button', { name: 'Inside' }),
+    ],
+    [
+      'a wrapper that starts with a hidden input',
+      <div key="field" data-modal-primary-focus>
+        <input type="hidden" />
+        <button type="button">Inside</button>
+      </div>,
+      () => screen.getByRole('button', { name: 'Inside' }),
+    ],
+    [
+      'a wrapper that takes focus itself',
+      <div
+        key="field"
+        data-modal-primary-focus
+        data-testid="wrapper"
+        tabIndex={-1}>
+        <button type="button">Inside</button>
+      </div>,
+      () => screen.getByTestId('wrapper'),
+    ],
+  ])('should focus the right element for %s', (_, field, expected) => {
+    render(
+      <ComposedModal open>
+        <ModalBody>{field}</ModalBody>
+        <ModalFooter primaryButtonText="Save" secondaryButtonText="Cancel" />
+      </ComposedModal>
+    );
+
+    expect(expected()).toHaveFocus();
+  });
+
+  it.each([
+    [
+      'a disabled Dropdown',
+      <Dropdown
+        key="field"
+        data-modal-primary-focus
+        disabled
+        id="dropdown"
+        titleText="Field"
+        label="Choose"
+        items={['one']}
+      />,
+    ],
+    [
+      'a disabled TextInput',
+      <TextInput
+        key="field"
+        data-modal-primary-focus
+        disabled
+        id="text-input"
+        labelText="Field"
+      />,
+    ],
+    [
+      'an element with nothing to focus',
+      <div key="field" data-modal-primary-focus />,
+    ],
+  ])('should use the default focus for %s', (_, field) => {
+    render(
+      <ComposedModal open>
+        <ModalBody>{field}</ModalBody>
+        <ModalFooter primaryButtonText="Save" secondaryButtonText="Cancel" />
+      </ComposedModal>
+    );
+
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
   });
 });

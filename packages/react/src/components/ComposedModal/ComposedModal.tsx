@@ -20,6 +20,7 @@ import React, {
   type RefObject,
 } from 'react';
 import { useResizeObserver } from '../../internal/useResizeObserver';
+import { focusElementOrDescendant } from '../../internal/focusElementOrDescendant';
 import PropTypes from 'prop-types';
 import { Layer } from '../Layer';
 import { ModalHeader } from './ModalHeader';
@@ -576,33 +577,25 @@ const ComposedModalDialog = React.forwardRef<
 
   useEffect(() => {
     if (!enableDialogElement) {
-      const initialFocus = (focusContainerElement) => {
-        const containerElement = focusContainerElement || innerModal.current;
-        const primaryFocusElement = containerElement
-          ? containerElement.querySelector(
-              danger ? `.${prefix}--btn--secondary` : selectorPrimaryFocus
-            )
-          : null;
-
-        if (primaryFocusElement) {
-          return primaryFocusElement;
-        }
-
-        return button && button.current;
-      };
-
       const focusButton = (focusContainerElement) => {
-        const target = initialFocus(focusContainerElement);
+        const primaryFocusElement =
+          !danger && focusContainerElement.querySelector(selectorPrimaryFocus);
 
-        const closeButton = focusContainerElement.querySelector(
-          `.${prefix}--modal-close`
-        );
-
-        if (target) {
-          target.focus();
-        } else if (!target && closeButton) {
-          closeButton?.focus();
+        if (
+          primaryFocusElement &&
+          focusElementOrDescendant(primaryFocusElement)
+        ) {
+          return;
         }
+
+        const target =
+          (danger &&
+            focusContainerElement.querySelector(
+              `.${prefix}--btn--secondary`
+            )) ||
+          button.current ||
+          focusContainerElement.querySelector(`.${prefix}--modal-close`);
+        target?.focus();
       };
 
       if (open && isOpen) {

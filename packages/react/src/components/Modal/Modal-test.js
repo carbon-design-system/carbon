@@ -16,6 +16,7 @@ import {
 import userEvent from '@testing-library/user-event';
 import Modal from './Modal';
 import TextInput from '../TextInput';
+import Dropdown from '../Dropdown';
 import { AILabel, AILabelContent } from '../AILabel';
 import { FeatureFlags } from '../FeatureFlags';
 import { ModalPresence, withModalPresence } from './ModalPresence';
@@ -1801,3 +1802,91 @@ describe.each([
     });
   }
 );
+
+describe('primary focus on an element that cannot be focused itself', () => {
+  it.each([
+    [
+      'Dropdown',
+      <Dropdown
+        key="field"
+        data-modal-primary-focus
+        id="dropdown"
+        titleText="Field"
+        label="Choose"
+        items={['one']}
+      />,
+      () => screen.getByRole('combobox'),
+    ],
+    [
+      'a wrapper around a button',
+      <div key="field" data-modal-primary-focus>
+        <button type="button">Inside</button>
+      </div>,
+      () => screen.getByRole('button', { name: 'Inside' }),
+    ],
+    [
+      'a wrapper that starts with a hidden input',
+      <div key="field" data-modal-primary-focus>
+        <input type="hidden" />
+        <button type="button">Inside</button>
+      </div>,
+      () => screen.getByRole('button', { name: 'Inside' }),
+    ],
+    [
+      'a wrapper that takes focus itself',
+      <div
+        key="field"
+        data-modal-primary-focus
+        data-testid="wrapper"
+        tabIndex={-1}>
+        <button type="button">Inside</button>
+      </div>,
+      () => screen.getByTestId('wrapper'),
+    ],
+  ])('should focus the right element for %s', (_, field, expected) => {
+    render(
+      <Modal open primaryButtonText="Save" secondaryButtonText="Cancel">
+        {field}
+      </Modal>
+    );
+
+    expect(expected()).toHaveFocus();
+  });
+
+  it.each([
+    [
+      'a disabled Dropdown',
+      <Dropdown
+        key="field"
+        data-modal-primary-focus
+        disabled
+        id="dropdown"
+        titleText="Field"
+        label="Choose"
+        items={['one']}
+      />,
+    ],
+    [
+      'a disabled TextInput',
+      <TextInput
+        key="field"
+        data-modal-primary-focus
+        disabled
+        id="text-input"
+        labelText="Field"
+      />,
+    ],
+    [
+      'an element with nothing to focus',
+      <div key="field" data-modal-primary-focus />,
+    ],
+  ])('should use the default focus for %s', (_, field) => {
+    render(
+      <Modal open primaryButtonText="Save" secondaryButtonText="Cancel">
+        {field}
+      </Modal>
+    );
+
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
+  });
+});
