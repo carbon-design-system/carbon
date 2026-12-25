@@ -78,6 +78,29 @@ describe('cds-menu-item', () => {
     expect(el.classList.contains('cds--menu-item--danger')).to.be.false;
   });
 
+  it('should update aria-disabled and tabindex when disabled changes while menu is open', async () => {
+    const menu = await fixture(html`
+      <cds-menu open>
+        <cds-menu-item label="Test Item"></cds-menu-item>
+      </cds-menu>
+    `);
+    await menu.updateComplete;
+
+    const el = menu.querySelector('cds-menu-item');
+    expect(el).to.not.have.attribute('aria-disabled');
+    expect(el).to.have.attribute('tabindex', '0');
+
+    el.disabled = true;
+    await el.updateComplete;
+    expect(el).to.have.attribute('aria-disabled', 'true');
+    expect(el).to.have.attribute('tabindex', '-1');
+
+    el.disabled = false;
+    await el.updateComplete;
+    expect(el).to.not.have.attribute('aria-disabled');
+    expect(el).to.have.attribute('tabindex', '0');
+  });
+
   it('should not render default danger description when none is provided', async () => {
     const el = await fixture(
       html`<cds-menu-item label="Test Item" kind="danger"></cds-menu-item>`

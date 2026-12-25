@@ -467,4 +467,62 @@ describe('cds-menu', () => {
       expect(el.style.insetBlockStart).to.equal('');
     });
   });
+
+  describe('focus and disabled item management', () => {
+    it('should remove disabled items from arrow key navigation when disabled while open', async () => {
+      const el = await fixture(html`
+        <cds-menu open>
+          <cds-menu-item label="Item 1"></cds-menu-item>
+          <cds-menu-item label="Item 2"></cds-menu-item>
+          <cds-menu-item label="Item 3"></cds-menu-item>
+        </cds-menu>
+      `);
+      await el.updateComplete;
+
+      const items = el.querySelectorAll('cds-menu-item');
+      expect(el.activeitems.length).to.equal(3);
+
+      items[1].disabled = true;
+      await items[1].updateComplete;
+      await el.updateComplete;
+
+      expect(el.activeitems.length).to.equal(2);
+
+      items[0].focus();
+      items[0].dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'ArrowDown',
+          bubbles: true,
+          composed: true,
+        })
+      );
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(document.activeElement).to.equal(items[2]);
+    });
+
+    it('should not move focus or throw when disabled changes on a closed menu', async () => {
+      const outside = document.createElement('button');
+      document.body.appendChild(outside);
+      outside.focus();
+
+      try {
+        const el = await fixture(html`
+          <cds-menu>
+            <cds-menu-item label="Item 1"></cds-menu-item>
+          </cds-menu>
+        `);
+        await el.updateComplete;
+
+        const item = el.querySelector('cds-menu-item');
+        item.disabled = true;
+        await item.updateComplete;
+        await el.updateComplete;
+
+        expect(document.activeElement).to.equal(outside);
+      } finally {
+        outside.remove();
+      }
+    });
+  });
 });
