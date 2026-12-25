@@ -68,6 +68,14 @@ class CDSOverflowMenuBody extends CDSFloatingMenu {
   selected: CDSOverflowMenuItem | null = null;
 
   /**
+   * The direction to go back to when the menu closes, if `autoalign` changed it.
+   */
+  private _originalDirection: {
+    property: FLOATING_MENU_DIRECTION;
+    attribute: string | null;
+  } | null = null;
+
+  /**
    * The overflow menu size.
    */
   @property({ reflect: true })
@@ -246,6 +254,69 @@ class CDSOverflowMenuBody extends CDSFloatingMenu {
     }
 
     super.updated(changedProperties);
+
+    if (changedProperties.has('open')) {
+      if (this.open) {
+        this._autoAlign();
+      } else {
+        this._restoreDirection();
+      }
+    }
+  }
+
+  /**
+   * Opens the menu on the other side of the trigger button when `autoalign` is
+   * set, the menu does not fit in the viewport and the other side has more room.
+   */
+  private _autoAlign() {
+    const { direction, parent } = this;
+    if (!parent?.autoalign) {
+      return;
+    }
+
+    const { top, bottom } = this.getBoundingClientRect();
+    const spaceAbove = parent.triggerPosition.top;
+    const spaceBelow = window.innerHeight - parent.triggerPosition.bottom;
+
+    if (
+      direction === FLOATING_MENU_DIRECTION.BOTTOM &&
+      bottom > window.innerHeight &&
+      spaceAbove > spaceBelow
+    ) {
+      this._changeDirection(FLOATING_MENU_DIRECTION.TOP);
+    } else if (
+      direction === FLOATING_MENU_DIRECTION.TOP &&
+      top < 0 &&
+      spaceBelow > spaceAbove
+    ) {
+      this._changeDirection(FLOATING_MENU_DIRECTION.BOTTOM);
+    }
+  }
+
+  /**
+   * @param direction The direction to use until the menu closes.
+   */
+  private _changeDirection(direction: FLOATING_MENU_DIRECTION) {
+    this._originalDirection = {
+      property: this.direction,
+      attribute: this.getAttribute('direction'),
+    };
+    // The styles depend on the attribute
+    this.setAttribute('direction', direction);
+  }
+
+  private _restoreDirection() {
+    if (!this._originalDirection) {
+      return;
+    }
+    const { property: direction, attribute } = this._originalDirection;
+    this._originalDirection = null;
+    if (attribute === null) {
+      this.removeAttribute('direction');
+    } else {
+      this.setAttribute('direction', attribute);
+    }
+    this.direction = direction;
   }
 
   render() {
