@@ -609,7 +609,7 @@ const TreeNode = React.forwardRef<HTMLElement, TreeNodeProps>(
           className={children ? `${prefix}--tree-node-link-parent` : ''}>
           <a
             {...treeNodeProps}
-            aria-expanded={!!expanded}
+            aria-expanded={children ? !!expanded : undefined}
             ref={setRefs}
             href={!disabled ? href : undefined}>
             {nodeContent}
