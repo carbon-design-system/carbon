@@ -607,6 +607,19 @@ const ComboBox = forwardRef(
         inputValue
       );
 
+    // What replaces text that is not an item label; `undefined` if it is one.
+    const getRestoredInput = (
+      input: string,
+      selected: ItemType | null
+    ): string | undefined => {
+      if (input && items.some((item) => itemToString(item) === input)) {
+        return undefined;
+      }
+      const item =
+        typeof selectedItemProp !== 'undefined' ? selectedItemProp : selected;
+      return item !== null ? (itemToString(item) ?? '') : '';
+    };
+
     const stateReducer = useCallback(
       (state, actionAndChanges) => {
         const { type, changes } = actionAndChanges;
@@ -704,19 +717,12 @@ const ComboBox = forwardRef(
             // text. If the input isn’t an exact item label, restore the
             // selected label if there is one, or clear it.
             if (!allowCustomValue) {
-              const currentInput = state.inputValue ?? '';
-              const hasExactMatch =
-                !!currentInput &&
-                items.some((item) => itemToString(item) === currentInput);
+              const restoredInput = getRestoredInput(
+                state.inputValue ?? '',
+                state.selectedItem
+              );
 
-              if (!hasExactMatch) {
-                const selectedItem =
-                  typeof selectedItemProp !== 'undefined'
-                    ? selectedItemProp
-                    : state.selectedItem;
-                const restoredInput =
-                  selectedItem !== null ? itemToString(selectedItem) : '';
-
+              if (restoredInput !== undefined) {
                 return { ...changes, inputValue: restoredInput };
               }
             }
@@ -777,19 +783,12 @@ const ComboBox = forwardRef(
           case ToggleButtonClick:
             // When closing the menu, apply the same normalization as blur.
             if (state.isOpen && !changes.isOpen && !allowCustomValue) {
-              const currentInput = state.inputValue ?? '';
-              const hasExactMatch =
-                !!currentInput &&
-                items.some((item) => itemToString(item) === currentInput);
+              const restoredInput = getRestoredInput(
+                state.inputValue ?? '',
+                state.selectedItem
+              );
 
-              if (!hasExactMatch) {
-                const selectedItem =
-                  typeof selectedItemProp !== 'undefined'
-                    ? selectedItemProp
-                    : state.selectedItem;
-                const restoredInput =
-                  selectedItem !== null ? itemToString(selectedItem) : '';
-
+              if (restoredInput !== undefined) {
                 return { ...changes, inputValue: restoredInput };
               }
             }
@@ -1048,6 +1047,20 @@ const ComboBox = forwardRef(
       setIsFocused(evt.type === 'focus');
       if (!inputRef.current?.value && evt.type === 'blur') {
         selectItem(null);
+      } else if (
+        // Downshift only sends `InputBlur` while the menu is open
+        evt.type === 'blur' &&
+        !evt.currentTarget.contains(evt.relatedTarget) &&
+        !isOpen &&
+        !allowCustomValue &&
+        !readOnly &&
+        !disabled
+      ) {
+        const restoredInput = getRestoredInput(inputValue, selectedItem);
+
+        if (restoredInput !== undefined) {
+          setInputValue(restoredInput);
+        }
       }
     };
 
