@@ -190,6 +190,34 @@ your own custom name.
 
 <Canvas id="components-datatable-selection--default" />
 
+### Programmatic selection
+
+You can programmatically toggle the selection of a row by querying the checkbox
+of the desired row as such:
+
+```js
+document
+  .querySelectorAll('cds-table-row')[0]
+  .shadowRoot.querySelector('cds-checkbox')
+  .shadowRoot.querySelector('input')
+  .click();
+```
+
+To toggle the selection of all rows, do the same with the checkbox in
+`cds-table-header-row`:
+
+```js
+document
+  .querySelector('cds-table-header-row')
+  .shadowRoot.querySelector('cds-checkbox')
+  .shadowRoot.querySelector('input')
+  .click();
+```
+
+Setting the `selected` property on a `cds-table-row` only updates that row. It
+does not update the header checkbox or the batch actions, and it does not fire
+the `cds-table-row-selected` event.
+
 ## Filtering
 
 Filtering in a `cds-table` is provided through usage of the `cds-table-toolbar`
