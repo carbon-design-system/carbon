@@ -124,6 +124,31 @@ describe('Tooltip', () => {
     expect(tooltip).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it('should stay closed after a `closeOnActivation` click whose handler focuses the trigger', () => {
+    render(
+      <Tooltip closeOnActivation label="Close">
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={(e) => e.currentTarget.focus()}>
+          X
+        </button>
+      </Tooltip>
+    );
+    const button = screen.getByRole('button');
+    const tooltip = screen.getByRole('tooltip', { hidden: true });
+
+    fireEvent.mouseDown(button);
+    fireEvent.mouseUp(button);
+    fireEvent.click(button);
+    expect(tooltip).toHaveAttribute('aria-hidden', 'true');
+
+    // A later keyboard focus still opens it.
+    fireEvent.blur(button);
+    fireEvent.focus(button);
+    expect(tooltip).toHaveAttribute('aria-hidden', 'false');
+  });
+
   describe.each([false, true])(
     'with closeOnActivation=%s',
     (closeOnActivation) => {

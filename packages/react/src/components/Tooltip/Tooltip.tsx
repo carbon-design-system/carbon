@@ -176,9 +176,17 @@ const Tooltip: TooltipComponent = React.forwardRef(
       const eventHandlers = {};
       eventHandlerFunctions.forEach((functionName) => {
         eventHandlers[functionName] = (evt: React.SyntheticEvent) => {
-          triggerProps[functionName](evt);
+          // `closeOnActivation` closes on click, so that close runs after the
+          // child's own handler: a child that focuses itself on click would
+          // otherwise reopen the tooltip it just closed.
+          if (functionName !== 'onClick') {
+            triggerProps[functionName](evt);
+          }
           if (childProps?.[functionName]) {
             childProps?.[functionName](evt);
+          }
+          if (functionName === 'onClick') {
+            triggerProps[functionName](evt);
           }
         };
       });
