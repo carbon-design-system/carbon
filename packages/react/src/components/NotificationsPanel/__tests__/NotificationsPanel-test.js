@@ -9,7 +9,6 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NotificationsPanel } from '../NotificationsPanel';
-import { FeatureFlags } from '../../FeatureFlags';
 
 const prefix = 'cds';
 const blockClass = `${prefix}--notifications-panel`;
@@ -336,17 +335,14 @@ describe(componentName, () => {
       timestamp,
     });
 
-    // Wraps in FeatureFlags so IconButton's Popover tooltip finds 'enable-v12-autoalign'
-    const renderWithFlags = (props = {}) =>
+    const renderPanel = (props = {}) =>
       render(
-        <FeatureFlags enableV12Autoalign>
-          <NotificationsPanel
-            open={true}
-            onClickOutside={jest.fn()}
-            data={[]}
-            {...props}
-          />
-        </FeatureFlags>
+        <NotificationsPanel
+          open={true}
+          onClickOutside={jest.fn()}
+          data={[]}
+          {...props}
+        />
       );
 
     const groupOf = (title) => {
@@ -359,7 +355,7 @@ describe(componentName, () => {
     };
 
     it('should group notifications using midnight boundaries rather than rolling 24h/48h windows', () => {
-      renderWithFlags({
+      renderPanel({
         data: [
           makeNotification('now', new Date(now)),
           makeNotification(
@@ -404,7 +400,7 @@ describe(componentName, () => {
 
     it('should keep notifications from earlier today in "Today" shortly after midnight', () => {
       jest.setSystemTime(new Date(2025, 5, 15, 0, 5, 0, 0));
-      renderWithFlags({
+      renderPanel({
         data: [
           makeNotification(
             'three minutes ago',
