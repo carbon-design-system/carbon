@@ -50,6 +50,34 @@ describe('cds-menu-item', () => {
     expect(el).to.have.class('cds--menu-item--danger');
   });
 
+  it('should keep danger kind class when disabled changes', async () => {
+    const el = await fixture(
+      html`<cds-menu-item label="Test Item" kind="danger"></cds-menu-item>`
+    );
+    await el.updateComplete;
+    expect(el.classList.contains('cds--menu-item--danger')).to.be.true;
+
+    el.disabled = true;
+    await el.updateComplete;
+    expect(el.classList.contains('cds--menu-item--danger')).to.be.true;
+
+    el.disabled = false;
+    await el.updateComplete;
+    expect(el.classList.contains('cds--menu-item--danger')).to.be.true;
+  });
+
+  it('should remove danger kind class when kind changes from danger to default', async () => {
+    const el = await fixture(
+      html`<cds-menu-item label="Test Item" kind="danger"></cds-menu-item>`
+    );
+    await el.updateComplete;
+    expect(el.classList.contains('cds--menu-item--danger')).to.be.true;
+
+    el.kind = 'default';
+    await el.updateComplete;
+    expect(el.classList.contains('cds--menu-item--danger')).to.be.false;
+  });
+
   it('should not render default danger description when none is provided', async () => {
     const el = await fixture(
       html`<cds-menu-item label="Test Item" kind="danger"></cds-menu-item>`
