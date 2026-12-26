@@ -68,6 +68,11 @@ class CDSSelect extends FormMixin(LitElement) {
   private _selectNode!: HTMLSelectElement;
 
   /**
+   * The selected index to restore if a read-only select changes.
+   */
+  private _readonlySelectedIndex = -1;
+
+  /**
    * Select all <option> nodes with `selected` attribute
    */
   @queryAll(`.${prefix}--select-option[selected]`)
@@ -92,12 +97,26 @@ class CDSSelect extends FormMixin(LitElement) {
   isFluid = false;
 
   /**
+   * Prevents opening a read-only select with the keyboard.
+   */
+  private _handleKeydown(event: KeyboardEvent) {
+    if (this.readonly && ['ArrowDown', 'ArrowUp', ' '].includes(event.key)) {
+      event.preventDefault();
+    }
+  }
+
+  /**
    * Handles `oninput` event on the `<input>`.
    *
    * @param event The event.
    * @param event.target The event target.
    */
   private _handleInput({ target }: Event) {
+    if (this.readonly) {
+      this._selectNode.selectedIndex = this._readonlySelectedIndex;
+      return;
+    }
+
     const { value } = target as HTMLSelectElement;
     this.value = value;
     const { eventSelect } = this.constructor as typeof CDSSelect;
@@ -401,6 +420,10 @@ class CDSSelect extends FormMixin(LitElement) {
       }
     }
 
+    if (this.readonly) {
+      this._readonlySelectedIndex = this._selectNode.selectedIndex;
+    }
+
     const label = this._slotAILabelNode;
 
     if (label) {
@@ -440,6 +463,7 @@ class CDSSelect extends FormMixin(LitElement) {
       warnText,
       value,
       _placeholderItemValue: placeholderItemValue,
+      _handleKeydown: handleKeydown,
       _handleInput: handleInput,
       _handleAILabelSlotChange: handleAILabelSlotChange,
     } = this;
@@ -503,6 +527,7 @@ class CDSSelect extends FormMixin(LitElement) {
         aria-readonly="${ifDefined(readonly && !disabled ? 'true' : undefined)}"
         aria-invalid="${String(normalizedProps.invalid)}"
         aria-describedby="${ifDefined(describedBy)}"
+        @keydown="${handleKeydown}"
         @input="${handleInput}">
         ${!placeholder || value
           ? undefined

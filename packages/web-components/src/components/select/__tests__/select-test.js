@@ -9,6 +9,7 @@ import '@carbon/web-components/es/components/select/index.js';
 import '@carbon/web-components/es/components/ai-label/index.js';
 import '@carbon/web-components/es/components/slug/index.js';
 import { html, fixture, expect } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 
 describe('cds-select', () => {
   const basicSelect = html`
@@ -110,7 +111,7 @@ describe('cds-select', () => {
     expect(warning.textContent).to.include('This is a warning');
   });
 
-  it('should dispatch cds-select-selected when changed', async () => {
+  it('should dispatch cds-select-selected only when editable', async () => {
     const el = await fixture(html`
       <cds-select label-text="Select">
         <cds-select-item value="a">A</cds-select-item>
@@ -119,16 +120,23 @@ describe('cds-select', () => {
     `);
 
     const select = el.shadowRoot.querySelector('select');
-    let receivedValue = null;
+    const receivedValues = [];
     el.addEventListener('cds-select-selected', (e) => {
-      receivedValue = e.detail.value;
+      receivedValues.push(e.detail.value);
     });
 
     select.value = 'b';
     select.dispatchEvent(new Event('input', { bubbles: true }));
     await el.updateComplete;
 
-    expect(receivedValue).to.equal('b');
+    el.readonly = true;
+    await el.updateComplete;
+    select.focus();
+    await sendKeys({ press: 'a' });
+
+    expect(select.value).to.equal('b');
+    expect(el.value).to.equal('b');
+    expect(receivedValues).to.deep.equal(['b']);
   });
 
   it('should support the inline attribute', async () => {
