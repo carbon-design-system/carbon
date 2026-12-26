@@ -118,6 +118,15 @@ test.describe('@avt TreeView', () => {
     await expect(deepNode).toBeFocused();
   });
 
+  test('@avt-keyboard-nav type-ahead', async ({ page }) => {
+    await visitStory(page, STORY_CONFIG);
+    await page.keyboard.press('Tab');
+    await page.keyboard.type('bu');
+    await expect(
+      page.getByRole('treeitem', { name: 'Business automation', exact: true })
+    ).toBeFocused();
+  });
+
   test('@avt-advanced-states tooltip functionality', async ({ page }) => {
     await visitStory(page, STORY_CONFIG);
 
