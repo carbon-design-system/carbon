@@ -10,6 +10,21 @@ import { sendKeys } from '@web/test-runner-commands';
 import '@carbon/web-components/es/components/tabs/index.js';
 
 describe('cds-tabs', () => {
+  it('should keep the scrollable container out of the tab order', async () => {
+    const el = await fixture(html`
+      <cds-tabs>
+        <cds-tab value="1">Tab 1</cds-tab>
+        <cds-tab value="2">Tab 2</cds-tab>
+      </cds-tabs>
+    `);
+
+    expect(
+      el.shadowRoot
+        .querySelector('.cds--tabs-nav-content-container')
+        .getAttribute('tabindex')
+    ).to.equal('-1');
+  });
+
   for (const [dir, width] of [
     ['ltr', 320],
     ['ltr', 320.5],

@@ -808,8 +808,9 @@ function TabList({
         {...leftOverflowButtonProps}>
         <PreviousIcon />
       </button>
-      {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus */}
+      {/* Firefox makes a scrollable element a tab stop unless it has a tabindex. */}
       <div
+        tabIndex={-1}
         {...rest}
         aria-label={label}
         ref={ref}
@@ -1131,8 +1132,9 @@ function TabListVertical({
       {isOverflowingTop && (
         <div className={`${prefix}--tab--list-gradient_top`}></div>
       )}
-      {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus */}
+      {/* Firefox makes a scrollable element a tab stop unless it has a tabindex. */}
       <div
+        tabIndex={-1}
         {...rest}
         aria-label={label}
         ref={ref}
