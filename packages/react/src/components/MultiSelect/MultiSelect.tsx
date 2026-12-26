@@ -89,10 +89,6 @@ const {
   ToggleButtonClick: UseSelectStateChangeTypes.ToggleButtonClick;
 };
 
-interface selectedItemType {
-  text: string;
-}
-
 interface OnChangeData<ItemType> {
   selectedItems: ItemType[] | null;
 }
@@ -217,8 +213,8 @@ export interface MultiSelectProps<ItemType>
   light?: boolean;
 
   /**
-   * Specify the locale of the control. Used for the default `compareItems`
-   * used for sorting the list of items in the control.
+   * Specify the locale used by the default `compareItems` and when formatting
+   * selected item names for screen readers.
    */
   locale?: string;
 
@@ -719,9 +715,26 @@ export const MultiSelect = React.forwardRef(
       ? cloneElement(candidate, { size: 'mini' })
       : candidate;
 
+    const selectedItemNames = selectedItems.flatMap((item) => {
+      if (
+        itemToString === defaultItemToString &&
+        item !== null &&
+        typeof item === 'object' &&
+        'text' in item
+      ) {
+        const { text } = item;
+        if (typeof text === 'string' || typeof text === 'number') {
+          return text === '' ? [] : [String(text)];
+        }
+      }
+
+      const name = itemToString(item);
+      return name ? [name] : [];
+    });
     const itemsSelectedText =
-      selectedItems.length > 0 &&
-      selectedItems.map((item) => (item as selectedItemType)?.text);
+      selectedItemNames.length > 1
+        ? new Intl.ListFormat(locale).format(selectedItemNames)
+        : selectedItemNames[0];
 
     const selectedItemsLength = selectAll
       ? selectedItems.filter((item) => !isSelectAllItem(item)).length
@@ -789,7 +802,7 @@ export const MultiSelect = React.forwardRef(
           {selectedItems.length > 0 && (
             <span className={`${prefix}--visually-hidden`}>
               {clearSelectionDescription} {selectedItems.length}{' '}
-              {itemsSelectedText},{clearSelectionText}
+              {itemsSelectedText}, {clearSelectionText}
             </span>
           )}
         </label>
@@ -1083,8 +1096,8 @@ MultiSelect.propTypes = {
   ),
 
   /**
-   * Specify the locale of the control. Used for the default `compareItems`
-   * used for sorting the list of items in the control.
+   * Specify the locale used by the default `compareItems` and when formatting
+   * selected item names for screen readers.
    */
   locale: PropTypes.string,
 
