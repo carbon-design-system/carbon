@@ -153,10 +153,15 @@ describe('cds-preview-date-picker range reopening', () => {
       expect(el.open).to.be.true;
       expect(changes, 'reopening selects nothing').to.equal(0);
 
+      el._adapter.send('ARROW_RIGHT');
+      el._adapter.send('ARROW_RIGHT');
+      expect(changes, 'moving the focus selects nothing').to.equal(0);
+
       await selectDate(el, '2026-01-05');
       const { startDate, endDate } = el._adapter.getContext();
       expect(startDate?.toString()).to.equal('2026-01-01');
       expect(endDate?.toString()).to.equal('2026-01-05');
+      expect(changes).to.equal(1);
     });
   }
 });
