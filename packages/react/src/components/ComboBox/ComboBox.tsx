@@ -23,6 +23,7 @@ import React, {
   useRef,
   useState,
   type FocusEvent,
+  type FormEvent,
   type ForwardedRef,
   type InputHTMLAttributes,
   type KeyboardEvent,
@@ -49,6 +50,7 @@ import ListBox, {
 import { ListBoxTrigger, ListBoxSelection } from '../ListBox/next';
 import { match, keys } from '../../internal/keyboard';
 import { useId } from '../../internal/useId';
+import { composeEventHandlers } from '../../tools/events';
 import { mergeRefs } from '../../tools/mergeRefs';
 import { deprecate } from '../../prop-types/deprecate';
 import { usePrefix } from '../../internal/usePrefix';
@@ -1286,6 +1288,17 @@ const ComboBox = forwardRef(
                 },
               })}
               {...rest}
+              // React skips `onChange` when typing completes the suggestion,
+              // because the input already contains that text.
+              onInput={composeEventHandlers([
+                rest.onInput,
+                ({ currentTarget: { value } }: FormEvent<HTMLInputElement>) => {
+                  if (typeaheadText && value === inputValue + typeaheadText) {
+                    setInputValue(value);
+                    downshiftSetInputValue(value);
+                  }
+                },
+              ])}
               {...readOnlyEventHandlers}
               {...(readOnly && !disabled ? { readOnly: true } : {})}
               aria-describedby={ariaDescribedBy}
