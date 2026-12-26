@@ -336,7 +336,10 @@ floating menus in your application, set
 to `<Modal>`/`<ComposedModal>`.
 
 Also for both modal variants, you can set the DOM element that gets focus when
-the modal gets open, by either of the following ways:
+the modal gets open, by either of the following ways. If the element cannot take
+focus itself, such as the wrapper of a `Dropdown`, the first element inside it
+that can be reached with the Tab key gets focus. If there is none, the modal
+uses its default focus.
 
 ### Setting `data-modal-primary-focus` attribute to the target element
 
