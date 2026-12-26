@@ -684,10 +684,12 @@ export default class CDSTabs extends HostListenerMixin(CDSContentSwitcher) {
       _handleSlotchange: handleSlotchange,
     } = this;
 
+    // Firefox makes a scrollable element a tab stop unless it has a tabindex.
     return html`
       ${this.renderPreviousButton()}
       <div
         class="${prefix}--tabs-nav-content-container"
+        tabindex="-1"
         @scroll=${this._updateScrollButtonVisibility}>
         <div class="${prefix}--tabs-nav-content">
           <div class="${prefix}--tabs-nav">
