@@ -66,6 +66,7 @@ import {
   isComponentElement,
   isItemDisabled,
 } from '../../internal';
+import { downshiftEnvironment } from '../../internal/downshiftEnvironment';
 import { useNormalizedInputProps } from '../../internal/useNormalizedInputProps';
 import useIsomorphicEffect from '../../internal/useIsomorphicEffect';
 import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
@@ -465,6 +466,7 @@ export const MultiSelect = React.forwardRef(
       selectedItem: controlledSelectedItems as ItemType,
       items: sortedItems,
       isItemDisabled,
+      environment: downshiftEnvironment,
       ...downshiftProps,
     };
 
