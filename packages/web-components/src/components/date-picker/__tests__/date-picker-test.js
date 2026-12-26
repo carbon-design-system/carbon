@@ -283,6 +283,50 @@ describe('cds-date-picker', () => {
       expect(el).to.exist;
     });
 
+    [
+      ['', false],
+      [' and the end date input shows an error', true],
+    ].forEach(([caseName, endInvalid]) => {
+      it(`should place the range calendar the same way from either input${caseName}`, async () => {
+        const el = await fixture(html`
+          <cds-date-picker>
+            <cds-date-picker-input
+              kind="from"
+              label-text="Start date"
+              placeholder="mm/dd/yyyy">
+            </cds-date-picker-input>
+            <cds-date-picker-input
+              kind="to"
+              label-text="End date"
+              placeholder="mm/dd/yyyy"
+              ?invalid=${endInvalid}
+              invalid-text="End date is required">
+            </cds-date-picker-input>
+          </cds-date-picker>
+        `);
+        await el.updateComplete;
+        const [inputFrom, inputTo] = el.querySelectorAll(
+          'cds-date-picker-input'
+        );
+        const calendarTopWhenOpenedFrom = async (input) => {
+          el.calendar.calendarContainer.style.top = '';
+          input.input.click();
+          // The calendar is positioned in a microtask, while Flatpickr's
+          // `rangePlugin` restores its position element in the next task
+          await new Promise((resolve) => setTimeout(resolve));
+          expect(el.calendar.isOpen).to.be.true;
+          const { top } = el.calendar.calendarContainer.style;
+          el.calendar.close();
+          return top;
+        };
+
+        const topFromStart = await calendarTopWhenOpenedFrom(inputFrom);
+        const topFromEnd = await calendarTopWhenOpenedFrom(inputTo);
+        expect(topFromStart).to.not.equal('');
+        expect(topFromEnd).to.equal(topFromStart);
+      });
+    });
+
     it('should handle disabled state', async () => {
       const el = await fixture(html`
         <cds-date-picker disabled>
