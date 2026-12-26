@@ -22,6 +22,20 @@ test.describe('@avt Menu', () => {
     await expect(page).toHaveNoACViolations('Menu @avt-default-state');
   });
 
+  test('@avt-advanced-states with links', async ({ page }) => {
+    await visitStory(page, {
+      component: 'Menu',
+      id: 'components-menu--with-links',
+      globals: {
+        theme: 'white',
+      },
+    });
+    await expect(page.getByRole('menuitem', { name: 'Profile' })).toBeVisible();
+    await expect(page).toHaveNoACViolations(
+      'Menu @avt-advanced-states with links'
+    );
+  });
+
   test.fixme('@avt-keyboard-nav Menu', async ({ page }) => {
     await visitStory(page, {
       component: 'Menu',

@@ -8,7 +8,7 @@
 import { createContext, KeyboardEvent, RefObject } from 'react';
 
 type RegisterItemPayload = {
-  ref: RefObject<HTMLLIElement | null>;
+  ref: RefObject<HTMLLIElement | HTMLAnchorElement | null>;
   disabled: boolean;
 };
 
@@ -59,8 +59,15 @@ function menuReducer(state: StateType, action: ActionType) {
       const items = state.items.filter(
         (item) => item.ref.current && item.ref !== newItem.ref
       );
-      const next = newItem.ref.current?.nextElementSibling;
-      const idx = items.findIndex((item) => item.ref.current === next);
+      // Compare document positions instead of siblings, because an item that
+      // renders as a link is nested inside of its own `<li>`.
+      const idx = items.findIndex(
+        (item) =>
+          item.ref.current &&
+          newItem.ref.current &&
+          newItem.ref.current.compareDocumentPosition(item.ref.current) &
+            Node.DOCUMENT_POSITION_FOLLOWING
+      );
       items.splice(idx < 0 ? items.length : idx, 0, newItem);
       return { ...state, items };
     }
