@@ -184,25 +184,20 @@ class CDSNumberInput extends CDSTextInput {
    * Handles `focus` event on the `input` in the shadow DOM.
    */
   protected _handleFocus(event: FocusEvent) {
-    if (this.disableWheel) {
-      (event.target as HTMLInputElement).addEventListener(
-        'wheel',
-        this._preventWheel,
-        { passive: false }
-      );
-    }
+    (event.target as HTMLInputElement).addEventListener(
+      'wheel',
+      this.disableWheel ? this._preventWheel : this._handleWheel,
+      { passive: false }
+    );
   }
 
   /**
    * Handles `blur` event on the `input` in the shadow DOM.
    */
   protected _handleBlur(event: FocusEvent) {
-    if (this.disableWheel) {
-      (event.target as HTMLInputElement).removeEventListener(
-        'wheel',
-        this._preventWheel
-      );
-    }
+    const input = event.target as HTMLInputElement;
+    input.removeEventListener('wheel', this._preventWheel);
+    input.removeEventListener('wheel', this._handleWheel);
 
     if (this.type === NUMBER_INPUT_TYPE.TEXT) {
       const rawValue = (event.target as HTMLInputElement).value;
@@ -284,6 +279,22 @@ class CDSNumberInput extends CDSTextInput {
    */
   protected _preventWheel = (event: WheelEvent) => {
     event.preventDefault();
+  };
+
+  /**
+   * Steps the value on wheel while the input is focused. Firefox does not do
+   * this natively, and preventing the default keeps Chrome from stepping twice.
+   */
+  protected _handleWheel = (event: WheelEvent) => {
+    if (this.readonly || event.deltaY === 0) {
+      return;
+    }
+    event.preventDefault();
+    if (event.deltaY < 0) {
+      this._handleUserInitiatedStepUp();
+    } else {
+      this._handleUserInitiatedStepDown();
+    }
   };
 
   protected _min = '';
