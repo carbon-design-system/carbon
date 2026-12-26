@@ -193,18 +193,28 @@ export interface UseDatePickerReturn {
  *
  * @param {string} value - The value
  * @param {DatePickerMode} mode - The picker's mode
- * @returns {Pick<DatePickerContext, 'startDate' | 'endDate'>} Its dates
+ * @returns {Pick<DatePickerContext, 'startDate' | 'endDate'> | null} Its dates,
+ * or null if it can't read one of them
  */
 function parseValue(
   value: string,
   mode: DatePickerMode
-): Pick<DatePickerContext, 'startDate' | 'endDate'> {
-  const dates = value.match(/\d{4}-\d{2}-\d{2}/g) ?? (value ? [value] : []);
-  const [startDate = null, endDate = null] = dates.map((date) =>
-    parseDateToPlainDate(date)
-  );
+): Pick<DatePickerContext, 'startDate' | 'endDate'> | null {
+  // A mm/dd/yyyy date has slashes too, and is never part of a range
+  const dates = (/^\s*\d{4}-/.test(value) ? value.split('/') : [value])
+    .filter(Boolean)
+    .slice(0, mode === 'range' ? 2 : 1)
+    .map((date) =>
+      parseDateToPlainDate(date.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? date)
+    );
 
-  return { startDate, endDate: mode === 'range' ? endDate : null };
+  if (dates.includes(null)) {
+    return null;
+  }
+
+  const [startDate = null, endDate = null] = dates;
+
+  return { startDate, endDate };
 }
 
 /**
@@ -386,7 +396,7 @@ export function useDatePicker(
     // Leave the selection alone for a value it can't read, or for the one it
     // already has, such as a controlled parent passing back what onChange gave
     if (
-      (value && !dates.startDate) ||
+      !dates ||
       (areDatesEqual(dates.startDate, current.startDate) &&
         areDatesEqual(dates.endDate, current.endDate))
     ) {

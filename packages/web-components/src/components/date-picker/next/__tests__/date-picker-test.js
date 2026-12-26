@@ -280,11 +280,13 @@ describe('cds-preview-date-picker', () => {
         '2026-02-06'
       );
 
-      el.value = 'not a date';
-      await el.updateComplete;
+      for (const value of ['not a date', '2026-03-02/2026-02-30']) {
+        el.value = value;
+        await el.updateComplete;
 
-      expect(startInput.value).to.equal('02/02/2026');
-      expect(endInput.value).to.equal('02/06/2026');
+        expect(startInput.value).to.equal('02/02/2026');
+        expect(endInput.value).to.equal('02/06/2026');
+      }
     });
 
     it('clears the selection for an empty value', async () => {

@@ -500,19 +500,20 @@ class CDSDatePicker extends FormAssociatedMixin(
     }
 
     const value = this.value || '';
-    const [startDate = null, endDate = null] = value
+    const dates = value
       .split('/')
       .filter(Boolean)
+      .slice(0, mode === DATE_PICKER_MODE.RANGE ? 2 : 1)
       .map((date) => parseISOToPlainDate(date));
-    if (value && !startDate) {
+    if (dates.includes(null)) {
       return;
     }
 
-    const rangeEndDate = mode === DATE_PICKER_MODE.RANGE ? endDate : null;
+    const [startDate = null, endDate = null] = dates;
     const { dateFormat } = adapter.updateContext({
       value,
       startDate,
-      endDate: rangeEndDate,
+      endDate,
       viewDate: startDate ?? adapter.getContext().viewDate,
     });
 
@@ -528,9 +529,7 @@ class CDSDatePicker extends FormAssociatedMixin(
       inputFrom.value = startDate ? formatPlainDate(startDate, dateFormat) : '';
     }
     if (inputTo) {
-      inputTo.value = rangeEndDate
-        ? formatPlainDate(rangeEndDate, dateFormat)
-        : '';
+      inputTo.value = endDate ? formatPlainDate(endDate, dateFormat) : '';
     }
     this.requestUpdate();
   }

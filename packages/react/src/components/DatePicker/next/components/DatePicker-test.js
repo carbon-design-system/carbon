@@ -21,8 +21,12 @@ const mockTemporal = {
               Date.UTC(input.year, input.month - 1, input.day, 0, 0, 0, 0)
             );
 
-      // Like Temporal, refuse a string that isn't an ISO date
-      if (Number.isNaN(date.getTime())) {
+      // Like Temporal, refuse a string that isn't an ISO date, or has a day its
+      // month doesn't
+      if (
+        Number.isNaN(date.getTime()) ||
+        (typeof input === 'string' && !date.toISOString().startsWith(input))
+      ) {
         throw new RangeError(`Invalid date: ${input}`);
       }
 
@@ -460,6 +464,32 @@ describe('DatePicker v12 value and prop changes', () => {
     );
 
     expect(screen.getByLabelText('Date input')).toHaveValue('01/15/2026');
+  });
+
+  it('leaves the range alone for a value with a date it cannot read', () => {
+    const onChange = jest.fn();
+    const picker = (value) => (
+      <DatePicker datePickerType="range" value={value} onChange={onChange}>
+        <DatePickerInput id="range-unreadable-start" labelText="Start date" />
+        <DatePickerInput id="range-unreadable-end" labelText="End date" />
+      </DatePicker>
+    );
+    const { rerender } = render(picker('2026-01-05/2026-01-09'));
+    const startInput = screen.getByLabelText('Start date');
+    const endInput = screen.getByLabelText('End date');
+
+    for (const value of ['2026-02-01/2026-02-30', '2026-02-01/not a date']) {
+      rerender(picker(value));
+
+      expect(startInput).toHaveValue('01/05/2026');
+      expect(endInput).toHaveValue('01/09/2026');
+    }
+
+    rerender(picker('2026-05-06'));
+
+    expect(startInput).toHaveValue('05/06/2026');
+    expect(endInput).toHaveValue('');
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('leaves the selection alone for a value it cannot read, and clears it for an empty one', () => {
