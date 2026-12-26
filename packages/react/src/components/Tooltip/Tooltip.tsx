@@ -176,9 +176,17 @@ const Tooltip: TooltipComponent = React.forwardRef(
       const eventHandlers = {};
       eventHandlerFunctions.forEach((functionName) => {
         eventHandlers[functionName] = (evt: React.SyntheticEvent) => {
-          triggerProps[functionName](evt);
+          // `closeOnActivation` closes on click, so that close runs after the
+          // child's own handler: a child that focuses itself on click would
+          // otherwise reopen the tooltip it just closed.
+          if (functionName !== 'onClick') {
+            triggerProps[functionName](evt);
+          }
           if (childProps?.[functionName]) {
             childProps?.[functionName](evt);
+          }
+          if (functionName === 'onClick') {
+            triggerProps[functionName](evt);
           }
         };
       });
@@ -255,6 +263,10 @@ const Tooltip: TooltipComponent = React.forwardRef(
 
     const onDragStop = useCallback(() => {
       setIsDragging(false);
+      // The focus a press gives comes on `mousedown`, so the flag is no longer
+      // needed. Some browsers never focus a pressed button, which would leave
+      // it set until a blur that never comes.
+      setFocusByMouse(false);
       // Close the tooltip, unless the mouse pointer is within the bounds of the
       // trigger.
       if (!isPointerIntersecting) {

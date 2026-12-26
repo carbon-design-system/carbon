@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { Tooltip } from '../';
 import userEvent from '@testing-library/user-event';
@@ -87,6 +87,26 @@ describe('Tooltip', () => {
     expect(onBlur).toHaveBeenCalled();
   });
 
+  it('should open on keyboard focus after a press that did not focus the trigger', () => {
+    render(
+      <Tooltip label="Close">
+        <button type="button">X</button>
+      </Tooltip>
+    );
+    const button = screen.getByRole('button');
+
+    // Safari and Firefox on macOS do not focus a button on click.
+    fireEvent.mouseDown(button);
+    fireEvent.mouseUp(button);
+    fireEvent.mouseLeave(button);
+
+    fireEvent.focus(button);
+    expect(screen.getByRole('tooltip', { hidden: true })).toHaveAttribute(
+      'aria-hidden',
+      'false'
+    );
+  });
+
   it('should close when item is activated and `closeOnActivation`', async () => {
     const user = userEvent.setup();
     render(
@@ -102,6 +122,31 @@ describe('Tooltip', () => {
     const tooltip = screen.getByRole('tooltip');
     await user.click(button);
     expect(tooltip).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('should stay closed after a `closeOnActivation` click whose handler focuses the trigger', () => {
+    render(
+      <Tooltip closeOnActivation label="Close">
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={(e) => e.currentTarget.focus()}>
+          X
+        </button>
+      </Tooltip>
+    );
+    const button = screen.getByRole('button');
+    const tooltip = screen.getByRole('tooltip', { hidden: true });
+
+    fireEvent.mouseDown(button);
+    fireEvent.mouseUp(button);
+    fireEvent.click(button);
+    expect(tooltip).toHaveAttribute('aria-hidden', 'true');
+
+    // A later keyboard focus still opens it.
+    fireEvent.blur(button);
+    fireEvent.focus(button);
+    expect(tooltip).toHaveAttribute('aria-hidden', 'false');
   });
 
   describe.each([false, true])(
