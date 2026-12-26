@@ -1422,6 +1422,132 @@ describe('ComboBox', () => {
     });
   });
 
+  describe('leaving the field after the menu was closed by clicking the input', () => {
+    // Opens the menu, types, then closes the menu again with a second click.
+    const typeAndClose = async (text: string) => {
+      await userEvent.click(findInputNode());
+      await userEvent.clear(findInputNode());
+      await userEvent.type(findInputNode(), text);
+      await userEvent.click(findInputNode());
+      assertMenuClosed();
+      expect(findInputNode()).toHaveDisplayValue(text);
+    };
+
+    it('should clear text that matches no item', async () => {
+      const onChange = jest.fn();
+      const onInputChange = jest.fn();
+      render(
+        <ComboBox
+          {...mockProps}
+          onChange={onChange}
+          onInputChange={onInputChange}
+        />
+      );
+
+      await typeAndClose('xyz');
+      onInputChange.mockClear();
+      await userEvent.click(document.body);
+
+      expect(findInputNode()).toHaveDisplayValue('');
+      expect(onInputChange.mock.calls).toEqual([['']]);
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it.each(['initialSelectedItem', 'selectedItem'])(
+      'should restore the label of the `%s`',
+      async (prop) => {
+        const onChange = jest.fn();
+        const onInputChange = jest.fn();
+        render(
+          <ComboBox
+            {...mockProps}
+            {...{ [prop]: mockProps.items[1] }}
+            onChange={onChange}
+            onInputChange={onInputChange}
+          />
+        );
+
+        await typeAndClose('xyz');
+        onInputChange.mockClear();
+        await userEvent.tab();
+
+        expect(findInputNode()).toHaveDisplayValue('Item 1');
+        expect(onInputChange.mock.calls).toEqual([['Item 1']]);
+        expect(onChange).not.toHaveBeenCalled();
+      }
+    );
+
+    it.each([false, true])(
+      'should keep text that is the label of an item when `typeahead` is %s',
+      async (typeahead) => {
+        const onInput = jest.fn();
+        const onInputChange = jest.fn();
+        render(
+          <ComboBox
+            {...mockProps}
+            typeahead={typeahead}
+            onInput={onInput}
+            onInputChange={onInputChange}
+          />
+        );
+
+        await typeAndClose('Item 0');
+        await userEvent.tab();
+
+        expect(findInputNode()).toHaveDisplayValue('Item 0');
+        expect(onInputChange.mock.calls.slice(-2)).toEqual([
+          ['Item '],
+          ['Item 0'],
+        ]);
+        expect(onInput).toHaveBeenCalledTimes('Item 0'.length);
+      }
+    );
+
+    it.each([
+      [{}, ''],
+      [{ initialSelectedItem: 'Banana' }, 'Banana'],
+      [{ selectedItem: 'Banana' }, 'Banana'],
+    ])(
+      'should not keep part of a label with `typeahead` and %j',
+      async (props, expected) => {
+        const onChange = jest.fn();
+        render(
+          <ComboBox
+            {...mockProps}
+            {...props}
+            items={['Orange', 'Apple', 'Banana']}
+            typeahead
+            onChange={onChange}
+          />
+        );
+
+        await typeAndClose('Or');
+        await userEvent.tab();
+
+        expect(findInputNode()).toHaveDisplayValue(expected);
+        expect(onChange).not.toHaveBeenCalled();
+      }
+    );
+
+    it('should keep the text when `allowCustomValue` is set', async () => {
+      render(<ComboBox {...mockProps} allowCustomValue />);
+
+      await typeAndClose('xyz');
+      await userEvent.tab();
+
+      expect(findInputNode()).toHaveDisplayValue('xyz');
+    });
+
+    it('should keep the text while focus stays inside the ComboBox', async () => {
+      render(<ComboBox {...mockProps} />);
+
+      await typeAndClose('xyz');
+      await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+
+      expect(findInputNode()).toHaveDisplayValue('xyz');
+    });
+  });
+
   describe('ComboBox autocomplete', () => {
     const items = [
       { id: 'option-1', text: 'Option 1' },
