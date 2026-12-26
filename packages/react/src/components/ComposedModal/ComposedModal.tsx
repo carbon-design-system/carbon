@@ -583,7 +583,7 @@ const ComposedModalDialog = React.forwardRef<
 
         if (
           primaryFocusElement &&
-          focusElementOrDescendant(primaryFocusElement)
+          focusElementOrDescendant(primaryFocusElement, focusContainerElement)
         ) {
           return;
         }

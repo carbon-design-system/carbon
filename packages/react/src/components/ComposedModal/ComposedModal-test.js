@@ -1407,6 +1407,71 @@ describe('primary focus on an element that cannot be focused itself', () => {
       </div>,
       () => screen.getByTestId('wrapper'),
     ],
+    [
+      'a wrapper that starts with a link the Tab key skips',
+      <div key="field" data-modal-primary-focus>
+        <a href="#help" tabIndex={-1}>
+          Help
+        </a>
+        <button type="button">Inside</button>
+      </div>,
+      () => screen.getByRole('button', { name: 'Inside' }),
+    ],
+    [
+      'a wrapper that starts with a link',
+      <div key="field" data-modal-primary-focus>
+        <a href="#help">Help</a>
+        <button type="button">Inside</button>
+      </div>,
+      () => screen.getByRole('link', { name: 'Help' }),
+    ],
+    [
+      'a radio group',
+      <div key="field" data-modal-primary-focus>
+        <input type="radio" name="size" aria-label="Small" />
+        <input type="radio" name="size" aria-label="Large" defaultChecked />
+      </div>,
+      () => screen.getByRole('radio', { name: 'Large' }),
+    ],
+    [
+      'a radio group without a checked option',
+      <div key="field" data-modal-primary-focus>
+        <input type="radio" name="size" aria-label="Small" />
+        <input type="radio" name="size" aria-label="Large" />
+      </div>,
+      () => screen.getByRole('radio', { name: 'Small' }),
+    ],
+    [
+      'radio buttons without a name, which are no group',
+      <div key="field" data-modal-primary-focus>
+        <input type="radio" aria-label="Small" />
+        <input type="radio" aria-label="Large" defaultChecked />
+      </div>,
+      () => screen.getByRole('radio', { name: 'Small' }),
+    ],
+    [
+      'radio groups with the same name in two forms',
+      <div key="field" data-modal-primary-focus>
+        <form>
+          <input type="radio" name="size" aria-label="Small" />
+        </form>
+        <form>
+          <input type="radio" name="size" aria-label="Large" defaultChecked />
+        </form>
+      </div>,
+      () => screen.getByRole('radio', { name: 'Small' }),
+    ],
+    [
+      'a wrapper next to a field with `autoFocus`',
+      <React.Fragment key="field">
+        <div data-modal-primary-focus>
+          <button type="button">Inside</button>
+        </div>
+        {/* eslint-disable-next-line jsx-a11y/no-autofocus -- the case under test */}
+        <input aria-label="Name" autoFocus />
+      </React.Fragment>,
+      () => screen.getByRole('textbox', { name: 'Name' }),
+    ],
   ])('should focus the right element for %s', (_, field, expected) => {
     render(
       <ComposedModal open>
@@ -1444,6 +1509,17 @@ describe('primary focus on an element that cannot be focused itself', () => {
     [
       'an element with nothing to focus',
       <div key="field" data-modal-primary-focus />,
+    ],
+    [
+      'a wrapper with nothing the Tab key can reach',
+      <div key="field" data-modal-primary-focus>
+        <a href="#help" tabIndex={-1}>
+          Help
+        </a>
+        <button type="button" tabIndex={-1}>
+          Inside
+        </button>
+      </div>,
     ],
   ])('should use the default focus for %s', (_, field) => {
     render(

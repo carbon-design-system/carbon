@@ -678,8 +678,9 @@ const ModalDialog = React.forwardRef(function ModalDialog(
           containerElement?.querySelector(selectorPrimaryFocus);
 
         if (
+          containerElement &&
           primaryFocusElement &&
-          focusElementOrDescendant(primaryFocusElement)
+          focusElementOrDescendant(primaryFocusElement, containerElement)
         ) {
           return;
         }
