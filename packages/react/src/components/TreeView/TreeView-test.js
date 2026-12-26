@@ -250,6 +250,66 @@ describe('TreeView', () => {
   });
 
   describe('keyboard navigation', () => {
+    it.each([
+      ['bu', 'Business'],
+      ['[ArrowDown]', 'Books'],
+    ])('keeps one tab stop after %s and a rerender', async (keys, label) => {
+      const user = userEvent.setup();
+      const tree = () => (
+        <>
+          <button>Before</button>
+          <TreeView label="Files" selected={['Home']}>
+            {['Home', 'Books', 'Business'].map((name) => (
+              <TreeNode key={name} id={name} label={name} />
+            ))}
+          </TreeView>
+        </>
+      );
+      const { rerender } = render(tree());
+      await user.tab();
+      await user.tab();
+      await user.keyboard(keys);
+      const match = screen.getByRole('treeitem', { name: label });
+      expect(match).toHaveFocus();
+
+      rerender(tree());
+      expect(match).toHaveFocus();
+      const tabStops = screen
+        .getAllByRole('treeitem')
+        .filter((node) => node.tabIndex === 0);
+      expect(tabStops).toEqual([match]);
+      const home = screen.getByRole('treeitem', { name: 'Home' });
+      expect(home).toHaveAttribute('aria-selected', 'true');
+      await user.tab({ shift: true });
+      expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
+      await user.tab();
+      expect(match).toHaveFocus();
+    });
+
+    it('moves the tab stop out of a branch that collapses on rerender', async () => {
+      const user = userEvent.setup();
+      const tree = (expanded) => (
+        <TreeView label="Files">
+          <TreeNode label="Home" />
+          <TreeNode label="Folder" isExpanded={expanded}>
+            <TreeNode label="Books" />
+          </TreeNode>
+        </TreeView>
+      );
+      const { rerender } = render(tree(true));
+      await user.tab();
+      await user.keyboard('[ArrowDown][ArrowDown]');
+      const books = screen.getByRole('treeitem', { name: 'Books' });
+      expect(books).toHaveFocus();
+
+      rerender(tree(false));
+      expect(books).toHaveAttribute('tabindex', '-1');
+      expect(screen.getByRole('treeitem', { name: /Folder/ })).toHaveAttribute(
+        'tabindex',
+        '0'
+      );
+    });
+
     it('cycles through matching labels and wraps without changing selection', async () => {
       const user = userEvent.setup();
       const onSelect = jest.fn();

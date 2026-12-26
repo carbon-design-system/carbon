@@ -169,13 +169,40 @@ const TreeView: TreeViewComponent = ({
     }
   }
 
-  // Set the first non-disabled node to be tabbable
+  // Keep the current tab stop when a parent renders the same keyed nodes again.
   useEffect(() => {
-    const firstNode = treeRootRef.current?.querySelector(
-      `.${prefix}--tree-node:not(.${prefix}--tree-node--disabled)`
+    const tree = treeRootRef.current;
+    if (!tree) {
+      return;
+    }
+    const selector = `.${prefix}--tree-node`;
+    const isAvailable = (node: HTMLElement) => {
+      const blocked = node.closest(
+        `${selector}--disabled, ${selector}--hidden, [hidden], [inert], [aria-hidden="true"]`
+      );
+      // A tree mounted inside a hidden container still needs a tab stop.
+      return (
+        (blocked === tree || !tree.contains(blocked)) &&
+        (node.checkVisibility?.({ visibilityProperty: true }) !== false ||
+          tree.checkVisibility?.({ visibilityProperty: true }) === false)
+      );
+    };
+    const stops = Array.from(
+      tree.querySelectorAll<HTMLElement>(`${selector}[tabindex="0"]`)
     );
-    if (firstNode instanceof HTMLElement) {
-      firstNode.tabIndex = 0;
+    const current =
+      stops.find((node) => node.matches(':focus') && isAvailable(node)) ??
+      stops.find(isAvailable) ??
+      Array.from(tree.querySelectorAll<HTMLElement>(selector)).find(
+        isAvailable
+      );
+    for (const node of stops) {
+      if (node !== current) {
+        node.tabIndex = -1;
+      }
+    }
+    if (current && current.tabIndex !== 0) {
+      current.tabIndex = 0;
     }
   }, [children, prefix]);
 
