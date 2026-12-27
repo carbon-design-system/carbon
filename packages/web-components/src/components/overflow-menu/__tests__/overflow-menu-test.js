@@ -400,6 +400,60 @@ describe('cds-overflow-menu', () => {
       expect(menuBody.style.maxBlockSize).to.equal('');
       expect(menuBody.style.overflowY).to.equal('');
     });
+
+    it('should keep a height limit that is already set on the menu', async () => {
+      const el = await fixture(html`
+        <cds-overflow-menu>
+          <span slot="tooltip-content">Options</span>
+          <cds-overflow-menu-body
+            style="max-block-size: 120px; overflow-y: scroll"
+            >${manyItems}</cds-overflow-menu-body
+          >
+        </cds-overflow-menu>
+      `);
+      const menuBody = el.querySelector('cds-overflow-menu-body');
+
+      for (const open of [true, false, true, false]) {
+        el.open = open;
+        await el.updateComplete;
+        await menuBody.updateComplete;
+
+        expect(menuBody.style.maxBlockSize).to.equal('120px');
+        expect(menuBody.style.overflowY).to.equal('scroll');
+        if (open) {
+          expect(menuBody.getBoundingClientRect().height).to.equal(120);
+        }
+      }
+    });
+
+    it('should restore the styles it replaced when the menu closes', async () => {
+      const el = await fixture(html`
+        <cds-overflow-menu>
+          <span slot="tooltip-content">Options</span>
+          <cds-overflow-menu-body
+            style="max-block-size: 5000px; overflow-y: scroll"
+            >${manyItems}</cds-overflow-menu-body
+          >
+        </cds-overflow-menu>
+      `);
+      const menuBody = el.querySelector('cds-overflow-menu-body');
+
+      for (let i = 0; i < 2; i++) {
+        el.open = true;
+        await el.updateComplete;
+        await menuBody.updateComplete;
+
+        const { bottom } = menuBody.getBoundingClientRect();
+        expect(bottom).to.be.at.most(window.innerHeight);
+
+        el.open = false;
+        await el.updateComplete;
+        await menuBody.updateComplete;
+
+        expect(menuBody.style.maxBlockSize).to.equal('5000px');
+        expect(menuBody.style.overflowY).to.equal('scroll');
+      }
+    });
   });
 
   it('should render icon slot in menu item', async () => {

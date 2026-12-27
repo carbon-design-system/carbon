@@ -46,6 +46,11 @@ const ignoredMenuItemKeys = new Set(['Home', 'End', 'ArrowLeft', 'ArrowRight']);
 @customElement(`${prefix}-overflow-menu-body`)
 class CDSOverflowMenuBody extends CDSFloatingMenu {
   /**
+   * The inline styles that were set before the menu height was limited.
+   */
+  private _savedStyles?: { maxBlockSize: string; overflowY: string };
+
+  /**
    * The menu direction.
    */
   @property()
@@ -250,14 +255,25 @@ class CDSOverflowMenuBody extends CDSFloatingMenu {
       changedProperties.has('direction') ||
       changedProperties.has('flipped');
     if (shouldFit) {
-      this.style.removeProperty('max-block-size');
-      this.style.removeProperty('overflow-y');
+      this._restoreStyles();
     }
 
     super.updated(changedProperties);
 
     if (shouldFit && this.open) {
       this._fitToViewport();
+    }
+  }
+
+  /**
+   * Puts back the inline styles that `_fitToViewport()` replaced, if any.
+   */
+  private _restoreStyles() {
+    if (this._savedStyles) {
+      const { maxBlockSize, overflowY } = this._savedStyles;
+      this.style.maxBlockSize = maxBlockSize;
+      this.style.overflowY = overflowY;
+      this._savedStyles = undefined;
     }
   }
 
@@ -283,6 +299,8 @@ class CDSOverflowMenuBody extends CDSFloatingMenu {
     }
 
     if (height > availableHeight) {
+      const { maxBlockSize, overflowY } = this.style;
+      this._savedStyles = { maxBlockSize, overflowY };
       this.style.maxBlockSize = `${Math.max(availableHeight, 0)}px`;
       this.style.overflowY = 'auto';
       if (direction === FLOATING_MENU_DIRECTION.TOP) {
