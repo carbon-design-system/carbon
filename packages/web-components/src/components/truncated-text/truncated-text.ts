@@ -156,7 +156,7 @@ export class CDSTruncatedText extends AutoAlignMixin(LitElement) {
     const isClosing = this._textElement.classList.contains(
       `${blockClass}_content--closing`
     );
-    if (this._isExpanded || isClosing) {
+    if ((this.type === 'expand' && this._isExpanded) || isClosing) {
       return;
     }
 

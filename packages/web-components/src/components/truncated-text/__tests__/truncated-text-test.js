@@ -343,6 +343,20 @@ describe('cds-truncated-text', () => {
       toggle.click();
       await waitUntil(() => toggle.offsetHeight === 0, 'the toggle hides');
     });
+
+    it('should drop the tooltip of text that got short while expanded', async () => {
+      const { el, toggle, content } = await mountExpandable(textOf(20));
+
+      toggle.click();
+      await untilExpanded(content);
+      el.value = 'Short.';
+      el.type = 'tooltip';
+      await el.updateComplete;
+      await untilMeasured();
+      expect(
+        el.shadowRoot.querySelectorAll(`${prefix}-tooltip`).length
+      ).to.equal(0);
+    });
   });
 
   // ── Layer context ──────────────────────────────────────────────────────────
