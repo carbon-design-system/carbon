@@ -819,8 +819,16 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
         state.activeHandle === HandlePosition.LOWER
           ? state.value
           : state.valueUpper;
+      // `calcValueForDelta` already returns a value on the step grid (or
+      // `max`), so skip the pointer snapping. It maps the last step index to
+      // `max`, which would undo a move from `max` down to the last step.
       const { value, left } = calcValue({
-        value: calcValueForDelta(currentValue ?? min, delta, step),
+        value: clamp(
+          calcValueForDelta(currentValue ?? min, delta, step),
+          min,
+          max
+        ),
+        useRawValue: true,
       });
       setState({
         ...getValueLeftUpdateForHandle(state.activeHandle, {
@@ -835,8 +843,10 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
         // Ensures custom value from `<input>` won't cause skipping next stepping
         // point with right arrow key, e.g. Typing 51 in `<input>`, moving focus
         // onto the thumb and the hitting right arrow key should yield 52 instead
-        // of 54.
-        value: calcValueForDelta(state.value, delta, step),
+        // of 54. The result is already on the step grid (or `max`), so skip
+        // the pointer snapping, as above.
+        value: clamp(calcValueForDelta(state.value, delta, step), min, max),
+        useRawValue: true,
       });
       setState({
         value: nearestStepValue(value),
