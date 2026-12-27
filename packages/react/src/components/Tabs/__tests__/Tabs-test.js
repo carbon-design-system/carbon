@@ -442,6 +442,104 @@ describe('Tab', () => {
     );
   });
 
+  it('should move from the selected tab with manual activation when controlled', async () => {
+    render(
+      <Tabs selectedIndex={2} onChange={() => {}}>
+        <TabList aria-label="List of tabs" activation="manual">
+          <Tab>Tab Label 1</Tab>
+          <Tab>Tab Label 2</Tab>
+          <Tab>Tab Label 3</Tab>
+          <Tab>Tab Label 4</Tab>
+        </TabList>
+        <TabPanels>
+          <TabPanel>Tab Panel 1</TabPanel>
+          <TabPanel>Tab Panel 2</TabPanel>
+          <TabPanel>Tab Panel 3</TabPanel>
+          <TabPanel>Tab Panel 4</TabPanel>
+        </TabPanels>
+      </Tabs>
+    );
+
+    await userEvent.tab();
+    expect(screen.getByRole('tab', { name: 'Tab Label 3' })).toHaveFocus();
+    await userEvent.keyboard('[ArrowRight]');
+    expect(screen.getByRole('tab', { name: 'Tab Label 4' })).toHaveFocus();
+  });
+
+  it('should move from the selected tab with manual activation after the selection changes while not focused', async () => {
+    const renderTabs = (selectedIndex) => (
+      <Tabs selectedIndex={selectedIndex} onChange={() => {}}>
+        <TabList aria-label="List of tabs" activation="manual">
+          <Tab>Tab Label 1</Tab>
+          <Tab>Tab Label 2</Tab>
+          <Tab>Tab Label 3</Tab>
+          <Tab>Tab Label 4</Tab>
+        </TabList>
+        <TabPanels>
+          <TabPanel>Tab Panel 1</TabPanel>
+          <TabPanel>Tab Panel 2</TabPanel>
+          <TabPanel>Tab Panel 3</TabPanel>
+          <TabPanel>Tab Panel 4</TabPanel>
+        </TabPanels>
+      </Tabs>
+    );
+    const { rerender } = render(renderTabs(0));
+    rerender(renderTabs(2));
+
+    await userEvent.tab();
+    expect(screen.getByRole('tab', { name: 'Tab Label 3' })).toHaveFocus();
+    await userEvent.keyboard('[ArrowRight]');
+    expect(screen.getByRole('tab', { name: 'Tab Label 4' })).toHaveFocus();
+  });
+
+  it('should move from a clicked tab with manual activation', async () => {
+    render(
+      <Tabs>
+        <TabList aria-label="List of tabs" activation="manual">
+          <Tab>Tab Label 1</Tab>
+          <Tab>Tab Label 2</Tab>
+          <Tab>Tab Label 3</Tab>
+          <Tab>Tab Label 4</Tab>
+        </TabList>
+        <TabPanels>
+          <TabPanel>Tab Panel 1</TabPanel>
+          <TabPanel>Tab Panel 2</TabPanel>
+          <TabPanel>Tab Panel 3</TabPanel>
+          <TabPanel>Tab Panel 4</TabPanel>
+        </TabPanels>
+      </Tabs>
+    );
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Tab Label 3' }));
+    expect(screen.getByRole('tab', { name: 'Tab Label 3' })).toHaveFocus();
+    await userEvent.keyboard('[ArrowRight]');
+    expect(screen.getByRole('tab', { name: 'Tab Label 4' })).toHaveFocus();
+  });
+
+  it('should skip a disabled tab with manual activation when controlled', async () => {
+    render(
+      <Tabs selectedIndex={1} onChange={() => {}}>
+        <TabList aria-label="List of tabs" activation="manual">
+          <Tab>Tab Label 1</Tab>
+          <Tab>Tab Label 2</Tab>
+          <Tab disabled>Tab Label 3</Tab>
+          <Tab>Tab Label 4</Tab>
+        </TabList>
+        <TabPanels>
+          <TabPanel>Tab Panel 1</TabPanel>
+          <TabPanel>Tab Panel 2</TabPanel>
+          <TabPanel>Tab Panel 3</TabPanel>
+          <TabPanel>Tab Panel 4</TabPanel>
+        </TabPanels>
+      </Tabs>
+    );
+
+    await userEvent.tab();
+    expect(screen.getByRole('tab', { name: 'Tab Label 2' })).toHaveFocus();
+    await userEvent.keyboard('[ArrowRight]');
+    expect(screen.getByRole('tab', { name: 'Tab Label 4' })).toHaveFocus();
+  });
+
   it('should reset focus to the active tab on blur in manual activation', async () => {
     render(
       <Tabs>
@@ -1869,6 +1967,30 @@ describe('TabsVertical', () => {
       'aria-selected',
       'true'
     );
+  });
+
+  it('should move from the default selected tab with manual activation', async () => {
+    render(
+      <TabsVertical defaultSelectedIndex={2}>
+        <TabListVertical aria-label="List of tabs" activation="manual">
+          <Tab>Tab Label 1</Tab>
+          <Tab>Tab Label 2</Tab>
+          <Tab>Tab Label 3</Tab>
+          <Tab>Tab Label 4</Tab>
+        </TabListVertical>
+        <TabPanels>
+          <TabPanel>Tab Panel 1</TabPanel>
+          <TabPanel>Tab Panel 2</TabPanel>
+          <TabPanel>Tab Panel 3</TabPanel>
+          <TabPanel>Tab Panel 4</TabPanel>
+        </TabPanels>
+      </TabsVertical>
+    );
+
+    await userEvent.tab();
+    expect(screen.getByRole('tab', { name: 'Tab Label 3' })).toHaveFocus();
+    await userEvent.keyboard('[ArrowDown]');
+    expect(screen.getByRole('tab', { name: 'Tab Label 4' })).toHaveFocus();
   });
 
   it('should not select a disabled tab and select next tab', () => {
