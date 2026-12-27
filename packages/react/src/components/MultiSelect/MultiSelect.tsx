@@ -66,7 +66,7 @@ import {
   isComponentElement,
   isItemDisabled,
 } from '../../internal';
-import { downshiftEnvironment } from '../../internal/downshiftEnvironment';
+import { useDownshiftEnvironment } from '../../internal/downshiftEnvironment';
 import { useNormalizedInputProps } from '../../internal/useNormalizedInputProps';
 import useIsomorphicEffect from '../../internal/useIsomorphicEffect';
 import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
@@ -449,6 +449,9 @@ export const MultiSelect = React.forwardRef(
       locale,
     ]);
 
+    const toggleButtonRef = useRef<HTMLButtonElement>(null);
+    const environment = useDownshiftEnvironment(toggleButtonRef);
+
     const selectProps: UseSelectProps<ItemType> = {
       stateReducer,
       isOpen,
@@ -466,7 +469,7 @@ export const MultiSelect = React.forwardRef(
       selectedItem: controlledSelectedItems as ItemType,
       items: sortedItems,
       isItemDisabled,
-      environment: downshiftEnvironment,
+      environment,
       ...downshiftProps,
     };
 
@@ -530,7 +533,6 @@ export const MultiSelect = React.forwardRef(
         downshiftToggleButtonProps['aria-activedescendant'] || undefined,
     };
 
-    const toggleButtonRef = useRef<HTMLButtonElement>(null);
     const titleRef = useRef<HTMLLabelElement>(null);
     const labelRef = useRef<HTMLSpanElement>(null);
     const mergedRef = mergeRefs<HTMLButtonElement>(

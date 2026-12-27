@@ -52,7 +52,7 @@ import { useId } from '../../internal/useId';
 import { mergeRefs } from '../../tools/mergeRefs';
 import { deprecate } from '../../prop-types/deprecate';
 import { usePrefix } from '../../internal/usePrefix';
-import { downshiftEnvironment } from '../../internal/downshiftEnvironment';
+import { useDownshiftEnvironment } from '../../internal/downshiftEnvironment';
 import { useNormalizedInputProps } from '../../internal/useNormalizedInputProps';
 import { FormContext } from '../FluidForm';
 import { autoUpdate, flip, hide, useFloating } from '@floating-ui/react';
@@ -512,6 +512,7 @@ const ComboBox = forwardRef(
     const prefix = usePrefix();
     const { isFluid } = useContext(FormContext);
     const textInput = useRef<HTMLInputElement>(null);
+    const environment = useDownshiftEnvironment(textInput);
     const labelRef = useRef<HTMLLabelElement>(null);
     const comboBoxInstanceId = useId();
     const [isFocused, setIsFocused] = useState(false);
@@ -952,7 +953,7 @@ const ComboBox = forwardRef(
       inputId: id,
       stateReducer,
       isItemDisabled,
-      environment: downshiftEnvironment,
+      environment,
       ...downshiftProps,
       onStateChange: ({ type, selectedItem: newSelectedItem }) => {
         if (

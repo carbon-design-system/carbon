@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { useMemo, type RefObject } from 'react';
 import type { UseSelectProps } from 'downshift';
 import { canUseDOM } from './environment';
 
@@ -20,8 +21,49 @@ type Environment = NonNullable<UseSelectProps<unknown>['environment']>;
 export const getComposedTarget = (event: Event): EventTarget | null =>
   event.composedPath()[0] ?? event.target;
 
-const withComposedTarget = (event: Event): Event => {
-  const target = getComposedTarget(event);
+/**
+ * Returns whether `root` is the root of `scope` or of one of the shadow hosts
+ * that `scope` is nested in.
+ */
+const isRootOfScope = (root: Node, scope: Node) => {
+  let node = scope;
+
+  for (;;) {
+    const scopeRoot = node.getRootNode();
+
+    if (scopeRoot === root) return true;
+    if (!(scopeRoot instanceof ShadowRoot)) return false;
+
+    node = scopeRoot.host;
+  }
+};
+
+/**
+ * Returns the target of an event as seen from the tree that `scope` is in.
+ *
+ * This is the original target when it is in that tree. When the original
+ * target is in a shadow root nested below it, such as the shadow root of a
+ * custom element inside a menu item, it is the host in that tree, so that
+ * `scope`'s tree can tell whether the event happened inside one of its
+ * elements. Without a scope it is the original target.
+ */
+export const getScopedTarget = (
+  event: Event,
+  scope: Node | null
+): EventTarget | null => {
+  if (!scope) return getComposedTarget(event);
+
+  for (const entry of event.composedPath()) {
+    if (entry instanceof Node && isRootOfScope(entry.getRootNode(), scope)) {
+      return entry;
+    }
+  }
+
+  return event.target;
+};
+
+const withScopedTarget = (event: Event, scope: Node | null): Event => {
+  const target = getScopedTarget(event, scope);
 
   if (target === event.target) return event;
 
@@ -37,7 +79,9 @@ const withComposedTarget = (event: Event): Event => {
   });
 };
 
-const createDownshiftEnvironment = (): Environment => {
+export const createDownshiftEnvironment = (
+  getScope: () => Node | null = () => null
+): Environment => {
   const wrappedListeners = new WeakMap<object, EventListener>();
 
   // Downshift removes a listener with the reference that it added, so each
@@ -47,7 +91,7 @@ const createDownshiftEnvironment = (): Environment => {
 
     if (!wrapped) {
       wrapped = (event) => {
-        const composedEvent = withComposedTarget(event);
+        const composedEvent = withScopedTarget(event, getScope());
 
         if (typeof listener === 'function') {
           listener.call(window, composedEvent);
@@ -82,13 +126,22 @@ const createDownshiftEnvironment = (): Environment => {
 };
 
 /**
- * The `environment` for Downshift hooks.
+ * Returns an `environment` for Downshift hooks.
  *
  * Downshift listens on `window` and compares `event.target` with its own
- * elements to detect an outside click. In a shadow root that target is the
- * shadow host, so Downshift closes the menu before it can select an item. This
- * environment gives Downshift the original target instead.
+ * elements to detect an outside click or tap. In a shadow root that target is
+ * the shadow host, so Downshift closes the menu before it can select an item.
+ * This environment gives Downshift the target as seen from the tree of
+ * `scopeRef`, which must be an element in the same tree as the Downshift
+ * elements, such as the toggle button or the input.
  */
-export const downshiftEnvironment = canUseDOM
-  ? createDownshiftEnvironment()
-  : undefined;
+export const useDownshiftEnvironment = (
+  scopeRef: RefObject<Node | null>
+): Environment | undefined =>
+  useMemo(
+    () =>
+      canUseDOM
+        ? createDownshiftEnvironment(() => scopeRef.current)
+        : undefined,
+    [scopeRef]
+  );
