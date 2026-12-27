@@ -1063,7 +1063,7 @@ function TabListVertical({
         tabs.current[selectedIndex]?.getBoundingClientRect() ?? {};
 
       const halfTabHeight = tabHeight / 2;
-      if (containerTop && containerHeight && tabHeight) {
+      if (containerTop !== undefined && containerHeight && tabHeight) {
         // scrolls so selected tab is in view
         if (
           selectedPositionTop - halfTabHeight < containerTop ||

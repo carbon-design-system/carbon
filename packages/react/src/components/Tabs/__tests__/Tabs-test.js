@@ -2410,10 +2410,13 @@ describe('TabListVertical', () => {
     }
   });
 
-  it('should scroll by the height of its tabs', () => {
+  it.each([
+    ['down the page', 10],
+    ['at the top of the window', 0],
+  ])('should scroll by the height of its tabs, %s', (_, listTop) => {
     jest.spyOn(hooks, 'useMatchMedia').mockImplementation(() => false);
     HTMLElement.prototype.scrollTo = jest.fn();
-    // The list is 100px tall, 10px down the page, and sm tabs are 32px tall.
+    // The list is 100px tall, and sm tabs are 32px tall.
     const spies = [
       jest
         .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
@@ -2426,7 +2429,7 @@ describe('TabListVertical', () => {
           const index = [...document.querySelectorAll('[role="tab"]')].indexOf(
             this
           );
-          const top = index < 0 ? 10 : 10 + index * 32;
+          const top = index < 0 ? listTop : listTop + index * 32;
           const height = index < 0 ? 100 : 32;
           return {
             x: 0,
