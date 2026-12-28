@@ -333,11 +333,9 @@ describe('FeatureFlags', () => {
 
     function TestComponent() {
       const enableDialogElement = useFeatureFlag('enable-dialog-element');
-      const enableFocusWrapWithoutSentinels = useFeatureFlag(
-        'enable-focus-wrap-without-sentinels'
-      );
+      const otherFlag = useFeatureFlag('other-flag');
 
-      checkFlag({ enableDialogElement, enableFocusWrapWithoutSentinels });
+      checkFlag({ enableDialogElement, otherFlag });
 
       return null;
     }
@@ -345,18 +343,18 @@ describe('FeatureFlags', () => {
     render(
       // Consumer enables enableDialogElement in an outer scope
       <FeatureFlags enableDialogElement>
-        {/* Component internally wraps with FeatureFlags to set enableFocusWrapWithoutSentinels */}
-        <FeatureFlags enableFocusWrapWithoutSentinels>
+        {/* Component internally wraps with FeatureFlags to set a flag */}
+        <FeatureFlags flags={{ 'other-flag': true }}>
           <TestComponent />
         </FeatureFlags>
       </FeatureFlags>
     );
 
     // Both flags should be true: enableDialogElement inherited from outer scope,
-    // enableFocusWrapWithoutSentinels set by inner scope.
+    // the other flag set by inner scope.
     expect(checkFlag).toHaveBeenLastCalledWith({
       enableDialogElement: true,
-      enableFocusWrapWithoutSentinels: true,
+      otherFlag: true,
     });
   });
 
@@ -407,38 +405,34 @@ describe('FeatureFlags', () => {
     function TestComponent() {
       const featureFlags = useFeatureFlags();
       const enableV12Overflowmenu = useFeatureFlag('enable-v12-overflowmenu');
-      const enableExperimentalFocusWrapWithoutSentinels = useFeatureFlag(
-        'enable-experimental-focus-wrap-without-sentinels'
-      );
+      const otherFlag = useFeatureFlag('other-flag');
 
       checkFlags({
         enableV12Overflowmenu: featureFlags.enabled('enable-v12-overflowmenu'),
-        enableExperimentalFocusWrapWithoutSentinels: featureFlags.enabled(
-          'enable-experimental-focus-wrap-without-sentinels'
-        ),
+        otherFlag: featureFlags.enabled('other-flag'),
       });
 
       checkFlag({
         enableV12Overflowmenu,
-        enableExperimentalFocusWrapWithoutSentinels,
+        otherFlag,
       });
 
       return null;
     }
 
     render(
-      <FeatureFlags enableExperimentalFocusWrapWithoutSentinels>
+      <FeatureFlags enableV12Overflowmenu flags={{ 'other-flag': true }}>
         <TestComponent />
       </FeatureFlags>
     );
 
     expect(checkFlags).toHaveBeenLastCalledWith({
       enableV12Overflowmenu: true,
-      enableExperimentalFocusWrapWithoutSentinels: true,
+      otherFlag: true,
     });
     expect(checkFlag).toHaveBeenLastCalledWith({
       enableV12Overflowmenu: true,
-      enableExperimentalFocusWrapWithoutSentinels: true,
+      otherFlag: true,
     });
   });
 
@@ -746,114 +740,6 @@ describe('FeatureFlags', () => {
       });
       expect(checkFlag).toHaveBeenLastCalledWith({
         enableTreeviewControllable: true,
-      });
-    });
-
-    it('enable-experimental-focus-wrap-without-sentinels - enableExperimentalFocusWrapWithoutSentinels', () => {
-      const checkFlags = jest.fn();
-      const checkFlag = jest.fn();
-
-      function TestComponent() {
-        const featureFlags = useFeatureFlags();
-        const enableExperimentalFocusWrapWithoutSentinels = useFeatureFlag(
-          'enable-experimental-focus-wrap-without-sentinels'
-        );
-
-        checkFlags({
-          enableExperimentalFocusWrapWithoutSentinels: featureFlags.enabled(
-            'enable-experimental-focus-wrap-without-sentinels'
-          ),
-        });
-
-        checkFlag({
-          enableExperimentalFocusWrapWithoutSentinels,
-        });
-
-        return null;
-      }
-
-      // Render the default
-      const { rerender } = render(
-        <FeatureFlags>
-          <TestComponent />
-        </FeatureFlags>
-      );
-
-      // Ensure the default value is as defined and as expected
-      expect(checkFlags).toHaveBeenLastCalledWith({
-        enableExperimentalFocusWrapWithoutSentinels: false,
-      });
-      expect(checkFlag).toHaveBeenLastCalledWith({
-        enableExperimentalFocusWrapWithoutSentinels: false,
-      });
-
-      // Enable the flag
-      rerender(
-        <FeatureFlags enableExperimentalFocusWrapWithoutSentinels>
-          <TestComponent />
-        </FeatureFlags>
-      );
-
-      // Ensure that when enabled, this flag does not error
-      expect(checkFlags).toHaveBeenLastCalledWith({
-        enableExperimentalFocusWrapWithoutSentinels: true,
-      });
-      expect(checkFlag).toHaveBeenLastCalledWith({
-        enableExperimentalFocusWrapWithoutSentinels: true,
-      });
-    });
-
-    it('enable-focus-wrap-without-sentinels - enableFocusWrapWithoutSentinels', () => {
-      const checkFlags = jest.fn();
-      const checkFlag = jest.fn();
-
-      function TestComponent() {
-        const featureFlags = useFeatureFlags();
-        const enableFocusWrapWithoutSentinels = useFeatureFlag(
-          'enable-focus-wrap-without-sentinels'
-        );
-
-        checkFlags({
-          enableFocusWrapWithoutSentinels: featureFlags.enabled(
-            'enable-focus-wrap-without-sentinels'
-          ),
-        });
-
-        checkFlag({
-          enableFocusWrapWithoutSentinels,
-        });
-
-        return null;
-      }
-
-      // Render the default
-      const { rerender } = render(
-        <FeatureFlags>
-          <TestComponent />
-        </FeatureFlags>
-      );
-
-      // Ensure the default value is as defined and as expected
-      expect(checkFlags).toHaveBeenLastCalledWith({
-        enableFocusWrapWithoutSentinels: true,
-      });
-      expect(checkFlag).toHaveBeenLastCalledWith({
-        enableFocusWrapWithoutSentinels: true,
-      });
-
-      // Enable the flag
-      rerender(
-        <FeatureFlags enableFocusWrapWithoutSentinels>
-          <TestComponent />
-        </FeatureFlags>
-      );
-
-      // Ensure that when enabled, this flag does not error
-      expect(checkFlags).toHaveBeenLastCalledWith({
-        enableFocusWrapWithoutSentinels: true,
-      });
-      expect(checkFlag).toHaveBeenLastCalledWith({
-        enableFocusWrapWithoutSentinels: true,
       });
     });
 

@@ -45,14 +45,6 @@ feature-flags:
     description: >
       Enable rendering of radio icons in the StructuredList component
     enabled: false
-  - name: enable-experimental-focus-wrap-without-sentinels
-    description: >
-      Deprecated, use enable-focus-wrap-without-sentinels instead
-    enabled: false
-  - name: enable-focus-wrap-without-sentinels
-    description: >
-      Enable the new focus wrap behavior that doesn't use sentinel nodes
-    enabled: false
   - name: enable-dialog-element
     description: >
       Enable components to utilize the native dialog element

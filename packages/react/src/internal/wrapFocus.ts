@@ -6,25 +6,6 @@
  */
 
 import { tabbable } from 'tabbable';
-import { selectorTabbable } from './keyboard/navigation';
-
-/**
- * A flag `node.compareDocumentPosition(target)` returns that indicates
- * `target` is located earlier than `node` in the document or `target` contains `node`.
- */
-const DOCUMENT_POSITION_BROAD_PRECEDING =
-  typeof Node !== 'undefined'
-    ? Node.DOCUMENT_POSITION_PRECEDING | Node.DOCUMENT_POSITION_CONTAINS
-    : 0;
-
-/**
- * A flag `node.compareDocumentPosition(target)` returns that indicates
- * `target` is located later than `node` in the document or `node` contains `target`.
- */
-const DOCUMENT_POSITION_BROAD_FOLLOWING =
-  typeof Node !== 'undefined'
-    ? Node.DOCUMENT_POSITION_FOLLOWING | Node.DOCUMENT_POSITION_CONTAINED_BY
-    : 0;
 
 /**
  * Checks whether the given node or one of its ancestors matches any of the
@@ -58,79 +39,6 @@ export const elementOrParentIsFloatingMenu = (
   }
 
   return false;
-};
-
-/**
- * Ensures the focus is kept within the given container by implementing
- * "focus-wrap" behavior.
- */
-export const wrapFocus = ({
-  bodyNode,
-  startTrapNode,
-  endTrapNode,
-  currentActiveNode,
-  oldActiveNode,
-  selectorsFloatingMenus,
-  prefix = 'cds',
-}: {
-  /** The DOM node of the container. */
-  bodyNode: HTMLElement | null;
-  /** The start sentinel node for focus trapping. */
-  startTrapNode: HTMLElement | null;
-  /** The end sentinel node for focus trapping. */
-  endTrapNode: HTMLElement | null;
-  /** The current active node (i.e., the one with focus). */
-  currentActiveNode: HTMLElement;
-  /** The previous active node (i.e., the one that had focus before). */
-  oldActiveNode: HTMLElement;
-  /** CSS selectors for floating menus. */
-  selectorsFloatingMenus?: string[];
-  /** Classname prefix for Carbon selectors. */
-  prefix?: string;
-}) => {
-  if (
-    bodyNode &&
-    currentActiveNode &&
-    oldActiveNode &&
-    !bodyNode.contains(currentActiveNode) &&
-    !elementOrParentIsFloatingMenu(
-      currentActiveNode,
-      selectorsFloatingMenus,
-      prefix
-    )
-  ) {
-    const comparisonResult =
-      oldActiveNode.compareDocumentPosition(currentActiveNode);
-    if (
-      currentActiveNode === startTrapNode ||
-      comparisonResult & DOCUMENT_POSITION_BROAD_PRECEDING
-    ) {
-      const tabbableElement = Array.from(
-        bodyNode.querySelectorAll<HTMLElement>(selectorTabbable)
-      )
-        .reverse()
-        .find(({ offsetParent }) => Boolean(offsetParent));
-
-      if (tabbableElement) {
-        tabbableElement.focus();
-      } else if (bodyNode !== oldActiveNode) {
-        bodyNode.focus();
-      }
-    } else if (
-      currentActiveNode === endTrapNode ||
-      comparisonResult & DOCUMENT_POSITION_BROAD_FOLLOWING
-    ) {
-      const tabbableElement = Array.from(
-        bodyNode.querySelectorAll<HTMLElement>(selectorTabbable)
-      ).find(({ offsetParent }) => Boolean(offsetParent));
-
-      if (tabbableElement) {
-        tabbableElement.focus();
-      } else if (bodyNode !== oldActiveNode) {
-        bodyNode.focus();
-      }
-    }
-  }
 };
 
 /**
