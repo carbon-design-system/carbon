@@ -253,6 +253,26 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
       setWidthPercent(toViewportPercent(width));
     }, [isPresent, isResizableActive, open, size]);
 
+    // Keep the announced percentage in sync with the rendered width when the
+    // viewport changes, including when CSS clamps the panel.
+    useEffect(() => {
+      if (!isPresent || !isResizableActive) {
+        return;
+      }
+      const handleWindowResize = () => {
+        const width = localRef.current?.clientWidth;
+        if (!width) {
+          return;
+        }
+        currentWidthRef.current = width;
+        setWidthPercent(toViewportPercent(width));
+      };
+      window.addEventListener('resize', handleWindowResize);
+      return () => {
+        window.removeEventListener('resize', handleWindowResize);
+      };
+    }, [isPresent, isResizableActive]);
+
     const clampWidth = useCallback((widthPx: number) => {
       const min = getMinWidthPx();
       const max = getMaxWidthPx();
