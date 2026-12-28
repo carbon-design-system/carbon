@@ -27,6 +27,7 @@ import { deprecate } from '../../prop-types/deprecate';
 import { usePrefix } from '../../internal/usePrefix';
 import { FormContext } from '../FluidForm';
 import { composeEventHandlers } from '../../tools/events';
+import { readOnlySelectHandlers } from '../../internal/readOnlySelectHandlers';
 import { Text } from '../Text';
 import { AILabel } from '../AILabel';
 import { isComponentElement } from '../../internal';
@@ -267,28 +268,6 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
       setTitle(selectedOption?.text);
     };
 
-    const readOnlyEventHandlers = {
-      onMouseDown: (evt) => {
-        // NOTE: does not prevent click
-        if (readOnly && !normalizedProps.disabled) {
-          evt.preventDefault();
-          // focus on the element as per readonly input behavior
-          evt.target.focus();
-        }
-      },
-      onKeyDown: (evt) => {
-        const selectAccessKeys = ['ArrowDown', 'ArrowUp', ' '];
-        // This prevents the select from opening for the above keys
-        if (
-          readOnly &&
-          !normalizedProps.disabled &&
-          selectAccessKeys.includes(evt.key)
-        ) {
-          evt.preventDefault();
-        }
-      },
-    };
-
     // AILabel always size `mini`
     const candidate = slug ?? decorator;
     const candidateIsAILabel = isComponentElement(candidate, AILabel);
@@ -315,7 +294,9 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
             }
             title={title}
             onChange={composeEventHandlers([onChange, handleChange])}
-            {...readOnlyEventHandlers}
+            {...(readOnly && !normalizedProps.disabled
+              ? readOnlySelectHandlers
+              : {})}
             ref={ref}>
             {children}
           </select>

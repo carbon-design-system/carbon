@@ -14,11 +14,15 @@ import React, {
   useEffect,
 } from 'react';
 import cx from 'classnames';
+import { Close } from '@carbon/icons-react';
 
-import { TearsheetContext } from './context';
+import { TearsheetContext, type TearsheetPanelType } from './context';
 import { usePrefix } from '../../internal/usePrefix';
-import { SidePanel } from '../SidePanel';
+import { keys, match } from '../../internal/keyboard';
 import { useCollapsible } from '../../internal/useCollapsible';
+import { IconButton } from '../IconButton';
+import { Layer } from '../Layer';
+import { useFeatureFlag } from '../FeatureFlags';
 /**
  * ----------------
  * TearsheetBody
@@ -68,7 +72,7 @@ export const MainContent = forwardRef<HTMLDivElement, MainContentProps>(
     const mainContentRef = ref || localRef;
     const [container, setContainer] = useState<HTMLDivElement | null>(null);
 
-    const { setFullyCollapsed, disableHeaderCollapse } =
+    const { setFullyCollapsed, disableHeaderCollapse, hasOpenPanel } =
       useContext(TearsheetContext);
 
     // Update container state when ref is attached
@@ -101,12 +105,24 @@ export const MainContent = forwardRef<HTMLDivElement, MainContentProps>(
       disableHeaderCollapse,
     });
 
+    useEffect(() => {
+      const node = container;
+      if (!node) return;
+
+      if (hasOpenPanel) {
+        node.setAttribute('inert', '');
+      } else {
+        node.removeAttribute('inert');
+      }
+    }, [hasOpenPanel, container]);
+
     return (
       <div
         className={cx(`${blockClass}__main-content`, className, {
           [`${blockClass}__flush`]: isFlush,
         })}
         ref={mainContentRef}
+        aria-hidden={hasOpenPanel || undefined}
         {...rest}>
         {children}
       </div>
@@ -117,11 +133,143 @@ MainContent.displayName = 'TearsheetMainContent';
 
 /**
  * ----------------
+ * TearsheetPanel
+ * ----------------
+ */
+export interface TearsheetPanelProps {
+  children?: ReactNode;
+  className?: string;
+  /** Whether the mobile slide-in panel is open */
+  open?: boolean;
+  /** Handler called when the close button is clicked or Escape is pressed */
+  onRequestClose?(): void;
+  /** Accessible description for the close icon button */
+  closeIconDescription?: string;
+  /** When true, the content takes full width with no padding */
+  isFlush?: boolean;
+  /** Ref to the trigger button that opened the panel (focus returns here on close) */
+  triggerRef?: React.RefObject<HTMLElement | null>;
+  /** Accessible label for the panel */
+  ariaLabel?: string;
+  /** Placement direction of the slide-in panel */
+  placement?: 'left' | 'right';
+  /** Panel type matching the Tearsheet element */
+  panelType: TearsheetPanelType;
+}
+
+export const TearsheetPanel = forwardRef<HTMLElement, TearsheetPanelProps>(
+  (
+    {
+      children,
+      className,
+      open = false,
+      onRequestClose,
+      closeIconDescription = 'Close',
+      isFlush,
+      triggerRef,
+      ariaLabel,
+      placement = 'right',
+      panelType,
+      ...rest
+    },
+    ref
+  ) => {
+    const prefix = usePrefix();
+    const blockClass = `${prefix}--tearsheet`;
+    const { isSm, setHasOpenPanel } = useContext(TearsheetContext);
+    const enableV12Release = useFeatureFlag('enable-v12-release');
+    const prevOpenRef = useRef(open);
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+    useEffect(() => {
+      setHasOpenPanel?.(isSm && open, panelType);
+      return () => {
+        setHasOpenPanel?.(false, panelType);
+      };
+    }, [isSm, open, panelType, setHasOpenPanel]);
+
+    // Focus close button after entrance animation completes without interrupting transition
+    useEffect(() => {
+      if (isSm && open) {
+        const timer = setTimeout(() => {
+          closeButtonRef.current?.focus({ preventScroll: true });
+        }, 240);
+        return () => clearTimeout(timer);
+      }
+    }, [isSm, open]);
+
+    // Return focus to trigger button when panel closes
+    useEffect(() => {
+      if (prevOpenRef.current && !open && triggerRef?.current) {
+        setTimeout(() => {
+          triggerRef.current?.focus();
+        }, 100);
+      }
+      prevOpenRef.current = open;
+    }, [open, triggerRef]);
+
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+      if (event.defaultPrevented) {
+        return;
+      }
+      if (match(event, keys.Escape)) {
+        event.stopPropagation();
+        event.preventDefault();
+        onRequestClose?.();
+      }
+    };
+
+    const isOpen = isSm && open;
+
+    return (
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+      <aside
+        aria-label={ariaLabel}
+        role={isOpen ? 'dialog' : undefined}
+        aria-modal={isOpen ? true : undefined}
+        onKeyDown={isOpen ? handleKeyDown : undefined}
+        className={cx(
+          `${blockClass}__${panelType}`,
+          {
+            [`${blockClass}__flush`]: isFlush,
+            [`${blockClass}__${panelType}--panel`]: isSm,
+            [`${blockClass}__${panelType}--panel-open`]: isOpen,
+          },
+          className
+        )}
+        ref={ref}
+        {...rest}>
+        {isSm ? (
+          <Layer>
+            <div className={`${blockClass}__panel-close-button`}>
+              <IconButton
+                ref={closeButtonRef}
+                label={closeIconDescription}
+                onClick={onRequestClose}
+                align={placement === 'left' ? 'bottom-left' : 'bottom-right'}
+                size={enableV12Release ? 'md' : 'lg'}
+                kind="ghost">
+                <Close size={enableV12Release ? 16 : 20} />
+              </IconButton>
+            </div>
+            {children}
+          </Layer>
+        ) : (
+          children
+        )}
+      </aside>
+    );
+  }
+);
+TearsheetPanel.displayName = 'TearsheetPanel';
+
+/**
+ * ----------------
  * SummaryContent
  * ----------------
  */
 export interface SummaryContentProps {
-  children: ReactNode;
+  children?: ReactNode;
   className?: string;
   /**
    * On mobile screens the summary panel is hidden by default. Toggle this prop
@@ -132,6 +280,11 @@ export interface SummaryContentProps {
    * Handler called when the summary panel close button is activated.
    */
   onSummaryPanelClose?(): void;
+  /**
+   * Accessible description for the close icon button in mobile panel mode.
+   * Defaults to "Close".
+   */
+  closeIconDescription?: string;
   /**
    * When `true`, the content takes full width with no padding.
    */
@@ -146,56 +299,29 @@ export interface SummaryContentProps {
    */
   summaryPanelAriaLabel?: string;
 }
-export const SummaryContent = forwardRef<HTMLDivElement, SummaryContentProps>(
+
+export const SummaryContent = forwardRef<HTMLElement, SummaryContentProps>(
   (
     {
-      children,
-      className,
       summaryPanelOpen = false,
       onSummaryPanelClose,
-      isFlush,
       summaryPanelTriggerRef,
       summaryPanelAriaLabel = 'Summary panel',
+      ...rest
     },
     ref
   ) => {
-    const prefix = usePrefix();
-    const blockClass = `${prefix}--tearsheet`;
-    const { isSm } = useContext(TearsheetContext);
-    const prevOpenRef = useRef(summaryPanelOpen);
-
-    // Return focus to trigger button when panel closes
-    useEffect(() => {
-      if (
-        prevOpenRef.current &&
-        !summaryPanelOpen &&
-        summaryPanelTriggerRef?.current
-      ) {
-        setTimeout(() => {
-          summaryPanelTriggerRef.current?.focus();
-        }, 100);
-      }
-      prevOpenRef.current = summaryPanelOpen;
-    }, [summaryPanelOpen, summaryPanelTriggerRef]);
-
-    return !isSm ? (
-      <div
-        className={cx(`${blockClass}__summary-content`, className, {
-          [`${blockClass}__flush`]: isFlush,
-        })}
-        ref={ref}>
-        <aside aria-label={summaryPanelAriaLabel}>{children}</aside>
-      </div>
-    ) : (
-      <SidePanel
-        size="sm"
+    return (
+      <TearsheetPanel
+        ref={ref}
+        panelType="summary-content"
+        placement="right"
         open={summaryPanelOpen}
         onRequestClose={onSummaryPanelClose}
-        className={cx(`${blockClass}__side-panel`, className)}
-        aria-label={summaryPanelAriaLabel}
-        aria-modal="true">
-        {children}
-      </SidePanel>
+        triggerRef={summaryPanelTriggerRef}
+        ariaLabel={summaryPanelAriaLabel}
+        {...rest}
+      />
     );
   }
 );
@@ -207,7 +333,7 @@ SummaryContent.displayName = 'TearsheetSummaryContent';
  * ----------------
  */
 export interface InfluencerProps {
-  children: ReactNode;
+  children?: ReactNode;
   className?: string;
   /**
    * In mobile screens right side details section wont be visible by default. This prop can be toggled to open/close right panel in this case.
@@ -218,69 +344,45 @@ export interface InfluencerProps {
    * This handler closes the modal, e.g. changing `open` prop.
    */
   onInfluencerPanelClose?(): void;
+  /**
+   * Accessible description for the close icon button in mobile panel mode.
+   * Defaults to "Close".
+   */
+  closeIconDescription?: string;
   /** this can be set take full width without any padding */
   isFlush?: boolean;
   /**
    * Optional ref to the trigger button that opened the panel. Focus will return here when panel closes.
    */
-  influencerPanelTriggerRef?: React.RefObject<HTMLElement>;
+  influencerPanelTriggerRef?: React.RefObject<HTMLElement | null>;
   /**
    * Optional aria-label for the influencer panel. Defaults to "Influencer panel".
    */
   influencerPanelAriaLabel?: string;
 }
-export const Influencer = forwardRef<HTMLDivElement, InfluencerProps>(
+
+export const Influencer = forwardRef<HTMLElement, InfluencerProps>(
   (
     {
-      children,
-      className,
       influencerPanelOpen = false,
       onInfluencerPanelClose,
-      isFlush,
       influencerPanelTriggerRef,
       influencerPanelAriaLabel = 'Influencer panel',
+      ...rest
     },
     ref
   ) => {
-    const prefix = usePrefix();
-    const blockClass = `${prefix}--tearsheet`;
-    const { isSm } = useContext(TearsheetContext);
-    const prevOpenRef = useRef(influencerPanelOpen);
-
-    // Return focus to trigger button when panel closes
-    useEffect(() => {
-      if (
-        prevOpenRef.current &&
-        !influencerPanelOpen &&
-        influencerPanelTriggerRef?.current
-      ) {
-        setTimeout(() => {
-          influencerPanelTriggerRef.current?.focus();
-        }, 100);
-      }
-      prevOpenRef.current = influencerPanelOpen;
-    }, [influencerPanelOpen, influencerPanelTriggerRef]);
-
-    return !isSm ? (
-      <aside
-        aria-label={influencerPanelAriaLabel}
-        className={cx(`${blockClass}__influencer`, className, {
-          [`${blockClass}__flush`]: isFlush,
-        })}
-        ref={ref}>
-        {children}
-      </aside>
-    ) : (
-      <SidePanel
-        size="sm"
+    return (
+      <TearsheetPanel
+        ref={ref}
+        panelType="influencer"
+        placement="left"
         open={influencerPanelOpen}
         onRequestClose={onInfluencerPanelClose}
-        placement="left"
-        className={cx(`${blockClass}__side-panel`, className)}
-        aria-label={influencerPanelAriaLabel}
-        aria-modal="true">
-        {children}
-      </SidePanel>
+        triggerRef={influencerPanelTriggerRef}
+        ariaLabel={influencerPanelAriaLabel}
+        {...rest}
+      />
     );
   }
 );

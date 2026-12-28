@@ -6,6 +6,7 @@
  */
 import React, {
   useState,
+  useCallback,
   useRef,
   RefObject,
   forwardRef,
@@ -23,7 +24,7 @@ import ComposedModal, {
 } from '../ComposedModal';
 import { FeatureFlags, useFeatureFlag } from '../FeatureFlags';
 import { usePrefix } from '../../internal/usePrefix';
-import { TearsheetContext } from './context';
+import { TearsheetContext, type TearsheetPanelType } from './context';
 import TearsheetHeader, {
   type TearsheetHeaderProps,
   TearsheetNavigationBar,
@@ -222,6 +223,20 @@ const TearsheetInternal: React.ForwardRefExoticComponent<
     const isSm = useMatchMedia(smMediaQuery) || variant === 'narrow';
     const [fullyCollapsed, setFullyCollapsed] = useState(false);
     const [disableHeaderCollapse, setDisableHeaderCollapse] = useState(false);
+    const [openPanels, setOpenPanels] = useState<
+      Partial<Record<TearsheetPanelType, boolean>>
+    >({});
+    const hasOpenPanel = Object.values(openPanels).some(Boolean);
+    const setHasOpenPanel = useCallback(
+      (isOpen: boolean, panelType?: TearsheetPanelType) => {
+        if (!panelType) return;
+        setOpenPanels((prev) => {
+          if (prev[panelType] === isOpen) return prev;
+          return { ...prev, [panelType]: isOpen };
+        });
+      },
+      []
+    );
 
     const arr = React.Children.toArray(children) as React.ReactElement[];
     const header = arr.find(
@@ -412,6 +427,8 @@ const TearsheetInternal: React.ForwardRefExoticComponent<
           isSm,
           decorator,
           titleId: titleId.current,
+          hasOpenPanel,
+          setHasOpenPanel,
         }}>
         <FeatureFlags enable-focus-wrap-without-sentinels>
           <ComposedModal

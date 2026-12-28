@@ -6,22 +6,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { prefix } from '../../globals/settings';
-import HostListenerMixin from '../../globals/mixins/host-listener';
-import '../side-panel/index';
 import { carbonElement as customElement } from '../../globals/decorators/carbon-element';
-import { classMap } from 'lit-html/directives/class-map.js';
-import styles from './tearsheet.scss?lit';
-import { consume } from '@lit/context';
-import {
-  tearsheetContext,
-  defaultTearsheetState,
-  type TearsheetContextValue,
-} from './tearsheet-context';
-
-const blockClass = `${prefix}--tearsheet`;
+import CDSTearsheetPanel from './tearsheet-panel';
 
 /**
  * Tearsheet Summary Content component - Right-side panel for summary details.
@@ -32,12 +20,12 @@ const blockClass = `${prefix}--tearsheet`;
  * @fires cds-tearsheet-summary-closed - Fired when the summary panel is closed (mobile only)
  */
 @customElement(`${prefix}-tearsheet-summary-content`)
-class CDSTearsheetSummaryContent extends HostListenerMixin(LitElement) {
+class CDSTearsheetSummaryContent extends CDSTearsheetPanel {
   @property({ reflect: true })
   slot = 'summary-content';
 
-  @property({ type: Boolean, reflect: true, attribute: 'is-flush' })
-  isFlush: boolean = false;
+  panelType = 'summary-content' as const;
+  placement = 'right' as const;
 
   @property({ type: Boolean, reflect: true, attribute: 'summary-panel-open' })
   summaryPanelOpen: boolean = false;
@@ -45,48 +33,25 @@ class CDSTearsheetSummaryContent extends HostListenerMixin(LitElement) {
   @property({ attribute: 'summary-panel-aria-label' })
   summaryPanelAriaLabel: string = 'Summary panel';
 
-  @consume({ context: tearsheetContext, subscribe: true })
-  private _tearsheetCtx?: TearsheetContextValue;
+  override get isOpen() {
+    return this.summaryPanelOpen;
+  }
+  override set isOpen(val: boolean) {
+    this.summaryPanelOpen = val;
+  }
 
-  private handleClose = () => {
-    this.summaryPanelOpen = false;
+  override get ariaLabelText() {
+    return this.summaryPanelAriaLabel || 'Summary panel';
+  }
+
+  protected handleCloseEvent(): void {
     this.dispatchEvent(
       new CustomEvent(`${prefix}-tearsheet-summary-closed`, {
         bubbles: true,
         composed: true,
       })
     );
-  };
-
-  firstUpdated() {
-    this.classList.add(`${blockClass}__summary-content`);
   }
-
-  render() {
-    const { isSm } = this._tearsheetCtx?.state ?? defaultTearsheetState;
-
-    const classes = classMap({
-      [`${blockClass}__flush`]: this.isFlush,
-    });
-
-    return !isSm
-      ? html` <aside
-          class="${classes}"
-          aria-label="${this.summaryPanelAriaLabel}">
-          <slot></slot>
-        </aside>`
-      : html` <cds-side-panel
-          size="sm"
-          ?slide-in=${true}
-          ?open="${this.summaryPanelOpen}"
-          placement="right"
-          aria-label="${this.summaryPanelAriaLabel}"
-          aria-modal="true"
-          @cds-side-panel-closed="${this.handleClose}">
-          <slot></slot>
-        </cds-side-panel>`;
-  }
-
-  static styles = styles;
 }
+
 export default CDSTearsheetSummaryContent;
