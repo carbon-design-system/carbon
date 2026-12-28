@@ -97,7 +97,7 @@ export const Default = (args) => {
 
 Default.args = commonArgs;
 
-export const ExperimentalAutoAlign = (args) => (
+export const AutoAlign = (args) => (
   <div style={{ width: '5000px', height: '5000px' }}>
     <div
       style={{
@@ -113,7 +113,7 @@ export const ExperimentalAutoAlign = (args) => (
   </div>
 );
 
-ExperimentalAutoAlign.args = commonArgs;
+AutoAlign.args = commonArgs;
 
 export const WithDanger = (args) => {
   return (

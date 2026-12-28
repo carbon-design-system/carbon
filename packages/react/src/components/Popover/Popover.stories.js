@@ -295,7 +295,7 @@ const autoAlignStoryContainerStyle = {
   minHeight: '1200px',
 };
 
-export const ExperimentalAutoAlign = (args) => {
+export const AutoAlign = (args) => {
   const { onRequestClose, open: openArg, ...popoverProps } = args;
   const [open, setOpen] = useOpenState(openArg);
   const ref = useRef();
@@ -341,13 +341,13 @@ export const ExperimentalAutoAlign = (args) => {
   );
 };
 
-ExperimentalAutoAlign.args = autoAlignArgs;
-ExperimentalAutoAlign.parameters = {
+AutoAlign.args = autoAlignArgs;
+AutoAlign.parameters = {
   controls: {
     include: autoAlignControls,
   },
 };
-export const ExperimentalAutoAlignBoundary = (args) => {
+export const AutoAlignBoundary = (args) => {
   const { onRequestClose, open: openArg, ...popoverProps } = args;
   const [open, setOpen] = useOpenState(openArg);
   const ref = useRef();
@@ -423,14 +423,14 @@ export const ExperimentalAutoAlignBoundary = (args) => {
   );
 };
 
-ExperimentalAutoAlignBoundary.args = autoAlignArgs;
-ExperimentalAutoAlignBoundary.parameters = {
+AutoAlignBoundary.args = autoAlignArgs;
+AutoAlignBoundary.parameters = {
   controls: {
     include: autoAlignControls,
   },
 };
 
-export const TabTipExperimentalAutoAlign = (args) => {
+export const TabTipAutoAlign = (args) => {
   const { onRequestClose, open: openArg, ...popoverProps } = args;
   const [open, setOpen] = useOpenState(openArg);
   const ref = useRef();
@@ -479,12 +479,12 @@ export const TabTipExperimentalAutoAlign = (args) => {
   );
 };
 
-TabTipExperimentalAutoAlign.args = {
+TabTipAutoAlign.args = {
   ...autoAlignArgs,
   align: 'bottom-end',
   caret: false,
 };
-TabTipExperimentalAutoAlign.parameters = {
+TabTipAutoAlign.parameters = {
   controls: {
     include: autoAlignControls.filter((control) => control !== 'caret'),
   },

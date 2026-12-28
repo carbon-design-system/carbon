@@ -56,7 +56,6 @@ import { useNormalizedInputProps } from '../../internal/useNormalizedInputProps'
 import { FormContext } from '../FluidForm';
 import { autoUpdate, flip, hide, useFloating } from '@floating-ui/react';
 import type { TranslateWithId } from '../../types/common';
-import { useFeatureFlag } from '../FeatureFlags';
 import { AILabel } from '../AILabel';
 import {
   defaultItemToString,
@@ -420,19 +419,12 @@ const ComboBox = forwardRef(
     } = props;
     const autoAlign = useAutoAlign(autoAlignProp);
 
-    const enableFloatingStyles =
-      useFeatureFlag('enable-v12-dynamic-floating-styles') || autoAlign;
-
-    const { refs, floatingStyles, middlewareData } = useFloating(
-      enableFloatingStyles
-        ? {
-            placement: direction,
-            strategy: 'fixed',
-            middleware: autoAlign ? [flip(), hide()] : undefined,
-            whileElementsMounted: autoUpdate,
-          }
-        : {}
-    );
+    const { refs, floatingStyles, middlewareData } = useFloating({
+      placement: direction,
+      strategy: 'fixed',
+      middleware: autoAlign ? [flip(), hide()] : undefined,
+      whileElementsMounted: autoUpdate,
+    });
     const referenceElement = refs?.reference?.current;
     const parentWidth =
       typeof HTMLElement !== 'undefined' &&
@@ -441,24 +433,20 @@ const ComboBox = forwardRef(
         : undefined;
 
     useEffect(() => {
-      if (enableFloatingStyles) {
-        const updatedFloatingStyles = {
-          ...floatingStyles,
-          visibility: middlewareData.hide?.referenceHidden
-            ? 'hidden'
-            : 'visible',
-        };
-        Object.keys(updatedFloatingStyles).forEach((style) => {
-          if (refs.floating.current) {
-            refs.floating.current.style[style] = updatedFloatingStyles[style];
-          }
-        });
-        if (parentWidth && refs.floating.current) {
-          refs.floating.current.style.width = parentWidth + 'px';
+      const updatedFloatingStyles = {
+        ...floatingStyles,
+        visibility: middlewareData.hide?.referenceHidden ? 'hidden' : 'visible',
+      };
+      Object.keys(updatedFloatingStyles).forEach((style) => {
+        if (refs.floating.current) {
+          refs.floating.current.style[style] = updatedFloatingStyles[style];
         }
+      });
+      if (parentWidth && refs.floating.current) {
+        refs.floating.current.style.width = parentWidth + 'px';
       }
       // eslint-disable-next-line  react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
-    }, [enableFloatingStyles, floatingStyles, refs.floating, parentWidth]);
+    }, [floatingStyles, refs.floating, parentWidth]);
 
     const [inputValue, setInputValue] = useState(
       getInputValue({
@@ -860,7 +848,7 @@ const ComboBox = forwardRef(
       [`${prefix}--list-box--up`]: direction === 'top',
       [`${prefix}--combo-box--warning`]: normalizedProps.warn,
       [`${prefix}--combo-box--readonly`]: readOnly && !disabled,
-      [`${prefix}--autoalign`]: enableFloatingStyles,
+      [`${prefix}--autoalign`]: true,
     });
 
     const titleClasses = cx(`${prefix}--label`, {
@@ -1074,16 +1062,10 @@ const ComboBox = forwardRef(
     const menuProps = useMemo(
       () =>
         getMenuProps({
-          ref: enableFloatingStyles ? refs.setFloating : null,
+          ref: refs.setFloating,
         }),
       // eslint-disable-next-line  react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
-      [
-        enableFloatingStyles,
-        deprecatedAriaLabel,
-        ariaLabel,
-        getMenuProps,
-        refs.setFloating,
-      ]
+      [deprecatedAriaLabel, ariaLabel, getMenuProps, refs.setFloating]
     );
 
     useEffect(() => {
@@ -1123,7 +1105,7 @@ const ComboBox = forwardRef(
           isOpen={isOpen}
           size={size}
           warn={normalizedProps.warn}
-          ref={enableFloatingStyles ? refs.setReference : null}
+          ref={refs.setReference}
           warnText={warnText}
           warnTextId={warnTextId}>
           <div className={`${prefix}--list-box__field`}>

@@ -57,7 +57,6 @@ import {
   autoUpdate,
   size as floatingSize,
 } from '@floating-ui/react';
-import { useFeatureFlag } from '../FeatureFlags';
 import { AILabel } from '../AILabel';
 import {
   defaultItemToString,
@@ -318,62 +317,43 @@ const Dropdown = React.forwardRef(
     ref: ForwardedRef<HTMLButtonElement>
   ) => {
     const autoAlign = useAutoAlign(autoAlignProp);
-    const enableFloatingStyles = useFeatureFlag(
-      'enable-v12-dynamic-floating-styles'
-    );
 
-    const { refs, floatingStyles, middlewareData } = useFloating(
-      enableFloatingStyles || autoAlign
-        ? {
-            placement: direction,
+    const { refs, floatingStyles, middlewareData } = useFloating({
+      placement: direction,
 
-            // The floating element is positioned relative to its nearest
-            // containing block (usually the viewport). It will in many cases also
-            // “break” the floating element out of a clipping ancestor.
-            // https://floating-ui.com/docs/misc#clipping
-            strategy: 'fixed',
+      // The floating element is positioned relative to its nearest
+      // containing block (usually the viewport). It will in many cases also
+      // “break” the floating element out of a clipping ancestor.
+      // https://floating-ui.com/docs/misc#clipping
+      strategy: 'fixed',
 
-            // Middleware order matters, arrow should be last
-            middleware: [
-              autoAlign && flip(),
-              floatingSize({
-                apply({ availableHeight, rects, elements }) {
-                  Object.assign(elements.floating.style, {
-                    width: `${rects.reference.width}px`,
-                    maxHeight: `${availableHeight}px`,
-                  });
-                },
-              }),
-              autoAlign && hide(),
-            ],
-            whileElementsMounted: autoUpdate,
-          }
-        : {}
-      // When autoAlign is turned off & the `enable-v12-dynamic-floating-styles` feature flag is not
-      // enabled, floating-ui will not be used
-    );
+      // Middleware order matters, arrow should be last
+      middleware: [
+        autoAlign && flip(),
+        floatingSize({
+          apply({ availableHeight, rects, elements }) {
+            Object.assign(elements.floating.style, {
+              width: `${rects.reference.width}px`,
+              maxHeight: `${availableHeight}px`,
+            });
+          },
+        }),
+        autoAlign && hide(),
+      ],
+      whileElementsMounted: autoUpdate,
+    });
 
     useEffect(() => {
-      if (enableFloatingStyles || autoAlign) {
-        const updatedFloatingStyles = {
-          ...floatingStyles,
-          visibility: middlewareData.hide?.referenceHidden
-            ? 'hidden'
-            : 'visible',
-        };
-        Object.keys(updatedFloatingStyles).forEach((style) => {
-          if (refs.floating.current) {
-            refs.floating.current.style[style] = updatedFloatingStyles[style];
-          }
-        });
-      }
-    }, [
-      enableFloatingStyles,
-      floatingStyles,
-      middlewareData,
-      autoAlign,
-      refs.floating,
-    ]);
+      const updatedFloatingStyles = {
+        ...floatingStyles,
+        visibility: middlewareData.hide?.referenceHidden ? 'hidden' : 'visible',
+      };
+      Object.keys(updatedFloatingStyles).forEach((style) => {
+        if (refs.floating.current) {
+          refs.floating.current.style[style] = updatedFloatingStyles[style];
+        }
+      });
+    }, [floatingStyles, middlewareData, refs.floating]);
 
     const prefix = usePrefix();
     const { isFluid } = useContext(FormContext);
@@ -603,9 +583,9 @@ const Dropdown = React.forwardRef(
     const menuProps = useMemo(
       () =>
         getMenuProps({
-          ref: enableFloatingStyles || autoAlign ? refs.setFloating : null,
+          ref: refs.setFloating,
         }),
-      [autoAlign, getMenuProps, refs.setFloating, enableFloatingStyles]
+      [getMenuProps, refs.setFloating]
     );
 
     // AILabel is always size `mini`
@@ -648,7 +628,7 @@ const Dropdown = React.forwardRef(
           warnTextId={normalizedProps.warnId}
           disabled={normalizedProps.disabled}
           isOpen={isOpen}
-          ref={enableFloatingStyles || autoAlign ? refs.setReference : null}
+          ref={refs.setReference}
           id={id}>
           {normalizedProps.invalid && (
             <WarningFilled className={`${prefix}--list-box__invalid-icon`} />

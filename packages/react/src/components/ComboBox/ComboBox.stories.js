@@ -248,7 +248,7 @@ AutocompleteWithTypeahead.parameters = {
   },
 };
 
-export const ExperimentalAutoAlign = (args) => (
+export const AutoAlign = (args) => (
   <div style={{ width: 400 }}>
     <div style={{ height: 300 }}></div>
     <ComboBox
@@ -261,11 +261,11 @@ export const ExperimentalAutoAlign = (args) => (
   </div>
 );
 
-ExperimentalAutoAlign.args = {
+AutoAlign.args = {
   ...sharedArgs,
   autoAlign: true,
 };
-ExperimentalAutoAlign.argTypes = {
+AutoAlign.argTypes = {
   ...sharedArgTypes,
   autoAlign: {
     ...sharedArgTypes.autoAlign,
@@ -274,7 +274,7 @@ ExperimentalAutoAlign.argTypes = {
     },
   },
 };
-ExperimentalAutoAlign.parameters = {
+AutoAlign.parameters = {
   controls: {
     include: sharedControls,
   },

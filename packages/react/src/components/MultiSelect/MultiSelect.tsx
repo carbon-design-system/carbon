@@ -354,55 +354,44 @@ export const MultiSelect = React.forwardRef(
     const [topItems, setTopItems] = useState<ItemType[]>([]);
     const [itemsCleared, setItemsCleared] = useState(false);
 
-    const enableFloatingStyles =
-      useFeatureFlag('enable-v12-dynamic-floating-styles') || autoAlign;
-
     const enableV12Release = useFeatureFlag('enable-v12-release');
 
-    const { refs, floatingStyles, middlewareData } = useFloating(
-      enableFloatingStyles
-        ? {
-            placement: direction,
+    const { refs, floatingStyles, middlewareData } = useFloating({
+      placement: direction,
 
-            // The floating element is positioned relative to its nearest
-            // containing block (usually the viewport). It will in many cases also
-            // “break” the floating element out of a clipping ancestor.
-            // https://floating-ui.com/docs/misc#clipping
-            strategy: 'fixed',
+      // The floating element is positioned relative to its nearest
+      // containing block (usually the viewport). It will in many cases also
+      // “break” the floating element out of a clipping ancestor.
+      // https://floating-ui.com/docs/misc#clipping
+      strategy: 'fixed',
 
-            // Middleware order matters, arrow should be last
-            middleware: [
-              autoAlign && flip({ crossAxis: false }),
-              floatingSize({
-                apply({ availableHeight, rects, elements }) {
-                  Object.assign(elements.floating.style, {
-                    width: `${rects.reference.width}px`,
-                    maxHeight: `${availableHeight}px`,
-                  });
-                },
-              }),
-              autoAlign && hide(),
-            ],
-            whileElementsMounted: autoUpdate,
-          }
-        : {}
-    );
+      // Middleware order matters, arrow should be last
+      middleware: [
+        autoAlign && flip({ crossAxis: false }),
+        floatingSize({
+          apply({ availableHeight, rects, elements }) {
+            Object.assign(elements.floating.style, {
+              width: `${rects.reference.width}px`,
+              maxHeight: `${availableHeight}px`,
+            });
+          },
+        }),
+        autoAlign && hide(),
+      ],
+      whileElementsMounted: autoUpdate,
+    });
 
     useIsomorphicEffect(() => {
-      if (enableFloatingStyles) {
-        const updatedFloatingStyles = {
-          ...floatingStyles,
-          visibility: middlewareData.hide?.referenceHidden
-            ? 'hidden'
-            : 'visible',
-        };
-        Object.keys(updatedFloatingStyles).forEach((style) => {
-          if (refs.floating.current) {
-            refs.floating.current.style[style] = updatedFloatingStyles[style];
-          }
-        });
-      }
-    }, [enableFloatingStyles, floatingStyles, middlewareData, refs.floating]);
+      const updatedFloatingStyles = {
+        ...floatingStyles,
+        visibility: middlewareData.hide?.referenceHidden ? 'hidden' : 'visible',
+      };
+      Object.keys(updatedFloatingStyles).forEach((style) => {
+        if (refs.floating.current) {
+          refs.floating.current.style[style] = updatedFloatingStyles[style];
+        }
+      });
+    }, [floatingStyles, middlewareData, refs.floating]);
 
     const {
       selectedItems: controlledSelectedItems,
@@ -601,7 +590,7 @@ export const MultiSelect = React.forwardRef(
         selectedItems && selectedItems.length > 0,
       [`${prefix}--list-box--up`]: direction === 'top',
       [`${prefix}--multi-select--readonly`]: readOnly && !disabled,
-      [`${prefix}--autoalign`]: enableFloatingStyles,
+      [`${prefix}--autoalign`]: true,
       [`${prefix}--multi-select--selectall`]: selectAll,
     });
 
@@ -722,10 +711,10 @@ export const MultiSelect = React.forwardRef(
     const menuProps = useMemo(
       () =>
         getMenuProps({
-          ref: enableFloatingStyles ? refs.setFloating : null,
+          ref: refs.setFloating,
           hidden: !isOpen,
         }),
-      [enableFloatingStyles, getMenuProps, isOpen, refs.setFloating]
+      [getMenuProps, isOpen, refs.setFloating]
     );
 
     const allLabelProps = getLabelProps();
@@ -805,7 +794,7 @@ export const MultiSelect = React.forwardRef(
           )}
           <div
             className={multiSelectFieldWrapperClasses}
-            ref={enableFloatingStyles ? refs.setReference : null}>
+            ref={refs.setReference}>
             {selectedItems.length > 0 && (
               <ListBox.Selection
                 readOnly={readOnly}
