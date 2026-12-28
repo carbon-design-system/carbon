@@ -32,6 +32,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const COMPONENTS = path.resolve(__dirname, '..', 'src', 'components');
 
 const DECLARES = /@customElement\(\s*`\$\{prefix\}-([a-z0-9-]+)`/g;
+// type-only imports never load; don't count their elements as registered
+const TYPE_ONLY =
+  /\b(?:import|export)\s+type\s+(?:\{[^}]*\}|\*(?:\s+as\s+[\w$]+)?|[\w$]+)\s*from\s*['"][^'"]+['"]/g;
 const IMPORTS = /from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]/g;
 
 const isStory = (name) => name.includes('.stories.');
@@ -113,7 +116,7 @@ function registeredFrom(entry) {
     seen.add(file);
     const text = read(file);
     for (const tag of declaredIn(text)) tags.add(tag);
-    for (const m of text.matchAll(IMPORTS)) {
+    for (const m of text.replace(TYPE_ONLY, '').matchAll(IMPORTS)) {
       const next = resolveImport(file, m[1] ?? m[2]);
       if (next) stack.push(next);
     }
