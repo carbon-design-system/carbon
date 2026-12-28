@@ -19,6 +19,7 @@ test.describe('@avt Dialog', () => {
         theme: 'white',
       },
     });
+    await expect(page.getByRole('dialog')).toHaveCSS('opacity', '1');
     await expect(page).toHaveNoACViolations('Dialog');
   });
   test('@avt-advanced-states modal', async ({ page }) => {
@@ -63,7 +64,7 @@ test.describe('@avt Dialog', () => {
     await page.keyboard.press('Tab');
     await expect(page.getByRole('textbox', { name: 'Name' })).toBeFocused();
 
-    page.getByRole('button', { name: 'Cancel' }).focus();
+    await page.getByRole('button', { name: 'Cancel' }).focus();
     await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused();
 
     await page.keyboard.press('Tab');

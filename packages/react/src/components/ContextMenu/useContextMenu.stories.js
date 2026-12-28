@@ -64,7 +64,7 @@ const Text = () => (
   </div>
 );
 
-export const _useContextMenu = () => {
+export const _useContextMenu = function UseContextMenu() {
   const onClick = action('onClick (MenuItem)');
   const onChange = action('onClick (MenuItemRadioGroup)');
 

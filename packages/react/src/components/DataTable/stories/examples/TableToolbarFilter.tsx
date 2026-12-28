@@ -36,14 +36,6 @@ interface TableToolbarFilterProps {
   className?: string;
 
   /**
-   * Provide an optional hook that is called each time the input is updated
-   *
-   * Note: the `''` event sentinel exists for `DataTable` compatibility and
-   * should be removed in the next major release.
-   */
-  onChange?: (event: '' | ChangeEvent<HTMLInputElement>) => void;
-
-  /**
    * Provide an function that is called when the apply button is clicked
    */
   onApplyFilter?: (selectedCheckboxes: Array<string>) => void;
@@ -59,7 +51,6 @@ const TableToolbarFilter = ({
   onApplyFilter,
   onResetFilter,
   className,
-  ...rest
 }: TableToolbarFilterProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedCheckboxes, setSelectedCheckboxes] = useState<string[]>([]);
@@ -106,12 +97,11 @@ const TableToolbarFilter = ({
 
   return (
     <Layer>
-    <Popover<any>
+    <Popover
       open={isOpen}
       isTabTip
       onRequestClose={() => setIsOpen(false)}
-      align={align}
-      {...rest}>
+      align={align}>
       <button
         aria-label="Filtering"
         type="button"

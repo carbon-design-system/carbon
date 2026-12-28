@@ -12,7 +12,6 @@ import { WithFeatureFlags } from '../../../.storybook/templates/WithFeatureFlags
 
 const defaultArgs = {
   'aria-label': '',
-  autoAlign: false,
   direction: 'bottom',
   disabled: false,
   helperText: 'Helper text',
@@ -56,7 +55,6 @@ const argTypes = {
   warnText: { control: 'text' },
 };
 
-// eslint-disable-next-line storybook/csf-component
 export default {
   title: 'Components/Dropdown/Feature Flag',
   component: Dropdown,

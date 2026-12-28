@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2016, 2025
+ * Copyright IBM Corp. 2016, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
@@ -12,14 +12,16 @@ import { WithFeatureFlags } from '../../../.storybook/templates/WithFeatureFlags
 
 import './story.scss';
 
-// eslint-disable-next-line storybook/csf-component
 export default {
   title: 'Components/Tooltip/Feature Flag',
   component: Tooltip,
   tags: ['!autodocs'],
   decorators: [
     (Story) => (
-      <WithFeatureFlags>
+      <WithFeatureFlags
+        flags={{
+          'enable-v12-dynamic-floating-styles': true,
+        }}>
         <Story />
       </WithFeatureFlags>
     ),

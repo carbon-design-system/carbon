@@ -24,6 +24,7 @@ import { PopoverAlignment } from '../Popover';
 import { deprecate } from '../../prop-types/deprecate';
 import { usePrefix } from '../../internal/usePrefix';
 import { hasHelperText } from '../../internal/hasHelperText';
+import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
 
 type ExcludedAttributes = 'size';
 
@@ -177,7 +178,7 @@ export interface PasswordInputProps
   warnText?: ReactNode;
 }
 
-const PasswordInput = forwardRef<unknown, PasswordInputProps>(
+const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
   (
     {
       className,
@@ -220,6 +221,7 @@ const PasswordInput = forwardRef<unknown, PasswordInputProps>(
     });
 
     const { isFluid } = useContext(FormContext);
+    const labelRef = React.useRef<HTMLLabelElement>(null);
 
     const handleTogglePasswordVisibility = (event) => {
       setInputType(inputType === 'password' ? 'text' : 'password');
@@ -251,7 +253,7 @@ const PasswordInput = forwardRef<unknown, PasswordInputProps>(
       placeholder,
       type: inputType,
       className: textInputClasses,
-      readOnly,
+      ...(readOnly && !disabled ? { readOnly: true } : {}),
       ref,
       ...rest,
     };
@@ -260,7 +262,8 @@ const PasswordInput = forwardRef<unknown, PasswordInputProps>(
       `${prefix}--text-input-wrapper`,
       `${prefix}--password-input-wrapper`,
       {
-        [`${prefix}--text-input-wrapper--readonly`]: readOnly,
+        [`${prefix}--text-input-wrapper--readonly`]:
+          readOnly && !normalizedProps.disabled,
         [`${prefix}--text-input-wrapper--light`]: light,
         [`${prefix}--text-input-wrapper--inline`]: inline,
         [`${prefix}--text-input-wrapper--inline--invalid`]:
@@ -271,6 +274,7 @@ const PasswordInput = forwardRef<unknown, PasswordInputProps>(
     const labelClasses = classNames(`${prefix}--label`, {
       [`${prefix}--visually-hidden`]: hideLabel,
       [`${prefix}--label--disabled`]: disabled,
+      [`${prefix}--label--readonly`]: readOnly && !disabled,
       [`${prefix}--label--inline`]: inline,
       [`${prefix}--label--inline--${size}`]: inline && !!size, // TODO v12 - remove this class
     });
@@ -298,9 +302,13 @@ const PasswordInput = forwardRef<unknown, PasswordInputProps>(
     });
 
     const label = typeof labelText !== 'undefined' && labelText !== null && (
-      <label htmlFor={id} className={labelClasses}>
+      <label htmlFor={id} className={labelClasses} ref={labelRef}>
         {labelText}
       </label>
+    );
+    useNoInteractiveChildrenForLabel(
+      labelRef,
+      'The PasswordInput component `labelText` prop must have no interactive content'
     );
     const helper = hasHelperText(helperText) && (
       <div id={normalizedProps.helperId} className={helperTextClasses}>

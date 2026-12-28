@@ -5,8 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import React, { useState } from 'react';
+import React from 'react';
 import Button from '../Button';
+import ButtonSet from '../ButtonSet';
 import InlineLoading from '.';
 import mdx from './InlineLoading.mdx';
 import { action } from 'storybook/actions';
@@ -90,7 +91,7 @@ export const UxExample = () => {
   return (
     <MockSubmission>
       {({ handleSubmit, isSubmitting, success, description, ariaLive }) => (
-        <div style={{ display: 'flex', width: '300px' }}>
+        <ButtonSet style={{ width: '300px' }}>
           <Button kind="secondary" disabled={isSubmitting || success}>
             Cancel
           </Button>
@@ -104,7 +105,7 @@ export const UxExample = () => {
           ) : (
             <Button onClick={handleSubmit}>Submit</Button>
           )}
-        </div>
+        </ButtonSet>
       )}
     </MockSubmission>
   );
@@ -114,7 +115,6 @@ export const Default = (args) => <InlineLoading {...args} />;
 
 Default.args = {
   description: 'Loading',
-  iconDescription: 'Loading data...',
   status: 'active',
   onSuccess: action('onSuccess'),
   'aria-live': 'assertive',

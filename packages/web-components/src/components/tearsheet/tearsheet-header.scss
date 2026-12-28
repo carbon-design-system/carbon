@@ -1,0 +1,171 @@
+/**
+ *
+ * Copyright IBM Corp. 2026
+ *
+ * This source code is licensed under the Apache-2.0 license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+@use '@carbon/styles/scss/breakpoint' as *;
+@use '@carbon/styles/scss/config' as *;
+@use '@carbon/styles/scss/feature-flags' as flags;
+@use '@carbon/styles/scss/motion' as *;
+@use '@carbon/styles/scss/spacing' as *;
+@use '@carbon/styles/scss/theme' as *;
+@use '@carbon/styles/scss/components/Tearsheet';
+@use './tearsheet-mixins' as *;
+
+// Narrow variant styles
+:host-context(#{$prefix}-tearsheet[variant='narrow']) {
+  .#{$block-class}__header {
+    padding-inline: $spacing-05;
+  }
+}
+
+// ──────────────────────────────────────────────────────────────
+// Header (default vs collapsed)
+// ──────────────────────────────────────────────────────────────
+:host {
+  position: relative;
+
+  .#{$block-class}__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: space-between;
+    border-block-end: 1px solid $border-subtle-01;
+    margin-block: 0;
+    max-block-size: 50vh;
+    padding-block-end: 0;
+
+    @if flags.enabled('enable-v12-release') {
+      padding-block-start: $spacing-05;
+      padding-inline: $spacing-05;
+    } @else {
+      padding-block-start: $spacing-06;
+      padding-inline: $spacing-07;
+
+      @include breakpoint-down(md) {
+        padding-inline: $spacing-05;
+      }
+    }
+  }
+
+  ::slotted(*:not([slot='header-content'])) {
+    flex-basis: 100%;
+    margin-block-end: $spacing-06;
+  }
+
+  @if flags.enabled('enable-v12-release') {
+    ::slotted(
+        *:not(
+            [slot='header-content'],
+            [slot='navigation-bar'],
+            [slot='decorator'],
+            .excludeFromCollapse
+          )
+      ) {
+      box-sizing: border-box;
+      padding-inline-start: $spacing-05;
+    }
+  }
+
+  ::slotted([slot='header-content']) {
+    inline-size: calc(100% - var(--tearsheet-header-action-offset));
+  }
+
+  /* Animate all slotted children by default */
+  ::slotted(*) {
+    overflow: hidden;
+    max-block-size: 50vh;
+    opacity: 1;
+    transition:
+      max-block-size $motion-duration motion(entrance, expressive),
+      opacity $motion-duration motion(entrance, expressive),
+      margin $motion-duration motion(entrance, expressive),
+      padding $motion-duration motion(entrance, expressive);
+
+    @media screen and (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  /* Exclusions */
+  ::slotted([slot='navigation-bar']),
+  ::slotted([slot='header-content']),
+  ::slotted(.excludeFromCollapse) {
+    overflow: visible;
+    max-block-size: none;
+    opacity: 1;
+    transition: none;
+  }
+}
+
+:host ::slotted([slot='header-content']),
+:host ::slotted([slot='navigation-bar']) {
+  margin-block-end: 0;
+}
+
+// Hide header elements immediately when tearsheet is closing
+:host-context(#{$prefix}-tearsheet:not([open])) {
+  ::slotted(*) {
+    opacity: 0;
+    transition: opacity 0.1s ease-out;
+
+    @media screen and (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+}
+
+// ──────────────────────────────────────────────────────────────
+// Collapsed Header State
+// ──────────────────────────────────────────────────────────────
+:host([collapsed]) {
+  .#{$block-class}__header {
+    @if not flags.enabled('enable-v12-release') {
+      // Collapsed: remove top padding (was $spacing-04)
+      padding-block-start: 0;
+    }
+
+    transition: padding $motion-duration motion(entrance, expressive);
+
+    @media screen and (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  // Collapse everything except core elements (navigation-bar, header-content, excludeFromCollapse)
+  ::slotted(
+      *:not(
+          [slot='navigation-bar'],
+          [slot='header-content'],
+          .excludeFromCollapse,
+          [slot='decorator']
+        )
+    ) {
+    @include collapsed-element;
+
+    display: none;
+  }
+
+  ::slotted([slot='header-content']) {
+    @if flags.enabled('enable-v12-release') {
+      margin-block-end: $spacing-05;
+    }
+    // Remove bottom padding when collapsed (was $spacing-04)
+    min-block-size: $spacing-08;
+  }
+
+  // Divider line above navigation bar when collapsed
+  ::slotted([slot='navigation-bar'])::before {
+    position: absolute;
+    z-index: 1;
+    background: $border-subtle-01;
+    block-size: 1px;
+    content: '';
+    inline-size: 100vw;
+    inset-block-start: -1px;
+    inset-inline-start: 50%;
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+}

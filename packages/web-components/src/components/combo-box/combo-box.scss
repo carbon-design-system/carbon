@@ -8,15 +8,16 @@
 $css--plex: true !default;
 
 @use '@carbon/styles/scss/config' as *;
+@use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/spacing' as *;
+@use '@carbon/styles/scss/border-radius' as *;
 @use '@carbon/styles/scss/theme' as *;
 @use '@carbon/styles/scss/utilities' as *;
 @use '@carbon/styles/scss/utilities/focus-outline' as *;
 @use '@carbon/styles/scss/utilities/convert' as *;
 @use '@carbon/styles/scss/utilities/layout' as *;
 @use '@carbon/styles/scss/components/combo-box' as *;
-@use '@carbon/styles/scss/components/form';
-@use '@carbon/styles/scss/components/text-input/text-input';
+@use '@carbon/styles/scss/components/list-box/list-box';
 @use '../dropdown/dropdown';
 
 :host(#{$prefix}-combo-box) {
@@ -36,15 +37,34 @@ $css--plex: true !default;
   }
 
   .#{$prefix}--list-box__menu {
-    inset-block-start: 100%;
-    margin-block-start: 1px;
+    @if not flags.enabled('enable-v12-release') {
+      inset-block-start: 100%;
+      margin-block-start: 1px;
+    }
+
     outline: none;
   }
 }
 
-:host(#{$prefix}-combo-box) .#{$prefix}--text-input--highlighted-outline {
-  outline: 1px solid $focus;
-  outline-offset: -1px;
+@if flags.enabled('enable-v12-release') {
+  // v12 focus outline needs to go on the combo-box itself instead of the text-input
+  :host(#{$prefix}-combo-box) {
+    .#{$prefix}--text-input:focus,
+    .#{$prefix}--text-input:active {
+      @include focus-outline('reset');
+    }
+
+    .#{$prefix}--list-box:focus-within {
+      @include focus-outline('outline');
+    }
+
+    .#{$prefix}--list-box--expanded:has(
+        input[aria-activedescendant]:not([aria-activedescendant=''])
+      ) {
+      outline-offset: to-rem(-1px);
+      outline-width: to-rem(1px);
+    }
+  }
 }
 
 :host(#{$prefix}-combo-box[disabled]),
@@ -72,6 +92,14 @@ $css--plex: true !default;
     background-color: transparent;
   }
 
+  .#{$prefix}--list-box {
+    @if flags.enabled('enable-v12-release') {
+      border-radius: $border-radius-00;
+      background: none;
+      border-block-end-color: $border-subtle;
+    }
+  }
+
   .#{$prefix}--text-input {
     border-block-end-color: $border-subtle;
   }
@@ -84,6 +112,26 @@ $css--plex: true !default;
   .#{$prefix}--list-box__menu-icon svg,
   .#{$prefix}--list-box__selection svg {
     fill: $icon-disabled;
+  }
+}
+
+:host(#{$prefix}-combo-box[disabled]) {
+  // Disabled takes precedence over read-only
+  .#{$prefix}--combo-box,
+  .#{$prefix}--combo-box:hover {
+    background-color: $field;
+  }
+
+  .#{$prefix}--text-input {
+    border-block-end: 1px solid transparent;
+  }
+
+  .#{$prefix}--list-box {
+    border-block-end: none;
+  }
+
+  .#{$prefix}--form__helper-text {
+    color: $text-disabled;
   }
 }
 
@@ -113,12 +161,17 @@ $css--plex: true !default;
     position: absolute;
     border: 2px solid $focus;
     block-size: 100%;
-    border-block-start: 1px solid $focus;
     content: '';
     inline-size: 100%;
     inset-block-start: 0;
     inset-inline-start: 0;
     pointer-events: none;
+
+    @if not flags.enabled('enable-v12-release') {
+      border-block-start: 1px solid $focus;
+    } @else {
+      border-radius: $border-radius-04;
+    }
   }
 }
 
@@ -193,29 +246,86 @@ $css--plex: true !default;
   }
 }
 
-:host(#{$prefix}-combo-box[size='sm']) {
-  .#{$prefix}--list-box__menu-icon {
-    inset-block: $spacing-02;
-  }
-}
-
-:host(#{$prefix}-combo-box[size='lg']) {
-  .#{$prefix}--list-box__menu-icon {
-    inset-block: $spacing-04;
-  }
-}
-
 :host(#{$prefix}-combo-box[ai-label]) {
   @extend .#{$prefix}--list-box__wrapper--slug;
 
   .#{$prefix}--list-box__wrapper--decorator {
     @include ai-gradient;
+
+    @if flags.enabled('enable-v12-release') {
+      // Reset the bottom-edge color override from @include ai-gradient so the
+      // border-box gradient layer controls all four sides uniformly.
+      background:
+        linear-gradient(
+            0deg,
+            $ai-aura-start-sm 0%,
+            15%,
+            $ai-aura-end 50%,
+            transparent 100%
+          )
+          padding-box,
+        linear-gradient($field, $field) padding-box,
+        // (ai-border-start → ai-border-end), mirroring the default v12 border gradient
+        linear-gradient(
+            to bottom,
+            $ai-border-start calc(100% - 4px),
+            $ai-border-strong 100%
+          )
+          border-box;
+      border-block-end-color: transparent;
+    }
   }
 
   .#{$prefix}--list-box__field {
     padding: 0;
   }
 
+  ::slotted(#{$prefix}-ai-label),
+  ::slotted(#{$prefix}-slug) {
+    position: absolute;
+    inset-block-start: 50%;
+  }
+
+  ::slotted(#{$prefix}-ai-label:not([revert-active])),
+  ::slotted(#{$prefix}-slug:not([revert-active])) {
+    transform: translateY(-50%);
+  }
+}
+
+$trailing-host: "#{$prefix}-combo-box:not([type='inline'])";
+
+// In v12 the trailing controls of `$trailing-host` are positioned below, so the
+// host rules that offset them for v11 must skip it without changing their
+// specificity.
+$legacy-host: '#{$prefix}-combo-box';
+
+@if flags.enabled('enable-v12-release') {
+  $legacy-host: "#{$prefix}-combo-box:where([type='inline'])";
+
+  :host(#{$trailing-host}) {
+    @include list-box.trailing-controls(
+      '.#{$prefix}--list-box',
+      $with-status:
+        ':is(.#{$prefix}--dropdown--invalid, .#{$prefix}--dropdown--warn)',
+      $with-decorator: '.#{$prefix}--list-box__wrapper--decorator',
+      $decorator: '::slotted(#{$prefix}-ai-label), ::slotted(#{$prefix}-slug)'
+    );
+  }
+}
+
+:host(#{$legacy-host}[size='sm']) {
+  .#{$prefix}--list-box__menu-icon {
+    inset-block: $spacing-02;
+  }
+}
+
+:host(#{$legacy-host}[size='lg']) {
+  .#{$prefix}--list-box__menu-icon {
+    inset-block: $spacing-04;
+  }
+}
+
+:host(#{$legacy-host}[ai-label]) {
   .#{$prefix}--list-box__invalid-icon {
     /* stylelint-disable-next-line declaration-no-important */
     inset-inline-end: to-rem(83px) !important;
@@ -235,18 +345,11 @@ $css--plex: true !default;
 
   ::slotted(#{$prefix}-ai-label),
   ::slotted(#{$prefix}-slug) {
-    position: absolute;
-    inset-block-start: 50%;
     inset-inline-end: calc($spacing-08 + 9px);
-  }
-
-  ::slotted(#{$prefix}-ai-label:not([revert-active])),
-  ::slotted(#{$prefix}-slug:not([revert-active])) {
-    transform: translateY(-50%);
   }
 }
 
-:host(#{$prefix}-combo-box[ai-label][isClosable]) {
+:host(#{$legacy-host}[ai-label][isClosable]) {
   ::slotted(#{$prefix}-ai-label),
   ::slotted(#{$prefix}-slug) {
     inset-inline-end: calc($spacing-10 + 18px);
@@ -257,8 +360,8 @@ $css--plex: true !default;
   }
 }
 
-:host(#{$prefix}-combo-box[warn]),
-:host(#{$prefix}-combo-box[invalid]) {
+:host(#{$legacy-host}[warn]),
+:host(#{$legacy-host}[invalid]) {
   ::slotted(#{$prefix}-ai-label),
   ::slotted(#{$prefix}-slug) {
     inset-inline-end: calc($spacing-08 + 9px);
@@ -277,8 +380,8 @@ $css--plex: true !default;
   }
 }
 
-:host(#{$prefix}-combo-box[warn][isClosable]:not([ai-label])),
-:host(#{$prefix}-combo-box[invalid][isClosable]:not([ai-label])) {
+:host(#{$legacy-host}[warn][isClosable]:not([ai-label])),
+:host(#{$legacy-host}[invalid][isClosable]:not([ai-label])) {
   .#{$prefix}--list-box__field:has(.#{$prefix}--list-box__menu-icon)
     .#{$prefix}--list-box__selection::before {
     position: absolute;
@@ -290,7 +393,7 @@ $css--plex: true !default;
   }
 }
 
-:host(#{$prefix}-combo-box[isClosable]) {
+:host(#{$legacy-host}[isClosable]) {
   .#{$prefix}--list-box__invalid-icon {
     /* stylelint-disable-next-line declaration-no-important */
     inset-inline-end: calc($spacing-10 + 18px) !important;
@@ -301,15 +404,15 @@ $css--plex: true !default;
   }
 }
 
-:host(#{$prefix}-combo-box[warn][isClosable]),
-:host(#{$prefix}-combo-box[invalid][isClosable]) {
+:host(#{$legacy-host}[warn][isClosable]),
+:host(#{$legacy-host}[invalid][isClosable]) {
   .#{$prefix}--list-box__field .#{$prefix}--text-input {
     padding-inline-end: to-rem(105px);
   }
 }
 
-:host(#{$prefix}-combo-box[warn][ai-label][isClosable]),
-:host(#{$prefix}-combo-box[invalid][ai-label][isClosable]) {
+:host(#{$legacy-host}[warn][ai-label][isClosable]),
+:host(#{$legacy-host}[invalid][ai-label][isClosable]) {
   .#{$prefix}--list-box__field .#{$prefix}--text-input {
     padding-inline-end: to-rem(141px);
   }

@@ -5,8 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-/* eslint-disable storybook/story-exports */
-
 import React, { useEffect, useState } from 'react';
 import { VStack } from '../Stack';
 import {
@@ -53,7 +51,7 @@ export const Modal = ({ open: _open, ...args }) => {
     setOpen(!open);
   }
 
-  function closeDialog(e) {
+  function closeDialog() {
     setOpen(false);
   }
 
@@ -167,7 +165,7 @@ export const NonModal = ({ open: _open, ...args }) => {
     setOpen(!open);
   }
 
-  function closeDialog(e) {
+  function closeDialog() {
     setOpen(false);
   }
 
@@ -240,7 +238,7 @@ export const WithScrollingContent = ({ open: _open, ...args }) => {
     setOpen(!open);
   }
 
-  function closeDialog(e) {
+  function closeDialog() {
     setOpen(false);
   }
 
@@ -350,7 +348,7 @@ export const PassiveDialog = ({ open: _open, ...args }) => {
     setOpen(!open);
   }
 
-  function closeDialog(e) {
+  function closeDialog() {
     setOpen(false);
   }
 

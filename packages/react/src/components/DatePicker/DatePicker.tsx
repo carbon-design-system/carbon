@@ -9,6 +9,7 @@ import PropTypes from 'prop-types';
 import React, {
   forwardRef,
   useCallback,
+  useContext,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -19,9 +20,10 @@ import cx from 'classnames';
 import flatpickr from 'flatpickr';
 import l10n from 'flatpickr/dist/l10n/index';
 import DatePickerInput from '../DatePickerInput';
+import { FormContext } from '../FluidForm';
 import { appendToPlugin } from './plugins/appendToPlugin';
 import { fixEventsPlugin } from './plugins/fixEventsPlugin';
-import { rangePlugin } from './plugins/rangePlugin';
+import { rangePlugin, setDateAsFocusLeaves } from './plugins/rangePlugin';
 import { deprecate } from '../../prop-types/deprecate';
 import { match, keys } from '../../internal/keyboard';
 import { isComponentElement } from '../../internal';
@@ -69,6 +71,42 @@ const flatpickrDeprecation = (prop: string) =>
  */
 const monthToStr = (monthNumber, shorthand, locale) =>
   locale.months[shorthand ? 'shorthand' : 'longhand'][monthNumber];
+
+const monthSelectPluginConfig = {
+  selectorFlatpickrMonthYearContainer: '.flatpickr-current-month',
+  selectorFlatpickrYearContainer: '.numInputWrapper',
+  selectorFlatpickrCurrentMonth: '.cur-month',
+  classFlatpickrCurrentMonth: 'cur-month',
+};
+
+/**
+ * Updates the text-based month UI with the current Flatpickr month.
+ */
+const updateCurrentMonth = (fp, config) => {
+  if (fp.monthElements) {
+    const monthStr = monthToStr(
+      fp.currentMonth,
+      config.shorthand === true,
+      fp.l10n
+    );
+    fp.yearElements.forEach((elem) => {
+      const currentMonthContainer = elem.closest(
+        config.selectorFlatpickrMonthYearContainer
+      );
+      if (!currentMonthContainer) {
+        return;
+      }
+      Array.prototype.forEach.call(
+        currentMonthContainer.querySelectorAll(
+          config.selectorFlatpickrCurrentMonth
+        ),
+        (monthElement) => {
+          monthElement.textContent = monthStr;
+        }
+      );
+    });
+  }
+};
 
 /**
  * @param {object} config Plugin configuration.
@@ -124,36 +162,15 @@ const carbonFlatpickrMonthSelectPlugin = (config) => (fp) => {
     );
   };
 
-  const updateCurrentMonth = () => {
-    if (fp.monthElements) {
-      const monthStr = monthToStr(
-        fp.currentMonth,
-        config.shorthand === true,
-        fp.l10n
-      );
-      fp.yearElements.forEach((elem) => {
-        const currentMonthContainer = elem.closest(
-          config.selectorFlatpickrMonthYearContainer
-        );
-        Array.prototype.forEach.call(
-          currentMonthContainer.querySelectorAll('.cur-month'),
-          (monthElement) => {
-            monthElement.textContent = monthStr;
-          }
-        );
-      });
-    }
-  };
-
   const register = () => {
     fp.loadedPlugins.push('carbonFlatpickrMonthSelectPlugin');
   };
 
   return {
-    onMonthChange: updateCurrentMonth,
-    onValueUpdate: updateCurrentMonth,
-    onOpen: updateCurrentMonth,
-    onReady: [setupElements, updateCurrentMonth, register],
+    onMonthChange: () => updateCurrentMonth(fp, config),
+    onValueUpdate: () => updateCurrentMonth(fp, config),
+    onOpen: () => updateCurrentMonth(fp, config),
+    onReady: [setupElements, () => updateCurrentMonth(fp, config), register],
   };
 };
 
@@ -166,12 +183,16 @@ function isLabelTextEmpty(children) {
   return children.every((child) => !child.props.labelText);
 }
 
-function updateClassNames(calendar, prefix) {
+function updateClassNames(calendar, prefix, isFluid = false) {
   const calendarContainer = calendar.calendarContainer;
   const daysContainer = calendar.days;
   if (calendarContainer && daysContainer) {
     // calendarContainer and daysContainer are undefined if flatpickr detects a mobile device
     calendarContainer.classList.add(`${prefix}--date-picker__calendar`);
+    calendarContainer.classList.toggle(
+      `${prefix}--date-picker__calendar--fluid`,
+      isFluid
+    );
     calendarContainer
       .querySelector('.flatpickr-month')
       .classList.add(`${prefix}--date-picker__month`);
@@ -422,11 +443,13 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
         !startInputField.current.value
       ) {
         startInputField.current.value = lastStartValue.current;
-        calendarRef.current?.setDate(
-          [startInputField.current.value, endInputField?.current?.value],
-          true,
-          calendarRef.current.config.dateFormat
-        );
+        if (calendarRef.current) {
+          setDateAsFocusLeaves(
+            calendarRef.current,
+            [startInputField.current.value, endInputField?.current?.value],
+            calendarRef.current.config.dateFormat
+          );
+        }
       }
       if (onClose) {
         onClose(selectedDates, dateStr, instance);
@@ -457,6 +480,8 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
   const savedOnOpen = useSavedCallback(onOpen);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
+
+  const { isFluid } = useContext(FormContext);
 
   const datePickerClasses = cx(`${prefix}--date-picker`, {
     [`${prefix}--date-picker--short`]: short,
@@ -534,12 +559,14 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     }
 
     const onHook = (_electedDates, _dateStr, instance) => {
-      updateClassNames(instance, prefix);
+      updateClassNames(instance, prefix, isFluid);
       if (startInputField?.current) {
-        startInputField.current.readOnly = readOnly;
+        startInputField.current.readOnly =
+          readOnly && !startInputField.current.disabled;
       }
       if (endInputField?.current) {
-        endInputField.current.readOnly = readOnly;
+        endInputField.current.readOnly =
+          readOnly && !endInputField.current.disabled;
       }
     };
 
@@ -642,16 +669,14 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
             })
           : ((() => {}) as unknown as Plugin),
         carbonFlatpickrMonthSelectPlugin({
-          selectorFlatpickrMonthYearContainer: '.flatpickr-current-month',
-          selectorFlatpickrYearContainer: '.numInputWrapper',
-          selectorFlatpickrCurrentMonth: '.cur-month',
-          classFlatpickrCurrentMonth: 'cur-month',
-          locale: locale,
+          ...monthSelectPluginConfig,
+          locale,
         }) as unknown as Plugin,
         fixEventsPlugin({
           inputFrom: startInputField.current,
           inputTo: endInputField.current,
           container: wrapperRef.current,
+          readOnly,
         }) as unknown as Plugin,
       ],
       clickOpens: !readOnly,
@@ -685,14 +710,28 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
         todayDateElem: fpTodayDateElem,
       } = calendar;
 
-      if (match(event, keys.Escape)) {
-        calendarContainer.classList.remove('open');
-      }
-
       if (match(event, keys.Tab)) {
-        if (!event.shiftKey) {
+        if (
+          !event.shiftKey &&
+          datePickerType === 'range' &&
+          event.target === startInputField.current &&
+          calendar.selectedDates.length === 1 &&
+          endInputField.current &&
+          !endInputField.current.disabled
+        ) {
           event.preventDefault();
-          calendarContainer.classList.add('open');
+          endInputField.current.focus();
+          lastFocusedField.current = endInputField.current;
+          return;
+        }
+
+        if (!event.shiftKey) {
+          // Opened, not only shown, so that a click outside closes it.
+          // Flatpickr keeps it closed while the start input is disabled, and
+          // Tab leaves the picker then.
+          calendar.open();
+          if (!calendar.isOpen && !calendar.config.inline) return;
+          event.preventDefault();
           const selectedDateElem =
             calendarContainer.querySelector('.selected') && fpSelectedDateElem;
           const todayDateElem =
@@ -728,6 +767,10 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     };
 
     const handleCalendarKeyDown = (event: KeyboardEvent) => {
+      // Flatpickr has closed the calendar; keep a modal around it open
+      if (match(event, keys.Escape)) {
+        event.stopPropagation();
+      }
       if (!calendarRef.current || !startInputField.current) return;
       const lastInputField =
         datePickerType == 'range'
@@ -770,19 +813,66 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
       }
     }
 
+    function handleInput(event: Event) {
+      if (
+        readOnly ||
+        datePickerType !== 'single' ||
+        !calendar.config.allowInput ||
+        !(event.target instanceof HTMLInputElement)
+      ) {
+        return;
+      }
+
+      const { value: inputValue } = event.target;
+      if (!inputValue) {
+        return;
+      }
+
+      const selectedDate = calendar.selectedDates[0];
+      if (
+        selectedDate &&
+        calendar.formatDate(selectedDate, calendar.config.dateFormat) ===
+          inputValue
+      ) {
+        return;
+      }
+
+      const originalErrorHandler = calendar.config.errorHandler;
+      let parsedDate;
+      try {
+        // Partial typed values are expected while the user is entering a date.
+        // Suppress flatpickr parse warnings for this speculative parse only.
+        calendar.config.errorHandler = () => {};
+        parsedDate = calendar.parseDate(inputValue, calendar.config.dateFormat);
+      } finally {
+        calendar.config.errorHandler = originalErrorHandler;
+      }
+
+      if (
+        parsedDate &&
+        calendar.isEnabled(parsedDate, false) &&
+        calendar.formatDate(parsedDate, calendar.config.dateFormat) ===
+          inputValue
+      ) {
+        calendar.setDate(parsedDate, true);
+      }
+    }
+
     function handleKeyPress(event) {
       if (
         match(event, keys.Enter) &&
         closeOnSelect &&
-        datePickerType == 'single'
+        datePickerType == 'single' &&
+        calendar.isOpen
       ) {
-        calendar.calendarContainer.classList.remove('open');
+        calendar.close();
       }
     }
 
     if (start) {
       start.addEventListener('keydown', handleInputFieldKeyDown);
       start.addEventListener('change', handleOnChange);
+      start.addEventListener('input', handleInput);
       start.addEventListener('keypress', handleKeyPress);
 
       if (calendar && calendar.calendarContainer) {
@@ -832,6 +922,7 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
       if (start) {
         start.removeEventListener('keydown', handleInputFieldKeyDown);
         start.removeEventListener('change', handleOnChange);
+        start.removeEventListener('input', handleInput);
         start.removeEventListener('keypress', handleKeyPress);
       }
 
@@ -942,8 +1033,9 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
           (value.length > 0 && !value.every(isEmptyDateValue)))
       ) {
         calendarRef.current.setDate(value);
+        updateCurrentMonth(calendarRef.current, monthSelectPluginConfig);
       }
-      updateClassNames(calendarRef.current, prefix);
+      updateClassNames(calendarRef.current, prefix, isFluid);
       //for simple date picker w/o calendar; initial mount may not have value
     } else if (
       !calendarRef.current &&
@@ -952,16 +1044,13 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     ) {
       startInputField.current.value = value;
     }
-  }, [value, prefix, startInputField]);
-
-  let fluidError;
+  }, [value, prefix, startInputField, isFluid]);
 
   return (
     <div className={wrapperClasses} ref={ref} {...rest}>
       <div className={datePickerClasses} ref={wrapperRef}>
         {childrenWithProps}
       </div>
-      {fluidError}
     </div>
   );
 });

@@ -5,8 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-/* eslint-disable no-console */
-
 import React from 'react';
 
 import AISkeletonIcon from './AISkeletonIcon';
@@ -19,20 +17,6 @@ export default {
     docs: {
       page: mdx,
     },
-  },
-};
-
-const propsSkeleton = {
-  style: {
-    margin: '50px',
-  },
-};
-
-const propsSkeleton2 = {
-  style: {
-    margin: '50px',
-    width: '24px',
-    height: '24px',
   },
 };
 

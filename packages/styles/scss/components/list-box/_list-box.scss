@@ -6,9 +6,9 @@
 //
 
 @use '../button/tokens' as *;
-@use '../text-input';
-@use '../tag';
 @use '../tag/mixins' as *;
+@use '../../border-radius' as *;
+@use '../../feature-flags' as *;
 @use '../../config' as *;
 @use '../../colors' as *;
 @use '../../theme' as *;
@@ -22,6 +22,7 @@
 @use '../../utilities/button-reset';
 @use '../../utilities/component-reset';
 @use '../../utilities/convert';
+@use '../../utilities/custom-property';
 @use '../../utilities/focus-outline' as *;
 @use '../../utilities/high-contrast-mode' as *;
 @use '../../utilities/z-index' as *;
@@ -46,6 +47,161 @@ $list-box-inline-height: $list-box-height;
 /// @group list-box
 $list-box-menu-width: convert.to-rem(300px);
 
+/// Position the chevron, clear button, AI label, and invalid or warning icon
+/// at the end of the list boxes matched by `$root`, from the end inward. The
+/// spacing derives from the contextual field height (24, 32, 40, and 48px) and
+/// icon gap (4, 8, 8, and 12px) layout tokens. Gaps that end at the chevron
+/// are measured to its 16px icon rather than to its 24px button. The selectors
+/// tie the specificity of the list box rules they replace and win by source
+/// order, so include this after those rules.
+/// @param {String} $root - Selector for the `.#{$prefix}--list-box` element
+/// @param {String} $with-status - Selector appended to `$root` while the
+///   invalid or warning icon is shown
+/// @param {String} $with-decorator - Selector appended to `$root` while an AI
+///   label or decorator is shown
+/// @param {String} $decorator - Selector for the AI label or decorator
+/// @access private
+/// @group list-box
+@mixin trailing-controls(
+  $root,
+  $with-status:
+    ':is([data-invalid], .#{$prefix}--list-box--invalid, .#{$prefix}--list-box--warning)',
+  $with-decorator:
+    ':has(.#{$prefix}--list-box__field ~ :where(.#{$prefix}--list-box__inner-wrapper--decorator, .#{$prefix}--ai-label, .#{$prefix}--slug))',
+  $decorator:
+    '.#{$prefix}--list-box__wrapper--decorator #{$root} .#{$prefix}--list-box__field ~ .#{$prefix}--list-box__inner-wrapper--decorator > *, .#{$prefix}--list-box__wrapper--slug #{$root} .#{$prefix}--list-box__field ~ :is(.#{$prefix}--ai-label, .#{$prefix}--slug)'
+) {
+  $height: layout.size('height');
+  $icon: convert.to-rem(16px);
+  // Field end to the chevron icon: 4, 8, 16, and 16px
+  $chevron-inset: clamp(
+    $spacing-02,
+    $height - convert.to-rem(24px),
+    $spacing-05
+  );
+  // Clear button to the chevron icon: 4, 12, 12, and 12px
+  $chevron-gap: clamp($spacing-02, $height - convert.to-rem(20px), $spacing-04);
+  // Between the chevron icon, AI label, and status icon: 8, 12, 12, and 20px
+  $icon-gap: calc(
+    layout.size('icon-gap') + max($spacing-02, $height - convert.to-rem(40px))
+  );
+  // Clear button size: 24, 24, 24, and 32px
+  $clear-size: max(convert.to-rem(24px), $height - convert.to-rem(16px));
+  $chevron-start: calc(#{$chevron-inset} + #{$icon});
+
+  #{$root} {
+    block-size: $height;
+
+    @include custom-property.declaration(
+      'list-box-clear-inset',
+      calc(#{$chevron-start} + #{$chevron-gap})
+    );
+    @include custom-property.declaration(
+      'list-box-decorator-inset',
+      calc(#{$chevron-start} + #{$icon-gap})
+    );
+    @include custom-property.declaration(
+      'list-box-status-inset',
+      custom-property.get-var('list-box-decorator-inset')
+    );
+    @include custom-property.declaration(
+      'list-box-content-inset',
+      $chevron-start
+    );
+  }
+
+  // The clear button, decorator, and status rules must keep equal specificity
+  // and this order, since each builds on the insets set before it
+  #{$root}:has(.#{$prefix}--list-box__selection) {
+    $clear-start: calc(
+      #{custom-property.get-var('list-box-clear-inset')} + #{$clear-size}
+    );
+
+    @include custom-property.declaration(
+      'list-box-decorator-inset',
+      calc(#{$clear-start} + #{layout.size('icon-gap')})
+    );
+    @include custom-property.declaration(
+      'list-box-content-inset',
+      $clear-start
+    );
+  }
+
+  #{$root}#{$with-decorator} {
+    $decorator-start: calc(
+      #{custom-property.get-var('list-box-decorator-inset')} + #{$icon}
+    );
+
+    @include custom-property.declaration(
+      'list-box-status-inset',
+      calc(#{$decorator-start} + #{$icon-gap})
+    );
+    @include custom-property.declaration(
+      'list-box-content-inset',
+      $decorator-start
+    );
+  }
+
+  #{$root}#{$with-status} {
+    @include custom-property.declaration(
+      'list-box-content-inset',
+      calc(#{custom-property.get-var('list-box-status-inset')} + #{$icon})
+    );
+  }
+
+  #{$root} .#{$prefix}--list-box__field {
+    padding-inline-end: calc(
+      #{custom-property.get-var('list-box-content-inset')} + #{$spacing-03}
+    );
+  }
+
+  #{$root} .#{$prefix}--list-box__field .#{$prefix}--text-input {
+    border: 0;
+    border-radius: $border-radius-00;
+    padding-inline-end: 0;
+  }
+
+  #{$root} .#{$prefix}--list-box__menu-icon {
+    inset-inline-end: calc(#{$chevron-inset} - #{$spacing-02});
+  }
+
+  #{$root} .#{$prefix}--list-box__selection {
+    border-radius: $border-radius-max;
+    block-size: $clear-size;
+    inline-size: $clear-size;
+    inset-inline-end: custom-property.get-var('list-box-clear-inset');
+
+    &::before,
+    &::after {
+      display: none;
+    }
+
+    // Disabled and read-only clear buttons keep no hover or active state
+    &:not(:disabled):hover {
+      background-color: $background-hover;
+    }
+
+    &:not(:disabled):active {
+      background-color: $background-active;
+    }
+  }
+
+  #{$root}#{$with-status} .#{$prefix}--list-box__invalid-icon {
+    inset-inline-end: custom-property.get-var('list-box-status-inset');
+  }
+
+  #{$decorator} {
+    inset-inline-end: custom-property.get-var('list-box-decorator-inset');
+    margin-block-start: 0;
+    margin-inline-end: 0;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+}
+
 /// List box styles
 /// @access public
 /// @group list-box
@@ -59,7 +215,7 @@ $list-box-menu-width: convert.to-rem(300px);
   .#{$prefix}--list-box__wrapper--inline {
     display: inline-grid;
     align-items: center;
-    grid-gap: convert.to-rem(4px);
+    gap: convert.to-rem(4px);
     grid-template: auto auto / auto auto;
 
     .#{$prefix}--label {
@@ -99,22 +255,65 @@ $list-box-menu-width: convert.to-rem(300px);
     &:hover {
       background-color: $field-hover;
     }
+
+    @if enabled('enable-v12-release') {
+      border: 1px solid transparent;
+      border-radius: $border-radius-04;
+      transition: background $duration-fast-01 motion(standard, productive);
+
+      &:not(
+          .#{$prefix}--list-box--inline,
+          .#{$prefix}--dropdown--inline,
+          .#{$prefix}--multi-select--inline,
+          .#{$prefix}--list-box--disabled,
+          .#{$prefix}--dropdown--disabled,
+          .#{$prefix}--dropdown--readonly,
+          .#{$prefix}--combo-box--readonly,
+          .#{$prefix}--multi-select--readonly
+        ) {
+        // (gray-20 → gray-50)
+        background:
+          linear-gradient($field, $field) padding-box,
+          linear-gradient(
+              to bottom,
+              $border-subtle calc(100% - 4px),
+              $border-strong 100%
+            )
+            border-box;
+      }
+    }
+  }
+
+  @if enabled('enable-v12-release') {
+    .#{$prefix}--combo-box--readonly,
+    .#{$prefix}--multi-select--readonly,
+    .#{$prefix}--dropdown--readonly {
+      border-radius: $border-radius-00;
+      border-block-end-color: $border-subtle;
+    }
+
+    .#{$prefix}--combo-box--readonly .#{$prefix}--text-input,
+    .#{$prefix}--multi-select--readonly .#{$prefix}--text-input {
+      border-radius: $border-radius-00;
+    }
   }
 
   .#{$prefix}--multi-select.#{$prefix}--multi-select--readonly.#{$prefix}--list-box {
     cursor: default;
   }
 
-  .#{$prefix}--list-box--expanded {
-    border-block-end-color: $border-subtle-01;
-  }
+  @if not enabled('enable-v12-release') {
+    .#{$prefix}--list-box--expanded {
+      border-block-end-color: $border-subtle-01;
+    }
 
-  .#{$prefix}--layer-two .#{$prefix}--list-box--expanded {
-    border-block-end-color: $border-subtle-02;
-  }
+    .#{$prefix}--layer-two .#{$prefix}--list-box--expanded {
+      border-block-end-color: $border-subtle-02;
+    }
 
-  .#{$prefix}--layer-three .#{$prefix}--list-box--expanded {
-    border-block-end-color: $border-subtle-03;
+    .#{$prefix}--layer-three .#{$prefix}--list-box--expanded {
+      border-block-end-color: $border-subtle-03;
+    }
   }
 
   .#{$prefix}--list-box--expanded:hover {
@@ -317,10 +516,27 @@ $list-box-menu-width: convert.to-rem(300px);
     text-overflow: ellipsis;
     vertical-align: top;
     white-space: nowrap;
+
+    @if enabled('enable-v12-release') {
+      block-size: 100%;
+    }
   }
 
   .#{$prefix}--list-box__field:focus {
     @include focus-outline('outline');
+  }
+
+  @if enabled('enable-v12-release') {
+    // v12: focus outline needs to go on the list-box component itself, instead
+    // of the text-input
+    .#{$prefix}--list-box
+      .#{$prefix}--combo-box--input--focus.#{$prefix}--text-input {
+      outline: transparent;
+    }
+
+    .#{$prefix}--list-box:has(.#{$prefix}--combo-box--input--focus) {
+      @include focus-outline('outline');
+    }
   }
 
   .#{$prefix}--list-box__field[disabled] {
@@ -519,6 +735,14 @@ $list-box-menu-width: convert.to-rem(300px);
     overflow-y: auto;
     transition: max-height $duration-fast-02 motion(standard, productive);
 
+    @if enabled('enable-v12-release') {
+      box-sizing: border-box;
+      padding: $spacing-02;
+      border: 1px solid $border-subtle;
+      border-radius: $border-radius-04;
+      margin-block-start: $spacing-02;
+    }
+
     &:focus {
       // remove default browser focus in firefox
       @include focus-outline('border');
@@ -561,6 +785,10 @@ $list-box-menu-width: convert.to-rem(300px);
 
     &:active {
       background-color: $layer-selected;
+    }
+
+    @if enabled('enable-v12-release') {
+      border-radius: $border-radius-04;
     }
   }
 
@@ -643,7 +871,6 @@ $list-box-menu-width: convert.to-rem(300px);
     display: block;
     overflow: hidden;
     padding: calc((layout.size('height') - 1rem) / 2 - 1px) 0;
-    margin: 0 $spacing-05;
     block-size: layout.size('height');
     border-block-end: 1px solid transparent;
     border-block-start: 1px solid transparent;
@@ -665,6 +892,15 @@ $list-box-menu-width: convert.to-rem(300px);
       padding: calc((layout.size('height') - 1rem) / 2) convert.to-rem(16px);
       border-color: transparent;
       margin: 0;
+    }
+
+    @if enabled('enable-v12-release') {
+      border-radius: $border-radius-04;
+      margin: 0 $spacing-04;
+      border-block-end: none;
+      border-block-start: none;
+    } @else {
+      margin: 0 $spacing-05;
     }
 
     &:hover {
@@ -784,6 +1020,7 @@ $list-box-menu-width: convert.to-rem(300px);
 
   .#{$prefix}--list-box__menu-item--active
     .#{$prefix}--list-box__menu-item__option {
+    border-block-start-color: transparent;
     color: $text-primary;
   }
 
@@ -836,6 +1073,12 @@ $list-box-menu-width: convert.to-rem(300px);
     background-color: inherit;
     min-inline-size: 0;
     text-overflow: ellipsis;
+
+    // prevent nested borders
+    @if enabled('enable-v12-release') {
+      border: 0;
+      background: none;
+    }
   }
 
   // AILabel styles
@@ -933,6 +1176,28 @@ $list-box-menu-width: convert.to-rem(300px);
       :has(.#{$prefix}--slug--revert)
     ) {
     @include ai-gradient;
+
+    @if enabled('enable-v12-release') {
+      // Reset the bottom-edge color override from @include ai-gradient so the
+      // border-box gradient layer controls all four sides uniformly.
+      background:
+        linear-gradient(
+            0deg,
+            $ai-aura-start-sm 0%,
+            15%,
+            $ai-aura-end 50%,
+            transparent 100%
+          )
+          padding-box,
+        linear-gradient($field, $field) padding-box,
+        // (ai-border-start → ai-border-end), mirroring the default v12 border gradient
+        linear-gradient(
+            to bottom,
+            $ai-border-start calc(100% - 4px),
+            $ai-border-strong 100%
+          )
+          border-box;
+    }
   }
 
   .#{$prefix}--list-box__wrapper--decorator

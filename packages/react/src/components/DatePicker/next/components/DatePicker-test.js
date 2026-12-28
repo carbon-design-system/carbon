@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DatePicker } from './DatePicker';
 import { DatePickerInput } from './DatePickerInput';
@@ -237,14 +237,16 @@ describe('DatePicker v12 focus restoration', () => {
     // to the sentinel that is now tabbable.
     await user.tab();
 
-    // eslint-disable-next-line testing-library/no-node-access
     const sentinel = container.querySelector('span[aria-hidden="true"]');
     expect(sentinel).toBeTruthy();
     // At this point the sentinel should have been activated by the keydown handler.
     expect(sentinel.tabIndex).toBe(0);
 
-    // Deliver focus to sentinel — mirrors real browser Tab traversal.
-    sentinel.focus();
+    // Deliver focus to sentinel — mirrors real browser Tab traversal. Wrapped in
+    // `act` because focusing triggers a state-machine transition (a React update).
+    act(() => {
+      sentinel.focus();
+    });
 
     await waitFor(() => {
       // Calendar must be closed.
@@ -273,7 +275,6 @@ describe('DatePicker v12 focus restoration', () => {
 
     // The sentinel is always in the DOM (even when calendar is closed).
     // It should be aria-hidden and have tabIndex -1 by default.
-    // eslint-disable-next-line testing-library/no-node-access
     const sentinel = container.querySelector(
       'span[aria-hidden="true"][tabindex="-1"]'
     );

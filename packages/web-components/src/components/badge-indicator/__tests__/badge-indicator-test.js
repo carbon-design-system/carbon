@@ -8,7 +8,7 @@
 import { expect, fixture, html } from '@open-wc/testing';
 import '@carbon/web-components/es/components/badge-indicator/index.js';
 
-describe('cds-badge-indicator', function () {
+describe('cds-badge-indicator', () => {
   const basicBadgeIndicator = html`<cds-badge-indicator></cds-badge-indicator>`;
 
   it('should render', async () => {

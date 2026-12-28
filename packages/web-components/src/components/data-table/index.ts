@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import '../button/index';
 import './table';
 import './table-skeleton';
 import './table-header-title';

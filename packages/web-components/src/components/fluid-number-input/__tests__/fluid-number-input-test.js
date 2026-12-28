@@ -184,14 +184,14 @@ describe('<cds-number-input>', () => {
     expect(blurFired).to.be.true;
   });
 
-  // Checks presence of basic ARIA attributes
-  it('should have accessibility roles and attributes', async () => {
+  it('should not set disallowed role or aria-atomic on inner input and should be accessible', async () => {
     const el = await fixture(
       html`<cds-fluid-number-input label="Label"></cds-fluid-number-input>`
     );
     const input = el.shadowRoot.querySelector('input');
-    expect(input.getAttribute('role')).to.equal('alert');
-    expect(input.getAttribute('aria-atomic')).to.equal('true');
+    expect(input.hasAttribute('role')).to.be.false;
+    expect(input.hasAttribute('aria-atomic')).to.be.false;
+    await expect(el).to.be.accessible();
   });
 
   it('should disable step buttons when disabled', async () => {

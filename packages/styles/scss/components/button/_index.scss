@@ -6,6 +6,8 @@
 //
 
 @forward 'vars';
+@forward 'radius' show radius;
+@use '../tooltip';
 @forward 'button';
 @forward 'tokens';
 

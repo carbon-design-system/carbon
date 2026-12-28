@@ -9,10 +9,14 @@
 @use '@carbon/styles/scss/theme' as *;
 @use '@carbon/styles/scss/spacing' as *;
 @use '@carbon/styles/scss/motion' as *;
+@use '@carbon/styles/scss/border-radius' as *;
+@use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/utilities/convert';
 @use '@carbon/styles/scss/layout' as *;
 @use '@carbon/styles/scss/utilities/focus-outline' as *;
+@use '@carbon/styles/scss/components/button/radius' as button;
 @use '@carbon/styles/scss/components/overflow-menu/overflow-menu' as *;
+@use '@carbon/styles/scss/components/button' as button-styles;
 
 // https://github.com/carbon-design-system/carbon/issues/11408
 @include overflow-menu;
@@ -27,6 +31,10 @@
 :host(#{$prefix}-breadcrumb-overflow-menu) {
   @include emit-layout-tokens();
   @extend .#{$prefix}--overflow-menu;
+
+  cds-tooltip {
+    @include button.apply;
+  }
 
   ::slotted(.#{$prefix}--overflow-menu__icon) {
     @extend .#{$prefix}--overflow-menu__icon;
@@ -53,7 +61,7 @@
 :host(#{$prefix}-overflow-menu[open]),
 :host(#{$prefix}-breadcrumb-overflow-menu[open]) {
   background-color: $layer-01;
-  box-shadow: 0 $spacing-01 6px 0 rgba(0, 0, 0, 0.3);
+  box-shadow: 0 $spacing-01 6px 0 rgb(0, 0, 0, 0.3);
   transition: none;
 
   @media (any-hover: hover) {
@@ -115,6 +123,13 @@
 }
 
 // breadcrumb
+:host(#{$prefix}-overflow-menu[breadcrumb]),
+:host(#{$prefix}-breadcrumb-overflow-menu) {
+  @if flags.enabled('enable-v12-release') {
+    @include button.radius($border-radius-00);
+  }
+}
+
 :host(#{$prefix}-overflow-menu[breadcrumb]) {
   background: none;
   block-size: convert.to-rem(18px);

@@ -1,19 +1,43 @@
 //
-// Copyright IBM Corp. 2016, 2025
+// Copyright IBM Corp. 2016, 2026
 //
 // This source code is licensed under the Apache-2.0 license found in the
 // LICENSE file in the root directory of this source tree.
 //
 
-@use '../checkbox';
-@use '../list-box';
+@use '../list-box/list-box';
 @use '../../config' as *;
 @use '../../motion' as *;
 @use '../../spacing' as *;
 @use '../../theme' as *;
 @use '../../utilities/convert';
+@use '../../utilities/custom-property';
 @use '../../utilities/focus-outline' as *;
 @use '../../utilities/layout';
+@use '../../border-radius' as *;
+@use '../../feature-flags' as *;
+
+/// Size the selection count tag from the field size: 18px in extra small
+/// fields and 24px otherwise
+/// @access private
+/// @group multi-select
+@mixin selection-tag {
+  @include custom-property.declaration(
+    'layout-size-height-sm',
+    convert.to-rem(24px)
+  );
+  @include layout.use('size', $default: 'md', $min: 'xs', $max: 'md');
+
+  &,
+  .#{$prefix}--tag__close-icon {
+    // 2px at the 18px tag height, 4px at 24px
+    border-radius: clamp(
+      $border-radius-02,
+      layout.size('height') - convert.to-rem(20px),
+      $border-radius-04
+    );
+  }
+}
 
 /// Multi select styles
 /// @access public
@@ -51,24 +75,37 @@
     min-inline-size: auto;
   }
 
-  // When select all is turned on, the first item in the listbox
-  // is always the "Select all" option and gets special border
-  // treatment
-  .#{$prefix}--multi-select.#{$prefix}--multi-select--selectall
-    .#{$prefix}--list-box__menu-item:first-child
-    .#{$prefix}--list-box__menu-item__option {
-    padding: calc((layout.size('height') - 1lh) / 2 - 1px) $spacing-05;
-    margin: 0;
-    border-block-end: 1px solid $border-subtle-01;
-  }
+  @if enabled('enable-v12-release') {
+    // When select all is turned on, the "Select all" option is separated
+    // from the rest of the options by a divider element
+    .#{$prefix}--multi-select.#{$prefix}--multi-select--selectall
+      .#{$prefix}--list-box__menu-divider {
+      display: block;
+      background-color: $border-subtle;
+      block-size: convert.to-rem(1px);
+      margin-block: $spacing-02;
+      margin-inline: -$spacing-02;
+    }
+  } @else {
+    // When select all is turned on, the first item in the listbox
+    // is always the "Select all" option and gets special border
+    // treatment
+    .#{$prefix}--multi-select.#{$prefix}--multi-select--selectall
+      .#{$prefix}--list-box__menu-item:first-child
+      .#{$prefix}--list-box__menu-item__option {
+      padding: calc((layout.size('height') - 1lh) / 2 - 1px) $spacing-05;
+      margin: 0;
+      border-block-end: 1px solid $border-subtle-01;
+    }
 
-  // When select all is turned on, the second item in the list
-  // has special treatment to look correct against the "Select all"
-  // border treatment
-  .#{$prefix}--multi-select.#{$prefix}--multi-select--selectall
-    .#{$prefix}--list-box__menu-item:nth-child(2)
-    .#{$prefix}--list-box__menu-item__option {
-    border-block-start: none;
+    // When select all is turned on, the second item in the list
+    // has special treatment to look correct against the "Select all"
+    // border treatment
+    .#{$prefix}--multi-select.#{$prefix}--multi-select--selectall
+      .#{$prefix}--list-box__menu-item:nth-child(2)
+      .#{$prefix}--list-box__menu-item__option {
+      border-block-start: none;
+    }
   }
 
   .#{$prefix}--multi-select
@@ -133,16 +170,35 @@
     outline: none;
   }
 
-  .#{$prefix}--multi-select--filterable--input-focused,
-  .#{$prefix}--multi-select
-    .#{$prefix}--list-box__field--wrapper--input-focused:has(
-      button[aria-expanded='false']
-    ),
-  .#{$prefix}--multi-select
-    .#{$prefix}--list-box__field--wrapper--input-focused:has(
-      button[aria-expanded='true']
-    ) {
-    @include focus-outline('outline');
+  @if not enabled('enable-v12-release') {
+    .#{$prefix}--multi-select--filterable--input-focused,
+    .#{$prefix}--multi-select
+      .#{$prefix}--list-box__field--wrapper--input-focused:has(
+        button[aria-expanded='false']
+      ),
+    .#{$prefix}--multi-select
+      .#{$prefix}--list-box__field--wrapper--input-focused:has(
+        button[aria-expanded='true']
+      ) {
+      @include focus-outline('outline');
+    }
+  } @else {
+    .#{$prefix}--multi-select--filterable--input-focused,
+    .#{$prefix}--multi-select:has(
+        .#{$prefix}--list-box__field--wrapper--input-focused
+      ):has(button[aria-expanded='false']),
+    .#{$prefix}--multi-select:has(
+        .#{$prefix}--list-box__field--wrapper--input-focused
+      ):has(button[aria-expanded='true']) {
+      @include focus-outline('outline');
+    }
+
+    .#{$prefix}--multi-select.#{$prefix}--list-box--expanded:has(
+        button[aria-activedescendant]:not([aria-activedescendant=''])
+      ) {
+      outline-offset: convert.to-rem(-1px);
+      outline-width: convert.to-rem(1px);
+    }
   }
 
   .#{$prefix}--multi-select.#{$prefix}--list-box--expanded
@@ -156,25 +212,26 @@
     outline-width: convert.to-rem(1px);
   }
 
-  .#{$prefix}--multi-select--filterable.#{$prefix}--multi-select--selected
-    .#{$prefix}--list-box__menu-item:first-child.#{$prefix}--list-box__menu-item--highlighted::before,
-  .#{$prefix}--multi-select.#{$prefix}--multi-select--selected
-    .#{$prefix}--list-box__menu-item:first-child.#{$prefix}--list-box__menu-item--highlighted::before {
-    position: absolute;
-    border: 2px solid $focus;
-    block-size: 100%;
-    border-block-start: 1px solid $focus;
-    content: '';
-    inline-size: 100%;
-  }
+  @if not enabled('enable-v12-release') {
+    .#{$prefix}--multi-select--filterable.#{$prefix}--multi-select--selected
+      .#{$prefix}--list-box__menu-item:first-child.#{$prefix}--list-box__menu-item--highlighted::before,
+    .#{$prefix}--multi-select.#{$prefix}--multi-select--selected
+      .#{$prefix}--list-box__menu-item:first-child.#{$prefix}--list-box__menu-item--highlighted::before {
+      position: absolute;
+      border: 2px solid $focus;
+      block-size: 100%;
+      border-block-start: 1px solid $focus;
+      content: '';
+      inline-size: 100%;
+    }
 
-  .#{$prefix}--multi-select--filterable.#{$prefix}--multi-select--selected
-    .#{$prefix}--list-box__menu-item:first-child.#{$prefix}--list-box__menu-item--highlighted,
-  .#{$prefix}--multi-select.#{$prefix}--multi-select--selected
-    .#{$prefix}--list-box__menu-item:first-child.#{$prefix}--list-box__menu-item--highlighted {
-    @include focus-outline('reset');
+    .#{$prefix}--multi-select--filterable.#{$prefix}--multi-select--selected
+      .#{$prefix}--list-box__menu-item:first-child.#{$prefix}--list-box__menu-item--highlighted,
+    .#{$prefix}--multi-select.#{$prefix}--multi-select--selected
+      .#{$prefix}--list-box__menu-item:first-child.#{$prefix}--list-box__menu-item--highlighted {
+      @include focus-outline('reset');
+    }
   }
-
   .#{$prefix}--multi-select--filterable.#{$prefix}--multi-select--selected
     .#{$prefix}--text-input,
   .#{$prefix}--multi-select.#{$prefix}--multi-select--selected
@@ -243,5 +300,19 @@
   .#{$prefix}--multi-select.#{$prefix}--multi-select--readonly
     .#{$prefix}--list-box__menu-icon {
     cursor: default;
+  }
+
+  @if enabled('enable-v12-release') {
+    $multiselect: '.#{$prefix}--list-box.#{$prefix}--multi-select:not(.#{$prefix}--multi-select--inline, .#{$prefix}--list-box__wrapper--fluid *)';
+
+    @include list-box.trailing-controls($multiselect);
+
+    #{$multiselect} .#{$prefix}--list-box__field--wrapper {
+      block-size: 100%;
+    }
+
+    #{$multiselect} .#{$prefix}--tag {
+      @include selection-tag;
+    }
   }
 }

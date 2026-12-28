@@ -9,7 +9,7 @@ import { expect, fixture, html, triggerFocusFor } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
 import '@carbon/web-components/es/components/link/index.js';
 
-describe('cds-link', function () {
+describe('cds-link', () => {
   const basicLink = html`<cds-link href="https://carbondesignsystem.com"
     >test</cds-link
   >`;
@@ -123,9 +123,7 @@ describe('cds-link', function () {
   });
 
   it('should not receive keyboard focus when disabled', async () => {
-    const el = await fixture(
-      html`<cds-link href="/" disabled>A simple link</cds-link>`
-    );
+    await fixture(html`<cds-link href="/" disabled>A simple link</cds-link>`);
 
     expect(document.activeElement).to.equal(document.body);
     await sendKeys({ press: 'Tab' });

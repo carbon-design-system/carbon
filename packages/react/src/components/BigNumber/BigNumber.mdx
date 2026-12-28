@@ -1,5 +1,12 @@
-import { Controls, Canvas, Story, Meta } from '@storybook/addon-docs/blocks';
+import {
+  Controls,
+  Canvas,
+  Story,
+  Meta,
+  Unstyled,
+} from '@storybook/addon-docs/blocks';
 import * as BigNumberStories from './BigNumber.stories';
+import { InlineNotification } from '../Notification';
 
 <Meta isTemplate />
 
@@ -10,6 +17,18 @@ import * as BigNumberStories from './BigNumber.stories';
 - [Overview](#overview)
 - [Example usage](#example-usage)
 - [Component API](#component-api)
+
+{/* <!-- prettier-ignore-start --> */}
+
+<Unstyled>
+  <InlineNotification
+    kind="info"
+    title="Migrated component:"
+    subtitle="This component has been migrated from Carbon for IBM Products. While visible in the v12 Storybook, migrated components are not available in the published v11 package and enabling enable-v12-release does not expose them — they will be part of the public @carbon/react API when v12 ships."
+  />
+</Unstyled>
+
+{/* <!-- prettier-ignore-end --> */}
 
 ## Overview
 
@@ -25,9 +44,7 @@ of a button as well as tooltip functionality. The default locale is English
 
 ## Example usage
 
-<Canvas>
-  <Story of={BigNumberStories.Default} />
-</Canvas>
+<Canvas of={BigNumberStories.Default} />
 
 ## Component API
 

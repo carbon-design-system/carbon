@@ -47,7 +47,7 @@ const setInputValue = async (el, value) => {
   await waitForUpdates(el);
 };
 
-describe('cds-fluid-combo-box', function () {
+describe('cds-fluid-combo-box', () => {
   it('should render', async () => {
     const el = await fixture(fluidComboBox);
     expect(el).to.exist;
@@ -413,7 +413,7 @@ describe('cds-fluid-combo-box', function () {
     });
   });
 
-  describe('cds-fluid-combo-box-skeleton', function () {
+  describe('cds-fluid-combo-box-skeleton', () => {
     it('should render with the expected classes', async () => {
       const el = await fixture(
         html`<cds-fluid-combo-box-skeleton></cds-fluid-combo-box-skeleton>`

@@ -6,7 +6,7 @@
  */
 
 import '@carbon/web-components/es/components/fluid-text-input/index.js';
-import { html, fixture, expect, oneEvent } from '@open-wc/testing';
+import { html, fixture, expect } from '@open-wc/testing';
 
 describe('cds-fluid-text-input', () => {
   describe('renders as expected - Component API', () => {

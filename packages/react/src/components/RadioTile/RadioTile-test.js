@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2022
+ * Copyright IBM Corp. 2022, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
@@ -14,6 +14,36 @@ import { FeatureFlags } from '../FeatureFlags';
 
 describe('RadioTile', () => {
   describe('renders as expected - Component API', () => {
+    it('should warn without throwing for interactive content in children', () => {
+      const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+      expect(() => {
+        render(
+          <RadioTile value="standard">
+            Option 1 <button type="button">Help</button>
+          </RadioTile>
+        );
+      }).not.toThrow();
+
+      expect(spy).toHaveBeenCalledWith(
+        expect.stringContaining(
+          'Warning: The RadioTile component `children` prop must have no interactive content'
+        )
+      );
+
+      spy.mockRestore();
+    });
+
+    it('should allow non-interactive content in children', () => {
+      expect(() => {
+        render(
+          <RadioTile value="standard">
+            Option 1 <span>additional label content</span>
+          </RadioTile>
+        );
+      }).not.toThrow();
+    });
+
     it('should spread extra props onto outermost element', () => {
       render(
         <RadioTile value="standard" data-testid="test-id">
@@ -21,7 +51,6 @@ describe('RadioTile', () => {
         </RadioTile>
       );
 
-      // eslint-disable-next-line testing-library/no-node-access
       expect(document.querySelector('.cds--tile')).toHaveAttribute(
         'data-testid',
         'test-id'
@@ -126,6 +155,30 @@ describe('RadioTile', () => {
       expect(ref.current.type).toEqual('radio');
       expect(ref.current.value).toEqual('some test value');
     });
+
+    it('should scroll the visible tile into view when the input receives focus', () => {
+      const scrollIntoView = jest.fn();
+      const originalScrollIntoView =
+        window.HTMLElement.prototype.scrollIntoView;
+      window.HTMLElement.prototype.scrollIntoView = scrollIntoView;
+
+      try {
+        render(<RadioTile value="standard">Option 1</RadioTile>);
+
+        screen.getByRole('radio').focus();
+
+        expect(scrollIntoView.mock.instances[0]).toBe(
+          screen.getByText('Option 1').closest('label')
+        );
+        expect(scrollIntoView).toHaveBeenCalledWith({
+          block: 'nearest',
+          inline: 'nearest',
+        });
+      } finally {
+        window.HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
+      }
+    });
+
     it('should pass "required" prop to the input element', () => {
       render(
         <RadioTile required value="some test value">
@@ -208,24 +261,30 @@ describe('RadioTile', () => {
   });
 
   it('should check decorator prop and if AILabel exists on radio tile and is xs', async () => {
-    render(
+    const { container } = render(
       <RadioTile value="standard" decorator={<AILabel />}>
         {' '}
         Option 1{' '}
       </RadioTile>
     );
     expect(screen.getByRole('button')).toHaveClass(`cds--ai-label__button--xs`);
+    expect(container.querySelector('label')).not.toContainElement(
+      screen.getByRole('button')
+    );
   });
 
   it('should check deprecated slug prop and if AILabel exists on radio tile and is xs', async () => {
     const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    render(
+    const { container } = render(
       <RadioTile value="standard" slug={<AILabel />}>
         {' '}
         Option 1{' '}
       </RadioTile>
     );
     expect(screen.getByRole('button')).toHaveClass(`cds--ai-label__button--xs`);
+    expect(container.querySelector('label')).not.toContainElement(
+      screen.getByRole('button')
+    );
     spy.mockRestore();
   });
 
