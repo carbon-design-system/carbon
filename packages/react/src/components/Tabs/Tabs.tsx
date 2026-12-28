@@ -790,6 +790,24 @@ function TabList({
     },
   });
 
+  useIsomorphicEffect(() => {
+    const syncInert = (button: HTMLButtonElement | null, isHidden: boolean) => {
+      if (!button) {
+        return;
+      }
+
+      if (isHidden) {
+        button.setAttribute('inert', '');
+      } else {
+        button.removeAttribute('inert');
+      }
+      button.inert = isHidden;
+    };
+
+    syncInert(previousButton.current, !isPreviousButtonVisible);
+    syncInert(nextButton.current, !isNextButtonVisible);
+  }, [isPreviousButtonVisible, isNextButtonVisible]);
+
   const handleOverflowButtonMouseDown = useCallback(
     (event: MouseEvent<HTMLButtonElement>) => {
       event.preventDefault();
@@ -815,7 +833,6 @@ function TabList({
       <button
         aria-hidden="true"
         tabIndex={-1}
-        inert={!isPreviousButtonVisible ? true : undefined}
         aria-label={rtl ? 'Scroll right' : 'Scroll left'}
         ref={previousButton}
         className={previousButtonClasses}
@@ -863,7 +880,6 @@ function TabList({
       <button
         aria-hidden="true"
         tabIndex={-1}
-        inert={!isNextButtonVisible ? true : undefined}
         aria-label={rtl ? 'Scroll left' : 'Scroll right'}
         ref={nextButton}
         className={nextButtonClasses}

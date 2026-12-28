@@ -2153,7 +2153,9 @@ describe('TabList', () => {
       const nextButton = screen.getByLabelText('Scroll right');
 
       expect(previousButton).toHaveAttribute('inert');
+      expect(previousButton.inert).toBe(true);
       expect(nextButton).not.toHaveAttribute('inert');
+      expect(nextButton.inert).toBe(false);
 
       const nextMouseDown = new MouseEvent('mousedown', {
         bubbles: true,
@@ -2182,17 +2184,251 @@ describe('TabList', () => {
       expect(onLeftClick).toHaveBeenCalledTimes(1);
       expect(document.activeElement).not.toBe(previousButton);
 
-      // Widening the container hides the next button and marks it inert.
+      // Widening the container hides the next button and marks it inert (false -> true).
       containerWidth = 400;
       act(() => {
         resizeCallback();
       });
 
       expect(nextButton).toHaveAttribute('inert');
+      expect(nextButton.inert).toBe(true);
+
+      // Narrowing the container again shows the next button and clears inert (true -> false).
+      containerWidth = 100;
+      act(() => {
+        resizeCallback();
+      });
+
+      expect(nextButton).not.toHaveAttribute('inert');
+      expect(nextButton.inert).toBe(false);
     } finally {
       window.ResizeObserver = originalResizeObserver;
       window.requestAnimationFrame = originalRAF;
       window.cancelAnimationFrame = originalCancelRAF;
+      clientWidthSpy.mockRestore();
+      scrollWidthSpy.mockRestore();
+    }
+  });
+
+  it('should sync native inert property and attribute via refs across scroll and resize transitions', () => {
+    const originalResizeObserver = window.ResizeObserver;
+    let resizeCallback;
+    window.ResizeObserver = jest.fn((cb) => {
+      resizeCallback = cb;
+      return {
+        observe: jest.fn(),
+        unobserve: jest.fn(),
+        disconnect: jest.fn(),
+      };
+    });
+
+    const originalRAF = window.requestAnimationFrame;
+    const originalCancelRAF = window.cancelAnimationFrame;
+    window.requestAnimationFrame = (cb) => {
+      cb(0);
+      return 0;
+    };
+    window.cancelAnimationFrame = jest.fn();
+
+    let containerWidth = 260;
+    const clientWidthSpy = jest
+      .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+      .mockImplementation(() => containerWidth);
+    const scrollWidthSpy = jest
+      .spyOn(HTMLElement.prototype, 'scrollWidth', 'get')
+      .mockReturnValue(1600);
+    const setAttributeSpy = jest.spyOn(
+      HTMLButtonElement.prototype,
+      'setAttribute'
+    );
+    const removeAttributeSpy = jest.spyOn(
+      HTMLButtonElement.prototype,
+      'removeAttribute'
+    );
+
+    try {
+      render(
+        <Tabs>
+          <TabList aria-label="List of tabs">
+            {Array.from({ length: 16 }, (_, i) => (
+              <Tab key={i}>Tab Label {i + 1}</Tab>
+            ))}
+          </TabList>
+        </Tabs>
+      );
+
+      const tablist = screen.getByRole('tablist');
+      const previousButton = screen.getByLabelText('Scroll left');
+      const nextButton = screen.getByLabelText('Scroll right');
+
+      // Initial state at scrollLeft = 0 with 16 tabs in 260px container:
+      // previous is hidden/inert, next is visible/not inert.
+      expect(previousButton).toHaveClass(
+        `${prefix}--tab--overflow-nav-button--hidden`
+      );
+      expect(previousButton).toHaveAttribute('inert', '');
+      expect(previousButton.inert).toBe(true);
+      expect(nextButton).not.toHaveClass(
+        `${prefix}--tab--overflow-nav-button--hidden`
+      );
+      expect(nextButton).not.toHaveAttribute('inert');
+      expect(nextButton.inert).toBe(false);
+      expect(setAttributeSpy).toHaveBeenCalledWith('inert', '');
+
+      // Scroll to middle: previous transitions true -> false, both buttons active.
+      Object.defineProperty(tablist, 'scrollLeft', {
+        configurable: true,
+        writable: true,
+        value: 300,
+      });
+      fireEvent.scroll(tablist);
+
+      expect(previousButton).not.toHaveClass(
+        `${prefix}--tab--overflow-nav-button--hidden`
+      );
+      expect(previousButton).not.toHaveAttribute('inert');
+      expect(previousButton.inert).toBe(false);
+      expect(nextButton).not.toHaveClass(
+        `${prefix}--tab--overflow-nav-button--hidden`
+      );
+      expect(nextButton).not.toHaveAttribute('inert');
+      expect(nextButton.inert).toBe(false);
+      expect(removeAttributeSpy).toHaveBeenCalledWith('inert');
+
+      // Scroll to end: next transitions false -> true, previous remains active.
+      Object.defineProperty(tablist, 'scrollLeft', {
+        configurable: true,
+        writable: true,
+        value: 1340,
+      });
+      fireEvent.scroll(tablist);
+
+      expect(previousButton).not.toHaveAttribute('inert');
+      expect(previousButton.inert).toBe(false);
+      expect(nextButton).toHaveClass(
+        `${prefix}--tab--overflow-nav-button--hidden`
+      );
+      expect(nextButton).toHaveAttribute('inert', '');
+      expect(nextButton.inert).toBe(true);
+
+      // Widen container from 260px to 1800px: all tabs fit, both buttons hidden and inert.
+      containerWidth = 1800;
+      act(() => {
+        resizeCallback();
+      });
+
+      expect(previousButton).toHaveClass(
+        `${prefix}--tab--overflow-nav-button--hidden`
+      );
+      expect(previousButton).toHaveAttribute('inert', '');
+      expect(previousButton.inert).toBe(true);
+      expect(nextButton).toHaveClass(
+        `${prefix}--tab--overflow-nav-button--hidden`
+      );
+      expect(nextButton).toHaveAttribute('inert', '');
+      expect(nextButton.inert).toBe(true);
+
+      // Narrow container back to 260px at scrollLeft = 0: next transitions true -> false.
+      Object.defineProperty(tablist, 'scrollLeft', {
+        configurable: true,
+        writable: true,
+        value: 0,
+      });
+      containerWidth = 260;
+      act(() => {
+        resizeCallback();
+      });
+
+      expect(previousButton).toHaveAttribute('inert', '');
+      expect(previousButton.inert).toBe(true);
+      expect(nextButton).not.toHaveClass(
+        `${prefix}--tab--overflow-nav-button--hidden`
+      );
+      expect(nextButton).not.toHaveAttribute('inert');
+      expect(nextButton.inert).toBe(false);
+    } finally {
+      window.ResizeObserver = originalResizeObserver;
+      window.requestAnimationFrame = originalRAF;
+      window.cancelAnimationFrame = originalCancelRAF;
+      clientWidthSpy.mockRestore();
+      scrollWidthSpy.mockRestore();
+      setAttributeSpy.mockRestore();
+      removeAttributeSpy.mockRestore();
+    }
+  });
+
+  it('should sync overflow button inert state in RTL mode', () => {
+    const originalGetComputedStyle = window.getComputedStyle;
+    window.getComputedStyle = function (element, ...rest) {
+      const result = originalGetComputedStyle.call(this, element, ...rest);
+      if (element?.classList?.contains(`${prefix}--tabs`)) {
+        return { ...result, direction: 'rtl' };
+      }
+      return result;
+    };
+    const clientWidthSpy = jest
+      .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+      .mockReturnValue(260);
+    const scrollWidthSpy = jest
+      .spyOn(HTMLElement.prototype, 'scrollWidth', 'get')
+      .mockReturnValue(1600);
+
+    try {
+      render(
+        <Tabs>
+          <TabList aria-label="List of tabs">
+            {Array.from({ length: 16 }, (_, i) => (
+              <Tab key={i}>Tab Label {i + 1}</Tab>
+            ))}
+          </TabList>
+        </Tabs>
+      );
+
+      const tablist = screen.getByRole('tablist');
+      // In RTL, previous button has aria-label "Scroll right" and next has "Scroll left".
+      const previousButton = screen.getByLabelText('Scroll right');
+      const nextButton = screen.getByLabelText('Scroll left');
+
+      // At RTL start edge (scrollLeft === 0): previous is inert, next is active.
+      Object.defineProperty(tablist, 'scrollLeft', {
+        configurable: true,
+        writable: true,
+        value: 0,
+      });
+      fireEvent.scroll(tablist);
+
+      expect(previousButton).toHaveAttribute('inert', '');
+      expect(previousButton.inert).toBe(true);
+      expect(nextButton).not.toHaveAttribute('inert');
+      expect(nextButton.inert).toBe(false);
+
+      // Scroll partway in RTL (negative scrollLeft): both buttons active.
+      Object.defineProperty(tablist, 'scrollLeft', {
+        configurable: true,
+        writable: true,
+        value: -300,
+      });
+      fireEvent.scroll(tablist);
+
+      expect(previousButton).not.toHaveAttribute('inert');
+      expect(previousButton.inert).toBe(false);
+      expect(nextButton).not.toHaveAttribute('inert');
+      expect(nextButton.inert).toBe(false);
+
+      // Scroll to RTL logical end: next becomes inert, previous stays active.
+      Object.defineProperty(tablist, 'scrollLeft', {
+        configurable: true,
+        writable: true,
+        value: -1340,
+      });
+      fireEvent.scroll(tablist);
+
+      expect(previousButton).not.toHaveAttribute('inert');
+      expect(previousButton.inert).toBe(false);
+      expect(nextButton).toHaveAttribute('inert', '');
+      expect(nextButton.inert).toBe(true);
+    } finally {
+      window.getComputedStyle = originalGetComputedStyle;
       clientWidthSpy.mockRestore();
       scrollWidthSpy.mockRestore();
     }
