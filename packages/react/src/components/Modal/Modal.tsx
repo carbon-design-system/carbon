@@ -674,8 +674,9 @@ const ModalDialog = React.forwardRef(function ModalDialog(
     if (!enableDialogElement) {
       const focusButton = (focusContainerElement: HTMLElement | null) => {
         const containerElement = focusContainerElement || innerModal.current;
-        const primaryFocusElement =
-          containerElement?.querySelector(selectorPrimaryFocus);
+        const primaryFocusElement = containerElement?.querySelector<
+          HTMLElement | SVGElement
+        >(selectorPrimaryFocus);
 
         if (
           containerElement &&
