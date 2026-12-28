@@ -73,6 +73,11 @@ const toViewportPercent = (widthPx: number) => {
 const defaultResizerAriaLabel = (widthPercent: number) =>
   `side panel is covering ${widthPercent}% of screen`;
 
+const isRtl = (element: HTMLElement | null) =>
+  !!element &&
+  (getComputedStyle(element).direction === 'rtl' ||
+    element.closest('[dir]')?.getAttribute('dir') === 'rtl');
+
 export type SidePanelComponentType = React.ForwardRefExoticComponent<
   SidePanelProps & React.RefAttributes<HTMLDivElement>
 > & {
@@ -275,6 +280,12 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
       [prefix]
     );
 
+    const getSignedDelta = useCallback(
+      (delta: number) =>
+        (placement === 'right') !== isRtl(localRef.current) ? -delta : delta,
+      [placement]
+    );
+
     const handleResize = useCallback(
       (
         event:
@@ -299,8 +310,7 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
             const baseWidth =
               currentWidthRef.current ??
               (localRef.current?.clientWidth || getDefaultWidthPx(size));
-            const signedDelta = placement === 'right' ? -delta : delta;
-            const nextWidth = clampWidth(baseWidth + signedDelta);
+            const nextWidth = clampWidth(baseWidth + getSignedDelta(delta));
             applyModifiedWidth(nextWidth, nextWidth);
           }
           return;
@@ -316,11 +326,12 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
         if (panel) {
           panel.style.transition = 'none';
         }
-        const signedDelta = placement === 'right' ? -delta : delta;
-        const nextWidth = clampWidth(dragStartWidthRef.current + signedDelta);
+        const nextWidth = clampWidth(
+          dragStartWidthRef.current + getSignedDelta(delta)
+        );
         applyModifiedWidth(nextWidth, nextWidth, false);
       },
-      [applyModifiedWidth, clampWidth, placement, size]
+      [applyModifiedWidth, clampWidth, getSignedDelta, size]
     );
 
     const handleResizeEnd = useCallback(() => {
