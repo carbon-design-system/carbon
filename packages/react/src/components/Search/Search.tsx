@@ -207,7 +207,11 @@ const Search = React.forwardRef<HTMLInputElement, SearchProps>(
       }
 
       if (inputRef.current) {
-        const inputTarget = Object.assign({}, inputRef.current, { value: '' });
+        // Clone the input so the event target keeps `name`, `id`, etc. without
+        // changing the value of a controlled input before its parent does.
+        const inputTarget = inputRef.current.cloneNode() as HTMLInputElement;
+        inputTarget.value = '';
+
         const syntheticEvent: ChangeEvent<HTMLInputElement> = {
           bubbles: false,
           cancelable: false,
