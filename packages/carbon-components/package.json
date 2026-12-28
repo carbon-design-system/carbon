@@ -41,7 +41,7 @@
     "postinstall": "ibmtelemetry --config=telemetry.yml && node scripts/postinstall.js"
   },
   "peerDependencies": {
-    "sass": "^2.0.0"
+    "sass": "^1.33.0 || ^2.0.0"
   },
   "dependencies": {
     "@carbon/styles": "^1.122.0",

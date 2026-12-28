@@ -32,7 +32,7 @@
     "postinstall": "ibmtelemetry --config=telemetry.yml"
   },
   "peerDependencies": {
-    "sass": "^2.0.0"
+    "sass": "^1.33.0 || ^2.0.0"
   },
   "peerDependenciesMeta": {
     "sass": {
