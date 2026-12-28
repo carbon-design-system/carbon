@@ -22,6 +22,7 @@ import {
 } from '@testing-library/react';
 import { FeatureFlags } from '../../FeatureFlags';
 import { StackProvider } from '../StackContext';
+import { TearsheetContext } from '../context';
 
 const prefix = 'cds';
 const blockClass = `${prefix}--tearsheet`;
@@ -199,6 +200,49 @@ describe(Tearsheet.displayName, () => {
 
     fireEvent.click(screen.getByRole('button', { name: /open right panel/i }));
     expect(setSummaryPanelOpen).toHaveBeenCalledWith(true);
+  });
+
+  it('renders close button in mobile panels and triggers close on click and ESC', () => {
+    const onInfluencerClose = jest.fn();
+    const onSummaryClose = jest.fn();
+
+    render(
+      <TearsheetContext.Provider
+        value={{ isSm: true, variant: 'wide', fullyCollapsed: false }}>
+        <Tearsheet.Influencer
+          influencerPanelOpen
+          onInfluencerPanelClose={onInfluencerClose}
+          closeIconDescription="Close influencer">
+          <div>Influencer Content</div>
+        </Tearsheet.Influencer>
+        <Tearsheet.SummaryContent
+          summaryPanelOpen
+          onSummaryPanelClose={onSummaryClose}
+          closeIconDescription="Close summary">
+          <div>Summary Content</div>
+        </Tearsheet.SummaryContent>
+      </TearsheetContext.Provider>
+    );
+
+    // Influencer close button
+    const influencerCloseBtn = screen.getByRole('button', {
+      name: 'Close influencer',
+    });
+    expect(influencerCloseBtn).toBeInTheDocument();
+    fireEvent.click(influencerCloseBtn);
+    expect(onInfluencerClose).toHaveBeenCalledTimes(1);
+
+    // Summary close button
+    const summaryCloseBtn = screen.getByRole('button', {
+      name: 'Close summary',
+    });
+    expect(summaryCloseBtn).toBeInTheDocument();
+    fireEvent.click(summaryCloseBtn);
+    expect(onSummaryClose).toHaveBeenCalledTimes(1);
+
+    // ESC keypress closes open panel
+    fireEvent.keyDown(influencerCloseBtn, { key: 'Escape' });
+    expect(onInfluencerClose).toHaveBeenCalledTimes(2);
   });
 
   it('does not render when open is false', () => {

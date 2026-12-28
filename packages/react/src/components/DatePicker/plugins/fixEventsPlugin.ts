@@ -7,17 +7,19 @@
 
 import type { Plugin } from 'flatpickr/dist/types/options';
 import { match, keys } from '../../../internal/keyboard';
+import { setDateAsFocusLeaves } from './rangePlugin';
 
 interface FixEventsPluginConfig {
   inputFrom: HTMLInputElement;
   inputTo?: HTMLInputElement | null;
   container?: HTMLElement | null;
+  readOnly?: boolean;
 }
 
 type FixEventsPlugin = (config: FixEventsPluginConfig) => Plugin;
 
 export const fixEventsPlugin: FixEventsPlugin = (config) => (fp) => {
-  const { inputFrom, inputTo, container } = config;
+  const { inputFrom, inputTo, container, readOnly } = config;
   // Avoid closing when mousedown starts inside but click lands outside after
   // scroll or blur (e.g., scrollable modal masks).
   let mouseDownInside = false;
@@ -82,7 +84,18 @@ export const fixEventsPlugin: FixEventsPlugin = (config) => (fp) => {
         }
       } else if (match(event, keys.ArrowDown)) {
         event.preventDefault();
-        fp.open();
+        // A read-only picker has no calendar to open
+        if (!readOnly) {
+          fp.open();
+        }
+      } else if (match(event, keys.Escape)) {
+        // Close only the calendar, so that a modal around it stays open. The
+        // browser closes a native dialog unless the keydown is prevented
+        if (fp.isOpen) {
+          fp.close();
+          event.stopPropagation();
+          event.preventDefault();
+        }
       } else if (!fp.config.allowInput && !match(event, keys.Tab)) {
         // We override the default behaviour of Flatpickr, ideally when allowInput is set to false,
         // the Delete/Backspace button clears all of the date, which we don't want, hence
@@ -106,9 +119,17 @@ export const fixEventsPlugin: FixEventsPlugin = (config) => (fp) => {
    * set the date again, triggering the calendar to update.
    */
   const handleBlur = (event: FocusEvent) => {
-    const { target } = event;
+    const { target, relatedTarget } = event;
 
     if (!inputTo) return;
+
+    // Into the calendar, focus goes back to the `to` input, as setting the
+    // dates redraws the day it went to
+    const setDate = (dates: string[]) =>
+      relatedTarget instanceof Node &&
+      fp.calendarContainer.contains(relatedTarget)
+        ? fp.setDate(dates, true, fp.config.dateFormat)
+        : setDateAsFocusLeaves(fp, dates, fp.config.dateFormat);
 
     // Only fall into this logic if the event is on the `to` input and there is a
     // `to` date selected
@@ -130,22 +151,14 @@ export const fixEventsPlugin: FixEventsPlugin = (config) => (fp) => {
         selectedToDate !== currentValueToDate
       ) {
         // Update the calendar with the value of the `to` date input
-        fp.setDate(
-          [inputFrom.value, inputTo.value],
-          true,
-          fp.config.dateFormat
-        );
+        setDate([inputFrom.value, inputTo.value]);
       }
     }
 
     // save end date in calendar immediately after it's been written down
     if (inputTo === target && fp.selectedDates.length === 1 && inputTo.value) {
       if (isValidDate(parseDateWithFormat(inputTo.value))) {
-        fp.setDate(
-          [inputFrom.value, inputTo.value],
-          true,
-          fp.config.dateFormat
-        );
+        setDate([inputFrom.value, inputTo.value]);
       }
     }
   };

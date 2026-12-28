@@ -10,7 +10,6 @@
 @use '@carbon/styles/scss/motion' as *;
 @use '@carbon/styles/scss/spacing' as *;
 @use '@carbon/styles/scss/border-radius' as *;
-@use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/utilities/convert' as *;
 @use '@carbon/styles/scss/utilities/layout' as *;
 @use '@carbon/styles/scss/utilities/ai-gradient' as *;
@@ -61,15 +60,13 @@
     inset-inline-end: 0;
   }
 
-  @if flags.enabled('enable-v12-release') {
-    ::slotted([slot='actions']) {
-      @include button.radius($border-radius-00);
-    }
+  ::slotted([slot='actions']) {
+    @include button.radius($border-radius-00);
+  }
 
-    ::slotted([slot='actions']:last-child),
-    ::slotted([kind='primary']) {
-      @include button.radius($ee: calc(#{$border-radius-08} - 1px));
-    }
+  ::slotted([slot='actions']:last-child),
+  ::slotted([kind='primary']) {
+    @include button.radius($ee: calc(#{$border-radius-08} - 1px));
   }
 
   .#{$prefix}--toggletip-content {
@@ -140,10 +137,6 @@
 
   .#{$prefix}--btn--primary {
     order: 1;
-
-    @if not flags.enabled('enable-v12-release') {
-      border-end-end-radius: to-rem(7px);
-    }
   }
 }
 

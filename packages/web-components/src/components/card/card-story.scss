@@ -6,7 +6,6 @@
 //
 
 @use '@carbon/styles/scss/border-radius' as *;
-@use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/spacing';
 @use '@carbon/styles/scss/theme';
 @use '@carbon/styles/scss/type';
@@ -31,10 +30,8 @@
   border: 1px dashed var(--cds-link-primary);
   background: var(--cds-highlight);
 
-  @if flags.enabled('enable-v12-release') {
-    border-end-end-radius: $border-radius-08;
-    border-end-start-radius: $border-radius-08;
-  }
+  border-end-end-radius: $border-radius-08;
+  border-end-start-radius: $border-radius-08;
 }
 
 // Metadata row used in horizontal card footer (WithHorizontalMedia story)

@@ -23,7 +23,7 @@ import DatePickerInput from '../DatePickerInput';
 import { FormContext } from '../FluidForm';
 import { appendToPlugin } from './plugins/appendToPlugin';
 import { fixEventsPlugin } from './plugins/fixEventsPlugin';
-import { rangePlugin } from './plugins/rangePlugin';
+import { rangePlugin, setDateAsFocusLeaves } from './plugins/rangePlugin';
 import { deprecate } from '../../prop-types/deprecate';
 import { match, keys } from '../../internal/keyboard';
 import { isComponentElement } from '../../internal';
@@ -437,11 +437,13 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
         !startInputField.current.value
       ) {
         startInputField.current.value = lastStartValue.current;
-        calendarRef.current?.setDate(
-          [startInputField.current.value, endInputField?.current?.value],
-          true,
-          calendarRef.current.config.dateFormat
-        );
+        if (calendarRef.current) {
+          setDateAsFocusLeaves(
+            calendarRef.current,
+            [startInputField.current.value, endInputField?.current?.value],
+            calendarRef.current.config.dateFormat
+          );
+        }
       }
       if (onClose) {
         onClose(selectedDates, dateStr, instance);
@@ -667,6 +669,7 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
           inputFrom: startInputField.current,
           inputTo: endInputField.current,
           container: wrapperRef.current,
+          readOnly,
         }) as unknown as Plugin,
       ],
       clickOpens: !readOnly,
@@ -700,10 +703,6 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
         todayDateElem: fpTodayDateElem,
       } = calendar;
 
-      if (match(event, keys.Escape) && calendar.isOpen) {
-        calendar.close();
-      }
-
       if (match(event, keys.Tab)) {
         if (
           !event.shiftKey &&
@@ -720,8 +719,12 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
         }
 
         if (!event.shiftKey) {
+          // Opened, not only shown, so that a click outside closes it.
+          // Flatpickr keeps it closed while the start input is disabled, and
+          // Tab leaves the picker then.
+          calendar.open();
+          if (!calendar.isOpen && !calendar.config.inline) return;
           event.preventDefault();
-          calendarContainer.classList.add('open');
           const selectedDateElem =
             calendarContainer.querySelector('.selected') && fpSelectedDateElem;
           const todayDateElem =
@@ -757,6 +760,10 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     };
 
     const handleCalendarKeyDown = (event: KeyboardEvent) => {
+      // Flatpickr has closed the calendar; keep a modal around it open
+      if (match(event, keys.Escape)) {
+        event.stopPropagation();
+      }
       if (!calendarRef.current || !startInputField.current) return;
       const lastInputField =
         datePickerType == 'range'
