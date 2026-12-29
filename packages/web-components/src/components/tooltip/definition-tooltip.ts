@@ -30,8 +30,8 @@ class CDSDefinitionTooltip extends AutoAlignMixin(LitElement) {
 
   /**
    * Will auto-align Definition Tooltip. This prop is currently experimental and is subject to future changes.
-   * Defaults to `true` when `enable-v12-autoalign` is enabled, and to `false`
-   * otherwise.
+   * Defaults to `true`.
+   * Set `autoalign="false"` to opt out.
    */
   @property({ type: Boolean, reflect: true })
   autoalign?: boolean;

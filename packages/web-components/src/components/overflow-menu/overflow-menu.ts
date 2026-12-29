@@ -227,8 +227,8 @@ class CDSOverflowMenu
 
   /**
    * Experimental property. Enables automatic menu placement flipping to avoid clipping.
-   * Defaults to `true` when `enable-v12-autoalign` is enabled, and to `false`
-   * otherwise.
+   * Defaults to `true`.
+   * Set `autoalign="false"` to opt out.
    */
   @property({ type: Boolean, reflect: true })
   autoalign?: boolean;

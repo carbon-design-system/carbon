@@ -75,8 +75,8 @@ class CDSShapeIndicator extends AutoAlignMixin(LitElement) {
   align: POPOVER_ALIGNMENT = POPOVER_ALIGNMENT.RIGHT;
 
   /**
-   * Will auto-align the tooltip in compact mode. Defaults to `true` when
-   * `enable-v12-autoalign` is enabled, and to `false` otherwise.
+   * Will auto-align the tooltip in compact mode. Defaults to `true`.
+   * Set `autoalign="false"` to opt out.
    */
   @property({ type: Boolean, reflect: false })
   autoalign?: boolean;

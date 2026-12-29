@@ -171,8 +171,8 @@ class CDSButton extends AutoAlignMixin(
   };
 
   /**
-   * Specify whether the tooltip auto-aligns. Defaults to `true` when
-   * `enable-v12-autoalign` is enabled, and to `false` otherwise.
+   * Specify whether the tooltip auto-aligns. Defaults to `true`.
+   * Set `autoalign="false"` to opt out.
    */
   @property({ type: Boolean, reflect: true })
   autoalign?: boolean;

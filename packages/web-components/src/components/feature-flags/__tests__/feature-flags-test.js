@@ -207,7 +207,6 @@ describe('feature-flag', () => {
     const v12Flags = [
       'enable-v12-overflowmenu',
       'enable-v12-dynamic-floating-styles',
-      'enable-v12-autoalign',
     ];
 
     const flags = ['enable-treeview-controllable', 'enable-dialog-element'];
