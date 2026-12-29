@@ -340,6 +340,126 @@ describe('cds-tabs', () => {
     expect(el.value).to.equal('tab-2');
   });
 
+  it('should keep the focused tab selected on Enter in automatic mode', async () => {
+    const el = await fixture(html`
+      <cds-tabs>
+        <cds-tab value="tab-1">First</cds-tab>
+        <cds-tab value="tab-2">Second</cds-tab>
+        <cds-tab value="tab-3">Third</cds-tab>
+      </cds-tabs>
+    `);
+    await el.updateComplete;
+
+    el.querySelector('cds-tab[value="tab-2"]').click();
+    await el.updateComplete;
+    await sendKeys({ press: 'ArrowRight' });
+    await el.updateComplete;
+    expect(el.value).to.equal('tab-3');
+
+    await sendKeys({ press: 'Enter' });
+    await el.updateComplete;
+    expect(el.value).to.equal('tab-3');
+  });
+
+  describe('manual mode when focus returns to the tab list', () => {
+    let before;
+    let el;
+    let tabs;
+
+    const settle = async () => {
+      await el.updateComplete;
+      await Promise.all(Array.from(tabs, (tab) => tab.updateComplete));
+    };
+    const press = async (key) => {
+      await sendKeys({ press: key });
+      await settle();
+    };
+    const tabIntoList = async () => {
+      before.focus();
+      await press('Tab');
+    };
+
+    beforeEach(async () => {
+      const wrapper = await fixture(html`
+        <div>
+          <button>Before</button>
+          <cds-tabs selection-mode="manual">
+            <cds-tab value="tab-1">First</cds-tab>
+            <cds-tab value="tab-2">Second</cds-tab>
+            <cds-tab value="tab-3">Third</cds-tab>
+            <cds-tab value="tab-4">Fourth</cds-tab>
+          </cds-tabs>
+        </div>
+      `);
+      before = wrapper.querySelector('button');
+      el = wrapper.querySelector('cds-tabs');
+      tabs = el.querySelectorAll('cds-tab');
+      await settle();
+    });
+
+    for (const [prop, value] of [
+      ['value', 'tab-3'],
+      ['selectedIndex', 2],
+    ]) {
+      it(`should move from the focused tab after \`${prop}\` changes`, async () => {
+        el[prop] = value;
+        await settle();
+        await tabIntoList();
+        expect(document.activeElement.value).to.equal('tab-3');
+
+        await press('ArrowRight');
+        expect(document.activeElement.value).to.equal('tab-4');
+        expect(el.value).to.equal('tab-3');
+      });
+    }
+
+    for (const key of ['Enter', 'Space']) {
+      it(`should keep the focused tab selected on ${key} after \`value\` changes`, async () => {
+        el.value = 'tab-3';
+        await settle();
+        await tabIntoList();
+
+        await press(key);
+        expect(el.value).to.equal('tab-3');
+        expect(tabs[2].selected).to.be.true;
+      });
+    }
+
+    it('should move from the focused tab after focus leaves and returns', async () => {
+      await tabIntoList();
+      await press('ArrowRight');
+      await press('ArrowRight');
+      expect(document.activeElement.value).to.equal('tab-3');
+
+      await tabIntoList();
+      expect(document.activeElement.value).to.equal('tab-1');
+      await press('ArrowRight');
+      expect(document.activeElement.value).to.equal('tab-2');
+    });
+
+    it('should keep the focused tab selected on Enter after focus leaves and returns', async () => {
+      await tabIntoList();
+      await press('ArrowRight');
+      await press('ArrowRight');
+
+      await tabIntoList();
+      await press('Enter');
+      expect(el.value).to.equal('tab-1');
+      expect(tabs[0].selected).to.be.true;
+    });
+
+    it('should skip a disabled tab when moving from the focused tab', async () => {
+      tabs[2].disabled = true;
+      el.value = 'tab-2';
+      await settle();
+      await tabIntoList();
+      expect(document.activeElement.value).to.equal('tab-2');
+
+      await press('ArrowRight');
+      expect(document.activeElement.value).to.equal('tab-4');
+    });
+  });
+
   it('should select and highlight the initial tab on mount in manual mode', async () => {
     const el = await fixture(html`
       <cds-tabs selection-mode="manual">

@@ -126,15 +126,15 @@ export default class CDSTabs extends HostListenerMixin(CDSContentSwitcher) {
    *
    *   Starts with the selected item
    *   Going prev/next item immediately changes the selection
+   * @param [target] The event target, used to find the focused tab in manual mode.
    */
-  protected _navigate(direction: number) {
+  protected _navigate(direction: number, target?: EventTarget | null) {
     const immediate = this.selectionMode === 'automatic';
-    const { selectorItemHighlighted, selectorItemSelected } = this
-      .constructor as typeof CDSTabs;
+    const { selectorItemSelected } = this.constructor as typeof CDSTabs;
     const nextItem = this._getNextItem(
-      this.querySelector(
-        immediate ? selectorItemSelected : selectorItemHighlighted
-      ) as CDSTab,
+      (immediate
+        ? this.querySelector(selectorItemSelected)
+        : this._getFocusedTab(target)) as CDSTab,
       direction
     );
     if (!nextItem) {
@@ -156,6 +156,21 @@ export default class CDSTabs extends HostListenerMixin(CDSContentSwitcher) {
     }
     this._currentIndex += direction;
     this.requestUpdate();
+  }
+
+  /**
+   * `highlighted` can be out of date, so prefer the tab that has focus.
+   *
+   * @param [target] The event target.
+   * @returns The tab containing the target, or the highlighted tab if there is none.
+   */
+  private _getFocusedTab(target?: EventTarget | null) {
+    const { selectorItem, selectorItemHighlighted } = this
+      .constructor as typeof CDSTabs;
+    return (
+      (target as Element | null)?.closest<CDSTab>(selectorItem) ??
+      this.querySelector<CDSTab>(selectorItemHighlighted)
+    );
   }
 
   /**
@@ -245,20 +260,15 @@ export default class CDSTabs extends HostListenerMixin(CDSContentSwitcher) {
             ? VERTICAL_NAVIGATION_DIRECTION[key]
             : NAVIGATION_DIRECTION[key];
           if (direction) {
-            this._navigate(direction);
+            this._navigate(direction, event.target);
           }
         }
         break;
       case TABS_KEYBOARD_ACTION.ACTIVATING:
         {
-          const focusedTab: CDSTab | null = this.querySelector(
-            `${prefix}-tab[highlighted]`
-          );
+          const focusedTab = this._getFocusedTab(event.target);
           if (focusedTab) {
-            this._handleUserInitiatedSelectItem(
-              focusedTab as CDSTab,
-              'activation'
-            );
+            this._handleUserInitiatedSelectItem(focusedTab, 'activation');
             this.requestUpdate();
           }
         }
