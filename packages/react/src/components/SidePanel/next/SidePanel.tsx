@@ -138,6 +138,9 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
     const [widthPercent, setWidthPercent] = useState<number>(() =>
       toViewportPercent(getDefaultWidthPx(size))
     );
+    const [minWidthPercent, setMinWidthPercent] = useState<number>(() =>
+      toViewportPercent(getMinWidthPx())
+    );
     const [fullyCollapsed, setFullyCollapsed] = useState(false);
     const [disableHeaderCollapse, setDisableHeaderCollapse] = useState(false);
     // Keeps the panel mounted while its exit animation runs. Animations are
@@ -251,6 +254,7 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
       const width = localRef.current?.clientWidth || getDefaultWidthPx(size);
       currentWidthRef.current = width;
       setWidthPercent(toViewportPercent(width));
+      setMinWidthPercent(toViewportPercent(getMinWidthPx()));
     }, [isPresent, isResizableActive, open, size]);
 
     // Keep the announced percentage in sync with the rendered width when the
@@ -260,6 +264,9 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
         return;
       }
       const handleWindowResize = () => {
+        // The minimum width is a fixed size, so its percentage changes with the
+        // viewport even when the current percentage does not.
+        setMinWidthPercent(toViewportPercent(getMinWidthPx()));
         const width = localRef.current?.clientWidth;
         if (!width) {
           return;
@@ -461,7 +468,7 @@ export const SidePanel = forwardRef<HTMLDivElement, SidePanelProps>(
                     ? resizerAriaLabel(widthPercent)
                     : resizerAriaLabel
                 }
-                aria-valuemin={toViewportPercent(getMinWidthPx())}
+                aria-valuemin={minWidthPercent}
                 aria-valuemax={75}
                 aria-valuenow={widthPercent}
                 className={`${blockClass}__resizer`}
