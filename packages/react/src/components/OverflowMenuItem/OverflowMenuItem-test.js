@@ -137,14 +137,18 @@ describe('OverflowMenuItem - RTL', () => {
     it('should block activation of a disabled link', async () => {
       const onClick = jest.fn();
       const closeMenu = jest.fn();
+      const parentOnClick = jest.fn();
       render(
-        <OverflowMenuItem
-          closeMenu={closeMenu}
-          href="https://carbondesignsystem.com"
-          itemText="one"
-          onClick={onClick}
-          disabled
-        />
+        /* eslint-disable jsx-a11y/click-events-have-key-events,jsx-a11y/no-static-element-interactions */
+        <div onClick={parentOnClick}>
+          <OverflowMenuItem
+            closeMenu={closeMenu}
+            href="https://carbondesignsystem.com"
+            itemText="one"
+            onClick={onClick}
+            disabled
+          />
+        </div>
       );
 
       // userEvent refuses to click elements it considers non-interactive, so
@@ -160,6 +164,7 @@ describe('OverflowMenuItem - RTL', () => {
       expect(clickEvent.defaultPrevented).toBe(true);
       expect(onClick).not.toHaveBeenCalled();
       expect(closeMenu).not.toHaveBeenCalled();
+      expect(parentOnClick).not.toHaveBeenCalled();
     });
 
     it('should have divider', () => {

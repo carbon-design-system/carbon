@@ -159,6 +159,7 @@ const OverflowMenuItem = frFn((props, ref) => {
     // the disabled state conveyed via `aria-disabled`.
     if (disabled) {
       evt.preventDefault();
+      evt.stopPropagation();
       return;
     }
     onClick(evt);
