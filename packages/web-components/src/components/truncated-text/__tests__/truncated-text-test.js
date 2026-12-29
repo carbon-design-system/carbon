@@ -7,7 +7,8 @@
 
 import '@carbon/web-components/es/components/truncated-text/index.js';
 import '@carbon/web-components/es/components/layer/index.js';
-import { fixture, html, expect } from '@open-wc/testing';
+import { fixture, html, expect, nextFrame, waitUntil } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 
 const prefix = 'cds';
 const blockClass = `${prefix}--truncated-text`;
@@ -258,6 +259,104 @@ describe('cds-truncated-text', () => {
     // Should still be showing expand button (not toggled)
     expect(el.shadowRoot.querySelector(`.${blockClass}_button-expand`)).to
       .exist;
+  });
+
+  // ── Focus ──────────────────────────────────────────────────────────────────
+
+  describe('focus on the toggle', () => {
+    const lines = 2;
+    const lineHeight = 20;
+
+    // The fixture is one word wide, so each word takes a line.
+    const textOf = (count) => Array(count).fill('truncated').join(' ');
+
+    const mountExpandable = async (value) => {
+      const wrapper = await fixture(html`
+        <div style="inline-size: 12ch; line-height: ${lineHeight}px">
+          <cds-truncated-text
+            value="${value}"
+            lines="${lines}"
+            type="expand"
+            expand-label="More"
+            collapse-label="Less"></cds-truncated-text>
+        </div>
+      `);
+      const el = wrapper.querySelector('cds-truncated-text');
+      const toggle = el.shadowRoot.querySelector('[role="button"]');
+      const content = el.shadowRoot.querySelector(`.${blockClass}_content`);
+
+      await waitUntil(() => toggle.offsetHeight > 0, 'the toggle shows');
+      return { el, toggle, content };
+    };
+
+    // In a frame, ResizeObservers run after the animation callbacks. By the
+    // second callback, the element has measured its last size.
+    const untilMeasured = async () => {
+      await nextFrame();
+      await nextFrame();
+    };
+
+    const untilExpanded = async (content) => {
+      await waitUntil(
+        () =>
+          content.clientHeight > lines * lineHeight &&
+          content.clientHeight === content.scrollHeight,
+        'the text expands'
+      );
+      await untilMeasured();
+    };
+
+    const untilCollapsed = async (content) => {
+      await waitUntil(
+        () => getComputedStyle(content).webkitLineClamp === String(lines),
+        'the text collapses'
+      );
+      await untilMeasured();
+    };
+
+    // As text one line too long starts closing, too little is cut off to count.
+    [20, lines + 1].forEach((count) => {
+      it(`should stay when ${count} lines collapse`, async () => {
+        const { toggle, content } = await mountExpandable(textOf(count));
+
+        toggle.focus();
+        await sendKeys({ press: 'Enter' });
+        await untilExpanded(content);
+        expect(toggle.matches(':focus')).to.be.true;
+
+        await sendKeys({ press: 'Enter' });
+        await untilCollapsed(content);
+        expect(toggle.getAttribute('aria-expanded')).to.equal('false');
+        expect(toggle.matches(':focus')).to.be.true;
+      });
+    });
+
+    it('should hide the toggle if the text got short while expanded', async () => {
+      const { el, toggle, content } = await mountExpandable(textOf(20));
+
+      toggle.click();
+      await untilExpanded(content);
+      el.value = 'Short.';
+      await el.updateComplete;
+      expect(toggle.offsetHeight).to.be.above(0);
+
+      toggle.click();
+      await waitUntil(() => toggle.offsetHeight === 0, 'the toggle hides');
+    });
+
+    it('should drop the tooltip of text that got short while expanded', async () => {
+      const { el, toggle, content } = await mountExpandable(textOf(20));
+
+      toggle.click();
+      await untilExpanded(content);
+      el.value = 'Short.';
+      el.type = 'tooltip';
+      await el.updateComplete;
+      await untilMeasured();
+      expect(
+        el.shadowRoot.querySelectorAll(`${prefix}-tooltip`).length
+      ).to.equal(0);
+    });
   });
 
   // ── Layer context ──────────────────────────────────────────────────────────
