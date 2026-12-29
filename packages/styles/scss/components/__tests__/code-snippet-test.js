@@ -178,4 +178,49 @@ describe('scss/components/code-snippet', () => {
       expect(splitLayers(rtl['mask-image'])).toHaveLength(operators);
     });
   });
+
+  // The multiline copy button is 2rem wide and sits 0.5rem from the snippet
+  // edge, while the snippet itself has 1rem of padding. The scroll area
+  // therefore needs 1.5rem + 0.5rem of inline-end padding so the end of an
+  // unwrapped line can scroll clear of the button instead of stopping under it.
+  // See https://github.com/carbon-design-system/carbon/issues/19409
+  describe('multiline copy button spacing', () => {
+    let rules;
+
+    beforeAll(async () => {
+      const { result } = await render(`
+        @use '../code-snippet';
+      `);
+
+      rules = new Map();
+
+      postcss.parse(result.css.toString()).walkRules((rule) => {
+        const declarations = rules.get(rule.selector) ?? {};
+
+        rule.walkDecls((decl) => {
+          declarations[decl.prop] = decl.value;
+        });
+
+        rules.set(rule.selector, declarations);
+      });
+    });
+
+    test('reserves room for the copy button at the inline end of the scroll area', () => {
+      const rule = rules.get(
+        '.cds--snippet--multi .cds--snippet-container pre'
+      );
+
+      expect(rule).toBeDefined();
+      expect(rule['padding-inline-end']).toBe('2rem');
+    });
+
+    test('keeps the inline end padding removed when there is no copy button', () => {
+      const rule = rules.get(
+        '.cds--snippet--multi.cds--snippet--no-copy .cds--snippet-container pre'
+      );
+
+      expect(rule).toBeDefined();
+      expect(rule['padding-inline-end']).toBe('0');
+    });
+  });
 });
