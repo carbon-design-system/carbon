@@ -560,16 +560,6 @@ class CDSOverflowMenu
     );
   }
 
-  /**
-   * Checks whether floating styles should be driven by Floating UI.
-   */
-  private _usesDynamicFloatingStyles() {
-    return (
-      this.autoalign ||
-      isFeatureFlagEnabled('enable-v12-dynamic-floating-styles', this)
-    );
-  }
-
   private _getMenuChild() {
     return (Array.from(this.children).find((child) => {
       return child.tagName === `${prefix}-menu`.toUpperCase();
@@ -632,9 +622,7 @@ class CDSOverflowMenu
     menu.open = this.open;
     menu.size = this._toMenuSize(this.size);
 
-    const shouldUseFloatingStyles = this._usesDynamicFloatingStyles();
-
-    if (!this.open || !shouldUseFloatingStyles) {
+    if (!this.open) {
       this._menuController.hostDisconnected();
       this._resetMenuFloatingStyles(menu);
       return;
