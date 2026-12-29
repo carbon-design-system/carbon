@@ -7,12 +7,10 @@
 
 import React from 'react';
 import { render } from '@testing-library/react';
-import { generateItems, generateGenericItem } from '../../ListBox/test-helpers';
 import FluidPasswordInput from '../FluidPasswordInput';
 
 describe('FluidPasswordInput', () => {
   it('should render with fluid classes', async () => {
-    const items = generateItems(4, generateGenericItem);
     const { container } = render(
       <FluidPasswordInput id="input-1" labelText="PasswordInput label" />
     );

@@ -121,7 +121,6 @@ describe('Tile', () => {
       const spy = jest.spyOn(console, 'warn').mockImplementation(() => {});
       render(<ClickableTile slug>Default tile</ClickableTile>);
 
-      // eslint-disable-next-line testing-library/no-node-access
       expect(document.querySelector('svg')).toHaveClass(
         `${prefix}--tile--ai-label-icon`
       );

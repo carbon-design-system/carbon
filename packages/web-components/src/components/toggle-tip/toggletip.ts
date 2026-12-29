@@ -12,6 +12,7 @@ import { carbonElement as customElement } from '../../globals/decorators/carbon-
 import { prefix } from '../../globals/settings';
 import Information16 from '@carbon/icons/es/information/16.js';
 import HostListener from '../../globals/decorators/host-listener';
+import AutoAlignMixin from '../../globals/mixins/auto-align';
 import HostListenerMixin from '../../globals/mixins/host-listener';
 import FocusMixin from '../../globals/mixins/focus';
 import { POPOVER_ALIGNMENT } from '../popover/defs';
@@ -28,7 +29,9 @@ import { isFeatureFlagEnabled } from '../feature-flags';
  * @element cds-toggletip
  */
 @customElement(`${prefix}-toggletip`)
-class CDSToggletip extends HostListenerMixin(FocusMixin(LitElement)) {
+class CDSToggletip extends AutoAlignMixin(
+  HostListenerMixin(FocusMixin(LitElement))
+) {
   /**
    * Create popover controller instance
    */
@@ -65,10 +68,11 @@ class CDSToggletip extends HostListenerMixin(FocusMixin(LitElement)) {
   alignmentAxisOffset = 0;
 
   /**
-   * Specify whether a auto align functionality should be applied
+   * Specify whether auto-align is enabled. Defaults to `true` when
+   * `enable-v12-autoalign` is enabled, and to `false` otherwise.
    */
   @property({ type: Boolean, reflect: true })
-  autoalign = false;
+  autoalign?: boolean;
 
   /**
    * The label for the toggle button
@@ -129,7 +133,9 @@ class CDSToggletip extends HostListenerMixin(FocusMixin(LitElement)) {
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- https://github.com/carbon-design-system/carbon/issues/20452
   // @ts-ignore: The decorator refers to this method but TS thinks this method is not referred to
   protected _handleKeydown = async (event) => {
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' && this.open) {
+      // Keep an enclosing modal, which listens on the document, open
+      event.stopPropagation();
       this.open = false;
     }
   };

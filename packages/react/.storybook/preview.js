@@ -366,7 +366,7 @@ const decorators = [
       <GlobalTheme theme={theme}>
         <Layout size={layoutSize || null} density={layoutDensity || null}>
           <TextDirection
-            getTextDirection={(text) => {
+            getTextDirection={() => {
               return dir;
             }}>
             <Story key={randomKey} {...context} />

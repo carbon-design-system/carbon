@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import React, { ReactNode } from 'react';
+import React, { type AnchorHTMLAttributes, type ReactNode } from 'react';
 
 /**
  * Base props shared across card components
@@ -34,6 +34,10 @@ export interface CardProps extends CardBaseProps {
    */
   as?: React.ElementType;
   /**
+   * Destination for cards rendered as an anchor.
+   */
+  href?: AnchorHTMLAttributes<HTMLAnchorElement>['href'];
+  /**
    * Makes the entire card clickable. When true, the card gains interactive
    * styles (hover, focus, active) and renders a built-in footer affordance
    * with an arrow icon. Use `onClick` for action cards or `as="a"` with
@@ -50,7 +54,8 @@ export interface CardProps extends CardBaseProps {
    */
   onKeyDown?: (event: React.KeyboardEvent) => void;
   /**
-   * Disables the card and all interactive elements
+   * Disables the card surface and exposes its disabled state to assistive
+   * technology. Pass `disabled` separately to interactive elements inside.
    */
   disabled?: boolean;
   /**
@@ -79,7 +84,21 @@ export interface CardProps extends CardBaseProps {
 /**
  * Props for CardHeader component
  */
-export type CardHeaderProps = CardBaseProps;
+export interface CardHeaderProps extends CardBaseProps {
+  /**
+   * Icon, avatar, tag, or any content rendered in the header media row above
+   * the title. When provided the media and actions share row 1; the title
+   * content drops to row 2 and spans the full card width.
+   */
+  headerMedia?: ReactNode;
+  /**
+   * Action buttons rendered end-aligned in the header. Pass
+   * `<Card.Actions>…</Card.Actions>` here; it will be placed as the
+   * trailing column of the header grid so the title gets exactly the
+   * remaining space — no JS measurement needed.
+   */
+  actions?: ReactNode;
+}
 
 /**
  * Props for CardBody component

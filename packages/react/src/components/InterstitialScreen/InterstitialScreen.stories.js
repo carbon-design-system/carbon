@@ -126,7 +126,7 @@ const defaultProps = {
 };
 
 export const Modal = {
-  render: () => {
+  render: function Render() {
     const [showInterstitialScreen, setShowInterstitialScreen] = useState(true);
     const launcherButtonRef = useRef(null);
     return (
@@ -164,7 +164,7 @@ export const Modal = {
 };
 
 export const ModalWithMultipleSteps = {
-  render: () => {
+  render: function Render() {
     const [showInterstitialScreen, setShowInterstitialScreen] = useState(true);
     const launcherButtonRef = useRef(null);
     return (
@@ -199,7 +199,7 @@ export const ModalWithMultipleSteps = {
 };
 
 export const WithCustomActionButtons = {
-  render: () => {
+  render: function Render() {
     const [showInterstitialScreen, setShowInterstitialScreen] = useState(true);
     const launcherButtonRef = useRef(null);
     return (
@@ -300,7 +300,7 @@ export const WithCustomActionButtons = {
 };
 
 export const WithAsynchronousActionCallback = {
-  render: () => {
+  render: function Render() {
     const [showInterstitialScreen, setShowInterstitialScreen] = useState(true);
     const launcherButtonRef = useRef(null);
 
@@ -343,7 +343,7 @@ export const WithAsynchronousActionCallback = {
 };
 
 export const FullScreen = {
-  render: () => {
+  render: function Render() {
     const [showInterstitialScreen, setShowInterstitialScreen] = useState(true);
     const launcherButtonRef = useRef(null);
 
@@ -381,7 +381,7 @@ export const FullScreen = {
 };
 
 export const FullScreenWithMultipleSteps = {
-  render: () => {
+  render: function Render() {
     const [showInterstitialScreen, setShowInterstitialScreen] = useState(true);
     const launcherButtonRef = useRef(null);
 

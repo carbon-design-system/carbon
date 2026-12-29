@@ -8,7 +8,7 @@
 import { expect, fixture, html } from '@open-wc/testing';
 import '@carbon/web-components/es/components/form/index.js';
 
-describe('cds-form', function () {
+describe('cds-form', () => {
   describe('renders as expected', () => {
     it('should render children as expected', async () => {
       const el = await fixture(html`

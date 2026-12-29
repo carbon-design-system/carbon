@@ -6,7 +6,7 @@
 //
 
 @use 'mixins' as *;
-@use '../button';
+@use '../button/radius' as button;
 @use '../../border-radius' as *;
 @use '../../config' as *;
 @use '../../feature-flags' as *;
@@ -155,6 +155,11 @@
     @-moz-document url-prefix() {
       text-indent: 0;
     }
+  }
+
+  .#{$prefix}--pagination-nav__page--select:focus option {
+    background-color: $layer;
+    color: $text-primary;
   }
 
   .#{$prefix}--pagination-nav__select-icon-wrapper {

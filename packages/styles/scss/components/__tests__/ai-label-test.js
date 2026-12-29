@@ -15,6 +15,42 @@ const { SassRenderer } = require('@carbon/test-utils/scss');
 const { render } = SassRenderer.create(__dirname);
 
 describe('scss/components/ai-label', () => {
+  test.each([
+    ['white', '#ffffff'],
+    ['g10', '#ffffff'],
+    ['g90', '#161616'],
+    ['g100', '#161616'],
+  ])(
+    'uses the AI popover background for the caret in %s',
+    async (theme, color) => {
+      const { result } = await render(`
+      @use '../../themes';
+      @use '../../theme' with ($theme: themes.$${theme});
+      @use '../ai-label';
+    `);
+      const backgrounds = {};
+
+      postcss.parse(result.css.toString()).walkRules((rule) => {
+        if (!rule.selector.includes('.cds--popover--bottom-start')) {
+          return;
+        }
+
+        for (const pseudoElement of ['before', 'after']) {
+          if (rule.selector.includes(`.cds--popover-caret::${pseudoElement}`)) {
+            rule.walkDecls('background', (declaration) => {
+              backgrounds[pseudoElement] = declaration.value;
+            });
+          }
+        }
+      });
+
+      expect(backgrounds).toEqual({
+        before: `var(--cds-ai-popover-background, ${color})`,
+        after: `var(--cds-ai-popover-background, ${color})`,
+      });
+    }
+  );
+
   test('guards shared AI Label and Slug hover selectors with any-hover media query', async () => {
     const { result } = await render(`
       @use '../ai-label';

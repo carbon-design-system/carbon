@@ -7,12 +7,10 @@
 
 import React from 'react';
 import { render } from '@testing-library/react';
-import { generateItems, generateGenericItem } from '../../ListBox/test-helpers';
 import FluidSelectSkeleton from '../FluidSelect.Skeleton';
 
 describe('FluidSelectSkeleton', () => {
   it('should render with fluid classes', async () => {
-    const items = generateItems(4, generateGenericItem);
     const { container } = render(<FluidSelectSkeleton />);
     expect(container.firstChild).toHaveClass(`cds--list-box__wrapper--fluid`);
   });

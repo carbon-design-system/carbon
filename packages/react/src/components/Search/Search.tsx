@@ -29,6 +29,7 @@ import { deprecate } from '../../prop-types/deprecate';
 import { FormContext } from '../FluidForm';
 import { noopFn } from '../../internal/noopFn';
 import { Tooltip } from '../Tooltip';
+import type { NewPopoverAlignment } from '../Popover';
 import { isSearchValuePresent } from './utils';
 import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
 import type { TFunc, TranslateWithId } from '../../types/common';
@@ -137,6 +138,12 @@ export interface SearchProps
   size?: 'xs' | 'sm' | 'md' | 'lg';
 
   /**
+   * Specify how the magnifier tooltip aligns with the trigger when the
+   * Search is expandable and collapsed (`ExpandableSearch`).
+   */
+  tooltipAlignment?: NewPopoverAlignment;
+
+  /**
    * Specify the type of the `<input>`
    */
   type?: string;
@@ -170,6 +177,7 @@ const Search = React.forwardRef<HTMLInputElement, SearchProps>(
       role,
       size,
       tabIndex,
+      tooltipAlignment = 'top',
       translateWithId,
       type = 'search',
       value,
@@ -284,7 +292,9 @@ const Search = React.forwardRef<HTMLInputElement, SearchProps>(
         className={`${prefix}--search-magnifier`}
         onClick={disabled ? undefined : onExpand}
         onKeyDown={handleExpandButtonKeyDown}
-        tabIndex={isExpandableCollapsed ? (disabled ? undefined : 0) : -1}
+        tabIndex={
+          isExpandableCollapsed ? (disabled ? undefined : (tabIndex ?? 0)) : -1
+        }
         ref={expandButtonRef}
         aria-disabled={onExpand && disabled ? true : undefined}
         aria-expanded={
@@ -308,7 +318,7 @@ const Search = React.forwardRef<HTMLInputElement, SearchProps>(
       onExpand && !isExpanded && !disabled ? (
         <Tooltip
           className={`${prefix}--search-tooltip ${prefix}--search-magnifier-tooltip ${prefix}--icon-tooltip`}
-          align="top"
+          align={tooltipAlignment}
           label={t(translationIds['carbon.search.expand'])}>
           {magnifierButton}
         </Tooltip>
@@ -471,6 +481,25 @@ Search.propTypes = {
    * Specify the size of the Search
    */
   size: PropTypes.oneOf(['xs', 'sm', 'md', 'lg']),
+
+  /**
+   * Specify how the magnifier tooltip aligns with the trigger when the
+   * Search is expandable and collapsed (`ExpandableSearch`).
+   */
+  tooltipAlignment: PropTypes.oneOf([
+    'top',
+    'top-start',
+    'top-end',
+    'bottom',
+    'bottom-start',
+    'bottom-end',
+    'left',
+    'left-start',
+    'left-end',
+    'right',
+    'right-start',
+    'right-end',
+  ]),
 
   /**
    * Specify the type of the `<input>`

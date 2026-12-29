@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2022
+ * Copyright IBM Corp. 2022, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
@@ -103,12 +103,8 @@ describe('TreeView', () => {
     });
 
     it('should support a custom `className` prop on the outermost element', () => {
-      const { container } = render(
-        <TreeView className="custom-class" label="Tree" />
-      );
-
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
-      const ul = container?.getElementsByTagName('ul')[0];
+      render(<TreeView className="custom-class" label="Tree" />);
+      const ul = screen.getByRole('tree', { name: 'Tree' });
 
       expect(ul).toHaveClass('custom-class');
     });
@@ -205,7 +201,6 @@ describe('TreeView', () => {
       );
 
       const nodeParent = screen.getByTestId('Node 1');
-      // eslint-disable-next-line testing-library/no-node-access
       const nodeChild = nodeParent?.querySelector('div > span');
 
       expect(nodeChild).toHaveClass(`${prefix}--tree-parent-node__toggle`);
@@ -508,7 +503,6 @@ describe('TreeView', () => {
 
     const node1 = screen.getByTestId('Node 1');
     const node2 = screen.getByTestId('Node 2');
-    const node3 = screen.getByTestId('Node 3');
 
     await user.click(node2);
     expect(node2).toHaveFocus();

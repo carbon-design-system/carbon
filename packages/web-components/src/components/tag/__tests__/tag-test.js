@@ -9,7 +9,7 @@ import Add16 from '@carbon/icons/es/add/16.js';
 import { iconLoader } from '@carbon/web-components/es/globals/internal/icon-loader.js';
 import '@carbon/web-components/es/components/tag/index.js';
 
-describe('cds-tag', function () {
+describe('cds-tag', () => {
   const tag = html`<cds-tag type="red">test-tag</cds-tag>`;
   it('should render', async () => {
     const el = await fixture(tag);
@@ -339,6 +339,20 @@ describe('cds-tag', function () {
 
       expect(tag.hasAttribute('has-custom-icon')).to.be.true;
     });
+
+    it('keeps the custom icon when a replaced slot reports no assigned nodes', async () => {
+      const el = await fixture(html`
+        <cds-operational-tag text="Tag content">
+          <span slot="icon"></span>
+        </cds-operational-tag>
+      `);
+      const replacedSlot = document.createElement('slot');
+
+      el._handleIconSlotChange({ target: replacedSlot });
+      await el.updateComplete;
+
+      expect(el.shadowRoot.querySelector('cds-tag slot[name="icon"]')).to.exist;
+    });
   });
 
   describe('cds-selectable-tag', () => {
@@ -362,6 +376,20 @@ describe('cds-tag', function () {
       await tag.updateComplete;
 
       expect(tag.hasAttribute('has-custom-icon')).to.be.true;
+    });
+
+    it('keeps the custom icon when a replaced slot reports no assigned nodes', async () => {
+      const el = await fixture(html`
+        <cds-selectable-tag text="Tag content">
+          <span slot="icon"></span>
+        </cds-selectable-tag>
+      `);
+      const replacedSlot = document.createElement('slot');
+
+      el._handleIconSlotChange({ target: replacedSlot });
+      await el.updateComplete;
+
+      expect(el.shadowRoot.querySelector('cds-tag slot[name="icon"]')).to.exist;
     });
   });
 

@@ -105,6 +105,12 @@ export interface TagBaseProps {
   slug?: ReactNode;
 
   /**
+   * Specify the tab index of the `Tag`. When a `DefinitionTooltip` is rendered
+   * for a truncated label, `tabIndex` is applied to the tooltip trigger.
+   */
+  tabIndex?: number;
+
+  /**
    * @deprecated The `title` prop has been deprecated and will be removed in the next major version. Use `children` instead.
    */
   title?: string;
@@ -149,6 +155,7 @@ const TagBase = React.forwardRef<
       size,
       as: BaseComponent,
       slug,
+      tabIndex,
       ...other
     },
     forwardRef
@@ -203,9 +210,6 @@ const TagBase = React.forwardRef<
         other.onClick && !isInteractiveTag && isEllipsisApplied,
     });
 
-    const typeText =
-      type !== undefined && type in Object.keys(TYPES) ? TYPES[type] : '';
-
     const handleClose = (event: React.MouseEvent<HTMLButtonElement>) => {
       if (onClose) {
         event.stopPropagation();
@@ -224,7 +228,11 @@ const TagBase = React.forwardRef<
     if (filter) {
       const ComponentTag: ElementType = BaseComponent ?? 'div';
       return (
-        <ComponentTag className={tagClasses} id={tagId} {...other}>
+        <ComponentTag
+          className={tagClasses}
+          id={tagId}
+          tabIndex={tabIndex}
+          {...other}>
           {CustomIconElement && size !== 'sm' ? (
             <div className={`${prefix}--tag__custom-icon`}>
               <CustomIconElement />
@@ -236,7 +244,7 @@ const TagBase = React.forwardRef<
           <Text
             title={typeof children === 'string' ? children : undefined}
             className={`${prefix}--tag__label`}>
-            {children !== null && children !== undefined ? children : typeText}
+            {children ?? ''}
           </Text>
           {normalizedDecorator}
           <button
@@ -262,6 +270,8 @@ const TagBase = React.forwardRef<
       [`${prefix}--tag__label`]: !isInteractiveTag,
     });
 
+    const hasDefinitionTooltip = isEllipsisApplied && !isInteractiveTag;
+
     return (
       <ComponentTag
         ref={ref}
@@ -269,6 +279,7 @@ const TagBase = React.forwardRef<
         className={tagClasses}
         id={tagId}
         type={ComponentTag === 'button' ? 'button' : undefined}
+        tabIndex={hasDefinitionTooltip ? undefined : tabIndex}
         {...other}>
         {CustomIconElement && size !== 'sm' ? (
           <div className={`${prefix}--tag__custom-icon`}>
@@ -277,38 +288,23 @@ const TagBase = React.forwardRef<
         ) : (
           ''
         )}
-        {isEllipsisApplied && !isInteractiveTag ? (
+        {hasDefinitionTooltip ? (
           <DefinitionTooltip
             openOnHover={false}
-            definition={
-              children !== null && children !== undefined ? children : typeText
-            }
+            tabIndex={tabIndex}
+            definition={children ?? ''}
             className={`${prefix}--definition--tooltip--tag`}>
             <Text
-              title={
-                children !== null &&
-                children !== undefined &&
-                typeof children === 'string'
-                  ? children
-                  : typeText
-              }
+              title={typeof children === 'string' ? children : ''}
               className={labelClasses}>
-              {children !== null && children !== undefined
-                ? children
-                : typeText}
+              {children ?? ''}
             </Text>
           </DefinitionTooltip>
         ) : (
           <Text
-            title={
-              children !== null &&
-              children !== undefined &&
-              typeof children === 'string'
-                ? children
-                : typeText
-            }
+            title={typeof children === 'string' ? children : ''}
             className={labelClasses}>
-            {children !== null && children !== undefined ? children : typeText}
+            {children ?? ''}
           </Text>
         )}
         {slug ? (
@@ -395,6 +391,12 @@ Tag.propTypes = {
     PropTypes.node,
     'The `slug` prop has been deprecated and will be removed in the next major version. Use the decorator prop instead.'
   ),
+
+  /**
+   * Specify the tab index of the `Tag`. When a `DefinitionTooltip` is rendered
+   * for a truncated label, `tabIndex` is applied to the tooltip trigger.
+   */
+  tabIndex: PropTypes.number,
 
   /**
    * Text to show on clear filters

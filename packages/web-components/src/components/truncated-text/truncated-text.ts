@@ -10,6 +10,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { carbonElement as customElement } from '../../globals/decorators/carbon-element';
 import { prefix } from '../../globals/settings';
+import AutoAlignMixin from '../../globals/mixins/auto-align';
 import '../tooltip/index';
 
 import styles from './truncated-text.scss?lit';
@@ -24,7 +25,7 @@ const elementName = `${prefix}-${componentName}`; // cds-truncated-text
  * @element cds-truncated-text
  */
 @customElement(elementName)
-export class CDSTruncatedText extends LitElement {
+export class CDSTruncatedText extends AutoAlignMixin(LitElement) {
   /**
    * Specify how the tooltip should align with the content.
    */
@@ -32,10 +33,11 @@ export class CDSTruncatedText extends LitElement {
   align = 'top';
 
   /**
-   * Specify whether a auto align functionality should be applied
+   * Specify whether auto-align is enabled. Defaults to `true` when
+   * `enable-v12-autoalign` is enabled, and to `false` otherwise.
    */
   @property({ type: Boolean, reflect: true })
-  autoalign = false;
+  autoalign?: boolean;
 
   /**
    * The label on the collapse button.
@@ -148,6 +150,16 @@ export class CDSTruncatedText extends LitElement {
       return;
     }
     this._updateMaxHeight();
+
+    // Open text never overflows, and closing text hardly does at first. Counting
+    // either would hide the toggle as it collapses, and lose its focus.
+    const isClosing = this._textElement.classList.contains(
+      `${blockClass}_content--closing`
+    );
+    if ((this.type === 'expand' && this._isExpanded) || isClosing) {
+      return;
+    }
+
     const { scrollHeight, clientHeight } = this._textElement;
     const buffer = this._lineHeight / 2; // buffer of at least half of line height for a stable outcome
 
@@ -169,11 +181,6 @@ export class CDSTruncatedText extends LitElement {
     this._isExpanded = !this._isExpanded;
     this._updateMaxHeight();
     this._textElement?.classList.add(`${blockClass}_transition`);
-    const onTransitionEnd = () => {
-      this._textElement?.querySelector('button')?.focus();
-      this._textElement?.removeEventListener('transitionend', onTransitionEnd);
-    };
-    this._textElement?.addEventListener('transitionend', onTransitionEnd);
 
     /**
      * currently you cannot animate line-clamping
@@ -184,6 +191,7 @@ export class CDSTruncatedText extends LitElement {
       this._textElement?.classList.add(`${blockClass}_content--closing`);
       setTimeout(() => {
         this._textElement?.classList.remove(`${blockClass}_content--closing`);
+        this._updateOverflowStatus();
       }, 100);
     }
   }
@@ -239,7 +247,7 @@ export class CDSTruncatedText extends LitElement {
       ? html`
           <cds-tooltip
             align=${this.align}
-            ?autoalign=${this.autoalign}
+            .autoalign=${this.autoalign}
             enter-delay-ms="0"
             leave-delay-ms="0">
             <button

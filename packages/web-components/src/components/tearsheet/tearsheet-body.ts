@@ -7,6 +7,7 @@
  */
 
 import { html, LitElement } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { property, query, state } from 'lit/decorators.js';
 import { prefix } from '../../globals/settings';
 import HostListenerMixin from '../../globals/mixins/host-listener';
@@ -95,7 +96,8 @@ class CDSTearsheetBody extends HostListenerMixin(LitElement) {
   }
 
   render() {
-    const { hasAILabel } = this._tearsheetCtx?.state ?? defaultTearsheetState;
+    const { hasAILabel, hasOpenPanel } =
+      this._tearsheetCtx?.state ?? defaultTearsheetState;
 
     const mainContentClasses = classMap({
       [`${blockClass}__main-content`]: true,
@@ -105,7 +107,11 @@ class CDSTearsheetBody extends HostListenerMixin(LitElement) {
     });
 
     return html`
-      <cds-layer class="${mainContentClasses}" ?with-background="${true}">
+      <cds-layer
+        class="${mainContentClasses}"
+        ?with-background="${true}"
+        ?inert="${hasOpenPanel}"
+        aria-hidden="${ifDefined(hasOpenPanel ? 'true' : undefined)}">
         <slot name="main-content"></slot>
       </cds-layer>
       <slot

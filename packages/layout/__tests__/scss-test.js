@@ -58,15 +58,6 @@ const borderRadiusScale = Object.entries(borderRadius).map(([id, value]) => {
   return [id, value];
 });
 
-// sizes uses the SizeName keys; map to scss variable names (size-xs etc.)
-const sizeConvert = {
-  XSmall: 'xs',
-  Small: 'sm',
-  Medium: 'md',
-  Large: 'lg',
-  XLarge: 'xl',
-  '2XLarge': '2xl',
-};
 const sizeScale = [
   ['xs', sizeXSmall],
   ['sm', sizeSmall],

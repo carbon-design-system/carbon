@@ -275,7 +275,6 @@ const AddSelectBody = forwardRef<HTMLDivElement, AddSelectBodyProps>(
     useEffect(() => {
       rowsCacheRef.current = null;
       updateItemFocus(0, false);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [children]);
 
     const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {

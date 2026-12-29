@@ -7,7 +7,6 @@
 
 import React from 'react';
 import { StaticNotification } from '../../Notification';
-import { Link } from '../../Link';
 import { CodeSnippet } from '../../CodeSnippet';
 import mdx from './StaticNotification.mdx';
 

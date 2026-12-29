@@ -7,7 +7,7 @@
 import { expect, fixture, html, oneEvent } from '@open-wc/testing';
 import '@carbon/web-components/es/components/checkbox/index.js';
 
-describe('cds-checkbox', function () {
+describe('cds-checkbox', () => {
   it('should render', async () => {
     const checkbox = html`<cds-checkbox>Checkbox Label</cds-checkbox>`;
     const el = await fixture(checkbox);
@@ -180,6 +180,7 @@ describe('cds-checkbox', function () {
 
     const inputElement = el.shadowRoot.querySelector('input');
     expect(inputElement.hasAttribute('disabled')).to.be.true;
+    expect(inputElement.hasAttribute('aria-readonly')).to.be.false;
   });
 
   it('should respect warn prop', async () => {

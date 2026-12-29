@@ -201,7 +201,7 @@ const ConditionGroupBuilder = ({
         //This is to handle a edge case.
         //When a group has structure as 1 condition,1 subgroup, 1 condition and if we delete first condition,
         //the group will start with a subgroup. To avoid this,opening up that subgroup.
-        if ((filteredConditions?.[0] as ConditionGroup).conditions) {
+        if ((filteredConditions[0] as ConditionGroup).conditions) {
           const firstFilteredConditions: ConditionGroup =
             filteredConditions[0] as ConditionGroup;
 

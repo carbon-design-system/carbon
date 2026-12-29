@@ -11,7 +11,6 @@ import React from 'react';
 import { Layer } from '../../../src/components/Layer';
 
 import { Annotation } from '../Annotation';
-import { prefix } from '../_prefix';
 
 function WithLayer({ children }) {
   function renderChild(layer) {

@@ -4,10 +4,11 @@
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import { expect, fixture, html, oneEvent } from '@open-wc/testing';
+import { expect, fixture, html } from '@open-wc/testing';
+import '@carbon/web-components/es/components/modal/index.js';
 import '@carbon/web-components/es/components/toggle-tip/index.js';
 
-describe('cds-toggletip', function () {
+describe('cds-toggletip', () => {
   it('should render', async () => {
     const el = await fixture(html`<cds-toggletip></cds-toggletip>`);
     expect(el).to.exist;
@@ -62,6 +63,34 @@ describe('cds-toggletip', function () {
     await el.updateComplete;
 
     expect(el.open).to.be.false;
+  });
+
+  it('should not close an enclosing modal when Escape closes it', async () => {
+    const modal = await fixture(html`
+      <cds-modal open>
+        <cds-modal-body>
+          <cds-toggletip open></cds-toggletip>
+        </cds-modal-body>
+      </cds-modal>
+    `);
+    const toggletip = modal.querySelector('cds-toggletip');
+    const button = toggletip.shadowRoot.querySelector('.cds--toggletip-button');
+    const pressEscape = () =>
+      button.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Escape',
+          bubbles: true,
+          composed: true,
+        })
+      );
+
+    pressEscape();
+    expect(toggletip.open).to.be.false;
+    expect(modal.open).to.be.true;
+
+    // With the toggletip closed, Escape reaches the modal again
+    pressEscape();
+    expect(modal.open).to.be.false;
   });
 
   // https://carbondesignsystem.com/components/toggletip/accessibility/#keyboard-interactions

@@ -108,6 +108,90 @@ describe('cds-text-input', () => {
     expect(error.textContent).to.include('This is an error');
   });
 
+  it('should not have invalid classname when is disabled', async () => {
+    const el = await fixture(html`
+      <cds-text-input
+        label="test-label"
+        invalid
+        invalid-text="Invalid message"
+        disabled>
+      </cds-text-input>
+    `);
+
+    const input = el.shadowRoot.querySelector('input');
+    expect(input.classList.contains('cds--text-input--invalid')).to.be.false;
+    expect(input.hasAttribute('data-invalid')).to.be.false;
+    const fieldWrapper = el.shadowRoot.querySelector(
+      '.cds--text-input__field-wrapper'
+    );
+    expect(fieldWrapper.hasAttribute('data-invalid')).to.be.false;
+    expect(el.shadowRoot.querySelector('.cds--form-requirement')).to.be.null;
+    expect(el.shadowRoot.querySelector('.cds--text-input__invalid-icon')).to.be
+      .null;
+  });
+
+  it('should not have invalid classname when is readonly', async () => {
+    const el = await fixture(html`
+      <cds-text-input
+        label="test-label"
+        invalid
+        invalid-text="Invalid message"
+        readonly>
+      </cds-text-input>
+    `);
+
+    const input = el.shadowRoot.querySelector('input');
+    expect(input.classList.contains('cds--text-input--invalid')).to.be.false;
+    expect(input.hasAttribute('data-invalid')).to.be.false;
+    const fieldWrapper = el.shadowRoot.querySelector(
+      '.cds--text-input__field-wrapper'
+    );
+    expect(fieldWrapper.hasAttribute('data-invalid')).to.be.false;
+    expect(el.shadowRoot.querySelector('.cds--form-requirement')).to.be.null;
+    expect(el.shadowRoot.querySelector('.cds--text-input__invalid-icon')).to.be
+      .null;
+  });
+
+  it('should not have warn classname when is disabled', async () => {
+    const el = await fixture(html`
+      <cds-text-input label="test-label" warn warn-text="Warn message" disabled>
+      </cds-text-input>
+    `);
+
+    const input = el.shadowRoot.querySelector('input');
+    expect(input.classList.contains('cds--text-input--warning')).to.be.false;
+    const fieldWrapper = el.shadowRoot.querySelector(
+      '.cds--text-input__field-wrapper'
+    );
+    expect(
+      fieldWrapper.classList.contains('cds--text-input__field-wrapper--warning')
+    ).to.be.false;
+    expect(el.shadowRoot.querySelector('.cds--form-requirement')).to.be.null;
+    expect(
+      el.shadowRoot.querySelector('.cds--text-input__invalid-icon--warning')
+    ).to.be.null;
+  });
+
+  it('should not have warn classname when is readonly', async () => {
+    const el = await fixture(html`
+      <cds-text-input label="test-label" warn warn-text="Warn message" readonly>
+      </cds-text-input>
+    `);
+
+    const input = el.shadowRoot.querySelector('input');
+    expect(input.classList.contains('cds--text-input--warning')).to.be.false;
+    const fieldWrapper = el.shadowRoot.querySelector(
+      '.cds--text-input__field-wrapper'
+    );
+    expect(
+      fieldWrapper.classList.contains('cds--text-input__field-wrapper--warning')
+    ).to.be.false;
+    expect(el.shadowRoot.querySelector('.cds--form-requirement')).to.be.null;
+    expect(
+      el.shadowRoot.querySelector('.cds--text-input__invalid-icon--warning')
+    ).to.be.null;
+  });
+
   it('should render warning text', async () => {
     const el = await fixture(html`
       <cds-text-input
@@ -340,14 +424,54 @@ describe('cds-text-input', () => {
     const input = el.shadowRoot.querySelector('input');
     const helper = el.shadowRoot.querySelector('.cds--form__helper-text');
 
-    expect(input.getAttribute('aria-describedby')).to.equal('helper-text');
-    expect(helper.id).to.equal('helper-text');
+    expect(helper.id).to.exist;
+    expect(input.getAttribute('aria-describedby')).to.equal(helper.id);
+  });
+
+  it('should give each instance its own helper and error text ids', async () => {
+    const el = await fixture(html`
+      <div>
+        <cds-text-input label="First" helper-text="Help"></cds-text-input>
+        <cds-text-input label="Second" helper-text="Help"></cds-text-input>
+        <cds-text-input
+          label="Third"
+          invalid
+          invalid-text="Wrong"></cds-text-input>
+        <cds-text-input
+          label="Fourth"
+          invalid
+          invalid-text="Wrong"></cds-text-input>
+      </div>
+    `);
+    const [first, second, third, fourth] = Array.from(
+      el.querySelectorAll('cds-text-input')
+    ).map((input) =>
+      input.shadowRoot.querySelector('input').getAttribute('aria-describedby')
+    );
+
+    expect(first).to.not.equal('helper-text');
+    expect(first).to.not.equal(second);
+    expect(third).to.not.equal('error-text');
+    expect(third).to.not.equal(fourth);
   });
 
   it('should not set aria-describedby when there is no helper text', async () => {
     const el = await fixture(defaultInput);
     const input = el.shadowRoot.querySelector('input');
 
+    expect(input.hasAttribute('aria-describedby')).to.be.false;
+  });
+
+  it('should not reference the helper text when isFluid hides it', async () => {
+    const el = await fixture(html`
+      <cds-text-input
+        label="Text input label"
+        isFluid
+        helper-text="Helpful info"></cds-text-input>
+    `);
+    const input = el.shadowRoot.querySelector('input');
+
+    expect(el.shadowRoot.querySelector('.cds--form__helper-text')).to.not.exist;
     expect(input.hasAttribute('aria-describedby')).to.be.false;
   });
 
@@ -362,8 +486,8 @@ describe('cds-text-input', () => {
     const input = el.shadowRoot.querySelector('input');
     const errorText = el.shadowRoot.querySelector('.cds--form-requirement');
 
-    expect(input.getAttribute('aria-describedby')).to.equal('error-text');
-    expect(errorText.id).to.equal('error-text');
+    expect(errorText.id).to.exist;
+    expect(input.getAttribute('aria-describedby')).to.equal(errorText.id);
   });
 
   describe('AI label and slug slot (@query decorator)', () => {
@@ -467,6 +591,104 @@ describe('cds-text-input', () => {
 
       const slugSlot = el.shadowRoot.querySelector("slot[name='slug']");
       expect(slugSlot.classList.contains('cds--slug--revert')).to.be.true;
+    });
+  });
+
+  it('should prioritize disabled over readOnly when both are true', async () => {
+    const el = await fixture(html`
+      <cds-text-input
+        disabled
+        readonly
+        label-text="TextInput label"
+        placeholder="Placeholder text"></cds-text-input>
+    `);
+    await el.updateComplete;
+
+    const input = el.shadowRoot.querySelector('input');
+
+    expect(input.hasAttribute('disabled')).to.be.true;
+    expect(input.hasAttribute('readonly')).to.be.false;
+    expect(input.disabled).to.be.true;
+    expect(input.readOnly).to.be.false;
+  });
+
+  describe('validation state transitions', () => {
+    for (const state of ['disabled', 'readonly']) {
+      for (const validation of ['invalid', 'warn']) {
+        it(`should restore ${validation} feedback after removing ${state}`, async () => {
+          const el = await fixture(html`
+            <cds-text-input
+              label="TextInput"
+              invalid-text="Some error"
+              warn-text="Some warning"
+              helper-text="Helper text"></cds-text-input>
+          `);
+          el[validation] = true;
+          await el.updateComplete;
+          const input = el.shadowRoot.querySelector('input');
+          const message =
+            validation === 'invalid' ? 'Some error' : 'Some warning';
+          const feedback = () =>
+            el.shadowRoot.querySelector('.cds--form-requirement');
+          expect(feedback().textContent.trim()).to.equal(message);
+
+          el[state] = true;
+          await el.updateComplete;
+          expect(feedback()).to.not.exist;
+          const helper = el.shadowRoot.querySelector('.cds--form__helper-text');
+          expect(helper.hidden).to.be.false;
+          expect(input.getAttribute('aria-describedby')).to.equal(helper.id);
+          expect(el[validation]).to.be.true;
+
+          el[state] = false;
+          await el.updateComplete;
+          expect(feedback().textContent.trim()).to.equal(message);
+          expect(input.getAttribute('aria-describedby')).to.equal(
+            feedback().id
+          );
+          expect(
+            input.classList.contains(
+              `cds--text-input--${validation === 'invalid' ? 'invalid' : 'warning'}`
+            )
+          ).to.be.true;
+        });
+      }
+    }
+
+    it('should keep disabled readonly inputs unfocusable and suppress validation', async () => {
+      const el = await fixture(html`
+        <cds-text-input
+          label="TextInput"
+          disabled
+          readonly
+          invalid
+          warn
+          invalid-text="Some error"
+          warn-text="Some warning"></cds-text-input>
+      `);
+      const input = el.shadowRoot.querySelector('input');
+
+      expect(input.disabled).to.be.true;
+      input.focus();
+      expect(el.shadowRoot.activeElement).to.not.equal(input);
+      expect(el.shadowRoot.querySelector('.cds--form-requirement')).to.not
+        .exist;
+      expect(el.shadowRoot.querySelector('.cds--text-input__invalid-icon')).to
+        .not.exist;
+
+      el.disabled = false;
+      await el.updateComplete;
+      expect(input.readOnly).to.be.true;
+      expect(el.shadowRoot.querySelector('.cds--form-requirement')).to.not
+        .exist;
+
+      el.readonly = false;
+      await el.updateComplete;
+      const feedback = el.shadowRoot.querySelector('.cds--form-requirement');
+      expect(feedback.textContent.trim()).to.equal('Some error');
+      expect(input.getAttribute('aria-describedby')).to.equal(feedback.id);
+      expect(input.classList.contains('cds--text-input--invalid')).to.be.true;
+      expect(input.classList.contains('cds--text-input--warning')).to.be.false;
     });
   });
 });

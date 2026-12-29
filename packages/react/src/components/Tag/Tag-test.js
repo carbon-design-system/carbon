@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2016, 2025
+ * Copyright IBM Corp. 2016, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
@@ -39,7 +39,7 @@ describe('Tag', () => {
     it('should support onClose event', async () => {
       const onClick = jest.fn();
 
-      const { container } = render(
+      render(
         <DismissibleTag
           type="red"
           title="Close tag"
@@ -54,11 +54,10 @@ describe('Tag', () => {
     });
 
     it('should have an appropriate aria-label when (filterable)', () => {
-      const { container } = render(
+      render(
         <DismissibleTag type="red" title="Close tag" text="Tag content" />
       );
-      // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
-      const button = container.querySelector('[aria-label]');
+      const button = screen.getByRole('button', { name: /Close tag/i });
       const accessibilityLabel = button.getAttribute('aria-label');
       // This check would mirror our "Accessibility label must contain at least all of visible label"
       // requirement
@@ -105,6 +104,14 @@ describe('Tag', () => {
     );
 
     expect(screen.getByTestId('test')).toBeInTheDocument();
+  });
+
+  it('should not render the type name when there are no children', () => {
+    const { container } = render(<Tag type="red" />);
+    const label = container.querySelector(`.${prefix}--tag__label`);
+
+    expect(label).toHaveTextContent('');
+    expect(label).toHaveAttribute('title', '');
   });
 
   it('should respect decorator prop', () => {
@@ -197,7 +204,7 @@ describe('Tag', () => {
     it('should accept other props such as onClick', async () => {
       const onClick = jest.fn();
 
-      const { container } = render(
+      render(
         <OperationalTag
           type="red"
           className="some-class"
@@ -359,5 +366,85 @@ describe('Tag', () => {
 
     const selectableTag = screen.getByRole('button', { name: 'Tag content' });
     expect(selectableTag).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  describe('tabIndex', () => {
+    it('should apply tabIndex to the tag when the label is not truncated', () => {
+      render(<Tag tabIndex={-1}>Tag content</Tag>);
+
+      expect(
+        screen.getByText('Tag content').closest(`.${prefix}--tag`)
+      ).toHaveAttribute('tabindex', '-1');
+    });
+
+    describe('when the label is truncated', () => {
+      let scrollWidthSpy;
+
+      beforeEach(() => {
+        scrollWidthSpy = jest
+          .spyOn(HTMLElement.prototype, 'scrollWidth', 'get')
+          .mockReturnValue(100);
+      });
+
+      afterEach(() => {
+        scrollWidthSpy.mockRestore();
+      });
+
+      it('should apply tabIndex to the tooltip trigger instead of the tag', async () => {
+        render(<Tag tabIndex={-1}>Tag content</Tag>);
+
+        const trigger = await screen.findByRole('button', {
+          name: 'Tag content',
+        });
+
+        expect(trigger).toHaveClass(`${prefix}--definition-term`);
+        expect(trigger).toHaveAttribute('tabindex', '-1');
+        expect(trigger.closest(`.${prefix}--tag`)).not.toHaveAttribute(
+          'tabindex'
+        );
+      });
+
+      it('should remove the tooltip trigger from the tab order when tabIndex is -1', async () => {
+        render(
+          <>
+            <Tag tabIndex={-1}>Tag content</Tag>
+            <button type="button">Next</button>
+          </>
+        );
+
+        await screen.findByRole('button', { name: 'Tag content' });
+        await userEvent.tab();
+
+        expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+      });
+
+      it('should have a single tab stop when tabIndex is 0', async () => {
+        render(
+          <>
+            <Tag tabIndex={0}>Tag content</Tag>
+            <button type="button">Next</button>
+          </>
+        );
+
+        const trigger = await screen.findByRole('button', {
+          name: 'Tag content',
+        });
+
+        await userEvent.tab();
+        expect(trigger).toHaveFocus();
+
+        await userEvent.tab();
+        expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+      });
+
+      it('should keep applying tabIndex to the OperationalTag button', async () => {
+        render(<OperationalTag tabIndex={-1} text="Tag content" />);
+
+        const button = await screen.findByRole('button');
+
+        expect(button).toHaveClass(`${prefix}--tag--operational`);
+        expect(button).toHaveAttribute('tabindex', '-1');
+      });
+    });
   });
 });

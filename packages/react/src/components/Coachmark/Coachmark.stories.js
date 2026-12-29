@@ -59,7 +59,7 @@ function useCarbonTheme() {
 }
 
 export default {
-  title: 'Components/Coachmark',
+  title: 'Components/Onboarding/Coachmark',
   component: Coachmark,
   subcomponents: {
     CoachmarkContent: Coachmark.Content,
@@ -101,7 +101,8 @@ export default {
 // Tooltip (beacon-triggered) variant
 export const Tooltip = (args, context) => {
   const sbDocs = context.viewMode !== 'docs';
-  const carbonTheme = sbDocs ? useCarbonTheme() : 'white';
+  const theme = useCarbonTheme();
+  const carbonTheme = sbDocs ? theme : 'white';
   const [isOpen, setIsOpen] = useState(true);
   const beaconButtonRef = useRef(null);
 
@@ -150,7 +151,8 @@ Tooltip.args = {
 // Floating (draggable) variant
 export const Floating = (args, context) => {
   const sbDocs = context.viewMode !== 'docs';
-  const carbonTheme = sbDocs ? useCarbonTheme() : 'white';
+  const theme = useCarbonTheme();
+  const carbonTheme = sbDocs ? theme : 'white';
   const [isOpen, setIsOpen] = useState(true);
   const triggerButtonRef = useRef(null);
   const prefix = usePrefix();

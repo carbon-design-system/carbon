@@ -13,7 +13,6 @@ import { Button } from '../Button/index';
 import mdx from './TreeView.mdx';
 
 import './story.scss';
-import TextInput from '../TextInput';
 
 function renderTree({ nodes, expanded, withIcons = false, withLinks = false }) {
   if (!nodes) {
@@ -431,7 +430,10 @@ export const WithIcons = (args) => {
   );
 };
 
-const TreeViewWithLinks = React.memo(({ setCurrentPage, ...args }) => {
+const TreeViewWithLinks = React.memo(function TreeViewWithLinks({
+  setCurrentPage,
+  ...args
+}) {
   const { onSelect, ...treeViewArgs } = args;
   const nodes = [
     {

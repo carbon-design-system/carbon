@@ -25,6 +25,13 @@ div[slot='main-content'],
   padding-block: $spacing-07;
 }
 
+// In panel mode (small screens / narrow variant) the host is `display: contents`,
+// so its padding is ignored. Apply the same block padding to the exposed panel.
+#{$prefix}-tearsheet-influencer::part(panel),
+#{$prefix}-tearsheet-summary-content::part(panel) {
+  padding-block: $spacing-07;
+}
+
 .summaryPanelTrigger {
   position: absolute;
   inset-block-start: 0;

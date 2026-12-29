@@ -8,9 +8,9 @@
 import React, { useState } from 'react';
 import { Button } from '@carbon/react';
 import DocsPage from './CreateTearsheet.mdx';
-import { Default } from './example/preview-components/Default';
-import { WithValidation } from './example/preview-components/WithValidation';
-import './example/styles/_story-styles.scss';
+import { Default } from './preview-components/Default';
+import { WithValidation } from './preview-components/WithValidation';
+import './styles/_story-styles.scss';
 
 export default {
   title: 'Examples/Create flows/Create Tearsheet Narrow',
@@ -30,7 +30,7 @@ const createTearsheetProps = {
   label: 'Test label',
 };
 
-export const createTearsheetNarrow = (args) => {
+export const createTearsheetNarrow = function CreateTearsheetNarrow(args) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -48,7 +48,7 @@ createTearsheetNarrow.args = {
   ...createTearsheetProps,
 };
 
-export const withFormValidation = (args) => {
+export const withFormValidation = function WithFormValidation(args) {
   const [open, setOpen] = useState(false);
 
   return (

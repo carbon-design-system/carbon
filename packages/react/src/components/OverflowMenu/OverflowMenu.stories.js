@@ -8,7 +8,7 @@
 import React from 'react';
 import { OverflowMenu } from './';
 import { default as OverflowMenuItem } from '../OverflowMenuItem';
-import { MenuItem, MenuItemDivider } from '../Menu';
+import { MenuItem } from '../Menu';
 import { Filter } from '@carbon/icons-react';
 import { useFeatureFlag } from '../FeatureFlags';
 import mdx from './OverflowMenu.mdx';
