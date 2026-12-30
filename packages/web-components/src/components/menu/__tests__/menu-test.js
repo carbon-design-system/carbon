@@ -8,6 +8,7 @@
 import '@carbon/web-components/es/components/menu/index.js';
 
 import { expect, fixture, html } from '@open-wc/testing';
+import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 
 describe('cds-menu', () => {
   it('should render with default properties', async () => {
@@ -499,6 +500,48 @@ describe('cds-menu', () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
 
       expect(document.activeElement).to.equal(items[2]);
+    });
+
+    ['cds-menu-item-group', 'cds-menu-item-radio-group'].forEach((group) => {
+      it(`should remove disabled items inside ${group} from arrow key navigation when disabled while open`, async () => {
+        const el = await fixture(staticHtml`
+          <cds-menu open>
+            <${unsafeStatic(group)} label="Group">
+              <cds-menu-item label="Item 1"></cds-menu-item>
+              <cds-menu-item label="Item 2"></cds-menu-item>
+              <cds-menu-item label="Item 3"></cds-menu-item>
+            </${unsafeStatic(group)}>
+          </cds-menu>
+        `);
+        await el.updateComplete;
+
+        const items = el.querySelectorAll('cds-menu-item');
+        await Promise.all([...items].map((item) => item.updateComplete));
+        el._registerMenuItems();
+        el._setActiveItems();
+        expect(el.activeitems.length).to.equal(3);
+
+        items[1].disabled = true;
+        await items[1].updateComplete;
+        await el.updateComplete;
+
+        expect(el.activeitems.map(({ item }) => item)).to.deep.equal([
+          items[0],
+          items[2],
+        ]);
+
+        items[0].focus();
+        items[0].dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'ArrowDown',
+            bubbles: true,
+            composed: true,
+          })
+        );
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(document.activeElement).to.equal(items[2]);
+      });
     });
 
     it('should not move focus or throw when disabled changes on a closed menu', async () => {
