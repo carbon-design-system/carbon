@@ -485,7 +485,9 @@ const Menu = forwardRef<HTMLUListElement, MenuProps>(function Menu(
   );
 
   if (!target) {
-    return rendered;
+    // A closed root menu renders nothing on the client, so render nothing
+    // here as well to keep the server output in sync during hydration.
+    return isRoot && !open ? null : rendered;
   }
 
   return isRoot ? (open && createPortal(rendered, target)) || null : rendered;

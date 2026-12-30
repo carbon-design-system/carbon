@@ -596,3 +596,48 @@ describe('MenuItem', () => {
     }
   });
 });
+
+describe('Menu hydration', () => {
+  it('should keep user input next to a closed root menu', async () => {
+    let html;
+    jest.isolateModules(() => {
+      jest.doMock('../../internal/environment', () => ({ canUseDOM: false }));
+      const { renderToString } = require('react-dom/server');
+      const { Menu, MenuItem } = require('./');
+      html = renderToString(
+        <div>
+          <Menu label="Menu">
+            <MenuItem label="Item" />
+          </Menu>
+          <input aria-label="Name" defaultValue="Initial" />
+        </div>
+      );
+    });
+    jest.dontMock('../../internal/environment');
+
+    const container = document.createElement('div');
+    container.innerHTML = html;
+    document.body.appendChild(container);
+
+    // The user edits the input before the page is hydrated
+    const input = screen.getByRole('textbox', { name: 'Name' });
+    await userEvent.clear(input);
+    await userEvent.type(input, 'Edited');
+
+    const onRecoverableError = jest.fn();
+    render(
+      <div>
+        <Menu label="Menu">
+          <MenuItem label="Item" />
+        </Menu>
+        <input aria-label="Name" defaultValue="Initial" />
+      </div>,
+      { container, hydrate: true, onRecoverableError }
+    );
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(screen.getByRole('textbox', { name: 'Name' })).toBe(input);
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue('Edited');
+  });
+});
