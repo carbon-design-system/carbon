@@ -14,7 +14,9 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Let `main` and `next` runs finish. Chromatic compares later builds against
+  # them, so a cancelled run leaves an older baseline and more files to retest
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   dedupe:
@@ -442,7 +444,30 @@ jobs:
           # 👇 Tells the checkout which commit hash to reference
           # https://www.chromatic.com/docs/github-actions/#recommended-configuration-for-build-events
           ref: ${{ github.event.pull_request.head.sha }}
+      - name: Use Node.js version from .nvmrc
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
       # 👇 Merge queue builds are skipped below, so skip the setup they'd need
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: github.event_name != 'merge_group'
+        id: cache
+        with:
+          path: |
+            node_modules
+            */**/node_modules
+          key:
+            ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock',
+            'packages/**/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
+      # TurboSnap 2 hashes installed dependencies, so it needs them even though
+      # the storybook is already built
+      - name: Install dependencies
+        if: github.event_name != 'merge_group'
+        env:
+          YARN_ENABLE_HARDENED_MODE: 0
+        run: yarn install --immutable
       - name: Download storybook artifacts
         if: github.event_name != 'merge_group'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -467,9 +492,10 @@ jobs:
           debug: true
           onlyChanged: true # 👈 Required option to enable TurboSnap
           # 👇 Any match disables TurboSnap - only list files from actual build
-          # outputs. Excludes tests, docs, examples, READMEs, and package.json
+          # outputs. Excludes tests, type-only files, docs, examples, READMEs,
+          # and package.json
           externals: |
-            packages/(colors|elements|feature-flags|grid|icons|icons-react|layout|motion|pictograms|pictograms-react|styles|themes|type|utilities|utilities-react)/(src|scss|style-dictionary|tasks|tokens)/*(!(__tests__)/)!(*.md)
+            packages/(colors|elements|feature-flags|grid|icons|icons-react|layout|motion|pictograms|pictograms-react|styles|themes|type|utilities|utilities-react)/(src|scss|style-dictionary|tasks|tokens)/*(!(__tests__)/)!(*.md|*-test.js|types.ts)
             packages/(colors|elements|feature-flags|grid|icons|icons-react|layout|motion|pictograms|pictograms-react|styles|themes|type|utilities|utilities-react)/(index.scss|*.config.*)
             packages/(feature-flags|icons|pictograms)/!(telemetry).yml
           untraced: |
