@@ -1546,6 +1546,33 @@ describe('ComboBox', () => {
 
       expect(findInputNode()).toHaveDisplayValue('xyz');
     });
+
+    it('should keep the text when switching to another tab or window', async () => {
+      render(<ComboBox {...mockProps} />);
+
+      await typeAndClose('xyz');
+      // The browser sends `blur`, but the input stays the active element.
+      fireEvent.blur(findInputNode());
+
+      expect(findInputNode()).toHaveFocus();
+      expect(findInputNode()).toHaveDisplayValue('xyz');
+
+      await userEvent.tab();
+
+      expect(findInputNode()).toHaveDisplayValue('');
+    });
+
+    it('should leave an open menu to Downshift', async () => {
+      const onInputChange = jest.fn();
+      render(<ComboBox {...mockProps} onInputChange={onInputChange} />);
+
+      await userEvent.type(findInputNode(), 'xyz');
+      await userEvent.keyboard('[ArrowDown]');
+      onInputChange.mockClear();
+      await userEvent.tab();
+
+      expect(onInputChange.mock.calls).toEqual([['Item 0']]);
+    });
   });
 
   describe('ComboBox autocomplete', () => {

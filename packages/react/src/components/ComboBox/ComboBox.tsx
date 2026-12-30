@@ -1053,6 +1053,8 @@ const ComboBox = forwardRef(
         // Downshift only sends `InputBlur` while the menu is open
         evt.type === 'blur' &&
         !evt.currentTarget.contains(evt.relatedTarget) &&
+        // Switching to another tab or window keeps the input active
+        evt.target !== evt.target.ownerDocument.activeElement &&
         !isOpen &&
         !allowCustomValue &&
         !readOnly &&
