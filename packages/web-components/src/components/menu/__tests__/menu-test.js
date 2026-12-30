@@ -561,6 +561,23 @@ describe('cds-menu', () => {
       const active = document.activeElement;
       return active?.label ?? active?.tagName;
     };
+    // Headless browsers without window focus move `document.activeElement` on
+    // `focus()` but fire no focus events. Dispatch `focusin` in that case so the
+    // menu can track the focused item.
+    const focusItem = (item) => {
+      let fired = false;
+      const onFocusIn = () => {
+        fired = true;
+      };
+      item.addEventListener('focusin', onFocusIn);
+      item.focus();
+      item.removeEventListener('focusin', onFocusIn);
+      if (!fired) {
+        item.dispatchEvent(
+          new FocusEvent('focusin', { bubbles: true, composed: true })
+        );
+      }
+    };
     const openMenu = async () => {
       const el = await fixture(html`
         <cds-menu open>
@@ -577,7 +594,7 @@ describe('cds-menu', () => {
     it('should focus the neighbor when the focused item is removed', async () => {
       const el = await openMenu();
       const items = el.querySelectorAll('cds-menu-item');
-      items[1].focus();
+      focusItem(items[1]);
       expect(activeLabel()).to.equal('Item 2');
 
       items[1].remove();
@@ -591,7 +608,7 @@ describe('cds-menu', () => {
     it('should focus the new last item when the focused last item is removed', async () => {
       const el = await openMenu();
       const items = el.querySelectorAll('cds-menu-item');
-      items[2].focus();
+      focusItem(items[2]);
 
       items[2].remove();
       await el.updateComplete;
@@ -603,7 +620,7 @@ describe('cds-menu', () => {
     it('should keep focus on the item when it is moved', async () => {
       const el = await openMenu();
       const items = el.querySelectorAll('cds-menu-item');
-      items[1].focus();
+      focusItem(items[1]);
 
       el.append(items[1]);
       await el.updateComplete;
@@ -619,7 +636,7 @@ describe('cds-menu', () => {
       document.body.appendChild(outside);
 
       try {
-        items[1].focus();
+        focusItem(items[1]);
         outside.focus();
         expect(activeLabel()).to.equal('BUTTON');
 
