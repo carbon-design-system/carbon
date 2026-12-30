@@ -592,6 +592,9 @@ class CDSMenu extends HostListenerMixin(LitElement) {
           const slotElements = item.querySelectorAll(`${prefix}-menu-item`);
           if (slotElements?.length) {
             for (const entry of slotElements.entries()) {
+              if ((entry[1] as CDSmenuItem).disabled) {
+                continue;
+              }
               activeItem = {
                 item: entry[1] as CDSmenuItem,
                 parent: item as HTMLElement,
@@ -606,6 +609,9 @@ class CDSMenu extends HostListenerMixin(LitElement) {
             ?.querySelector('slot')
             ?.assignedElements();
           slotElements?.map((el) => {
+            if ((el as CDSmenuItem).disabled) {
+              return;
+            }
             activeItem = {
               item: el as CDSmenuItem,
               parent: el as HTMLElement,

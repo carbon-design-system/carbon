@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { LitElement, html } from 'lit';
+import { LitElement, html, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { prefix } from '../../globals/settings';
 import styles from './menu-item.scss?lit';
@@ -118,8 +118,9 @@ class CDSmenuItem extends HostListenerMixin(HostListenerMixin(LitElement)) {
   }
 
   private _updateAttributes() {
+    this._parentMenu ??= this.closest(`${prefix}-menu`);
     if (this.disabled && !this.hasSubmenu) {
-      this.setAttribute('aria-disabled', this.disabled);
+      this.setAttribute('aria-disabled', 'true');
       this.setAttribute('tabindex', '-1');
     } else if (this._parentMenu && !(this._parentMenu as CDSMenu).open) {
       this.removeAttribute('aria-disabled');
@@ -172,7 +173,14 @@ class CDSmenuItem extends HostListenerMixin(HostListenerMixin(LitElement)) {
     this._parentMenuObserver?.disconnect();
   }
 
-  updated(): void {
+  updated(changedProperties: PropertyValues): void {
+    if (changedProperties.has('disabled')) {
+      this._updateAttributes();
+      if (this._parentMenu?.open) {
+        this._parentMenu._registerMenuItems();
+        this._parentMenu._setActiveItems();
+      }
+    }
     if (this.hasSubmenu) {
       this.setAttribute('aria-expanded', this.hasSubmenu + '');
     } else {
