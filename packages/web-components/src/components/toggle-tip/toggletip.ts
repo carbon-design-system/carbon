@@ -133,7 +133,9 @@ class CDSToggletip extends AutoAlignMixin(
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- https://github.com/carbon-design-system/carbon/issues/20452
   // @ts-ignore: The decorator refers to this method but TS thinks this method is not referred to
   protected _handleKeydown = async (event) => {
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' && this.open) {
+      // Keep an enclosing modal, which listens on the document, open
+      event.stopPropagation();
       this.open = false;
     }
   };
