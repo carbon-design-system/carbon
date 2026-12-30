@@ -2442,7 +2442,7 @@ __metadata:
     browserslist-config-carbon: "npm:^11.2.0"
     classnames: "npm:2.5.1"
     copy-to-clipboard: "npm:^4.0.0"
-    downshift: "npm:9.7.1"
+    downshift: "npm:9.7.5"
     enquirer: "npm:^2.3.6"
     es-toolkit: "npm:^1.27.0"
     fast-glob: "npm:^3.3.3"
@@ -11558,9 +11558,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"downshift@npm:9.7.1":
-  version: 9.7.1
-  resolution: "downshift@npm:9.7.1"
+"downshift@npm:9.7.5":
+  version: 9.7.5
+  resolution: "downshift@npm:9.7.5"
   dependencies:
     "@babel/runtime": "npm:^7.28.6"
     compute-scroll-into-view: "npm:^3.1.1"
@@ -11569,7 +11569,7 @@ __metadata:
     tslib: "npm:^2.8.1"
   peerDependencies:
     react: ">=16.12.0"
-  checksum: 10/51ce26fd2428c52e31f5b68c492cd6f945b88e13189889f91e4646531ba3e6a7324150490aef80e1c83756c3c6e1668f723be8881de07e4bbf47e6b344f81239
+  checksum: 10/e83b5e06b37d00f939c8e441d6df40823a995c005f889a946e8921c670fafb8d551e97f05ad9e48403890a40a335e9c607f0d545b18d42c2e9629fa13f011aab
   languageName: node
   linkType: hard
 
