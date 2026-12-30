@@ -264,7 +264,18 @@ export const Popover: PopoverComponent & {
         return;
       }
 
-      onRequestClose?.();
+      // Browsers also blur an element that gets removed, hidden or disabled,
+      // and a removed one is still connected until the event ends.
+      const target = event.composedPath()[0] as Element;
+      queueMicrotask(() => {
+        if (
+          target.isConnected &&
+          !target.matches(':disabled') &&
+          target.checkVisibility?.({ visibilityProperty: true }) !== false
+        ) {
+          onRequestClose?.();
+        }
+      });
     } else if (relatedTarget && !popover.current?.contains(relatedTarget)) {
       if (isTargetInDatePickerInsidePopover(relatedTarget)) {
         return;
@@ -306,11 +317,14 @@ export const Popover: PopoverComponent & {
     trigger?.focus();
   });
 
-  useWindowEvent('click', ({ target }) => {
+  useWindowEvent('click', (event) => {
+    const { target } = event;
     if (
       open &&
+      popover.current &&
       target instanceof Node &&
-      !popover.current?.contains(target) &&
+      // Unlike `contains`, this still works if the click removed the target
+      !event.composedPath().includes(popover.current) &&
       !isTargetInDatePickerInsidePopover(target)
     ) {
       onRequestClose?.();

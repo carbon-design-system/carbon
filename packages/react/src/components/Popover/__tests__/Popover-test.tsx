@@ -6,12 +6,14 @@
  */
 
 import { describe, expect, it, jest } from '@jest/globals';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import React, {
   forwardRef,
+  useState,
   type ComponentProps,
   type RefCallback,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { Popover, PopoverContent } from '../../Popover';
 import { ClassPrefix } from '../../ClassPrefix';
 import userEvent from '@testing-library/user-event';
@@ -593,6 +595,62 @@ describe('Popover', () => {
     await userEvent.click(screen.getByTestId('inside-input'));
     expect(onRequestClose).not.toHaveBeenCalled();
   });
+
+  it('should NOT call onRequestClose when a click removes the clicked element', async () => {
+    const onRequestClose = jest.fn();
+    const Steps = () => {
+      const [step, setStep] = useState(2);
+      return (
+        <Popover open onRequestClose={onRequestClose}>
+          <button type="button">Settings</button>
+          <PopoverContent>
+            {step > 1 && (
+              <button onClick={() => flushSync(() => setStep(1))}>
+                Previous
+              </button>
+            )}
+          </PopoverContent>
+        </Popover>
+      );
+    };
+    render(<Steps />);
+
+    await userEvent.click(screen.getByText('Previous'));
+
+    expect(screen.queryByText('Previous')).not.toBeInTheDocument();
+    expect(onRequestClose).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['removed', (element: HTMLButtonElement) => element.remove()],
+    [
+      'disabled',
+      (element: HTMLButtonElement) => {
+        element.disabled = true;
+      },
+    ],
+  ])(
+    'should NOT call onRequestClose when the focused element is %s',
+    async (_, loseFocus) => {
+      const onRequestClose = jest.fn();
+      render(
+        <Popover open onRequestClose={onRequestClose}>
+          <button type="button">Settings</button>
+          <PopoverContent>
+            <button>Previous</button>
+          </PopoverContent>
+        </Popover>
+      );
+      const button = screen.getByText<HTMLButtonElement>('Previous');
+
+      // jsdom doesn't blur these elements like browsers do
+      fireEvent.focusOut(button);
+      loseFocus(button);
+      await Promise.resolve();
+
+      expect(onRequestClose).not.toHaveBeenCalled();
+    }
+  );
 
   it('should NOT call onRequestClose when clicking inside the popover content with a popover inside an interactive element', async () => {
     const onRequestClose = jest.fn();
