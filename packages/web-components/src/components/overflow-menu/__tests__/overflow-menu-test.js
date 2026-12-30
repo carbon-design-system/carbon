@@ -1099,6 +1099,55 @@ describe('cds-overflow-menu', () => {
         });
       });
 
+      it('should close the open menu when switching directly to another overflow menu', async () => {
+        const featureFlag = await fixture(html`
+          <feature-flags enable-v12-overflowmenu="true">
+            <div style="display: flex; gap: 8rem;">
+              ${['A', 'B'].map(
+                (name) => html`
+                  <cds-overflow-menu label=${`Actions ${name}`}>
+                    <cds-menu>
+                      <cds-menu-item label="Stop app" disabled></cds-menu-item>
+                      <cds-menu-item
+                        label="Delete app"
+                        disabled></cds-menu-item>
+                    </cds-menu>
+                  </cds-overflow-menu>
+                `
+              )}
+            </div>
+          </feature-flags>
+        `);
+        const [elA, elB] = featureFlag.querySelectorAll('cds-overflow-menu');
+        const triggerA = elA.shadowRoot?.querySelector('button');
+        const triggerB = elB.shadowRoot?.querySelector('button');
+
+        await elA.updateComplete;
+        await elB.updateComplete;
+        await new Promise((resolve) => {
+          requestAnimationFrame(resolve);
+        });
+
+        // Use real pointer input. Calling `button.click()` skips the
+        // `mousedown` step that focuses the trigger.
+        await sendMouse({ type: 'click', position: centerOf(triggerA) });
+        await elA.updateComplete;
+        expect(elA.open).to.be.true;
+
+        await sendMouse({ type: 'click', position: centerOf(triggerB) });
+        await elA.updateComplete;
+        await elB.updateComplete;
+
+        expect(elA.open).to.be.false;
+        expect(elB.open).to.be.true;
+
+        await sendKeys({ press: 'Escape' });
+        await elB.updateComplete;
+
+        expect(elB.open).to.be.false;
+        expect(elB.shadowRoot.activeElement).to.equal(triggerB);
+      });
+
       it('should keep the menu open when focus moves from the trigger to a menu item', async () => {
         const { el, menu } = await renderOpenMenu();
         const menuItem = menu.querySelector('cds-menu-item');
