@@ -19,6 +19,7 @@ import { usePrefix } from '../../internal/usePrefix';
 import useIsomorphicEffect from '../../internal/useIsomorphicEffect';
 import {
   useFloating,
+  flip,
   size as floatingSize,
   autoUpdate,
 } from '@floating-ui/react';
@@ -113,7 +114,7 @@ const MenuButton = forwardRef<HTMLDivElement, MenuButtonProps>(
     const prefix = usePrefix();
     const triggerRef = useRef<HTMLDivElement>(null);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- https://github.com/carbon-design-system/carbon/issues/20452
-    const middlewares: any[] = [];
+    const middlewares: any[] = [flip({ crossAxis: false })];
 
     if (menuAlignment === 'bottom' || menuAlignment === 'top') {
       middlewares.push(

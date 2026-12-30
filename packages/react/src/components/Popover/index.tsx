@@ -39,7 +39,6 @@ import { useAutoAlign } from '../../internal/useAutoAlign';
 export interface PopoverContext {
   setFloating: React.Ref<HTMLSpanElement>;
   caretRef: React.Ref<HTMLSpanElement>;
-  autoAlign: boolean | null;
 }
 
 const PopoverContext = React.createContext<PopoverContext>({
@@ -49,7 +48,6 @@ const PopoverContext = React.createContext<PopoverContext>({
   caretRef: {
     current: null,
   },
-  autoAlign: null,
 });
 
 /**

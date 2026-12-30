@@ -18,7 +18,9 @@ import { usePrefix } from '../../internal/usePrefix';
 import useIsomorphicEffect from '../../internal/useIsomorphicEffect';
 import {
   autoUpdate,
+  flip,
   size as floatingSize,
+  hide,
   useFloating,
   type Middleware,
 } from '@floating-ui/react';
@@ -105,7 +107,7 @@ const ComboButton = React.forwardRef<HTMLDivElement, ComboButtonProps>(
     const id = useId('combobutton');
     const prefix = usePrefix();
     const containerRef = useRef<HTMLDivElement>(null);
-    const middlewares: Middleware[] = [];
+    const middlewares: Middleware[] = [flip({ crossAxis: false }), hide()];
 
     if (menuAlignment === 'bottom' || menuAlignment === 'top') {
       middlewares.push(
@@ -118,7 +120,7 @@ const ComboButton = React.forwardRef<HTMLDivElement, ComboButtonProps>(
         })
       );
     }
-    const { refs, floatingStyles, placement } = useFloating({
+    const { refs, floatingStyles, placement, middlewareData } = useFloating({
       placement: menuAlignment,
 
       // The floating element is positioned relative to its nearest
@@ -142,14 +144,14 @@ const ComboButton = React.forwardRef<HTMLDivElement, ComboButtonProps>(
     useIsomorphicEffect(() => {
       const updatedFloatingStyles = {
         ...floatingStyles,
-        visibility: 'visible',
+        visibility: middlewareData.hide?.referenceHidden ? 'hidden' : 'visible',
       };
       Object.keys(updatedFloatingStyles).forEach((style) => {
         if (refs.floating.current) {
           refs.floating.current.style[style] = updatedFloatingStyles[style];
         }
       });
-    }, [floatingStyles, refs.floating, placement, open]);
+    }, [floatingStyles, refs.floating, middlewareData, placement, open]);
     function handleTriggerClick() {
       if (containerRef.current) {
         hookOnClick();
