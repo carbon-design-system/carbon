@@ -164,10 +164,31 @@ class CDSMenu extends HostListenerMixin(LitElement) {
   @property()
   y: number | number[] = 0;
 
+  /**
+   * The item that last received focus, so focus can be restored if a DOM
+   * change (removing or moving that item) displaces it.
+   */
+  private _lastFocused?: { item: HTMLElement; index: number };
+
+  @HostListener('focusin')
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- https://github.com/carbon-design-system/carbon/issues/20452
+  // @ts-ignore: The decorator refers to this method but TS thinks this method is not referred to
+  private _handleFocusIn = () => {
+    const index = this._findFocusedItemIndex();
+    this._lastFocused =
+      index > -1 ? { item: this.activeitems[index].item, index } : undefined;
+  };
+
   @HostListener('focusout')
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- https://github.com/carbon-design-system/carbon/issues/20452
   // @ts-ignore: The decorator refers to this method but TS thinks this method is not referred to
   private _handleBlur = (e: FocusEvent) => {
+    // Focus moved to another element. When a focused item is removed or moved
+    // the browser fires focusout without a relatedTarget, so keep the record to
+    // restore focus on slotchange.
+    if (e.relatedTarget) {
+      this._lastFocused = undefined;
+    }
     const { isRoot } = this.context;
     // Close the menu if all of the following are met:
     // * The menu is open
@@ -238,6 +259,7 @@ class CDSMenu extends HostListenerMixin(LitElement) {
     this._slotElement?.addEventListener('slotchange', () => {
       this._registerMenuItems();
       this._setActiveItems();
+      this._restoreFocusIfDisplaced();
     });
   }
   render() {
@@ -292,17 +314,45 @@ class CDSMenu extends HostListenerMixin(LitElement) {
     }
   };
 
+  /**
+   * Index in `activeitems` of the item that currently has focus, or -1.
+   */
+  private _findFocusedItemIndex = () => {
+    const shadowRootActiveEl = this._findActiveElementInShadowRoot(document);
+    return this.activeitems.findIndex((activeItem) => {
+      return (
+        shadowRootActiveEl == activeItem.item ||
+        activeItem.item.shadowRoot?.activeElement === shadowRootActiveEl
+      );
+    });
+  };
+
+  /**
+   * Restores focus after a slot change removed or moved the focused item.
+   * Only acts when focus was last inside this open menu and has been dropped
+   * to the body, so focus is never taken from an outside control.
+   */
+  private _restoreFocusIfDisplaced = () => {
+    const last = this._lastFocused;
+    const active = document.activeElement;
+    if (!this.open || !last || (active && active !== document.body)) {
+      return;
+    }
+    const sameItemIndex = this.activeitems.findIndex(
+      (activeItem) => activeItem.item === last.item
+    );
+    const index =
+      sameItemIndex > -1
+        ? sameItemIndex
+        : Math.min(last.index, this.activeitems.length - 1);
+    this.activeitems[index]?.item?.focus();
+  };
+
   _focusItem = (e: KeyboardEvent | undefined) => {
     let currentItem: number;
 
     if (document.activeElement?.tagName !== 'CDS-MENU') {
-      const shadowRootActiveEl = this._findActiveElementInShadowRoot(document);
-      currentItem = this.activeitems.findIndex((activeItem) => {
-        return (
-          shadowRootActiveEl == activeItem.item ||
-          activeItem.item.shadowRoot?.activeElement === shadowRootActiveEl
-        );
-      });
+      currentItem = this._findFocusedItemIndex();
     } else {
       currentItem = 0;
     }
@@ -545,6 +595,7 @@ class CDSMenu extends HostListenerMixin(LitElement) {
     }
   };
   private _handleClose = () => {
+    this._lastFocused = undefined;
     this.position = [-1, -1];
     this.style.removeProperty('inset-inline-start');
     this.style.removeProperty('inset-inline-end');
