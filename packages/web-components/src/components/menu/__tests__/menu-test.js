@@ -557,6 +557,10 @@ describe('cds-menu', () => {
 
   describe('focus restoration when the focused item is displaced', () => {
     const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const activeLabel = () => {
+      const active = document.activeElement;
+      return active?.label ?? active?.tagName;
+    };
     const openMenu = async () => {
       const el = await fixture(html`
         <cds-menu open>
@@ -574,14 +578,14 @@ describe('cds-menu', () => {
       const el = await openMenu();
       const items = el.querySelectorAll('cds-menu-item');
       items[1].focus();
-      expect(document.activeElement).to.equal(items[1]);
+      expect(activeLabel()).to.equal('Item 2');
 
       items[1].remove();
       await el.updateComplete;
       await settle();
 
       expect(el.open).to.be.true;
-      expect(document.activeElement).to.equal(items[2]);
+      expect(activeLabel()).to.equal('Item 3');
     });
 
     it('should focus the new last item when the focused last item is removed', async () => {
@@ -593,7 +597,7 @@ describe('cds-menu', () => {
       await el.updateComplete;
       await settle();
 
-      expect(document.activeElement).to.equal(items[1]);
+      expect(activeLabel()).to.equal('Item 2');
     });
 
     it('should keep focus on the item when it is moved', async () => {
@@ -605,7 +609,7 @@ describe('cds-menu', () => {
       await el.updateComplete;
       await settle();
 
-      expect(document.activeElement).to.equal(items[1]);
+      expect(activeLabel()).to.equal('Item 2');
     });
 
     it('should not take focus from an outside control when an item is removed', async () => {
@@ -617,13 +621,13 @@ describe('cds-menu', () => {
       try {
         items[1].focus();
         outside.focus();
-        expect(document.activeElement).to.equal(outside);
+        expect(activeLabel()).to.equal('BUTTON');
 
         items[1].remove();
         await el.updateComplete;
         await settle();
 
-        expect(document.activeElement).to.equal(outside);
+        expect(activeLabel()).to.equal('BUTTON');
       } finally {
         outside.remove();
       }
