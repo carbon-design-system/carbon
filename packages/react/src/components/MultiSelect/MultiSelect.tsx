@@ -926,9 +926,10 @@ export const MultiSelect = React.forwardRef(
                   : menuItem;
               })}
           </ListBox.Menu>
-          {itemsCleared && (
-            <span aria-live="assertive" aria-label={clearAnnouncement} />
-          )}
+          {/* Always rendered: a live region added with its text isn't read. */}
+          <span className={`${prefix}--visually-hidden`} aria-live="assertive">
+            {itemsCleared && selectedItems.length === 0 && clearAnnouncement}
+          </span>
         </ListBox>
         {!inline && showHelperText && (
           <div id={helperId} className={helperClasses}>

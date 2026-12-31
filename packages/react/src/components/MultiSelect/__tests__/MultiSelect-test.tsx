@@ -552,7 +552,7 @@ describe('MultiSelect', () => {
 
   it('should clear selected items and announce it when Delete is pressed', async () => {
     const items = generateItems(4, generateGenericItem);
-    render(
+    const { container } = render(
       <MultiSelect
         id="test"
         label="test-label"
@@ -561,6 +561,10 @@ describe('MultiSelect', () => {
       />
     );
     await waitForPosition();
+
+    // Screen readers read text added to a live region that's already there.
+    const liveRegion = container.querySelector('[aria-live="assertive"]');
+    expect(liveRegion).toBeEmptyDOMElement();
 
     const combobox = screen.getByRole('combobox');
     expect(
@@ -574,7 +578,16 @@ describe('MultiSelect', () => {
     expect(
       screen.queryByRole('button', { name: 'Clear selected item' })
     ).not.toBeInTheDocument();
-    expect(screen.getByLabelText('all items have been cleared')).toBeVisible();
+    expect(liveRegion).toHaveTextContent('all items have been cleared');
+
+    // Its text has to change for a second clear to be announced.
+    await userEvent.click(combobox);
+    await userEvent.click(screen.getAllByRole('option')[1]);
+    expect(liveRegion).toBeEmptyDOMElement();
+
+    await userEvent.click(combobox);
+    await userEvent.keyboard('[Delete]');
+    expect(liveRegion).toHaveTextContent('all items have been cleared');
   });
 
   it('should not be interactive if disabled', async () => {
