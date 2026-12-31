@@ -27,7 +27,12 @@ export const formatValue = (
   fractionDigits: number,
   truncate: boolean
 ): string | null | undefined => {
-  if (value === null || value === undefined || typeof value !== 'number') {
+  if (
+    value === null ||
+    value === undefined ||
+    typeof value !== 'number' ||
+    Number.isNaN(value)
+  ) {
     return null;
   }
 
