@@ -467,4 +467,187 @@ describe('cds-menu', () => {
       expect(el.style.insetBlockStart).to.equal('');
     });
   });
+
+  describe('focus and disabled item management', () => {
+    it('should not move focus when opening a menu with no enabled items', async () => {
+      const container = document.createElement('div');
+      const host = document.createElement('div');
+      const shadowRoot = host.attachShadow({
+        mode: 'open',
+        delegatesFocus: true,
+      });
+      const rowButton = document.createElement('button');
+      rowButton.textContent = 'Row';
+      const triggerButton = document.createElement('button');
+      triggerButton.textContent = 'Trigger';
+      const slot = document.createElement('slot');
+      shadowRoot.appendChild(rowButton);
+      shadowRoot.appendChild(triggerButton);
+      shadowRoot.appendChild(slot);
+
+      const menu = document.createElement('cds-menu');
+      const item1 = document.createElement('cds-menu-item');
+      item1.label = 'Disabled 1';
+      item1.disabled = true;
+      const item2 = document.createElement('cds-menu-item');
+      item2.label = 'Disabled 2';
+      item2.disabled = true;
+      menu.appendChild(item1);
+      menu.appendChild(item2);
+      host.appendChild(menu);
+      container.appendChild(host);
+      document.body.appendChild(container);
+
+      try {
+        await menu.updateComplete;
+        triggerButton.focus();
+        expect(shadowRoot.activeElement).to.equal(triggerButton);
+
+        menu.open = true;
+        await menu.updateComplete;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(shadowRoot.activeElement).to.equal(triggerButton);
+      } finally {
+        container.remove();
+      }
+    });
+
+    it('should not move focus when items are added or reordered while open', async () => {
+      const el = await fixture(html`
+        <cds-menu open>
+          <cds-menu-item label="Item 1"></cds-menu-item>
+          <cds-menu-item label="Item 2"></cds-menu-item>
+          <cds-menu-item label="Item 3"></cds-menu-item>
+        </cds-menu>
+      `);
+      await el.updateComplete;
+
+      const items = el.querySelectorAll('cds-menu-item');
+      items[1].focus();
+      expect(document.activeElement).to.equal(items[1]);
+
+      const newItem = document.createElement('cds-menu-item');
+      newItem.label = 'Item 4';
+      el.appendChild(newItem);
+      await el.updateComplete;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(document.activeElement).to.equal(items[1]);
+    });
+
+    it('should not call focus on first render when closed', async () => {
+      const outside = document.createElement('button');
+      document.body.appendChild(outside);
+      outside.focus();
+
+      try {
+        const el = await fixture(html`
+          <cds-menu>
+            <cds-menu-item label="Item 1"></cds-menu-item>
+          </cds-menu>
+        `);
+        await el.updateComplete;
+        expect(document.activeElement).to.equal(outside);
+      } finally {
+        outside.remove();
+      }
+    });
+  });
+
+  describe('focus restoration when the focused item is displaced', () => {
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const activeLabel = () => {
+      const active = document.activeElement;
+      return active?.label ?? active?.tagName;
+    };
+    // Headless browsers without window focus move `document.activeElement` on
+    // `focus()` but fire no focus events. Dispatch `focusin` in that case so the
+    // menu can track the focused item.
+    const focusItem = (item) => {
+      let fired = false;
+      const onFocusIn = () => {
+        fired = true;
+      };
+      item.addEventListener('focusin', onFocusIn);
+      item.focus();
+      item.removeEventListener('focusin', onFocusIn);
+      if (!fired) {
+        item.dispatchEvent(
+          new FocusEvent('focusin', { bubbles: true, composed: true })
+        );
+      }
+    };
+    const openMenu = async () => {
+      const el = await fixture(html`
+        <cds-menu open>
+          <cds-menu-item label="Item 1"></cds-menu-item>
+          <cds-menu-item label="Item 2"></cds-menu-item>
+          <cds-menu-item label="Item 3"></cds-menu-item>
+        </cds-menu>
+      `);
+      await el.updateComplete;
+      await settle();
+      return el;
+    };
+
+    it('should focus the neighbor when the focused item is removed', async () => {
+      const el = await openMenu();
+      const items = el.querySelectorAll('cds-menu-item');
+      focusItem(items[1]);
+      expect(activeLabel()).to.equal('Item 2');
+
+      items[1].remove();
+      await el.updateComplete;
+      await settle();
+
+      expect(el.open).to.be.true;
+      expect(activeLabel()).to.equal('Item 3');
+    });
+
+    it('should focus the new last item when the focused last item is removed', async () => {
+      const el = await openMenu();
+      const items = el.querySelectorAll('cds-menu-item');
+      focusItem(items[2]);
+
+      items[2].remove();
+      await el.updateComplete;
+      await settle();
+
+      expect(activeLabel()).to.equal('Item 2');
+    });
+
+    it('should keep focus on the item when it is moved', async () => {
+      const el = await openMenu();
+      const items = el.querySelectorAll('cds-menu-item');
+      focusItem(items[1]);
+
+      el.append(items[1]);
+      await el.updateComplete;
+      await settle();
+
+      expect(activeLabel()).to.equal('Item 2');
+    });
+
+    it('should not take focus from an outside control when an item is removed', async () => {
+      const el = await openMenu();
+      const items = el.querySelectorAll('cds-menu-item');
+      const outside = document.createElement('button');
+      document.body.appendChild(outside);
+
+      try {
+        focusItem(items[1]);
+        outside.focus();
+        expect(activeLabel()).to.equal('BUTTON');
+
+        items[1].remove();
+        await el.updateComplete;
+        await settle();
+
+        expect(activeLabel()).to.equal('BUTTON');
+      } finally {
+        outside.remove();
+      }
+    });
+  });
 });
