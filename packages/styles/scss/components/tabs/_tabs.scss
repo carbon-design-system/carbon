@@ -9,6 +9,7 @@
 // Tabs
 //-----------------------------
 
+@use 'sass:map';
 @use 'vars' as *;
 @use '../button/tokens' as button;
 @use '../../config' as *;
@@ -551,7 +552,10 @@
 
     &.#{$prefix}--tabs--vertical:not(.#{$prefix}--tabs--tall)
       .#{$prefix}--tabs__nav-item-label {
-      line-height: custom-property.get-var('body-compact-01-line-height');
+      line-height: custom-property.get-var(
+        'body-compact-01-line-height',
+        map.get($body-compact-01, line-height)
+      );
     }
 
     //-----------------------------
