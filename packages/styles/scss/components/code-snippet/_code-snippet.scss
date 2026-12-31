@@ -246,7 +246,11 @@ $copy-btn-feedback: $background-inverse !default;
   .#{$prefix}--snippet--multi .#{$prefix}--snippet-container pre {
     overflow: auto;
     padding-block-end: $spacing-06;
-    padding-inline-end: $spacing-06;
+    // Reserve the copy button's width (2rem) plus its 0.5rem offset from the
+    // snippet edge, minus the 1rem padding of the snippet itself, so the end of
+    // an unwrapped line can scroll clear of the button.
+    // See https://github.com/carbon-design-system/carbon/issues/19409
+    padding-inline-end: $spacing-06 + $spacing-03;
 
     &:focus {
       outline: none;
