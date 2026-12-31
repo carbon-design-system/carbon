@@ -144,9 +144,7 @@ function FileUploaderDropContainer({
    * Filters the array of added files based on file type and size restrictions
    */
   function validateFiles(transferredFiles: AddedFile[]) {
-    const acceptedTypes = new Set(
-      accept.map((type) => type.toLowerCase())
-    );
+    const acceptedTypes = new Set(accept.map((type) => type.toLowerCase()));
     return transferredFiles.reduce<AddedFile[]>((acc, curr) => {
       const { name, type: mimeType = '' } = curr;
       const fileExtensionRegExp = new RegExp(pattern, 'i');
