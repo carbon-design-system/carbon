@@ -7,7 +7,7 @@
 
 import '@carbon/web-components/es/components/menu/index.js';
 
-import { expect, fixture, html } from '@open-wc/testing';
+import { expect, fixture, html, waitUntil } from '@open-wc/testing';
 
 describe('cds-menu', () => {
   it('should render with default properties', async () => {
@@ -467,4 +467,41 @@ describe('cds-menu', () => {
       expect(el.style.insetBlockStart).to.equal('');
     });
   });
+});
+
+it('uses immediate pointer movement and glides after a key press', async () => {
+  const el = await fixture(
+    html`<cds-menu
+      open
+      style="--cds-selection-limit:150ms;--cds-selection-travel:1"
+      ><cds-menu-item label="A"></cds-menu-item
+      ><cds-menu-item label="B"></cds-menu-item
+    ></cds-menu>`
+  );
+  const surface = el.shadowRoot.querySelector('[role="menu"]');
+  const [first, second] = el.children;
+  await waitUntil(() => document.activeElement === first);
+  second.dispatchEvent(
+    new PointerEvent('pointerover', { bubbles: true, composed: true })
+  );
+  expect(surface.style.getPropertyValue('--cds-select-time')).to.equal('0ms');
+  // Pointer entry alone does not move keyboard focus.
+  second.focus();
+  expect(document.activeElement).to.equal(second);
+  second.dispatchEvent(
+    new KeyboardEvent('keydown', {
+      key: 'ArrowUp',
+      bubbles: true,
+      composed: true,
+    })
+  );
+  expect(document.activeElement).to.equal(first);
+  // An inactive headless page can change activeElement without a focusin
+  // event. Exercise the same composed event as the foreground menu.
+  first.dispatchEvent(
+    new FocusEvent('focusin', { bubbles: true, composed: true })
+  );
+  expect(
+    parseFloat(surface.style.getPropertyValue('--cds-select-time'))
+  ).to.be.greaterThan(0);
 });

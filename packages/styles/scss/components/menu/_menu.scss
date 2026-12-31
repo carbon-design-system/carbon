@@ -43,6 +43,15 @@
     @if enabled('enable-v12-release') {
       padding: $spacing-02;
       border-radius: $border-radius-08;
+      @include selection-highlight(
+        $layer-hover,
+        motion(standard, productive),
+        $duration-moderate-01,
+        true
+      ) {
+        z-index: -1;
+        border-radius: $border-radius-04;
+      }
     }
   }
 

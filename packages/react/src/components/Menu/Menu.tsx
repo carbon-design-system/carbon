@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { trackSelection } from '@carbon/motion';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import React, {
@@ -173,6 +174,10 @@ const Menu = forwardRef<HTMLUListElement, MenuProps>(function Menu(
 
   const menu = useRef<HTMLUListElement>(null);
   const ref = useMergedRefs([forwardRef, menu]);
+  useEffect(() => {
+    if (open && menu.current)
+      return trackSelection(menu.current, { option: '[role^="menuitem"]' });
+  }, [open]);
 
   const [position, setPosition] = useState([-1, -1]);
   const focusableItems = useMemo(

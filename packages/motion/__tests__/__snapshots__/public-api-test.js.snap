@@ -24,6 +24,7 @@ exports[`@carbon/motion public API JavaScript exports 1`] = `
   "motion: [Function]",
   "resolveDuration: [Function]",
   "resolveEasing: [Function]",
+  "selectionDuration: [Function]",
   "slow01: "400ms"",
   "slow02: "700ms"",
   "surfaces.disclosure.kind: "reveal"",
@@ -63,6 +64,7 @@ exports[`@carbon/motion public API JavaScript exports 1`] = `
   "surfaces.invoke.enterEasing.mode: "expressive"",
   "surfaces.invoke.exitEasing.name: "standard"",
   "surfaces.invoke.exitEasing.mode: "expressive"",
+  "trackSelection: [Function]",
   "unstable_tokens.0: "durationFast01"",
   "unstable_tokens.1: "durationFast02"",
   "unstable_tokens.2: "durationModerate01"",
@@ -139,6 +141,7 @@ exports[`@carbon/motion public API Sass module index 1`] = `
   "@function surface",
   "@mixin motion",
   "@mixin surface",
+  "@mixin selection-highlight",
 ]
 `;
 
@@ -155,12 +158,14 @@ exports[`@carbon/motion public API published files 1`] = `
   "js/generated/tokens.js",
   "lib/index.d.ts",
   "lib/index.js",
+  "lib/selection.d.ts",
   "lib/surfaces.d.ts",
   "lib/tokens.d.ts",
   "package.json",
   "scss/generated/_surfaces.scss",
   "scss/generated/_tokens.scss",
   "src/index.ts",
+  "src/selection.ts",
   "src/surfaces.ts",
   "src/tokens.ts",
   "style-dictionary/formats/js-surfaces.js",
@@ -250,5 +255,7 @@ exports[`@carbon/motion public API type declarations 1`] = `
   "type MotionSurfaceInput = MotionSurfaceInput",
   "describeSurface: (surface: MotionSurfaceInput) => string",
   "defineMotionSurface: <T extends MotionSurfaceDefinition>(definition: T) => T",
+  "selectionDuration: (distance: number, limit?: number | undefined) => number",
+  "trackSelection: (surface: HTMLElement, { option, selected, root }: Options) => (() => void) | undefined",
 ]
 `;

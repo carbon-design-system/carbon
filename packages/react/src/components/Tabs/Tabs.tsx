@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { trackSelection } from '@carbon/motion';
 import {
   ChevronLeft,
   ChevronRight,
@@ -474,6 +475,13 @@ function TabList({
   const prefix = usePrefix();
   const containerRef = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLDivElement>(null);
+  useIsomorphicEffect(() => {
+    if (ref.current)
+      return trackSelection(ref.current, {
+        option: '[role="tab"]',
+        selected: '[aria-selected="true"]',
+      });
+  }, []);
   const previousButton = useRef<HTMLButtonElement>(null);
   const nextButton = useRef<HTMLButtonElement>(null);
   const resizeAnimationFrame = useRef<number>(null);
