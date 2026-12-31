@@ -84,6 +84,18 @@ function carbonJsMotionTokensFormat({ dictionary, options }) {
     }
   }
 
+  // Stagger steps are delays, with no legacy duration aliases.
+  for (const [name, value] of tokenMap) {
+    if (name.startsWith('stagger-step-')) {
+      const key = kebabToCamel(name);
+      lines.push(
+        outputMode === 'js'
+          ? `export const ${key} = '${value}';`
+          : `export declare const ${key}: string;`
+      );
+    }
+  }
+
   // Duration tokens (V10 deprecated aliases)
   lines.push('');
   lines.push('// Duration tokens (V10 — deprecated aliases)');

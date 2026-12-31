@@ -300,3 +300,28 @@ $-durations: (
     }
   }
 }
+
+/// The component supplies keyframes and timing. Only the delay is shared.
+@mixin stagger-item($direction, $name, $duration, $curve, $active: null) {
+  --cds-stagger-system: 1;
+  --cds-stagger-#{$direction}: var(
+    --cds-motion-travel,
+    var(--cds-stagger-system)
+  );
+  --cds-stagger-animation: #{$name};
+
+  @media (prefers-reduced-motion: reduce) {
+    --cds-stagger-system: 0;
+  }
+
+  $active: $active or "#{&}[data-carbon-stagger='#{$direction}']";
+  @at-root #{$active} {
+    animation: $name $duration $curve var(--cds-stagger-delay) both;
+    @media (prefers-reduced-motion: reduce) {
+      animation-delay: calc(
+        var(--cds-stagger-delay) * var(--cds-motion-travel, 0)
+      );
+      animation-duration: calc(#{$duration} * var(--cds-motion-travel, 0));
+    }
+  }
+}

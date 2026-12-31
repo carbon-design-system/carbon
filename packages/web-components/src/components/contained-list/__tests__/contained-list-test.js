@@ -503,3 +503,23 @@ describe('cds-contained-list-description', () => {
     });
   });
 });
+
+it('sequences default slot items in document order', async () => {
+  const el = await fixture(
+    html`<cds-contained-list label="Rows"></cds-contained-list>`
+  );
+  const a = document.createElement('cds-contained-list-item');
+  const b = document.createElement('cds-contained-list-item');
+  a.style.setProperty('--cds-stagger-enter', '1');
+  b.style.setProperty('--cds-stagger-animation', 'fade');
+  b.getAnimations = () => [
+    { animationName: 'fade', finished: Promise.resolve() },
+  ];
+  const slot = el.shadowRoot.querySelector('slot:not([name])');
+  el.append(a, b);
+  slot.dispatchEvent(new Event('slotchange'));
+  expect(a.style.getPropertyValue('--cds-stagger-delay')).to.equal('0ms');
+  expect(
+    parseFloat(b.style.getPropertyValue('--cds-stagger-delay'))
+  ).to.be.greaterThan(0);
+});

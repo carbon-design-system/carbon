@@ -7,6 +7,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { staggerItems } from '@carbon/motion';
 import { LitElement, html } from 'lit';
 import {
   state,
@@ -338,11 +339,17 @@ class CDSNotificationPanel extends HostListenerMixin(LitElement) {
         triggeredBy,
       },
     };
-    this.dispatchEvent(
-      new CustomEvent(
-        (this.constructor as typeof CDSNotificationPanel).eventDismissAll,
-        init
-      )
+    staggerItems(
+      this,
+      [...this._todayElements, ...this._previousElements],
+      () => {
+        this.dispatchEvent(
+          new CustomEvent(
+            (this.constructor as typeof CDSNotificationPanel).eventDismissAll,
+            init
+          )
+        );
+      }
     );
   }
 

@@ -26,6 +26,8 @@ exports[`@carbon/motion public API JavaScript exports 1`] = `
   "resolveEasing: [Function]",
   "slow01: "400ms"",
   "slow02: "700ms"",
+  "staggerDelays: [Function]",
+  "staggerItems: [Function]",
   "surfaces.disclosure.kind: "reveal"",
   "surfaces.disclosure.duration: "moderate-01"",
   "surfaces.disclosure.enter.blockSize: "auto"",
@@ -139,6 +141,7 @@ exports[`@carbon/motion public API Sass module index 1`] = `
   "@function surface",
   "@mixin motion",
   "@mixin surface",
+  "@mixin stagger-item",
 ]
 `;
 
@@ -155,12 +158,14 @@ exports[`@carbon/motion public API published files 1`] = `
   "js/generated/tokens.js",
   "lib/index.d.ts",
   "lib/index.js",
+  "lib/stagger.d.ts",
   "lib/surfaces.d.ts",
   "lib/tokens.d.ts",
   "package.json",
   "scss/generated/_surfaces.scss",
   "scss/generated/_tokens.scss",
   "src/index.ts",
+  "src/stagger.ts",
   "src/surfaces.ts",
   "src/tokens.ts",
   "style-dictionary/formats/js-surfaces.js",
@@ -250,5 +255,7 @@ exports[`@carbon/motion public API type declarations 1`] = `
   "type MotionSurfaceInput = MotionSurfaceInput",
   "describeSurface: (surface: MotionSurfaceInput) => string",
   "defineMotionSurface: <T extends MotionSurfaceDefinition>(definition: T) => T",
+  "staggerDelays: (heights: number[], exit?: boolean | undefined) => number[]",
+  "staggerItems: (owner: Element, items: HTMLElement[], onExit?: (() => void) | undefined) => void",
 ]
 `;

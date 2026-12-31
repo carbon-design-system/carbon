@@ -26,6 +26,22 @@
 /// @access public
 /// @group contained-list
 @mixin contained-list {
+  @if enabled('enable-v12-release') {
+    @keyframes cds-row-arrive {
+      from {
+        opacity: 0;
+      }
+    }
+    .#{$prefix}--contained-list-item {
+      @include stagger-item(
+        enter,
+        cds-row-arrive,
+        $duration-fast-02,
+        motion(entrance, productive)
+      );
+    }
+  }
+
   .#{$prefix}--contained-list {
     @include layout.use('size', $default: 'lg', $min: 'sm', $max: 'xl');
     @include layout.use('density', $default: 'normal');
