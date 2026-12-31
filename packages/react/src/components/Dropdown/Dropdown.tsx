@@ -49,6 +49,7 @@ import { deprecate } from '../../prop-types/deprecate';
 import { usePrefix } from '../../internal/usePrefix';
 import { FormContext } from '../FluidForm';
 import type { TranslateWithId } from '../../types/common';
+import { useDownshiftEnvironment } from '../../internal/downshiftEnvironment';
 import { useNormalizedInputProps } from '../../internal/useNormalizedInputProps';
 import {
   useFloating,
@@ -416,6 +417,9 @@ const Dropdown = React.forwardRef(
     );
 
     const items = useMemo(() => itemsProp, [itemsProp]);
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    const environment = useDownshiftEnvironment(buttonRef);
+
     const selectProps = useMemo(
       () => ({
         items,
@@ -425,6 +429,7 @@ const Dropdown = React.forwardRef(
         stateReducer,
         isItemDisabled,
         onHighlightedIndexChange,
+        environment,
         ...downshiftProps,
       }),
       [
@@ -435,6 +440,7 @@ const Dropdown = React.forwardRef(
         // eslint-disable-next-line react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
         stateReducer,
         onHighlightedIndexChange,
+        environment,
         downshiftProps,
       ]
     );
@@ -525,7 +531,6 @@ const Dropdown = React.forwardRef(
       setIsFocused(evt.type === 'focus' && !selectedItem);
     };
 
-    const buttonRef = useRef<HTMLButtonElement>(null);
     const titleRef = useRef<HTMLLabelElement>(null);
     const labelRef = useRef<HTMLSpanElement>(null);
     const mergedRef = mergeRefs<HTMLButtonElement>(

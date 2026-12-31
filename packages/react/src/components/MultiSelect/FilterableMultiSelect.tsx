@@ -71,6 +71,7 @@ import {
   isItemDisabled,
 } from '../../internal';
 import { hasHelperText } from '../../internal/hasHelperText';
+import { useDownshiftEnvironment } from '../../internal/downshiftEnvironment';
 import { useNormalizedInputProps } from '../../internal/useNormalizedInputProps';
 import useIsomorphicEffect from '../../internal/useIsomorphicEffect';
 import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
@@ -498,6 +499,7 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
   const textInput = useRef<HTMLInputElement>(null);
   const clearInputButton = useRef<HTMLButtonElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const environment = useDownshiftEnvironment(wrapperRef);
   const filterableMultiSelectInstanceId = useId();
 
   const prefix = usePrefix();
@@ -645,14 +647,12 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
 
   useEffect(() => {
     const handleClickOutside = (event: Event) => {
-      const target = event.target;
-
-      if (!(target instanceof Node)) return;
-
       const wrapper = wrapperRef.current;
 
-      // If click is outside our component and menu is open or input is focused
-      if (wrapper && !wrapper.contains(target)) {
+      // If click is outside our component and menu is open or input is focused.
+      // The composed path also covers a target in a shadow root, including one
+      // nested inside a menu item.
+      if (wrapper && !event.composedPath().includes(wrapper)) {
         if (isOpen || inputFocused) {
           setIsOpen(false);
           setInputFocused(false);
@@ -693,6 +693,7 @@ export const FilterableMultiSelect = forwardRef(function FilterableMultiSelect<
     onInputValueChange,
     stateReducer,
     isItemDisabled,
+    environment,
   });
   function stateReducer(state, actionAndChanges) {
     const { type, props, changes } = actionAndChanges;
