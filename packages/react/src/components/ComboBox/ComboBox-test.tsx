@@ -1222,6 +1222,89 @@ describe('ComboBox', () => {
       );
     });
 
+    it('should stay on the last option when ArrowDown is pressed', async () => {
+      render(<ComboBox {...mockProps} />);
+      await openMenu();
+      await userEvent.keyboard('{ArrowDown>5}{/ArrowDown}');
+      expect(screen.getAllByRole('option')[4]).toHaveClass(
+        'cds--list-box__menu-item--highlighted'
+      );
+
+      await userEvent.keyboard('{ArrowDown}');
+      const options = screen.getAllByRole('option');
+      expect(options[4]).toHaveClass('cds--list-box__menu-item--highlighted');
+      expect(findInputNode()).toHaveAttribute(
+        'aria-activedescendant',
+        options[4].id
+      );
+
+      await userEvent.keyboard('{ArrowUp}');
+      expect(screen.getAllByRole('option')[3]).toHaveClass(
+        'cds--list-box__menu-item--highlighted'
+      );
+    });
+
+    it('should stay on the first option when ArrowUp is pressed', async () => {
+      render(<ComboBox {...mockProps} />);
+      await openMenu();
+      await userEvent.keyboard('{ArrowDown}');
+      expect(screen.getAllByRole('option')[0]).toHaveClass(
+        'cds--list-box__menu-item--highlighted'
+      );
+
+      await userEvent.keyboard('{ArrowUp}');
+      const options = screen.getAllByRole('option');
+      expect(options[0]).toHaveClass('cds--list-box__menu-item--highlighted');
+      expect(findInputNode()).toHaveAttribute(
+        'aria-activedescendant',
+        options[0].id
+      );
+    });
+
+    it('should stay on the last enabled option when the options after it are disabled', async () => {
+      const items = mockProps.items.map((item, index) => ({
+        ...item,
+        disabled: index === 0 || index === 4,
+      }));
+      render(<ComboBox {...mockProps} items={items} />);
+      await openMenu();
+      await userEvent.keyboard('{ArrowDown>3}{/ArrowDown}');
+      expect(screen.getAllByRole('option')[3]).toHaveClass(
+        'cds--list-box__menu-item--highlighted'
+      );
+
+      await userEvent.keyboard('{ArrowDown}');
+      expect(screen.getAllByRole('option')[3]).toHaveClass(
+        'cds--list-box__menu-item--highlighted'
+      );
+
+      await userEvent.keyboard('{ArrowUp>3}{/ArrowUp}');
+      expect(screen.getAllByRole('option')[1]).toHaveClass(
+        'cds--list-box__menu-item--highlighted'
+      );
+    });
+
+    it('should highlight the last option on ArrowUp when no option is highlighted', async () => {
+      render(<ComboBox {...mockProps} />);
+      await openMenu();
+      await userEvent.keyboard('{ArrowUp}');
+      expect(screen.getAllByRole('option')[4]).toHaveClass(
+        'cds--list-box__menu-item--highlighted'
+      );
+    });
+
+    it('should highlight the first option on ArrowDown when the highlighted option is no longer in the list', async () => {
+      const { rerender } = render(<ComboBox {...mockProps} />);
+      await openMenu();
+      await userEvent.keyboard('{ArrowDown>5}{/ArrowDown}');
+
+      rerender(<ComboBox {...mockProps} items={mockProps.items.slice(0, 2)} />);
+      await userEvent.keyboard('{ArrowDown}');
+      expect(screen.getAllByRole('option')[0]).toHaveClass(
+        'cds--list-box__menu-item--highlighted'
+      );
+    });
+
     it('should keep the menu open when ArrowDown is pressed with no matching items', async () => {
       const filterItems: NonNullable<
         ComponentProps<typeof ComboBox<Item>>['shouldFilterItem']

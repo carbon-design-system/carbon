@@ -801,6 +801,21 @@ const ComboBox = forwardRef(
 
           case InputKeyDownArrowUp:
           case InputKeyDownArrowDown: {
+            // Downshift moves from the last item to the first, and from the
+            // first to the last. Stay on the current item instead, like
+            // `Dropdown` and `MultiSelect`.
+            if (
+              state.isOpen &&
+              changes.isOpen &&
+              state.highlightedIndex > -1 &&
+              state.highlightedIndex < actionAndChanges.props.items.length &&
+              (type === InputKeyDownArrowDown
+                ? highlightedIndex < state.highlightedIndex
+                : highlightedIndex > state.highlightedIndex)
+            ) {
+              return { ...changes, highlightedIndex: state.highlightedIndex };
+            }
+
             const nextChanges = highlightSelectedItemOnOpen(changes);
 
             if (nextChanges.highlightedIndex === -1) {
