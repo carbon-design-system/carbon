@@ -97,13 +97,9 @@ describe('@carbon/feature-flags', () => {
     it('should not enable the deprecated experimental flags via the v12 release flag', () => {
       FeatureFlags.merge({
         'enable-v12-release': true,
-        'enable-experimental-tile-contrast': false,
         'enable-experimental-focus-wrap-without-sentinels': false,
       });
 
-      expect(FeatureFlags.enabled('enable-experimental-tile-contrast')).toBe(
-        false
-      );
       expect(
         FeatureFlags.enabled('enable-experimental-focus-wrap-without-sentinels')
       ).toBe(false);

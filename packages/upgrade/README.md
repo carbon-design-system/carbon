@@ -119,36 +119,6 @@ root.render(
 );
 ```
 
-### Enable v12 tile default icons
-
-Enables default icons for Tile components.
-
-**Usage:**
-
-```bash
-npx @carbon/upgrade migrate enable-v12-tile-default-icons --write
-```
-
-This codemod wraps Tile components with
-`<FeatureFlags enableV12TileDefaultIcons>` and adds the necessary imports.
-
-**Example:**
-
-```jsx
-// Before
-import { Tile } from '@carbon/react';
-
-<Tile>Content</Tile>;
-
-// After
-import { Tile } from '@carbon/react';
-import { FeatureFlags } from '@carbon/feature-flags';
-
-<FeatureFlags enableV12TileDefaultIcons>
-  <Tile>Content</Tile>
-</FeatureFlags>;
-```
-
 ### Enable v12 overflowmenu
 
 Updates OverflowMenu to use the new Menu-based implementation.
@@ -211,31 +181,6 @@ This codemod:
 </OverflowMenu>
 ```
 
-### Enable v12 tile radio icons
-
-Enables default icons for RadioTile components.
-
-**Usage:**
-
-```bash
-npx @carbon/upgrade migrate enable-v12-tile-radio-icons --write
-```
-
-This codemod wraps RadioTile components and TileGroups containing RadioTiles
-with `<FeatureFlags enableV12TileRadioIcons>`.
-
-**Example:**
-
-```jsx
-// Before
-<RadioTile value="option1">Option 1</RadioTile>
-
-// After
-<FeatureFlags enableV12TileRadioIcons>
-  <RadioTile value="option1">Option 1</RadioTile>
-</FeatureFlags>
-```
-
 ### Enable v12 structured list visible icons
 
 Makes icon components within StructuredList always visible.
@@ -275,12 +220,9 @@ This codemod:
 
 ### Known limitations
 
-- The tile default icons, tile radio icons, and OverflowMenu codemods generate a
-  `FeatureFlags` import from `@carbon/feature-flags`. The JSX component is
-  exported by `@carbon/react`; correct the generated import before using the
-  result.
-- The tile default icons codemod targets `Tile`, while the v12 default icon
-  behavior affects `ClickableTile`. Review its target coverage before using it.
+- The OverflowMenu codemod generates a `FeatureFlags` import from
+  `@carbon/feature-flags`. The JSX component is exported by `@carbon/react`;
+  correct the generated import before using the result.
 - The OverflowMenu codemod updates item components and item props, but it does
   not update parent props such as `aria-label` to `label`. Review each migrated
   `OverflowMenu` against the v12 API.
@@ -382,31 +324,6 @@ import { Pagination } from '@carbon/react';
 Custom page-select children are removed and a `TODO` comment is left to migrate
 them with `renderPageSelect` if needed. Omit `pageSizes` to hide the items per
 page selector.
-
-### FeatureFlag deprecate flags prop
-
-Updates FeatureFlags component to use individual boolean props instead of the
-`flags` object.
-
-**Usage:**
-
-```bash
-npx @carbon/upgrade migrate featureflag-deprecate-flags-prop --write
-```
-
-**Example:**
-
-```jsx
-// Before
-<FeatureFlags flags={{ 'enable-v12-tile-default-icons': true }}>
-  <App />
-</FeatureFlags>
-
-// After
-<FeatureFlags enableV12TileDefaultIcons>
-  <App />
-</FeatureFlags>
-```
 
 ## TypeScript Support
 

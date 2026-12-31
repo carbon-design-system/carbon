@@ -40,20 +40,6 @@ export interface FeatureFlagsProps {
   enableV12Release?: boolean;
 
   /**
-   * Enable rendering of default icons in the tile components.
-   *
-   * Becomes the default behavior in v12.
-   */
-  enableV12TileDefaultIcons?: boolean;
-
-  /**
-   * Enable rendering of radio icons in the `RadioTile` component.
-   *
-   * Becomes the default behavior in v12.
-   */
-  enableV12TileRadioIcons?: boolean;
-
-  /**
    * Enable the use of the v12 `OverflowMenu` leveraging the `Menu`
    * subcomponents.
    *
@@ -128,8 +114,6 @@ const FeatureFlagContext = createContext<FeatureFlagScope>(GlobalFeatureFlags);
 // Maps each camelCase prop name to its kebab-case feature flag key.
 const PROP_TO_FLAG: Record<string, string> = {
   enableV12Release: 'enable-v12-release',
-  enableV12TileDefaultIcons: 'enable-v12-tile-default-icons',
-  enableV12TileRadioIcons: 'enable-v12-tile-radio-icons',
   enableV12Overflowmenu: 'enable-v12-overflowmenu',
   enableTreeviewControllable: 'enable-treeview-controllable',
   enableExperimentalFocusWrapWithoutSentinels:
@@ -151,8 +135,6 @@ export const FeatureFlags = ({
   children,
   flags,
   enableV12Release,
-  enableV12TileDefaultIcons,
-  enableV12TileRadioIcons,
   enableV12Overflowmenu,
   enableTreeviewControllable,
   enableExperimentalFocusWrapWithoutSentinels,
@@ -171,8 +153,6 @@ export const FeatureFlags = ({
     // FeatureFlags scope, which is the correct behaviour for nested scopes.
     const flagProps = {
       enableV12Release,
-      enableV12TileDefaultIcons,
-      enableV12TileRadioIcons,
       enableV12Overflowmenu,
       enableTreeviewControllable,
       enableExperimentalFocusWrapWithoutSentinels,
@@ -201,8 +181,6 @@ export const FeatureFlags = ({
     return scope;
   }, [
     enableV12Release,
-    enableV12TileDefaultIcons,
-    enableV12TileRadioIcons,
     enableV12Overflowmenu,
     enableTreeviewControllable,
     enableExperimentalFocusWrapWithoutSentinels,
@@ -235,8 +213,6 @@ FeatureFlags.propTypes = {
       `npx @carbon/upgrade migrate featureflag-deprecate-flags-prop --write`
   ),
   enableV12Release: PropTypes.bool,
-  enableV12TileDefaultIcons: PropTypes.bool,
-  enableV12TileRadioIcons: PropTypes.bool,
   enableV12Overflowmenu: PropTypes.bool,
   enableTreeviewControllable: PropTypes.bool,
   enableExperimentalFocusWrapWithoutSentinels: PropTypes.bool,
