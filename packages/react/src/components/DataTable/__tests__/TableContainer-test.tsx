@@ -12,6 +12,7 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { TableContainer } from '../';
 import { AILabel } from '../../AILabel';
+import { Tooltip } from '../../Tooltip';
 
 describe('TableContainer', () => {
   it('should set the max-width class if stickyHeader is true', () => {
@@ -77,7 +78,9 @@ describe('TableContainer', () => {
         throw new Error('Expected the table header to render.');
       }
       const titleEl = headerEl.querySelector('h2');
-      const descriptionEl = headerEl.querySelector('p');
+      const descriptionEl = headerEl.querySelector(
+        '.cds--data-table-header__description'
+      );
 
       expect(headerEl).toBeInTheDocument();
       expect(headerEl.childElementCount).toBe(1);
@@ -99,7 +102,9 @@ describe('TableContainer', () => {
         throw new Error('Expected the table header to render.');
       }
       const titleEl = headerEl.querySelector('h4');
-      const descriptionEl = headerEl.querySelector('p');
+      const descriptionEl = headerEl.querySelector(
+        '.cds--data-table-header__description'
+      );
 
       expect(headerEl).toBeInTheDocument();
       expect(headerEl.childElementCount).toBe(1);
@@ -124,7 +129,9 @@ describe('TableContainer', () => {
         throw new Error('Expected the table header content to render.');
       }
       const titleEl = headerEl.querySelector('h2');
-      const descriptionEl = headerEl.querySelector('p');
+      const descriptionEl = headerEl.querySelector(
+        '.cds--data-table-header__description'
+      );
 
       expect(headerEl).toBeInTheDocument();
       expect(headerEl.childElementCount).toBe(2);
@@ -132,6 +139,23 @@ describe('TableContainer', () => {
       expect(headerEl.firstChild).toHaveTextContent(title);
       expect(descriptionEl).toHaveTextContent(description);
       expect(headerEl.lastChild).toHaveTextContent(description);
+    });
+
+    it('should render a `description` with block-level content without nesting errors', () => {
+      render(
+        <TableContainer
+          description={
+            <>
+              Random description
+              <Tooltip label="More information">
+                <button type="button">Info</button>
+              </Tooltip>
+            </>
+          }
+        />
+      );
+
+      expect(screen.getByRole('button')).toBeInTheDocument();
     });
 
     it('should not render a header when neither a `title` nor a `description` is provided', () => {
