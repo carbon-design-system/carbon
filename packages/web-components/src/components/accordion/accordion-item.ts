@@ -52,10 +52,17 @@ const observeResize = (observer: ResizeObserver, elem: Element) => {
 @customElement(`${prefix}-accordion-item`)
 class CDSAccordionItem extends FocusMixin(LitElement) {
   /**
-   * The accordion content container.
+   * The accordion content wrapper, which is the element that runs the
+   * expand/collapse transition.
    */
-  @query(`.${prefix}--accordion__content`)
-  private _accordionContent!: HTMLDivElement;
+  @query(`.${prefix}--accordion__wrapper`)
+  private _accordionWrapper!: HTMLDivElement;
+
+  private _transitionToken = 0;
+
+  private _rafId1?: number;
+
+  private _rafId2?: number;
 
   /**
    * The current breakpoint.
@@ -66,6 +73,79 @@ class CDSAccordionItem extends FocusMixin(LitElement) {
    * The handle for observing resize of the parent element of this element.
    */
   private _hObserveResize: Handle | null = null;
+
+  private _cancelPendingTransitionCheck() {
+    if (this._rafId1 !== undefined) {
+      cancelAnimationFrame(this._rafId1);
+      this._rafId1 = undefined;
+    }
+    if (this._rafId2 !== undefined) {
+      cancelAnimationFrame(this._rafId2);
+      this._rafId2 = undefined;
+    }
+  }
+
+  private _clearTransitionState() {
+    this._transitionToken++;
+    this._cancelPendingTransitionCheck();
+    this.removeAttribute('expanding');
+    this.removeAttribute('collapsing');
+    this._accordionWrapper?.removeEventListener(
+      'transitionend',
+      this._handleTransitionEnd
+    );
+    this._accordionWrapper?.removeEventListener(
+      'transitioncancel',
+      this._handleTransitionEnd
+    );
+  }
+
+  private _hasRunningTransition() {
+    const wrapper = this._accordionWrapper;
+    return Boolean(
+      wrapper &&
+        typeof wrapper.getAnimations === 'function' &&
+        wrapper
+          .getAnimations()
+          .some((animation) => animation.playState === 'running')
+    );
+  }
+
+  private _scheduleTransitionCleanupCheck() {
+    const token = ++this._transitionToken;
+    this._cancelPendingTransitionCheck();
+    this.updateComplete.then(() => {
+      if (token !== this._transitionToken || !this.isConnected) {
+        return;
+      }
+      this._rafId1 = requestAnimationFrame(() => {
+        this._rafId1 = undefined;
+        this._rafId2 = requestAnimationFrame(() => {
+          this._rafId2 = undefined;
+          if (token !== this._transitionToken || !this.isConnected) {
+            return;
+          }
+          if (!this._hasRunningTransition()) {
+            this._clearTransitionState();
+          }
+        });
+      });
+    });
+  }
+
+  /**
+   * Clears the transition state attributes once the expand/collapse
+   * transition has finished.
+   */
+  private _handleTransitionEnd = (event: Event) => {
+    if (event.target !== this._accordionWrapper) {
+      return;
+    }
+    if (event.type === 'transitioncancel' && this._hasRunningTransition()) {
+      return;
+    }
+    this._clearTransitionState();
+  };
 
   /**
    * Handles user-initiated toggle request of this accordion item.
@@ -89,17 +169,36 @@ class CDSAccordionItem extends FocusMixin(LitElement) {
         )
       )
     ) {
-      if (!this.open) {
+      if (open) {
+        this.removeAttribute('collapsing');
         this.setAttribute('expanding', '');
       } else {
+        this.removeAttribute('expanding');
         this.setAttribute('collapsing', '');
       }
-      this._accordionContent?.addEventListener('animationend', () => {
-        this.removeAttribute('expanding');
-        this.removeAttribute('collapsing');
-      });
+      // The expand/collapse animation is a CSS transition on the wrapper
+      // element, so `transitionend` and `transitioncancel` end it here.
+      // Remove any previous listener before attaching a fresh pair, and check
+      // after layout if no transition started (for example on rapid retoggles).
+      this._accordionWrapper?.removeEventListener(
+        'transitionend',
+        this._handleTransitionEnd
+      );
+      this._accordionWrapper?.removeEventListener(
+        'transitioncancel',
+        this._handleTransitionEnd
+      );
+      this._accordionWrapper?.addEventListener(
+        'transitionend',
+        this._handleTransitionEnd
+      );
+      this._accordionWrapper?.addEventListener(
+        'transitioncancel',
+        this._handleTransitionEnd
+      );
 
       this.open = open;
+      this._scheduleTransitionCleanupCheck();
       this.dispatchEvent(
         new CustomEvent(
           (this.constructor as typeof CDSAccordionItem).eventToggle,
@@ -166,6 +265,7 @@ class CDSAccordionItem extends FocusMixin(LitElement) {
   }
 
   disconnectedCallback() {
+    this._clearTransitionState();
     if (this._hObserveResize) {
       this._hObserveResize = this._hObserveResize.release();
     }
