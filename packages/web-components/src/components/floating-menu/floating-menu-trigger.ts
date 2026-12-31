@@ -18,6 +18,11 @@ interface CDSFloatingMenuTrigger extends HTMLElement {
    * The position of the trigger button.
    */
   triggerPosition: ClientRect;
+
+  /**
+   * `true` if the menu should change its direction to avoid being cut off.
+   */
+  autoalign?: boolean;
 }
 
 export default CDSFloatingMenuTrigger;

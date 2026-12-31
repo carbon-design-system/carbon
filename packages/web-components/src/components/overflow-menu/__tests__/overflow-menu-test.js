@@ -9,6 +9,7 @@ import '@carbon/web-components/es/components/overflow-menu/index.js';
 import '@carbon/web-components/es/components/feature-flags/index.js';
 
 import { expect, fixture, html } from '@open-wc/testing';
+import { nothing } from 'lit';
 
 describe('cds-overflow-menu', () => {
   let originalBodyPosition;
@@ -338,6 +339,89 @@ describe('cds-overflow-menu', () => {
 
     expect(el.open).to.be.false;
     expect(menuBody.open).to.be.false;
+  });
+
+  describe('autoalign with cds-overflow-menu-body', () => {
+    const openMenu = async ({ position, autoalign = true, direction }) => {
+      const wrapper = await fixture(html`
+        <div style="position: fixed; left: 100px; ${position}">
+          <cds-overflow-menu ?autoalign=${autoalign}>
+            <span slot="tooltip-content">Options</span>
+            <cds-overflow-menu-body direction=${direction ?? nothing}>
+              <cds-overflow-menu-item>Filter A</cds-overflow-menu-item>
+              <cds-overflow-menu-item>Filter B</cds-overflow-menu-item>
+            </cds-overflow-menu-body>
+          </cds-overflow-menu>
+        </div>
+      `);
+      const trigger = wrapper.querySelector('cds-overflow-menu');
+      const menuBody = wrapper.querySelector('cds-overflow-menu-body');
+      await setOpen(trigger, menuBody, true);
+      return { trigger, menuBody };
+    };
+
+    const setOpen = async (trigger, menuBody, open) => {
+      trigger.open = open;
+      await trigger.updateComplete;
+      await menuBody.updateComplete;
+    };
+
+    const expectAbove = (trigger, menuBody) => {
+      const { top, bottom } = menuBody.getBoundingClientRect();
+      expect(top).to.be.at.least(0);
+      expect(bottom).to.be.at.most(trigger.getBoundingClientRect().top);
+    };
+
+    const expectBelow = (trigger, menuBody) => {
+      expect(menuBody.getBoundingClientRect().top).to.be.at.least(
+        trigger.getBoundingClientRect().bottom
+      );
+    };
+
+    it('should open upward when there is no room below', async () => {
+      const { trigger, menuBody } = await openMenu({ position: 'bottom: 0' });
+
+      expectAbove(trigger, menuBody);
+    });
+
+    it('should open downward when there is no room above', async () => {
+      const { trigger, menuBody } = await openMenu({
+        position: 'top: 0',
+        direction: 'top',
+      });
+
+      expectBelow(trigger, menuBody);
+    });
+
+    it('should keep the direction when the menu fits', async () => {
+      const { trigger, menuBody } = await openMenu({ position: 'top: 0' });
+
+      expectBelow(trigger, menuBody);
+      expect(menuBody).not.to.have.attribute('direction');
+    });
+
+    it('should keep the direction without autoalign', async () => {
+      const { trigger, menuBody } = await openMenu({
+        position: 'bottom: 0',
+        autoalign: false,
+      });
+
+      expectBelow(trigger, menuBody);
+    });
+
+    it('should check the room again each time it opens', async () => {
+      const { trigger, menuBody } = await openMenu({ position: 'bottom: 0' });
+      expectAbove(trigger, menuBody);
+
+      await setOpen(trigger, menuBody, false);
+      expect(menuBody.direction).to.equal('bottom');
+      expect(menuBody).not.to.have.attribute('direction');
+
+      trigger.parentElement.style.bottom = 'auto';
+      trigger.parentElement.style.top = '0';
+      await setOpen(trigger, menuBody, true);
+      expectBelow(trigger, menuBody);
+    });
   });
 
   it('should render icon slot in menu item', async () => {
