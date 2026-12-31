@@ -28,6 +28,7 @@ import * as SidePanelStories from './SidePanel.stories';
   - [Toolbar](#toolbar)
   - [Navigation bar](#navigation-bar)
 - [Footer](#footer)
+- [Resizable](#resizable)
 - [Accessibility](#accessibility)
 - [Current status](#current-status)
 - [Component API](#component-api)
@@ -271,6 +272,28 @@ control of the footer.
 </SidePanel.Footer>
 ```
 
+## Resizable
+
+Set `resizable` to let users change the panel width with a handle on its leading
+edge. The handle is only available when all of these are true:
+
+- `variant` is `slideOver`. A `slideIn` panel is not resizable.
+- The viewport is wider than 768px.
+
+```jsx
+<SidePanel
+  resizable
+  resizerAriaLabel="Resize side panel"
+  onResizeEnd={(widthPx, widthPercent) => saveWidth(widthPx)}
+  open={open}
+  onRequestClose={() => setOpen(false)}>
+  {/* ... */}
+</SidePanel>
+```
+
+The width is limited to a minimum of the `xs` size (`16rem`) and a maximum of
+75% of the viewport width.
+
 ## Accessibility
 
 - **Roles.** `slideOver` renders as a `dialog`, with `aria-modal` when
@@ -293,6 +316,11 @@ control of the footer.
   empty until the first change, so nothing is announced when the panel opens.
 - **Focus on step changes.** The panel does not move focus when content changes.
   Move it to a control that still exists, so it is not lost to `document.body`.
+- **Resizer.** The handle is a focusable `separator` with a vertical
+  orientation. It exposes `aria-valuenow`, `aria-valuemin`, and `aria-valuemax`
+  as a percentage of the viewport width, and updates them when the panel is
+  resized or the window changes size. Provide a translated `resizerAriaLabel`
+  for non-English interfaces.
 - **Reduced motion.** Enter, exit, and header collapse animations are disabled
   when the user prefers reduced motion.
 
