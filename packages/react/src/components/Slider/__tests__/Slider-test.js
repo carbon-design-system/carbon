@@ -216,6 +216,84 @@ describe('Slider', () => {
       expect(onChange).toHaveBeenLastCalledWith({ value: 2 });
     });
 
+    it('should step from `min` when `min` is not a multiple of `step`', async () => {
+      const { keyboard, click } = userEvent;
+      const onChange = jest.fn();
+      renderSlider({ value: 3, min: 1, max: 9, step: 2, onChange });
+      const theSlider = screen.getByRole('slider');
+      await click(theSlider);
+      // The steps are 1, 3, 5, 7, 9
+      await keyboard('{ArrowRight}');
+      expect(onChange).toHaveBeenLastCalledWith({ value: 5 });
+      expect(theSlider).toHaveAttribute('aria-valuenow', '5');
+    });
+
+    it('should keep the decimal places of `min`', async () => {
+      const { keyboard, click } = userEvent;
+      const onChange = jest.fn();
+      renderSlider({ value: 0.5, min: 0.5, max: 10.5, step: 1, onChange });
+      const theSlider = screen.getByRole('slider');
+      await click(theSlider);
+      // The steps are 0.5, 1.5, 2.5, ...
+      await keyboard('{ArrowRight}');
+      expect(onChange).toHaveBeenLastCalledWith({ value: 1.5 });
+      await keyboard('{ArrowRight}');
+      expect(onChange).toHaveBeenLastCalledWith({ value: 2.5 });
+    });
+
+    it('should move a value between steps up to the next step', async () => {
+      const { keyboard, tab } = userEvent;
+      const onChange = jest.fn();
+      renderSlider({ value: 3, min: 0.5, max: 10.5, step: 1, onChange });
+      const theSlider = screen.getByRole('slider');
+      // Focus with Tab: a click would move the value to the pointer position
+      await tab();
+      expect(theSlider).toHaveFocus();
+      // 3 sits between the steps 2.5 and 3.5
+      await keyboard('{ArrowRight}');
+      expect(onChange).toHaveBeenLastCalledWith({ value: 3.5 });
+      expect(theSlider).toHaveAttribute('aria-valuenow', '3.5');
+    });
+
+    it('should move a value between steps down to the previous step', async () => {
+      const { keyboard, tab } = userEvent;
+      const onChange = jest.fn();
+      renderSlider({ value: 3, min: 0.5, max: 10.5, step: 1, onChange });
+      const theSlider = screen.getByRole('slider');
+      // Focus with Tab: a click would move the value to the pointer position
+      await tab();
+      expect(theSlider).toHaveFocus();
+      await keyboard('{ArrowLeft}');
+      expect(onChange).toHaveBeenLastCalledWith({ value: 2.5 });
+      expect(theSlider).toHaveAttribute('aria-valuenow', '2.5');
+    });
+
+    it('should step down from a `max` that sits between steps', async () => {
+      const { keyboard, tab } = userEvent;
+      const onChange = jest.fn();
+      renderSlider({ value: 10, min: 1, max: 10, step: 2, onChange });
+      const theSlider = screen.getByRole('slider');
+      // Focus with Tab: a click would move the value to the pointer position
+      await tab();
+      expect(theSlider).toHaveFocus();
+      // The steps are 1, 3, 5, 7, 9, and `max` is 10
+      await keyboard('{ArrowLeft}');
+      expect(onChange).toHaveBeenLastCalledWith({ value: 9 });
+      expect(theSlider).toHaveAttribute('aria-valuenow', '9');
+      await keyboard('{ArrowLeft}');
+      expect(theSlider).toHaveAttribute('aria-valuenow', '7');
+      await keyboard('{ArrowDown}');
+      expect(theSlider).toHaveAttribute('aria-valuenow', '5');
+      await keyboard('{ArrowRight}');
+      expect(theSlider).toHaveAttribute('aria-valuenow', '7');
+      await keyboard('{ArrowUp}');
+      expect(theSlider).toHaveAttribute('aria-valuenow', '9');
+      // The next step would be 11, so it stops at `max`
+      await keyboard('{ArrowRight}');
+      expect(onChange).toHaveBeenLastCalledWith({ value: 10 });
+      expect(theSlider).toHaveAttribute('aria-valuenow', '10');
+    });
+
     it('should accurately position slider on mount', () => {
       const { container } = renderSlider({ value: 50, max: 100, min: 0 });
       const sliderWrapper = container.querySelector(
@@ -1241,6 +1319,34 @@ describe('Slider', () => {
       expect(upperThumb).toHaveAttribute('aria-valuenow', '10');
       expect(lowerThumb).toHaveAttribute('aria-valuemax', '10');
       expect(upperInput).toHaveValue(10);
+    });
+
+    it('should step the upper handle down from a `max` between steps', async () => {
+      const { keyboard, tab } = userEvent;
+      renderTwoHandleSlider({
+        onChange,
+        value: 1,
+        unstable_valueUpper: 10,
+        min: 1,
+        max: 10,
+        step: 2,
+      });
+      const [, upperThumb] = screen.getAllByRole('slider');
+      // Focus with Tab: a click would move the value to the pointer position
+      await tab();
+      await tab();
+      await tab();
+      expect(upperThumb).toHaveFocus();
+      // The steps are 1, 3, 5, 7, 9, and `max` is 10
+      await keyboard('{ArrowLeft}');
+      expect(onChange).toHaveBeenLastCalledWith({ value: 1, valueUpper: 9 });
+      expect(upperThumb).toHaveAttribute('aria-valuenow', '9');
+      await keyboard('{ArrowDown}');
+      expect(onChange).toHaveBeenLastCalledWith({ value: 1, valueUpper: 7 });
+      await keyboard('{ArrowRight}');
+      await keyboard('{ArrowRight}');
+      expect(onChange).toHaveBeenLastCalledWith({ value: 1, valueUpper: 10 });
+      expect(upperThumb).toHaveAttribute('aria-valuenow', '10');
     });
 
     it('should accurately position handles on mount', () => {
