@@ -54,6 +54,7 @@ import {
   useFloating,
   flip,
   hide,
+  shift,
   autoUpdate,
   size as floatingSize,
 } from '@floating-ui/react';
@@ -329,11 +330,15 @@ const Dropdown = React.forwardRef(
     const enableFloatingStyles = useFeatureFlag(
       'enable-v12-dynamic-floating-styles'
     );
+    const inline = type === 'inline';
 
     const { refs, floatingStyles, middlewareData } = useFloating(
       enableFloatingStyles || autoAlign
         ? {
-            placement: direction,
+            // An inline menu can be wider than its field. It opens from the
+            // field's start edge, and with `autoAlign`, `flip()` aligns it with
+            // the end edge or `shift()` moves it when it would overflow.
+            placement: inline ? `${direction}-start` : direction,
 
             // The floating element is positioned relative to its nearest
             // containing block (usually the viewport). It will in many cases also
@@ -344,6 +349,7 @@ const Dropdown = React.forwardRef(
             // Middleware order matters, arrow should be last
             middleware: [
               autoAlign && flip(),
+              autoAlign && inline && shift(),
               floatingSize({
                 apply({ availableHeight, rects, elements }) {
                   Object.assign(elements.floating.style, {
@@ -454,7 +460,6 @@ const Dropdown = React.forwardRef(
       selectedItem,
       highlightedIndex,
     } = useSelect(selectProps);
-    const inline = type === 'inline';
 
     const normalizedProps = useNormalizedInputProps({
       id,
