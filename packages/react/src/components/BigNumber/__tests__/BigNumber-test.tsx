@@ -106,6 +106,12 @@ describe(componentName, () => {
     expect(screen.getByText('–')).toBeVisible();
   });
 
+  it('renders an en dash when `value` is `NaN`', () => {
+    renderBigNumber({ value: NaN });
+    expect(screen.getByText('–')).toBeVisible();
+    expect(screen.queryByText('NaN')).toBeNull();
+  });
+
   it('renders a number with a percent sign', () => {
     renderBigNumber({ fractionDigits: 0, percentage: true, value: 34 });
     expect(screen.getByText('34')).toBeVisible();
