@@ -6,11 +6,40 @@
  */
 
 import '@carbon/web-components/es/components/select/index.js';
+import '@carbon/web-components/es/components/fluid-select/index.js';
 import '@carbon/web-components/es/components/ai-label/index.js';
 import '@carbon/web-components/es/components/slug/index.js';
 import { html, fixture, expect } from '@open-wc/testing';
 
 describe('cds-select', () => {
+  for (const tag of ['cds-select', 'cds-fluid-select']) {
+    it(`${tag} displays the AI label divider without inline styles`, async () => {
+      const el = await fixture(
+        `<${tag} label-text="Select"><cds-ai-label slot="ai-label"></cds-ai-label><cds-select-item value="1">One</cds-select-item></${tag}>`
+      );
+      const slot = el.shadowRoot.querySelector('slot[name="ai-label"]');
+      const label = el.querySelector('cds-ai-label');
+      const divider = () => getComputedStyle(label, '::before').display;
+
+      expect(slot.hasAttribute('style')).to.be.false;
+      expect(divider()).to.equal('none');
+      el.warn = true;
+      await el.updateComplete;
+      expect(divider()).to.equal('block');
+      el.disabled = true;
+      await el.updateComplete;
+      expect(divider()).to.equal('none');
+      el.disabled = false;
+      el.warn = false;
+      el.invalid = true;
+      await el.updateComplete;
+      expect(divider()).to.equal('block');
+      el.readonly = true;
+      await el.updateComplete;
+      expect(divider()).to.equal('none');
+    });
+  }
+
   const basicSelect = html`
     <cds-form-item>
       <cds-select label-text="Select label" helper-text="Helper text">
