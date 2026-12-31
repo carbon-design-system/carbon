@@ -251,13 +251,16 @@ export function Calendar({
           const selected = isDateSelected(date);
           const inRange = isDateInRange(date);
           const focused = isDateFocused(date);
+          // Count whole months, so December and January compare across years
+          const monthOffset =
+            (date.year - viewDate.year) * 12 + date.month - viewDate.month;
 
           const dayClasses = classNames(`${prefix}--date-picker__day`, {
             today: isToday,
             selected: selected,
             inRange: inRange,
-            prevMonthDay: !isCurrentMonth && date.month < viewDate.month,
-            nextMonthDay: !isCurrentMonth && date.month > viewDate.month,
+            prevMonthDay: !isCurrentMonth && monthOffset < 0,
+            nextMonthDay: !isCurrentMonth && monthOffset > 0,
             disabled: isDisabled,
             focused: focused,
           });

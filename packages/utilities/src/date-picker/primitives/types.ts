@@ -237,6 +237,17 @@ export interface StateConfig {
 }
 
 /**
+ * Where a transition leads: a state, or a function that picks one from the
+ * current context
+ */
+export type TransitionTarget =
+  | string
+  | ((context: DatePickerContext) => string);
+
+/**
  * Transition map type
  */
-export type TransitionMap = Record<string, Partial<Record<string, string>>>;
+export type TransitionMap = Record<
+  string,
+  Partial<Record<string, TransitionTarget>>
+>;

@@ -21,20 +21,32 @@ import type {
 } from './types.js';
 
 /**
+ * Opening the calendar on a range with only its start picked resumes choosing
+ * the end, so the next date picked finishes the range.
+ *
+ * @param {DatePickerContext} context - Current context
+ * @returns {DatePickerState} The state the calendar opens in
+ */
+const openCalendarState = (context: DatePickerContext): DatePickerState =>
+  context.mode === 'range' && context.startDate && !context.endDate
+    ? DatePickerState.SELECTING_END
+    : DatePickerState.CALENDAR_OPEN;
+
+/**
  * State transition configuration
  * Maps the current state + event type to the next state
  */
 const stateTransitions: TransitionMap = {
   [DatePickerState.IDLE]: {
     [DatePickerEventEnum.INPUT_FOCUS]: DatePickerState.FOCUSED,
-    [DatePickerEventEnum.CALENDAR_ICON_CLICK]: DatePickerState.CALENDAR_OPEN,
+    [DatePickerEventEnum.CALENDAR_ICON_CLICK]: openCalendarState,
     [DatePickerEventEnum.DISABLE]: DatePickerState.DISABLED,
     [DatePickerEventEnum.SET_READONLY]: DatePickerState.READONLY,
   },
   [DatePickerState.FOCUSED]: {
     [DatePickerEventEnum.INPUT_BLUR]: DatePickerState.IDLE,
-    [DatePickerEventEnum.CALENDAR_OPEN]: DatePickerState.CALENDAR_OPEN,
-    [DatePickerEventEnum.CALENDAR_ICON_CLICK]: DatePickerState.CALENDAR_OPEN,
+    [DatePickerEventEnum.CALENDAR_OPEN]: openCalendarState,
+    [DatePickerEventEnum.CALENDAR_ICON_CLICK]: openCalendarState,
     [DatePickerEventEnum.DISABLE]: DatePickerState.DISABLED,
   },
   [DatePickerState.CALENDAR_OPEN]: {
@@ -71,6 +83,7 @@ const stateTransitions: TransitionMap = {
     [DatePickerEventEnum.OUTSIDE_CLICK]: DatePickerState.IDLE,
     [DatePickerEventEnum.ESCAPE_KEY]: DatePickerState.FOCUSED,
     [DatePickerEventEnum.TAB_KEY]: DatePickerState.IDLE,
+    [DatePickerEventEnum.CALENDAR_CLOSE]: DatePickerState.FOCUSED,
     // Keyboard navigation
     [DatePickerEventEnum.ARROW_UP]: DatePickerState.SELECTING_END,
     [DatePickerEventEnum.ARROW_DOWN]: DatePickerState.SELECTING_END,
@@ -290,7 +303,9 @@ export class DatePickerStateMachine {
       return null;
     }
 
-    const nextState = transitions[event.type];
+    const target = transitions[event.type];
+    const nextState =
+      typeof target === 'function' ? target(this.context) : target;
     if (!nextState) {
       return null;
     }

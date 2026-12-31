@@ -71,4 +71,5 @@ export type {
   TransitionListener,
   StateConfig,
   TransitionMap,
+  TransitionTarget,
 } from './types.js';
