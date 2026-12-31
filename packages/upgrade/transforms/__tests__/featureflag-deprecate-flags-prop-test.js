@@ -7,6 +7,15 @@
 
 'use strict';
 
-const { defineTest } = require('jscodeshift/dist/testUtils');
+const { defineTest, defineInlineTest } = require('jscodeshift/dist/testUtils');
+const transform = require('../featureflag-deprecate-flags-prop');
 
 defineTest(__dirname, 'featureflag-deprecate-flags-prop');
+
+defineInlineTest(
+  transform,
+  {},
+  `<FeatureFlags flags={{ 'enable-v12-autoalign': true, 'enable-treeview-controllable': true }}><App /></FeatureFlags>`,
+  `<FeatureFlags enableTreeviewControllable><App /></FeatureFlags>`,
+  'omits the removed autoalign setting while preserving other flags'
+);
