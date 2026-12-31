@@ -2360,6 +2360,31 @@ describe('Range date picker', () => {
 
       expect(handleBlur).not.toHaveBeenCalled();
     });
+
+    it("should not add its end input to other date pickers' calendars", async () => {
+      const ref1 = createRef();
+      const ref2 = createRef();
+
+      render(
+        <>
+          <DatePicker ref={ref1} datePickerType="range">
+            <DatePickerInput id="start-1" labelText="Start date 1" />
+            <DatePickerInput id="end-1" labelText="End date 1" />
+          </DatePicker>
+          <DatePicker ref={ref2} datePickerType="range">
+            <DatePickerInput id="start-2" labelText="Start date 2" />
+            <DatePickerInput id="end-2" labelText="End date 2" />
+          </DatePicker>
+        </>
+      );
+
+      expect(ref1.current.calendar.config.ignoredFocusElements).toEqual([
+        screen.getByLabelText('End date 1'),
+      ]);
+      expect(ref2.current.calendar.config.ignoredFocusElements).toEqual([
+        screen.getByLabelText('End date 2'),
+      ]);
+    });
   });
 });
 
