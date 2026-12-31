@@ -423,6 +423,12 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
     }
   }, []);
 
+  // Flatpickr compares the time too when it sets a date, so a `minDate` with a
+  // time would reject its own day.
+  const minDay =
+    minDate && typeof minDate !== 'string'
+      ? new Date(minDate).setHours(0, 0, 0, 0)
+      : minDate;
   const lastStartValue = useRef('');
   const calendarRef = useRef<Instance>(null);
 
@@ -654,7 +660,7 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
       dateFormat: dateFormat,
       locale: localeData,
       [enableOrDisable]: enableOrDisableArr,
-      minDate: minDate,
+      minDate: minDay,
       maxDate: maxDate,
       parseDate: parseDate,
       plugins: [
@@ -969,9 +975,9 @@ const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>((props, ref) => {
 
   useEffect(() => {
     if (calendarRef.current?.set) {
-      calendarRef.current.set('minDate', minDate);
+      calendarRef.current.set('minDate', minDay);
     }
-  }, [minDate]);
+  }, [minDay]);
 
   useEffect(() => {
     if (calendarRef.current?.set) {

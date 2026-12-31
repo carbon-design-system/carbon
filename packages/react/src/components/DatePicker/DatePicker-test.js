@@ -1166,6 +1166,35 @@ describe('Single date picker', () => {
     expect(screen.getByRole('application')).toHaveClass('open');
   });
 
+  it('should select the `minDate` day when `minDate` has a time', async () => {
+    const DatePickerExample = () => {
+      const [date, setDate] = useState();
+      return (
+        <DatePicker
+          datePickerType="single"
+          value={date}
+          minDate={new Date(2023, 10, 25, 15, 30)}
+          maxDate="11/28/2023"
+          onChange={(value) => {
+            setDate(value);
+          }}>
+          <DatePickerInput
+            placeholder="mm/dd/yyyy"
+            labelText="Date Picker label"
+            id="date-picker-min-date-time"
+          />
+        </DatePicker>
+      );
+    };
+    render(<DatePickerExample />);
+    const input = screen.getByLabelText('Date Picker label');
+
+    await userEvent.click(input);
+    await userEvent.click(screen.getByLabelText('Saturday, November 25, 2023'));
+
+    expect(input).toHaveValue('11/25/2023');
+  });
+
   it('should reopen the calendar on click after pressing Enter in the input', async () => {
     render(
       <DatePicker datePickerType="single">
