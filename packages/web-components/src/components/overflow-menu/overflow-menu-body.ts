@@ -46,6 +46,11 @@ const ignoredMenuItemKeys = new Set(['Home', 'End', 'ArrowLeft', 'ArrowRight']);
 @customElement(`${prefix}-overflow-menu-body`)
 class CDSOverflowMenuBody extends CDSFloatingMenu {
   /**
+   * The inline styles that were set before the menu height was limited.
+   */
+  private _savedStyles?: { maxBlockSize: string; overflowY: string };
+
+  /**
    * The menu direction.
    */
   @property()
@@ -245,7 +250,64 @@ class CDSOverflowMenuBody extends CDSFloatingMenu {
       });
     }
 
+    const shouldFit =
+      changedProperties.has('open') ||
+      changedProperties.has('direction') ||
+      changedProperties.has('flipped');
+    if (shouldFit) {
+      this._restoreStyles();
+    }
+
     super.updated(changedProperties);
+
+    if (shouldFit && this.open) {
+      this._fitToViewport();
+    }
+  }
+
+  /**
+   * Puts back the inline styles that `_fitToViewport()` replaced, if any.
+   */
+  private _restoreStyles() {
+    if (this._savedStyles) {
+      const { maxBlockSize, overflowY } = this._savedStyles;
+      this.style.maxBlockSize = maxBlockSize;
+      this.style.overflowY = overflowY;
+      this._savedStyles = undefined;
+    }
+  }
+
+  /**
+   * Limits the height of the menu to the space between the trigger button and
+   * the edge of the viewport, so a long menu scrolls instead of going past it.
+   */
+  private _fitToViewport() {
+    const { direction, parent } = this;
+    const triggerPosition = parent?.triggerPosition;
+    if (!triggerPosition) {
+      return;
+    }
+
+    const { top, height } = this.getBoundingClientRect();
+    let availableHeight: number;
+    if (direction === FLOATING_MENU_DIRECTION.BOTTOM) {
+      availableHeight = window.innerHeight - top;
+    } else if (direction === FLOATING_MENU_DIRECTION.TOP) {
+      availableHeight = triggerPosition.top;
+    } else {
+      return;
+    }
+
+    if (height > availableHeight) {
+      const { maxBlockSize, overflowY } = this.style;
+      this._savedStyles = { maxBlockSize, overflowY };
+      this.style.maxBlockSize = `${Math.max(availableHeight, 0)}px`;
+      this.style.overflowY = 'auto';
+      if (direction === FLOATING_MENU_DIRECTION.TOP) {
+        // The top position depends on the menu height
+        this.style.top = `${this.position.top}px`;
+      }
+    }
   }
 
   render() {
