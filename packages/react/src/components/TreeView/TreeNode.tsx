@@ -306,6 +306,7 @@ const TreeNode = React.forwardRef<HTMLElement, TreeNodeProps>(
       : uncontrollableExpandedState;
 
     const currentNode = useRef<HTMLElement | null>(null);
+    const groupRef = useRef<HTMLUListElement>(null);
     const currentNodeLabel = useRef<HTMLDivElement>(null);
     const prefix = usePrefix();
 
@@ -556,6 +557,20 @@ const TreeNode = React.forwardRef<HTMLElement, TreeNodeProps>(
       setExpanded,
     ]);
 
+    // A branch can collapse after TreeView has already checked its tab stop.
+    useEffect(() => {
+      if (contextDepth < 0 || expanded || disabled || !currentNode.current) {
+        return;
+      }
+      const tabStop = groupRef.current?.querySelector<HTMLElement>(
+        `.${prefix}--tree-node[tabindex="0"]`
+      );
+      if (tabStop) {
+        tabStop.tabIndex = -1;
+        currentNode.current.tabIndex = 0;
+      }
+    }, [contextDepth, disabled, expanded, prefix]);
+
     const tabIndex = disabled ? undefined : (rest.tabIndex ?? -1);
 
     const treeNodeProps: React.LiHTMLAttributes<HTMLElement> = {
@@ -617,6 +632,7 @@ const TreeNode = React.forwardRef<HTMLElement, TreeNodeProps>(
           {children && (
             <ul
               id={`${id}-subtree`}
+              ref={groupRef}
               role="group"
               aria-labelledby={nodeLabelId}
               className={classNames(`${prefix}--tree-node__children`, {
@@ -642,6 +658,7 @@ const TreeNode = React.forwardRef<HTMLElement, TreeNodeProps>(
           {children && (
             <ul
               id={`${id}-subtree`}
+              ref={groupRef}
               role="group"
               aria-labelledby={nodeLabelId}
               className={classNames(`${prefix}--tree-node__children`, {

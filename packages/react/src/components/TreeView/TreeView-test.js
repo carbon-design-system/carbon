@@ -8,6 +8,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 
 import React from 'react';
+import { FeatureFlags } from '../FeatureFlags';
 import TreeNode from './TreeNode';
 import TreeView from './TreeView';
 import userEvent from '@testing-library/user-event';
@@ -249,6 +250,215 @@ describe('TreeView', () => {
   });
 
   describe('keyboard navigation', () => {
+    it.each([
+      ['bu', 'Business'],
+      ['[ArrowDown]', 'Books'],
+    ])('keeps one tab stop after %s and a rerender', async (keys, label) => {
+      const user = userEvent.setup();
+      const tree = () => (
+        <>
+          <button>Before</button>
+          <TreeView label="Files" selected={['Home']}>
+            {['Home', 'Books', 'Business'].map((name) => (
+              <TreeNode key={name} id={name} label={name} />
+            ))}
+          </TreeView>
+        </>
+      );
+      const { rerender } = render(tree());
+      await user.tab();
+      await user.tab();
+      await user.keyboard(keys);
+      const match = screen.getByRole('treeitem', { name: label });
+      expect(match).toHaveFocus();
+
+      rerender(tree());
+      expect(match).toHaveFocus();
+      const tabStops = screen
+        .getAllByRole('treeitem')
+        .filter((node) => node.tabIndex === 0);
+      expect(tabStops).toEqual([match]);
+      const home = screen.getByRole('treeitem', { name: 'Home' });
+      expect(home).toHaveAttribute('aria-selected', 'true');
+      await user.tab({ shift: true });
+      expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
+      await user.tab();
+      expect(match).toHaveFocus();
+    });
+
+    it('moves the tab stop out of a branch that collapses on rerender', async () => {
+      const user = userEvent.setup();
+      const tree = (expanded) => (
+        <TreeView label="Files">
+          <TreeNode label="Home" />
+          <TreeNode label="Folder" isExpanded={expanded}>
+            <TreeNode label="Books" />
+          </TreeNode>
+        </TreeView>
+      );
+      const { rerender } = render(tree(true));
+      await user.tab();
+      await user.keyboard('[ArrowDown][ArrowDown]');
+      const books = screen.getByRole('treeitem', { name: 'Books' });
+      expect(books).toHaveFocus();
+
+      rerender(tree(false));
+      expect(books).toHaveAttribute('tabindex', '-1');
+      expect(screen.getByRole('treeitem', { name: /Folder/ })).toHaveAttribute(
+        'tabindex',
+        '0'
+      );
+    });
+
+    it('cycles through matching labels and wraps without changing selection', async () => {
+      const user = userEvent.setup();
+      const onSelect = jest.fn();
+      const onActivate = jest.fn();
+      render(
+        <FeatureFlags enableTreeviewControllable>
+          <TreeView
+            label="Files"
+            selected={['a']}
+            active="a"
+            onSelect={onSelect}
+            onActivate={onActivate}>
+            <TreeNode id="a" label="Archives" />
+            <TreeNode label="Books" />
+            <TreeNode label={<strong>Authors</strong>} />
+          </TreeView>
+        </FeatureFlags>
+      );
+
+      await user.tab();
+      const archives = screen.getByRole('treeitem', { name: 'Archives' });
+      const authors = screen.getByRole('treeitem', { name: 'Authors' });
+      await user.keyboard('a');
+      expect(onSelect).not.toHaveBeenCalled();
+      expect(authors).toHaveFocus();
+      expect(authors).toHaveAttribute('tabindex', '0');
+      expect(archives).toHaveAttribute('tabindex', '-1');
+      expect(archives).toHaveAttribute('aria-selected', 'true');
+      expect(archives).toHaveAttribute('aria-current', 'true');
+      await user.keyboard('A');
+      expect(archives).toHaveFocus();
+      expect(onActivate).not.toHaveBeenCalled();
+    });
+
+    it('refines a prefix across expanded branches and keeps the first match', async () => {
+      const user = userEvent.setup();
+      render(
+        <TreeView label="Files">
+          <TreeNode label="Home" />
+          <TreeNode label="Books" />
+          <TreeNode label="Closed">
+            <TreeNode label="Budget" />
+          </TreeNode>
+          <TreeNode label="Business" disabled />
+          <TreeNode label="Open" isExpanded>
+            <TreeNode label="Building" href="#building" />
+          </TreeNode>
+          <TreeNode label="Builder" />
+        </TreeView>
+      );
+
+      await user.tab();
+      await user.keyboard('b');
+      expect(screen.getByRole('treeitem', { name: 'Books' })).toHaveFocus();
+      await user.keyboard('ui');
+      expect(screen.getByRole('treeitem', { name: 'Building' })).toHaveFocus();
+    });
+
+    it('starts a fresh search after a pause or an unmatched prefix', async () => {
+      jest.useFakeTimers();
+      try {
+        const user = userEvent.setup({
+          advanceTimers: jest.advanceTimersByTime,
+        });
+        render(
+          <TreeView label="Files">
+            <TreeNode label="Home" />
+            <TreeNode label="Backup" />
+            <TreeNode label="Books" />
+            <TreeNode label="Office" />
+          </TreeView>
+        );
+
+        await user.tab();
+        await user.keyboard('b');
+        jest.advanceTimersByTime(1000);
+        await user.keyboard('o');
+        const office = screen.getByRole('treeitem', { name: 'Office' });
+        expect(office).toHaveFocus();
+        await user.keyboard('x');
+        expect(office).toHaveFocus();
+        await user.keyboard('b');
+        expect(screen.getByRole('treeitem', { name: 'Backup' })).toHaveFocus();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('respects shortcuts, composition and custom key handlers', () => {
+      const onKeyDown = jest.fn((event) => {
+        if (event.key === 'b') {
+          event.preventDefault();
+        }
+      });
+      render(
+        <TreeView label="Files" onKeyDown={onKeyDown}>
+          <TreeNode label="Home" />
+          <TreeNode label="Books" />
+          <TreeNode label="Notes" />
+        </TreeView>
+      );
+
+      const home = screen.getByRole('treeitem', { name: 'Home' });
+      home.focus();
+      fireEvent.keyDown(home, { key: 'n', ctrlKey: true });
+      fireEvent.keyDown(home, { key: 'n', metaKey: true });
+      fireEvent.keyDown(home, { key: 'n', altKey: true });
+      fireEvent.keyDown(home, { key: 'n', isComposing: true });
+      fireEvent.keyDown(home, { key: 'b' });
+      expect(home).toHaveFocus();
+      expect(onKeyDown).toHaveBeenCalledTimes(5);
+      fireEvent.keyDown(home, { key: 'N', shiftKey: true });
+      expect(screen.getByRole('treeitem', { name: 'Notes' })).toHaveFocus();
+    });
+
+    it('starts a new search after expanding a matching node', async () => {
+      const user = userEvent.setup();
+      render(
+        <TreeView label="Files">
+          <TreeNode label="Home" />
+          <TreeNode label="Books">
+            <TreeNode label="Office" />
+          </TreeNode>
+        </TreeView>
+      );
+
+      await user.tab();
+      await user.keyboard('b[ArrowRight]o');
+      expect(screen.getByRole('treeitem', { name: 'Office' })).toHaveFocus();
+    });
+
+    it('leaves typing and tab order in a label input alone', async () => {
+      const user = userEvent.setup();
+      render(
+        <TreeView label="Files">
+          <TreeNode label={<input aria-label="Rename" tabIndex={0} />} />
+          <TreeNode label="Books" />
+        </TreeView>
+      );
+
+      const input = screen.getByRole('textbox');
+      await user.tab();
+      await user.keyboard('b');
+      expect(input).toHaveAttribute('tabindex', '0');
+      await user.type(input, 'books');
+      expect(input).toHaveFocus();
+      expect(input).toHaveValue('books');
+    });
+
     it('should focus on the first child node when right arrow is pressed on an expanded parent node', async () => {
       const user = userEvent.setup();
 

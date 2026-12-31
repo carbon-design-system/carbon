@@ -16,6 +16,8 @@ import { useFeatureFlag } from '../FeatureFlags';
 import TreeNode, { type TreeNodeProps } from './TreeNode';
 import { TreeContext, DepthContext } from './TreeContext';
 
+const typeaheadTimeout = 500;
+
 type UncontrolledOnSelect = (
   event: React.MouseEvent | React.KeyboardEvent,
   payload: Parameters<NonNullable<TreeNodeProps['onSelect']>>[1] & {
@@ -104,6 +106,7 @@ const TreeView: TreeViewComponent = ({
   });
   const treeRootRef = useRef<HTMLUListElement>(null);
   const treeWalker = useRef<TreeWalker | null>(null);
+  const typeahead = useRef<{ text: string; time: number } | null>(null);
 
   const controllableSelectionState = useControllableState({
     value: preselected,
@@ -127,7 +130,9 @@ const TreeView: TreeViewComponent = ({
 
   function resetNodeTabIndices() {
     Array.prototype.forEach.call(
-      treeRootRef?.current?.querySelectorAll('[tabIndex="0"]') ?? [],
+      treeRootRef.current?.querySelectorAll(
+        `.${prefix}--tree-node[tabindex="0"]`
+      ) ?? [],
       (item) => {
         item.tabIndex = -1;
       }
@@ -164,17 +169,97 @@ const TreeView: TreeViewComponent = ({
     }
   }
 
-  // Set the first non-disabled node to be tabbable
+  // Keep the current tab stop when a parent renders the same keyed nodes again.
   useEffect(() => {
-    const firstNode = treeRootRef.current?.querySelector(
-      `.${prefix}--tree-node:not(.${prefix}--tree-node--disabled)`
+    const tree = treeRootRef.current;
+    if (!tree) {
+      return;
+    }
+    const selector = `.${prefix}--tree-node`;
+    const isAvailable = (node: HTMLElement) => {
+      const blocked = node.closest(
+        `${selector}--disabled, ${selector}--hidden, [hidden], [inert], [aria-hidden="true"]`
+      );
+      // A tree mounted inside a hidden container still needs a tab stop.
+      return (
+        (blocked === tree || !tree.contains(blocked)) &&
+        (node.checkVisibility?.({ visibilityProperty: true }) !== false ||
+          tree.checkVisibility?.({ visibilityProperty: true }) === false)
+      );
+    };
+    const stops = Array.from(
+      tree.querySelectorAll<HTMLElement>(`${selector}[tabindex="0"]`)
     );
-    if (firstNode instanceof HTMLElement) {
-      firstNode.tabIndex = 0;
+    const current =
+      stops.find((node) => node.matches(':focus') && isAvailable(node)) ??
+      stops.find(isAvailable) ??
+      Array.from(tree.querySelectorAll<HTMLElement>(selector)).find(
+        isAvailable
+      );
+    for (const node of stops) {
+      if (node !== current) {
+        node.tabIndex = -1;
+      }
+    }
+    if (current && current.tabIndex !== 0) {
+      current.tabIndex = 0;
     }
   }, [children, prefix]);
 
-  function handleKeyDown(event) {
+  function findTypeaheadMatch(
+    walker: TreeWalker,
+    text: string,
+    refining: boolean
+  ) {
+    const start = walker.currentNode;
+    function matchesLabel(node: Node) {
+      if (!(node instanceof HTMLElement)) {
+        return false;
+      }
+      // Only read this item's label, excluding icons and child nodes.
+      const label =
+        node.getAttribute('aria-label') ||
+        node.querySelector(`.${prefix}--tree-node__label__text`)?.textContent;
+      return (
+        label?.trim().toLowerCase().startsWith(text) &&
+        !node.closest('[hidden], [inert], [aria-hidden="true"]') &&
+        node.checkVisibility?.({ visibilityProperty: true }) !== false
+      );
+    }
+
+    if (refining && matchesLabel(start)) {
+      return start;
+    }
+
+    function findNext() {
+      while (walker.nextNode()) {
+        if (matchesLabel(walker.currentNode)) {
+          return walker.currentNode;
+        }
+        if (walker.currentNode === start) {
+          break;
+        }
+      }
+      return null;
+    }
+
+    const next = findNext();
+    if (next) {
+      return next;
+    }
+    walker.currentNode = walker.root;
+    return findNext();
+  }
+
+  function focusNode(node: Node | null, target: EventTarget) {
+    if (node instanceof HTMLElement && node !== target) {
+      resetNodeTabIndices();
+      node.tabIndex = 0;
+      node.focus();
+    }
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLUListElement>) {
     event.stopPropagation();
     if (matches(event, [keys.ArrowUp, keys.ArrowDown, keys.Home, keys.End])) {
       event.preventDefault();
@@ -193,9 +278,8 @@ const TreeView: TreeViewComponent = ({
     if (match(event, keys.ArrowDown)) {
       nextFocusNode = treeWalker.current.nextNode();
     }
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- https://github.com/carbon-design-system/carbon/issues/20452
-    // @ts-ignore - `matches` doesn't like the object syntax without missing properties
-    if (matches(event, [keys.Home, keys.End, { code: 'KeyA' }])) {
+    const selectAll = event.ctrlKey && event.code === 'KeyA';
+    if (matches(event, [keys.Home, keys.End]) || selectAll) {
       const nodeIds: string[] = [];
 
       if (matches(event, [keys.Home, keys.End])) {
@@ -229,9 +313,7 @@ const TreeView: TreeViewComponent = ({
           }
         }
       }
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- https://github.com/carbon-design-system/carbon/issues/20452
-      // @ts-ignore - `matches` doesn't like the object syntax without missing properties
-      if (match(event, { code: 'KeyA' }) && event.ctrlKey) {
+      if (selectAll) {
         treeWalker.current.currentNode = treeWalker.current.root;
 
         while (treeWalker.current.nextNode()) {
@@ -248,14 +330,43 @@ const TreeView: TreeViewComponent = ({
       }
       setSelected(selected.concat(nodeIds));
     }
-    if (nextFocusNode && nextFocusNode !== event.target) {
-      resetNodeTabIndices();
-      if (nextFocusNode instanceof HTMLElement) {
-        nextFocusNode.tabIndex = 0;
-        nextFocusNode.focus();
+    focusNode(nextFocusNode, event.target);
+    rest.onKeyDown?.(event);
+
+    if (
+      event.defaultPrevented ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.nativeEvent.isComposing ||
+      event.keyCode === 229 ||
+      Array.from(event.key).length !== 1 ||
+      event.key === ' ' ||
+      !(event.target instanceof HTMLElement) ||
+      !event.target.classList.contains(`${prefix}--tree-node`) ||
+      event.target.isContentEditable
+    ) {
+      if (event.key !== 'Shift') {
+        typeahead.current = null;
       }
+      return;
     }
-    rest?.onKeyDown?.(event);
+
+    const time = Date.now();
+    const key = event.key.toLowerCase();
+    const previous = typeahead.current;
+    // Repeating a single letter cycles through all matches for that letter.
+    const refining =
+      previous !== null &&
+      time - previous.time < typeaheadTimeout &&
+      previous.text !== key;
+    const text = refining ? previous.text + key : key;
+    const node = findTypeaheadMatch(treeWalker.current, text, refining);
+    if (node) {
+      event.preventDefault();
+      focusNode(node, event.target);
+    }
+    typeahead.current = node ? { text, time } : null;
   }
 
   useEffect(() => {
@@ -316,6 +427,19 @@ const TreeView: TreeViewComponent = ({
             aria-labelledby={!hideLabel ? labelId : undefined}
             aria-multiselectable={multiselect || undefined}
             className={treeClasses}
+            onBlur={(event) => {
+              typeahead.current = null;
+              rest.onBlur?.(event);
+            }}
+            onKeyDownCapture={(event) => {
+              // TreeNode handles these keys without bubbling them to the tree.
+              if (
+                matches(event, [keys.ArrowLeft, keys.ArrowRight, keys.Enter])
+              ) {
+                typeahead.current = null;
+              }
+              rest.onKeyDownCapture?.(event);
+            }}
             onKeyDown={handleKeyDown}
             ref={treeRootRef}
             role="tree">
