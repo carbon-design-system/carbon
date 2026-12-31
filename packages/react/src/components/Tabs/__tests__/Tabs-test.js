@@ -2095,6 +2095,94 @@ describe('TabList', () => {
 
     expect(container.firstChild).not.toHaveClass(`${prefix}--tabs--full-width`);
   });
+
+  it.each([
+    [
+      'IconTab',
+      (index) => (
+        <IconTab key={index} label={`Tab ${index + 1}`}>
+          <Notification aria-label="Notification" />
+        </IconTab>
+      ),
+    ],
+    ['Tab', (index) => <Tab key={index}>Tab {index + 1}</Tab>],
+  ])('should scroll a selected %s fully into view', (_, renderTab) => {
+    jest.spyOn(hooks, 'useMatchMedia').mockImplementation(() => true);
+    // An IconTab's offsetParent is its tooltip's wrapper, a Tab's is the
+    // container outside the list, whose own offset mustn't count.
+    const wrapper = `.${prefix}--popover-container`;
+    const container = `.${prefix}--tabs`;
+    const spies = [
+      jest
+        .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+        .mockImplementation(function () {
+          return this.getAttribute('role') === 'tablist' ||
+            this.matches(container)
+            ? 100
+            : 0;
+        }),
+      jest
+        .spyOn(HTMLElement.prototype, 'scrollWidth', 'get')
+        .mockImplementation(function () {
+          return this.getAttribute('role') === 'tablist' ? 320 : 0;
+        }),
+      jest
+        .spyOn(HTMLElement.prototype, 'offsetParent', 'get')
+        .mockImplementation(function () {
+          return (
+            this.parentElement.closest(wrapper) ??
+            this.parentElement.closest(container)
+          );
+        }),
+      jest
+        .spyOn(HTMLElement.prototype, 'offsetLeft', 'get')
+        .mockImplementation(function () {
+          if (this.matches(container)) {
+            return 1000;
+          }
+          // Its place in the list, from the wrapper or the tab itself.
+          if (this.parentElement.getAttribute('role') !== 'tablist') {
+            return 0;
+          }
+          const tab = this.matches(wrapper)
+            ? this.querySelector('[role="tab"]')
+            : this;
+          return screen.getAllByRole('tab').indexOf(tab) * 40;
+        }),
+      jest
+        .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+        .mockImplementation(function () {
+          const width = this.getAttribute('role') === 'tab' ? 40 : 0;
+          return {
+            x: 0,
+            y: 0,
+            top: 0,
+            left: 0,
+            right: width,
+            bottom: 0,
+            width,
+            height: 0,
+          };
+        }),
+    ];
+    const scrollLeft = jest.spyOn(Element.prototype, 'scrollLeft', 'set');
+
+    try {
+      render(
+        <Tabs defaultSelectedIndex={6}>
+          <TabList aria-label="List of tabs">
+            {Array.from({ length: 8 }, (_, index) => renderTab(index))}
+          </TabList>
+        </Tabs>
+      );
+
+      // The tab ends at 280, so it scrolls to 280 + 44 (the next button) - 100.
+      expect(scrollLeft).toHaveBeenLastCalledWith(224);
+    } finally {
+      spies.forEach((spy) => spy.mockRestore());
+      scrollLeft.mockRestore();
+    }
+  });
 });
 
 describe('TabListVertical', () => {

@@ -643,9 +643,17 @@ function TabList({
       // The width of the "scroll buttons"
       const { width: tabWidth } = tab.getBoundingClientRect();
 
-      // The start and end position of the selected tab
-      const start = tab.offsetLeft;
-      const end = tab.offsetLeft + tabWidth;
+      // The start and end position of the selected tab. An IconTab's offset
+      // is from its tooltip's wrapper, so add up the offsets within the list.
+      let start = 0;
+      for (
+        let element: HTMLElement | null = tab;
+        element && element !== ref.current && ref.current.contains(element);
+        element = element.offsetParent as HTMLElement | null
+      ) {
+        start += element.offsetLeft;
+      }
+      const end = start + tabWidth;
 
       // The start and end of the visible area for the tabs
       const visibleStart = ref.current.scrollLeft + buttonWidth;
