@@ -85,9 +85,32 @@ const stateTransitions: TransitionMap = {
     [DatePickerEventEnum.NEXT_MONTH]: DatePickerState.SELECTING_END,
   },
   [DatePickerState.DATE_SELECTED]: {
+    // When closeOnSelect is false the calendar stays open in DATE_SELECTED;
+    // allow re-selection, navigation, and the same dismiss paths as
+    // CALENDAR_OPEN.
+    [DatePickerEventEnum.DATE_SELECT]: DatePickerState.DATE_SELECTED,
+    [DatePickerEventEnum.RANGE_START_SELECT]: DatePickerState.SELECTING_END,
+    [DatePickerEventEnum.RANGE_END_SELECT]: DatePickerState.DATE_SELECTED,
+    [DatePickerEventEnum.OUTSIDE_CLICK]: DatePickerState.IDLE,
+    [DatePickerEventEnum.ESCAPE_KEY]: DatePickerState.FOCUSED,
+    [DatePickerEventEnum.TAB_KEY]: DatePickerState.IDLE,
     [DatePickerEventEnum.CALENDAR_CLOSE]: DatePickerState.IDLE,
     [DatePickerEventEnum.INPUT_FOCUS]: DatePickerState.FOCUSED,
     [DatePickerEventEnum.CALENDAR_ICON_CLICK]: DatePickerState.CALENDAR_OPEN,
+    [DatePickerEventEnum.PREV_MONTH]: DatePickerState.DATE_SELECTED,
+    [DatePickerEventEnum.NEXT_MONTH]: DatePickerState.DATE_SELECTED,
+    [DatePickerEventEnum.PREV_YEAR]: DatePickerState.DATE_SELECTED,
+    [DatePickerEventEnum.NEXT_YEAR]: DatePickerState.DATE_SELECTED,
+    [DatePickerEventEnum.GO_TO_TODAY]: DatePickerState.DATE_SELECTED,
+    // Keyboard navigation
+    [DatePickerEventEnum.ARROW_UP]: DatePickerState.DATE_SELECTED,
+    [DatePickerEventEnum.ARROW_DOWN]: DatePickerState.DATE_SELECTED,
+    [DatePickerEventEnum.ARROW_LEFT]: DatePickerState.DATE_SELECTED,
+    [DatePickerEventEnum.ARROW_RIGHT]: DatePickerState.DATE_SELECTED,
+    [DatePickerEventEnum.PAGE_UP]: DatePickerState.DATE_SELECTED,
+    [DatePickerEventEnum.PAGE_DOWN]: DatePickerState.DATE_SELECTED,
+    [DatePickerEventEnum.HOME_KEY]: DatePickerState.DATE_SELECTED,
+    [DatePickerEventEnum.END_KEY]: DatePickerState.DATE_SELECTED,
   },
   [DatePickerState.DISABLED]: {
     [DatePickerEventEnum.ENABLE]: DatePickerState.IDLE,

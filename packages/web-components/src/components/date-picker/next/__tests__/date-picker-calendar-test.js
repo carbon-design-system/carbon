@@ -188,6 +188,236 @@ describe('cds-preview-date-picker calendar interaction', () => {
     expect(el.shadowRoot?.querySelector('cds-preview-date-picker-calendar')).to
       .exist;
   });
+
+  it('allows selecting another date while open when close-on-select is false', async () => {
+    const el = await fixture(html`
+      <cds-preview-date-picker>
+        <cds-preview-date-picker-input
+          kind="single"
+          label-text="Date"
+          placeholder="mm/dd/yyyy">
+        </cds-preview-date-picker-input>
+      </cds-preview-date-picker>
+    `);
+    el.closeOnSelect = false;
+    await el.updateComplete;
+
+    el._adapter.send('INPUT_FOCUS', { inputType: 'from' });
+    el._adapter.send('CALENDAR_OPEN');
+    await el.updateComplete;
+
+    const calendar = el.shadowRoot?.querySelector(
+      'cds-preview-date-picker-calendar'
+    );
+    expect(calendar).to.exist;
+    await calendar.updateComplete;
+
+    const firstSelect = oneEvent(el, 'cds-preview-date-picker-state-change');
+    calendar.dispatchEvent(
+      new CustomEvent('cds-preview-date-picker-calendar-date-select', {
+        detail: { date: parseISOToPlainDate('2026-01-01') },
+        bubbles: true,
+        composed: true,
+      })
+    );
+    await firstSelect;
+    await el.updateComplete;
+
+    expect(el.open).to.be.true;
+    expect(el._adapter.getContext().startDate?.toString()).to.equal(
+      '2026-01-01'
+    );
+
+    const secondSelect = oneEvent(el, 'cds-preview-date-picker-state-change');
+    calendar.dispatchEvent(
+      new CustomEvent('cds-preview-date-picker-calendar-date-select', {
+        detail: { date: parseISOToPlainDate('2026-01-02') },
+        bubbles: true,
+        composed: true,
+      })
+    );
+    await secondSelect;
+    await el.updateComplete;
+
+    expect(el.open).to.be.true;
+    expect(el._adapter.getContext().startDate?.toString()).to.equal(
+      '2026-01-02'
+    );
+  });
+
+  it('closes the calendar on outside click when close-on-select is false', async () => {
+    const el = await fixture(html`
+      <cds-preview-date-picker>
+        <cds-preview-date-picker-input
+          kind="single"
+          label-text="Date"
+          placeholder="mm/dd/yyyy">
+        </cds-preview-date-picker-input>
+      </cds-preview-date-picker>
+    `);
+    el.closeOnSelect = false;
+    await el.updateComplete;
+
+    el._adapter.send('INPUT_FOCUS', { inputType: 'from' });
+    el._adapter.send('CALENDAR_OPEN');
+    await el.updateComplete;
+
+    const calendar = el.shadowRoot?.querySelector(
+      'cds-preview-date-picker-calendar'
+    );
+    expect(calendar).to.exist;
+    await calendar.updateComplete;
+
+    const selectPromise = oneEvent(el, 'cds-preview-date-picker-state-change');
+    calendar.dispatchEvent(
+      new CustomEvent('cds-preview-date-picker-calendar-date-select', {
+        detail: { date: parseISOToPlainDate('2026-01-01') },
+        bubbles: true,
+        composed: true,
+      })
+    );
+    await selectPromise;
+    await el.updateComplete;
+    expect(el.open).to.be.true;
+
+    el._adapter.send('OUTSIDE_CLICK');
+    await el.updateComplete;
+
+    expect(el.open).to.be.false;
+    expect(el.shadowRoot?.querySelector('cds-preview-date-picker-calendar')).to
+      .not.exist;
+  });
+
+  it('allows next-month navigation and another selection when close-on-select is false', async () => {
+    const el = await fixture(html`
+      <cds-preview-date-picker>
+        <cds-preview-date-picker-input
+          kind="single"
+          label-text="Date"
+          placeholder="mm/dd/yyyy">
+        </cds-preview-date-picker-input>
+      </cds-preview-date-picker>
+    `);
+    el.closeOnSelect = false;
+    await el.updateComplete;
+
+    el._adapter.send('INPUT_FOCUS', { inputType: 'from' });
+    el._adapter.send('CALENDAR_OPEN');
+    el._adapter.send('DATE_SELECT', {
+      date: parseISOToPlainDate('2026-01-01'),
+    });
+
+    expect(el._adapter.getContext().isOpen).to.be.true;
+    expect(el._adapter.getContext().startDate?.toString()).to.equal(
+      '2026-01-01'
+    );
+
+    const viewBefore = el._adapter.getContext().viewDate?.toString();
+    el._adapter.send('NEXT_MONTH');
+
+    expect(el._adapter.getContext().isOpen).to.be.true;
+    expect(el._adapter.getContext().viewDate?.toString()).to.not.equal(
+      viewBefore
+    );
+
+    el._adapter.send('DATE_SELECT', {
+      date: parseISOToPlainDate('2026-02-15'),
+    });
+
+    expect(el._adapter.getContext().isOpen).to.be.true;
+    expect(el._adapter.getContext().startDate?.toString()).to.equal(
+      '2026-02-15'
+    );
+  });
+
+  it('keeps the calendar open after completing a range when close-on-select is false', async () => {
+    const el = await fixture(html`
+      <cds-preview-date-picker>
+        <cds-preview-date-picker-input
+          kind="from"
+          label-text="Start date"
+          placeholder="mm/dd/yyyy">
+        </cds-preview-date-picker-input>
+        <cds-preview-date-picker-input
+          kind="to"
+          label-text="End date"
+          placeholder="mm/dd/yyyy">
+        </cds-preview-date-picker-input>
+      </cds-preview-date-picker>
+    `);
+    el.closeOnSelect = false;
+    await el.updateComplete;
+
+    // Ensure the shared machine is in range mode even if slot timing delayed
+    // mode detection during adapter construction.
+    el._adapter.updateContext({ mode: 'range', closeOnSelect: false });
+
+    el._adapter.send('INPUT_FOCUS', { inputType: 'from' });
+    el._adapter.send('CALENDAR_OPEN');
+    el._adapter.send('RANGE_START_SELECT', {
+      date: parseISOToPlainDate('2026-01-01'),
+    });
+    el._adapter.send('RANGE_END_SELECT', {
+      date: parseISOToPlainDate('2026-01-05'),
+    });
+
+    expect(el._adapter.getContext().isOpen).to.be.true;
+    expect(el._adapter.getContext().startDate?.toString()).to.equal(
+      '2026-01-01'
+    );
+    expect(el._adapter.getContext().endDate?.toString()).to.equal('2026-01-05');
+
+    const viewBefore = el._adapter.getContext().viewDate?.toString();
+    el._adapter.send('NEXT_MONTH');
+    expect(el._adapter.getContext().isOpen).to.be.true;
+    expect(el._adapter.getContext().viewDate?.toString()).to.not.equal(
+      viewBefore
+    );
+
+    el._adapter.send('RANGE_START_SELECT', {
+      date: parseISOToPlainDate('2026-02-10'),
+    });
+    el._adapter.send('RANGE_END_SELECT', {
+      date: parseISOToPlainDate('2026-02-20'),
+    });
+
+    expect(el._adapter.getContext().isOpen).to.be.true;
+    expect(el._adapter.getContext().startDate?.toString()).to.equal(
+      '2026-02-10'
+    );
+    expect(el._adapter.getContext().endDate?.toString()).to.equal('2026-02-20');
+  });
+
+  it('closes the calendar after completing a range when close-on-select is true', async () => {
+    const el = await fixture(html`
+      <cds-preview-date-picker close-on-select>
+        <cds-preview-date-picker-input
+          kind="from"
+          label-text="Start date"
+          placeholder="mm/dd/yyyy">
+        </cds-preview-date-picker-input>
+        <cds-preview-date-picker-input
+          kind="to"
+          label-text="End date"
+          placeholder="mm/dd/yyyy">
+        </cds-preview-date-picker-input>
+      </cds-preview-date-picker>
+    `);
+    await el.updateComplete;
+
+    el._adapter.updateContext({ mode: 'range', closeOnSelect: true });
+
+    el._adapter.send('INPUT_FOCUS', { inputType: 'from' });
+    el._adapter.send('CALENDAR_OPEN');
+    el._adapter.send('RANGE_START_SELECT', {
+      date: parseISOToPlainDate('2026-01-01'),
+    });
+    el._adapter.send('RANGE_END_SELECT', {
+      date: parseISOToPlainDate('2026-01-05'),
+    });
+
+    expect(el._adapter.getContext().isOpen).to.be.false;
+  });
 });
 
 describe('cds-preview-date-picker input click reopens calendar', () => {
