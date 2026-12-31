@@ -76,6 +76,32 @@ describe('Tabs', () => {
     expect(container);
   });
 
+  it('should keep the scrollable tab list out of the tab order', () => {
+    render(
+      <Tabs>
+        <TabList aria-label="List of tabs">
+          <Tab>Tab Label 1</Tab>
+          <Tab>Tab Label 2</Tab>
+        </TabList>
+      </Tabs>
+    );
+
+    expect(screen.getByRole('tablist')).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('should let a caller set the tabIndex of the tab list', () => {
+    render(
+      <Tabs>
+        <TabList aria-label="List of tabs" tabIndex={0}>
+          <Tab>Tab Label 1</Tab>
+          <Tab>Tab Label 2</Tab>
+        </TabList>
+      </Tabs>
+    );
+
+    expect(screen.getByRole('tablist')).toHaveAttribute('tabindex', '0');
+  });
+
   it('should not render conditionally excluded tabs and panels', () => {
     const condition = false;
     render(
@@ -2343,5 +2369,19 @@ describe('TabListVertical', () => {
     expect(container.querySelector(`.${prefix}--tabs`)).toHaveClass(
       `${prefix}--layout--size-sm`
     );
+  });
+
+  it('should keep the scrollable tab list out of the tab order', () => {
+    jest.spyOn(hooks, 'useMatchMedia').mockImplementation(() => true);
+    render(
+      <TabsVertical>
+        <TabListVertical aria-label="List of tabs">
+          <Tab>Tab Label 1</Tab>
+          <Tab>Tab Label 2</Tab>
+        </TabListVertical>
+      </TabsVertical>
+    );
+
+    expect(screen.getByRole('tablist')).toHaveAttribute('tabindex', '-1');
   });
 });
