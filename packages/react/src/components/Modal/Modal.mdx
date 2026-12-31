@@ -49,13 +49,11 @@ text.
 
 <ArgTypes />
 
-{/* TODO: https://github.com/carbon-design-system/carbon/issues/19624 */}
-
 ## Opening/closing modal
 
-For both modal variants, you can open/close the modal by changing the `open`
-prop. For example, you can implement a launcher button with a React state and a
-`<Button>` that changes the state:
+You can open/close the modal by changing the `open` prop. For example, you can
+implement a launcher button with a React state and a `<Button>` that changes the
+state:
 
 ```jsx
 function ModalStateManager() {
@@ -65,9 +63,9 @@ function ModalStateManager() {
       {typeof document === 'undefined'
         ? null
         : ReactDOM.createPortal(
-            <ComposedModal open={open} onClose={() => setOpen(false)}>
+            <Modal open={open} onRequestClose={() => setOpen(false)}>
               ...
-            </ComposedModal>,
+            </Modal>,
             document.body
           )}
       <Button kind="primary" onClick={() => setOpen(true)}>
@@ -110,12 +108,8 @@ const ModalStateManager = ({
     <CodeSnippet type="inline" hideCopyButton>
       {'Modal'}
     </CodeSnippet>
-    {' and '}
-    <CodeSnippet type="inline" hideCopyButton>
-      {'ComposedModal'}
-    </CodeSnippet>
     {
-      ' have to be put at the top level in a React tree. The easiest way to ensure that is using a React portal, as shown in the example above.'
+      ' has to be put at the top level in a React tree. The easiest way to ensure that is using a React portal, as shown in the example above.'
     }
   </InlineNotification>
 </Unstyled>
@@ -129,10 +123,10 @@ modal. When true, clicks outside the modal will not trigger close. When false,
 clicks outside the modal will trigger close. When left undefined, the modal type
 determines the default behavior.
 
-Passive modals by default close on outside clicks. For transactional,
-non-passive modals that include `ModalFooter`, the
+Passive modals (with the `passiveModal` prop) by default close on outside
+clicks. For transactional, non-passive modals, the
 [design spec for Modal](https://carbondesignsystem.com/components/modal/usage/#transactional-modal)
-calls for these to not be dissmissable via outside clicks.
+calls for these to not be dismissible via outside clicks.
 
 Setting `preventCloseOnClickOutside` to `false` to override the default for
 non-passive modals is allowed but not recommended, and will trigger a warning.
@@ -144,142 +138,101 @@ There are four responsive
 `xs`, `sm`, `md` (default), and `lg`. You can set it via the `size` prop.
 
 ```jsx
-<ComposedModal size="lg">
-  <ModalHeader />
-  <ModalBody>
-    <p className="cds--modal-content__text">
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
-      cursus fermentum risus, sit amet fringilla nunc pellentesque quis. Duis
-      quis odio ultrices, cursus lacus ac, posuere felis. Donec dignissim libero
-      in augue mattis, a molestie metus vestibulum. Aliquam placerat felis
-      ultrices lorem condimentum, nec ullamcorper felis porttitor.
-    </p>
-  </ModalBody>
-</ComposedModal>
+<Modal
+  size="lg"
+  modalHeading="Modal heading"
+  primaryButtonText="Add"
+  secondaryButtonText="Cancel">
+  <p>
+    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse cursus
+    fermentum risus, sit amet fringilla nunc pellentesque quis. Duis quis odio
+    ultrices, cursus lacus ac, posuere felis. Donec dignissim libero in augue
+    mattis, a molestie metus vestibulum. Aliquam placerat felis ultrices lorem
+    condimentum, nec ullamcorper felis porttitor.
+  </p>
+</Modal>
 ```
 
 ### Alignment
 
-Depending on the size prop of your modal and the viewport,
-`<Modal>`/`<ComposedModal>` adds 20% padding at the right of the modal body
-content. Carbon design specifies that such 20% padding shouldn't be applied to
-form elements. You can set `hasForm` prop to `<Modal>`/`<ModalBody>` to remove
-the padding, and use `cds--modal-content__regular-content` class to apply the
-20% padding to non-form contents, as shown below.
+Depending on the `size` prop of your modal and the viewport, `<Modal>` adds 20%
+padding at the right of `<p>` elements that are direct children of the modal.
+Carbon design specifies that such 20% padding shouldn't be applied to form
+elements, so other elements don't get it. To apply the 20% padding to other
+non-form contents, use the `cds--modal-content__regular-content` class, as shown
+below.
 
 ```jsx
-<ComposedModal>
-  <ModalHeader />
-  <ModalBody hasForm>
-    <TextInput data-modal-primary-focus labelText="Enter something" />
-    <p className="cds--modal-content__text cds--modal-content__regular-content">
-      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
-      cursus fermentum risus, sit amet fringilla nunc pellentesque quis. Duis
-      quis odio ultrices, cursus lacus ac, posuere felis. Donec dignissim libero
-      in augue mattis, a molestie metus vestibulum. Aliquam placerat felis
-      ultrices lorem condimentum, nec ullamcorper felis porttitor.
-    </p>
-  </ModalBody>
-</ComposedModal>
+<Modal
+  modalHeading="Modal heading"
+  primaryButtonText="Add"
+  secondaryButtonText="Cancel">
+  <TextInput
+    data-modal-primary-focus
+    id="text-input"
+    labelText="Enter something"
+  />
+  <div className="cds--modal-content__regular-content">
+    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse cursus
+    fermentum risus, sit amet fringilla nunc pellentesque quis. Duis quis odio
+    ultrices, cursus lacus ac, posuere felis. Donec dignissim libero in augue
+    mattis, a molestie metus vestibulum. Aliquam placerat felis ultrices lorem
+    condimentum, nec ullamcorper felis porttitor.
+  </div>
+</Modal>
 ```
 
 ### Overflow content
 
 In cases where even the largest modal size does not fit all of the modal
 content, Carbon design specifies having a "visual fade" at the end of the modal
-body area to indicate there is additional content out of view. You can set
-`hasScrollingContent` prop to `<Modal>`/`<ModalBody>` to do that, as shown
-below.
+body area to indicate there is additional content out of view. You can set the
+`hasScrollingContent` prop to do that, as shown below.
 
 ```jsx
-<ComposedModal size="large">
-  <ModalHeader />
-  <ModalBody hasScrollingContent>
-    <p className=".cds--modal-content__text">Some very large contents...</p>
-  </ModalBody>
-</ComposedModal>
+<Modal
+  size="lg"
+  hasScrollingContent
+  modalHeading="Modal heading"
+  primaryButtonText="Add"
+  secondaryButtonText="Cancel">
+  <p>Some very large contents...</p>
+</Modal>
 ```
 
 ## Modal button variants
 
-With `<Modal>`, you have limited control over the set of buttons. The following
-table shows the supported patterns.
+You can control the set of buttons with the props in the following table. If you
+need more control over the buttons, use `<ComposedModal>`.
 
-| Button group variant                                                                                 | Usage                                     |
-| ---------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| No button ([passive modal](https://www.carbondesignsystem.com/components/modal/usage#passive-modal)) | Use `passiveModal` prop in `<Modal>`      |
-| One button                                                                                           | Use `<ComposedModal>`                     |
-| Two buttons                                                                                          | Use `<Modal>` without `passiveModal` prop |
-| Two buttons with danger button                                                                       | Use `danger` prop in `<Modal>`            |
+| Button group variant                                                                                 | Usage                                                                                      |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| No button ([passive modal](https://www.carbondesignsystem.com/components/modal/usage#passive-modal)) | Use the `passiveModal` prop                                                                |
+| One button                                                                                           | Use `primaryButtonText` without `secondaryButtonText`                                      |
+| Two buttons                                                                                          | Use `primaryButtonText` and `secondaryButtonText`                                          |
+| Three buttons                                                                                        | Use `primaryButtonText` and set `secondaryButtons` to an array of two buttons (like below) |
+| Two buttons with danger button                                                                       | Use `primaryButtonText` and `secondaryButtonText` with the `danger` prop (like below)      |
 
 ```jsx
-<Modal danger>
-  <ModalHeader />
-  <p className="cds--modal-content__text">The modal body content</p>
+<Modal
+  modalHeading="Modal heading"
+  primaryButtonText="Keep both"
+  secondaryButtons={[
+    { buttonText: 'Rename', onClick: () => {} },
+    { buttonText: 'Cancel', onClick: () => setOpen(false) },
+  ]}>
+  <p>The modal body content</p>
 </Modal>
 ```
 
-With `<ComposedModal>`, you can control the buttons with the following code.
-
-| Button group variant                                                                                 | Usage                                                                                                                                                                                                                                                           |
-| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No button ([passive modal](https://www.carbondesignsystem.com/components/modal/usage#passive-modal)) | Use `<ComposedModal>` without `<ModalFooter>`                                                                                                                                                                                                                   |
-| One button                                                                                           | Use `primaryButtonText` in `<ModalFooter>`                                                                                                                                                                                                                      |
-| Two buttons                                                                                          | Use `primaryButtonText` and `secondaryButtonText` in `<ModalFooter>`                                                                                                                                                                                            |
-| Three buttons                                                                                        | Put three buttons as children of `<ModalFooter>`, instead of using `primaryButtonText` or `secondaryButtonText`. Using this option requires style adjustment defined in application-level CSS for `<ModalFooter>`, e.g. `.cds--modal-footer { padding: 25%; }`. |
-| Two buttons with danger button                                                                       | Set `danger` prop in `<ModalFooter>` (like below)                                                                                                                                                                                                               |
-
 ```jsx
-<ComposedModal>
-  ...
-  <ModalFooter danger primaryButtonText="OK" secondaryButtonText="Cancel" />
-</ComposedModal>
-```
-
-{/* <!-- prettier-ignore-start --> */}
-
-<Unstyled>
-  <InlineNotification
-    kind="warning"
-    title="Warning"
-    className="sb-notification">
-    {'As the instructions for the three buttons imply, '}
-    <CodeSnippet type="inline" hideCopyButton>
-      {'ModalFooter'}
-    </CodeSnippet>
-    {' is flexible with the buttons you render using '}
-    <CodeSnippet type="inline" hideCopyButton>
-      {'Button'}
-    </CodeSnippet>
-    {
-      ' components. In this case, your application code is responsible for handling button actions, such as closing the modal.'
-    }
-  </InlineNotification>
-</Unstyled>
-
-{/* <!-- prettier-ignore-end --> */}
-
-```jsx
-<ComposedModal>
-  ...
-  <ModalFooter>
-    <Button
-      kind="secondary"
-      onClick={() => { (Run some action...) setOpen(false); }}>
-      Another button
-    </Button>
-    <Button
-      kind="secondary"
-      onClick={() => { (Run some action...) setOpen(false); }}>
-      Secondary button
-    </Button>
-    <Button
-      kind="primary"
-      onClick={() => { (Run some action...) setOpen(false); }}>
-      Primary button
-    </Button>
-  </ModalFooter>
-</ComposedModal>
+<Modal
+  danger
+  modalHeading="Modal heading"
+  primaryButtonText="Delete"
+  secondaryButtonText="Cancel">
+  <p>The modal body content</p>
+</Modal>
 ```
 
 ## Using modal title as message
@@ -287,7 +240,7 @@ With `<ComposedModal>`, you can control the buttons with the following code.
 For short, direct messages the title can include the whole message to add visual
 clarity to an otherwise repetitive title and body message.
 
-To use this pattern with `<Modal>`, you can omit the `children` prop.
+To use this pattern, you can omit the `children` prop.
 
 ```jsx
 const modalHeading =
@@ -301,24 +254,10 @@ const modalHeading =
 />
 ```
 
-To use this pattern with `<ComposedModal>`, you can omit `<ModalBody>`.
-
-```jsx
-<ComposedModal>
-  <ModalHeader label="Modal label">
-    <h1>
-      Are you sure you want to add the "Speech to Text" service to the node-test
-      app?
-    </h1>
-  </ModalHeader>
-  <ModalFooter primaryButtonText="OK" secondaryButtonText="Cancel" />
-</ComposedModal>
-```
-
 ## Focus management
 
-For both modal variants, once the modal is open, keyboard focus will be
-restricted inside the modal. This means:
+Once the modal is open, keyboard focus will be restricted inside the modal. This
+means:
 
 - If you press `Tab` at the last keyboard-focusable element in modal, the first
   keyboard-focusable element in modal will get focus.
@@ -329,21 +268,26 @@ We take an extra step here to ensure such behavior works with floating menus,
 given floating menu is placed outside of modal in DOM. If you use any non-Carbon
 floating menus in your application, set
 `selectorsFloatingMenus={['.cds--overflow-menu-options', '.cds--tooltip', '.flatpickr-calendar', '.your-floating-menu-foo', '.your-floating-menu-bar']}`
-to `<Modal>`/`<ComposedModal>`.
+to `<Modal>`.
 
-Also for both modal variants, you can set the DOM element that gets focus when
-the modal gets open, by either of the following ways:
+You can also set the DOM element that gets focus when the modal gets open, by
+either of the following ways:
 
 ### Setting `data-modal-primary-focus` attribute to the target element
 
 <br />
 
 ```jsx
-<ComposedModal>
-  <ModalBody hasForm>
-    <TextInput data-modal-primary-focus labelText="Enter something" />
-  </ModalBody>
-</ComposedModal>
+<Modal
+  modalHeading="Modal heading"
+  primaryButtonText="Add"
+  secondaryButtonText="Cancel">
+  <TextInput
+    data-modal-primary-focus
+    id="text-input"
+    labelText="Enter something"
+  />
+</Modal>
 ```
 
 ### Specifying a query selector to the target element
@@ -354,11 +298,13 @@ the modal gets open, by either of the following ways:
 {
   /* `.cds--text-input` selects the `<input>` in `<TextInput>` */
 }
-<ComposedModal selectorPrimaryFocus=".cds--text-input">
-  <ModalBody hasForm>
-    <TextInput labelText="Enter something" />
-  </ModalBody>
-</ComposedModal>;
+<Modal
+  selectorPrimaryFocus=".cds--text-input"
+  modalHeading="Modal heading"
+  primaryButtonText="Add"
+  secondaryButtonText="Cancel">
+  <TextInput id="text-input" labelText="Enter something" />
+</Modal>;
 ```
 
 ## References
@@ -369,6 +315,6 @@ on the Carbon Design System website.
 
 ## Feedback
 
-Help us improve this component by providing feedback through, asking questions
-on Slack,or updating this file on
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
 [GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/react/src/components/Modal/Modal.mdx).
