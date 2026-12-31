@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import Search from './Search';
 import SearchSkeleton from './Search.Skeleton';
 import userEvent from '@testing-library/user-event';
@@ -445,6 +445,104 @@ describe('Search', () => {
       expect(screen.getByLabelText('Clear search input')).toHaveClass(
         `${prefix}--search-close--hidden`
       );
+    });
+  });
+
+  describe('clearing the input', () => {
+    const clearMethods = [
+      {
+        method: 'the clear button',
+        clear: () =>
+          userEvent.click(screen.getByLabelText('Clear search input')),
+      },
+      {
+        method: 'Escape',
+        clear: () => userEvent.type(screen.getByRole('searchbox'), '[Escape]'),
+      },
+    ];
+
+    it.each(clearMethods)(
+      'should call onChange with the input attributes and an empty value when an uncontrolled input is cleared with $method',
+      async ({ clear }) => {
+        const onChange = jest.fn();
+        const onClear = jest.fn();
+        render(
+          <Search
+            labelText="test-search"
+            id="test-id"
+            name="test-name"
+            defaultValue="test-value"
+            onChange={onChange}
+            onClear={onClear}
+          />
+        );
+
+        await clear();
+
+        expect(onChange).toHaveBeenCalledTimes(1);
+        const { target } = onChange.mock.calls[0][0];
+        expect(target.name).toBe('test-name');
+        expect(target.id).toBe('test-id');
+        expect(target.type).toBe('search');
+        expect(target.tagName).toBe('INPUT');
+        expect(target.value).toBe('');
+        expect(onClear).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole('searchbox')).toHaveValue('');
+        expect(screen.getByRole('searchbox')).toHaveFocus();
+      }
+    );
+
+    it.each(clearMethods)(
+      'should let a controlled parent update state by input name when cleared with $method',
+      async ({ clear }) => {
+        const onFormChange = jest.fn();
+        const Form = () => {
+          const [form, setForm] = useState({ city: 'abc' });
+
+          return (
+            <Search
+              labelText="test-search"
+              name="city"
+              value={form.city}
+              onChange={({ target }) => {
+                const nextForm = { ...form, [target.name]: target.value };
+                onFormChange(nextForm);
+                setForm(nextForm);
+              }}
+            />
+          );
+        };
+        render(<Form />);
+
+        await clear();
+
+        expect(onFormChange).toHaveBeenCalledTimes(1);
+        expect(onFormChange).toHaveBeenCalledWith({ city: '' });
+        expect(screen.getByRole('searchbox')).toHaveValue('');
+        expect(screen.getByRole('searchbox')).toHaveFocus();
+      }
+    );
+
+    it('should not change a controlled input until the parent updates value', async () => {
+      const valuesDuringChange = [];
+      const onChange = jest.fn((event) => {
+        valuesDuringChange.push([
+          event.target.value,
+          event.currentTarget.value,
+        ]);
+      });
+      render(
+        <Search
+          labelText="test-search"
+          value="test-value"
+          onChange={onChange}
+        />
+      );
+
+      await userEvent.click(screen.getByLabelText('Clear search input'));
+
+      expect(valuesDuringChange).toEqual([['', 'test-value']]);
+      expect(screen.getByRole('searchbox')).toHaveValue('test-value');
     });
   });
 
