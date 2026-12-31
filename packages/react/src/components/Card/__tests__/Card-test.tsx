@@ -88,6 +88,31 @@ describe('Card', () => {
     expect(handleClick).toHaveBeenCalledTimes(1);
   });
 
+  it('does not take Enter or Space from controls inside a clickable card', async () => {
+    const handleCardClick = jest.fn();
+    const handleInnerClick = jest.fn((event: React.MouseEvent) =>
+      event.stopPropagation()
+    );
+    const user = userEvent.setup();
+
+    render(
+      <Card clickable onClick={handleCardClick} aria-label="Clickable card">
+        <CardBody>
+          <button type="button" onClick={handleInnerClick}>
+            Inner
+          </button>
+        </CardBody>
+      </Card>
+    );
+
+    screen.getByRole('button', { name: 'Inner' }).focus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+
+    expect(handleInnerClick).toHaveBeenCalledTimes(2);
+    expect(handleCardClick).not.toHaveBeenCalled();
+  });
+
   it('triggers onClick via Space key when clickable', async () => {
     const handleClick = jest.fn();
     const user = userEvent.setup();
