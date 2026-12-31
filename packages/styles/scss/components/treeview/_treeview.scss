@@ -6,6 +6,7 @@
 //
 
 @use '../../config' as *;
+@use '../../feature-flags' as flags;
 @use '../../motion' as *;
 @use '../../spacing' as *;
 @use '../../theme' as *;
@@ -322,5 +323,15 @@
     .#{$prefix}--btn--ghost:focus {
     box-shadow: none;
     outline: 2px solid $focus;
+  }
+  @if flags.enabled('enable-v12-release') {
+    .#{$prefix}--tree-node__children {
+      @include view-sweep(
+        '#{&}:not(.#{$prefix}--tree-node--hidden, .#{$prefix}--tree-node__hidden)',
+        $spacing-05,
+        $duration-fast-02,
+        motion(standard, productive)
+      );
+    }
   }
 }

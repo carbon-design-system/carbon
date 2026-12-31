@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { observeViewSweep } from '@carbon/motion';
+import { ref } from 'lit/directives/ref.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { LitElement, html } from 'lit';
 import { property, query } from 'lit/decorators.js';
@@ -204,7 +206,10 @@ class CDSAccordionItem extends FocusMixin(LitElement) {
           <slot name="title">${title}</slot>
         </div>
       </button>
-      <div class="${prefix}--accordion__wrapper" part="wrapper">
+      <div
+        class="${prefix}--accordion__wrapper"
+        ${ref(observeViewSweep)}
+        part="wrapper">
         <div id="content" part="content" class="${contentClasses}">
           <slot></slot>
         </div>

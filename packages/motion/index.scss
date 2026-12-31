@@ -300,3 +300,98 @@ $-durations: (
     }
   }
 }
+
+/// Soft edge for a disclosure that changes from display:none to block.
+/// The gradient follows the interpolated height, even on a reversal.
+@mixin view-sweep($open, $edge, $duration: null, $easing: null) {
+  $surface: surface(disclosure);
+  $time: $duration or map.get($-durations, map.get($surface, duration));
+  $enter: map.get($surface, enter-easing);
+  $exit: map.get($surface, exit-easing);
+
+  & {
+    --cds-sweep-travel: 1;
+    --cds-sweep-fade: 1;
+
+    $travel: calc(#{$time} * var(--cds-motion-travel, var(--cds-sweep-travel)));
+    $fade: max(1ms, $time * var(--cds-motion-fade, var(--cds-sweep-fade)));
+    $out: $easing or motion(map.get($exit, name), map.get($exit, mode));
+    $in: $easing or motion(map.get($enter, name), map.get($enter, mode));
+
+    // Reveal over the final box when intrinsic sizes cannot interpolate.
+    @supports not (interpolate-size: allow-keywords) {
+      mask-position: 0 100%;
+      mask-size: 100% 200%;
+      opacity: 0;
+      transition:
+        mask-position $travel $out,
+        display $travel allow-discrete,
+        opacity $travel $out;
+
+      @media (prefers-reduced-motion: reduce) {
+        --cds-sweep-travel: 0;
+        --cds-sweep-fade: 0.5;
+      }
+
+      &[data-carbon-sweeping] {
+        mask-image: linear-gradient(
+          to bottom,
+          #000000 calc(50% - min(12.5%, #{$edge})),
+          transparent 50%
+        );
+      }
+
+      @at-root #{$open} {
+        mask-position: 0 0;
+        opacity: 1;
+        transition-duration: $travel, $travel, $fade;
+        transition-timing-function: $in;
+
+        @starting-style {
+          mask-position: 0 100%;
+          opacity: 0;
+        }
+      }
+    }
+
+    @supports (interpolate-size: allow-keywords) {
+      block-size: 0;
+      interpolate-size: allow-keywords;
+      max-block-size: none;
+      opacity: 0;
+      transition:
+        block-size $travel $out,
+        padding-block $travel $out,
+        display $travel allow-discrete,
+        opacity $travel $out;
+
+      @media (prefers-reduced-motion: reduce) {
+        --cds-sweep-travel: 0;
+        --cds-sweep-fade: 0.5;
+      }
+
+      &[data-carbon-sweeping] {
+        overflow: clip;
+        mask-image: linear-gradient(
+          to bottom,
+          #000000 calc(100% - min(25%, #{$edge})),
+          transparent
+        );
+      }
+
+      @at-root #{$open} {
+        block-size: auto;
+        max-block-size: none;
+        opacity: 1;
+        transition-duration: $travel, $travel, $travel, $fade;
+        transition-timing-function: $in;
+
+        @starting-style {
+          block-size: 0;
+          opacity: 0;
+          padding-block: 0;
+        }
+      }
+    }
+  }
+}

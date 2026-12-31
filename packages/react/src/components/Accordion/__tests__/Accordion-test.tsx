@@ -274,3 +274,21 @@ describe('Accordion', () => {
     });
   });
 });
+
+it('clears the disclosure sweep when the size transition ends', () => {
+  const { container } = render(
+    <Accordion>
+      <AccordionItem title="Open">Body</AccordionItem>
+    </Accordion>
+  );
+  const body = container.querySelector('.cds--accordion__wrapper');
+  if (!body) throw new Error('Missing disclosure body');
+  const send = (type: string) =>
+    body.dispatchEvent(
+      Object.assign(new Event(type), { propertyName: 'height' })
+    );
+  send('transitionrun');
+  expect(body).toHaveAttribute('data-carbon-sweeping');
+  send('transitionend');
+  expect(body).not.toHaveAttribute('data-carbon-sweeping');
+});

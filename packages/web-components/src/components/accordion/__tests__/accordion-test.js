@@ -163,3 +163,18 @@ describe('cds-accordion', () => {
     it('should be a ul if prop ordered is passed as false', () => {});
   });
 });
+
+it('clears the disclosure sweep on cancellation', async () => {
+  const root = await fixture(accordion);
+  const host = root.querySelector('cds-accordion-item');
+  await host.updateComplete;
+  const body = host.shadowRoot.querySelector('.cds--accordion__wrapper');
+  body.dispatchEvent(
+    new TransitionEvent('transitionrun', { propertyName: 'height' })
+  );
+  expect(body.hasAttribute('data-carbon-sweeping')).to.be.true;
+  body.dispatchEvent(
+    new TransitionEvent('transitioncancel', { propertyName: 'height' })
+  );
+  expect(body.hasAttribute('data-carbon-sweeping')).to.be.false;
+});

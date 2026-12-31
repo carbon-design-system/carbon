@@ -22,6 +22,7 @@ exports[`@carbon/motion public API JavaScript exports 1`] = `
   "moderate01: "150ms"",
   "moderate02: "240ms"",
   "motion: [Function]",
+  "observeViewSweep: [Function]",
   "resolveDuration: [Function]",
   "resolveEasing: [Function]",
   "slow01: "400ms"",
@@ -139,6 +140,7 @@ exports[`@carbon/motion public API Sass module index 1`] = `
   "@function surface",
   "@mixin motion",
   "@mixin surface",
+  "@mixin view-sweep",
 ]
 `;
 
@@ -156,12 +158,14 @@ exports[`@carbon/motion public API published files 1`] = `
   "lib/index.d.ts",
   "lib/index.js",
   "lib/surfaces.d.ts",
+  "lib/sweep.d.ts",
   "lib/tokens.d.ts",
   "package.json",
   "scss/generated/_surfaces.scss",
   "scss/generated/_tokens.scss",
   "src/index.ts",
   "src/surfaces.ts",
+  "src/sweep.ts",
   "src/tokens.ts",
   "style-dictionary/formats/js-surfaces.js",
   "style-dictionary/formats/js-tokens.js",
@@ -250,5 +254,6 @@ exports[`@carbon/motion public API type declarations 1`] = `
   "type MotionSurfaceInput = MotionSurfaceInput",
   "describeSurface: (surface: MotionSurfaceInput) => string",
   "defineMotionSurface: <T extends MotionSurfaceDefinition>(definition: T) => T",
+  "observeViewSweep: (element?: Element | null | undefined) => void",
 ]
 `;

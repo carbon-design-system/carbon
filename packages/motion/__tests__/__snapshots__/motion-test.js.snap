@@ -49,6 +49,7 @@ exports[`@carbon/motion Public API 1`] = `
   "moderate01": "150ms",
   "moderate02": "240ms",
   "motion": [Function],
+  "observeViewSweep": [Function],
   "resolveDuration": [Function],
   "resolveEasing": [Function],
   "slow01": "400ms",

@@ -611,3 +611,20 @@ describe('cds-tree-view label truncation', () => {
     expect(node.shadowRoot.querySelector('[tabindex], button')).to.not.exist;
   });
 });
+
+it('clears the disclosure sweep on cancellation', async () => {
+  const root = await fixture(
+    html`<cds-tree-view label="Files"><cds-tree-node label="Folder"><cds-tree-node label="File"></cds-tree-node></cds-tree-view>`
+  );
+  const host = root.querySelector('cds-tree-node');
+  await host.updateComplete;
+  const body = host.shadowRoot.querySelector('.cds--tree-node__children');
+  body.dispatchEvent(
+    new TransitionEvent('transitionrun', { propertyName: 'height' })
+  );
+  expect(body.hasAttribute('data-carbon-sweeping')).to.be.true;
+  body.dispatchEvent(
+    new TransitionEvent('transitioncancel', { propertyName: 'height' })
+  );
+  expect(body.hasAttribute('data-carbon-sweeping')).to.be.false;
+});

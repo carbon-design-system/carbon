@@ -555,3 +555,11 @@ Sass uses kebab-case (`clip-path`, `enter-easing`); JavaScript uses camelCase
 - Story demos use `DemoDialog`, not the production `Modal` API
 - Reveal surfaces (`disclosure`, `contextual`) are defined and resolved, but do
   not yet have dedicated Storybook demos alongside expand / invoke
+
+## Accordion and Tree view disclosures
+
+Call `observeViewSweep` on the disclosure body and include `view-sweep` with its
+open selector and edge token. CSS sizes the gradient against the current box, so
+the browser handles resizing and reversal. The listener marks only the active
+size transition. Browsers without intrinsic size interpolation move the mask
+across the final box.
