@@ -313,6 +313,34 @@ describe('FileUploaderDropContainer', () => {
     expect(addedFiles[1].invalidFileType).toBeFalsy();
   });
 
+  it('should match accept entries case-insensitively', async () => {
+    const onAddFiles = jest.fn();
+    const { container } = render(
+      <FileUploaderDropContainer
+        accept={['.PNG', 'IMAGE/JPEG']}
+        multiple
+        onAddFiles={onAddFiles}
+        {...requiredProps}
+      />
+    );
+
+    const input = container.querySelector('input');
+
+    const files = [
+      new File(['bar'], 'bar.png', { type: 'image/png' }),
+      new File(['baz'], 'baz.jpg', { type: 'image/jpeg' }),
+    ];
+
+    await act(async () => {
+      fireEvent.change(input, { target: { files } });
+    });
+
+    const addedFiles = onAddFiles.mock.calls[0][1].addedFiles;
+    expect(addedFiles.length).toBe(2);
+    expect(addedFiles[0].invalidFileType).toBeFalsy();
+    expect(addedFiles[1].invalidFileType).toBeFalsy();
+  });
+
   it('should call onClick when drop area is clicked', () => {
     const onClick = jest.fn();
     const { container } = render(
