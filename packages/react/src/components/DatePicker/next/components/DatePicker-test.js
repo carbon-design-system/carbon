@@ -354,3 +354,120 @@ describe('DatePicker v12 focus restoration', () => {
     });
   });
 });
+
+describe('DatePicker v12 keyboard', () => {
+  it('moves on with Tab from a simple picker, which opens no calendar', async () => {
+    const user = userEvent.setup();
+    const onOpen = jest.fn();
+
+    render(
+      <div>
+        <DatePicker datePickerType="simple" onOpen={onOpen}>
+          <DatePickerInput id="simple-tab" labelText="Date input" />
+        </DatePicker>
+        <button type="button">After date picker</button>
+      </div>
+    );
+
+    await user.click(screen.getByLabelText('Date input'));
+
+    expect(onOpen).not.toHaveBeenCalled();
+
+    await user.keyboard('{Tab}');
+
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'After date picker' })
+    );
+  });
+
+  it('moves on with Tab from a read-only picker', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <div>
+        <DatePicker datePickerType="single" readOnly>
+          <DatePickerInput id="read-only-tab" labelText="Date input" />
+        </DatePicker>
+        <button type="button">After date picker</button>
+      </div>
+    );
+
+    await user.click(screen.getByLabelText('Date input'));
+    await user.keyboard('{Tab}');
+
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'After date picker' })
+    );
+  });
+
+  it('moves on with Tab once readOnly is set while the input has focus', async () => {
+    const user = userEvent.setup();
+    const picker = (readOnly) => (
+      <div>
+        <DatePicker datePickerType="single" readOnly={readOnly}>
+          <DatePickerInput id="late-read-only-tab" labelText="Date input" />
+        </DatePicker>
+        <button type="button">After date picker</button>
+      </div>
+    );
+    const { rerender } = render(picker(false));
+
+    await user.click(screen.getByLabelText('Date input'));
+    await user.keyboard('{Escape}');
+    rerender(picker(true));
+    await user.keyboard('{Tab}');
+
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'After date picker' })
+    );
+  });
+
+  it('returns focus to the input when Escape closes the calendar from inside it', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DatePicker datePickerType="single">
+        <DatePickerInput id="single-escape" labelText="Date input" />
+      </DatePicker>
+    );
+
+    const dateInput = screen.getByLabelText('Date input');
+
+    await user.click(dateInput);
+    await user.keyboard('{Tab}');
+
+    expect(document.activeElement).toBe(
+      screen.getByRole('grid', { name: 'Calendar' })
+    );
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('grid', { name: 'Calendar' })).toBe(null);
+    expect(document.activeElement).toBe(dateInput);
+  });
+
+  it('returns focus to the end input when Escape closes a calendar opened from it', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DatePicker datePickerType="range">
+        <DatePickerInput id="range-escape-start" labelText="Start date" />
+        <DatePickerInput id="range-escape-end" labelText="End date" />
+      </DatePicker>
+    );
+
+    const endInput = screen.getByLabelText('End date');
+
+    await user.click(endInput);
+    await user.keyboard('{Tab}');
+
+    expect(document.activeElement).toBe(
+      screen.getByRole('grid', { name: 'Calendar' })
+    );
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('grid', { name: 'Calendar' })).toBe(null);
+    expect(document.activeElement).toBe(endInput);
+  });
+});

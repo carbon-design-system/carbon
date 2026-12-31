@@ -135,9 +135,9 @@ export interface UseDatePickerReturn {
   send: (eventType: string, payload?: unknown) => void;
 
   /**
-   * Open the calendar
+   * Open the calendar. Returns whether it is open.
    */
-  openCalendar: () => void;
+  openCalendar: () => boolean;
 
   /**
    * Close the calendar
@@ -375,11 +375,20 @@ export function useDatePicker(
     machineRef.current?.send(eventType, payload);
   }, []);
 
+  // A simple picker renders no calendar, so it never opens one
+  const hasCalendar = datePickerType !== 'simple';
+
   const openCalendar = useCallback(() => {
+    if (!hasCalendar || readOnly) {
+      return false;
+    }
+
     // Send CALENDAR_ICON_CLICK to trigger the state transition from IDLE
     // The state machine will handle transitioning to CALENDAR_OPEN state
     send(DatePickerEvent.CALENDAR_ICON_CLICK);
-  }, [send]);
+
+    return machineRef.current?.getContext().isOpen ?? false;
+  }, [hasCalendar, readOnly, send]);
 
   const closeCalendar = useCallback(() => {
     send(DatePickerEvent.CALENDAR_CLOSE);
@@ -416,7 +425,7 @@ export function useDatePicker(
       // Send INPUT_FOCUS to transition to FOCUSED state
       send(DatePickerEvent.INPUT_FOCUS, { inputType });
 
-      if (suppressOpenOnFocusRef.current) {
+      if (suppressOpenOnFocusRef.current || !hasCalendar) {
         return;
       }
 
@@ -424,7 +433,7 @@ export function useDatePicker(
       // This matches the expected state machine flow: IDLE -> FOCUSED -> CALENDAR_OPEN
       send(DatePickerEvent.CALENDAR_OPEN);
     },
-    [send]
+    [hasCalendar, send]
   );
 
   const handleInputBlur = useCallback(() => {
@@ -509,13 +518,28 @@ export function useDatePicker(
       if (key === 'Escape' && context.isOpen) {
         event.preventDefault();
         send(DatePickerEvent.ESCAPE_KEY);
+
+        // Closing removes the calendar focus is in: return it to the input,
+        // without opening the calendar again
+        if (isFocusInCalendar) {
+          const inputEl =
+            datePickerType === 'range' && context.lastFocusedInput === 'to'
+              ? endInputEl
+              : startInputEl;
+          suppressOpenOnFocusRef.current = true;
+          inputEl?.focus();
+          queueMicrotask(() => {
+            suppressOpenOnFocusRef.current = false;
+          });
+        }
         return;
       }
 
       // Handle Tab key - complex focus management
       if (key === 'Tab') {
-        // Case 1: Tab FROM input -> Focus the calendar container
-        if (isFocusInInput && !event.shiftKey) {
+        // Case 1: Tab FROM input -> Focus the calendar container. Without one,
+        // as in a simple or read-only picker, Tab moves on.
+        if (isFocusInInput && !event.shiftKey && calendarEl) {
           event.preventDefault();
           // Focus synchronously — no setTimeout, to avoid a pending timer that
           // would fire during a later Tab's act() flush and re-focus the calendar

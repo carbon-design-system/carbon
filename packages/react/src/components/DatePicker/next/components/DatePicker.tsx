@@ -226,9 +226,15 @@ export function DatePicker({
       onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
         child.props.onKeyDown?.(e);
 
-        if (!e.defaultPrevented && e.key === 'Tab' && !e.shiftKey && !isOpen) {
+        // Tab opens a closed calendar first, and moves on where none opens
+        if (
+          !e.defaultPrevented &&
+          e.key === 'Tab' &&
+          !e.shiftKey &&
+          !isOpen &&
+          openCalendar()
+        ) {
           e.preventDefault();
-          openCalendar();
         }
       },
       onIconClick: () => {

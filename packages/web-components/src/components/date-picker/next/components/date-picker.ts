@@ -14,7 +14,7 @@ import HostListenerMixin from '../../../../globals/mixins/host-listener';
 import HostListener from '../../../../globals/decorators/host-listener';
 import CDSDatePickerInput from './date-picker-input';
 import { WebComponentAdapter } from '../adapters/web-component-adapter.js';
-import type { StateTransition } from '@carbon/utilities/date-picker';
+import type { InputType, StateTransition } from '@carbon/utilities/date-picker';
 import {
   DatePickerState,
   DatePickerEvent,
@@ -634,6 +634,25 @@ class CDSDatePicker extends FormAssociatedMixin(
   // Click outside handler removed - now using shared ClickOutsideHandler utility
 
   /**
+   * Focuses an input without reopening the calendar.
+   *
+   * @param {InputType | null} type - The input to focus, the start by default
+   */
+  private _focusInput(type: InputType | null) {
+    const { selectorInputFrom, selectorInputTo } = this
+      .constructor as typeof CDSDatePicker;
+    const selector =
+      this._mode === DATE_PICKER_MODE.RANGE && type === 'to'
+        ? selectorInputTo
+        : selectorInputFrom;
+    const input = this.querySelector(selector) as CDSDatePickerInput | null;
+
+    this._restoringFocus = true;
+    input?.input?.focus();
+    this._restoringFocus = false;
+  }
+
+  /**
    * Handle keyboard events for calendar navigation
    *
    * @param {KeyboardEvent} event - The keyboard event
@@ -671,19 +690,23 @@ class CDSDatePicker extends FormAssociatedMixin(
         target.closest?.('cds-preview-date-picker-calendar') !== null ||
         composedPath.includes(calendar);
 
-      // Case 0: Tab FROM input while closed -> reopen calendar and keep focus on input
+      // Case 0: Tab FROM input while closed -> reopen calendar and keep focus
+      // on input. Where no calendar opens (read-only, disabled), Tab moves on.
       if (
         !this.open &&
         (isOnFirstInput || isOnSecondInput) &&
         !event.shiftKey
       ) {
-        event.preventDefault();
-        event.stopPropagation();
-        this._lastTabCloseTime = 0;
         this._adapter.send(DatePickerEvent.INPUT_FOCUS, {
           inputType: isOnSecondInput ? 'to' : 'from',
         });
         this._adapter.send(DatePickerEvent.CALENDAR_OPEN);
+        if (!this._adapter.getContext().isOpen) {
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        this._lastTabCloseTime = 0;
         this.requestUpdate();
         return;
       }
@@ -824,9 +847,11 @@ class CDSDatePicker extends FormAssociatedMixin(
       if (mappedEvent.eventType) {
         this._adapter.send(mappedEvent.eventType, mappedEvent.payload);
       }
-      // Special handling for Escape key - also close the calendar
+      // Special handling for Escape key - also close the calendar, and return
+      // focus to the input it was opened from
       if (key === 'Escape') {
         this.open = false;
+        this._focusInput(context.lastFocusedInput);
       }
       return;
     }

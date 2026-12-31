@@ -298,4 +298,102 @@ describe('cds-preview-date-picker keyboard navigation – Tab from calendar (Iss
       'Sentinel must be inactive after calendar closes so future Tab presses skip it'
     );
   });
+
+  // ─── Tab from a picker that opens no calendar, and Escape ────────────────────
+
+  it('lets Tab leave a read-only picker', async () => {
+    const picker = await fixture(html`
+      <cds-preview-date-picker readonly>
+        <cds-preview-date-picker-input kind="single" label-text="Date">
+        </cds-preview-date-picker-input>
+      </cds-preview-date-picker>
+    `);
+    await picker.updateComplete;
+
+    const datePickerInput = picker.querySelector(
+      'cds-preview-date-picker-input'
+    );
+    await datePickerInput.updateComplete;
+
+    const event = new KeyboardEvent('keydown', {
+      key: 'Tab',
+      bubbles: true,
+      composed: true,
+      cancelable: true,
+    });
+    datePickerInput.input.dispatchEvent(event);
+    await picker.updateComplete;
+
+    expect(event.defaultPrevented).to.be.false;
+    expect(picker.open).to.be.false;
+  });
+
+  it('Escape from the calendar returns focus to the date text input', async () => {
+    const { picker } = await buildFixture();
+    await openCalendar(picker);
+
+    const calendarDiv = getCalendarDiv(picker);
+    calendarDiv.focus();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    calendarDiv.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      })
+    );
+    await picker.updateComplete;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    const datePickerInput = picker.querySelector(
+      'cds-preview-date-picker-input'
+    );
+    expect(picker.open).to.be.false;
+    expect(
+      datePickerInput.shadowRoot?.activeElement === datePickerInput.input,
+      'focus is in the input'
+    ).to.be.true;
+  });
+
+  it('Escape from a range calendar returns focus to the end input it was opened from', async () => {
+    const picker = await fixture(html`
+      <cds-preview-date-picker>
+        <cds-preview-date-picker-input kind="from" label-text="Start">
+        </cds-preview-date-picker-input>
+        <cds-preview-date-picker-input kind="to" label-text="End">
+        </cds-preview-date-picker-input>
+      </cds-preview-date-picker>
+    `);
+    await picker.updateComplete;
+
+    picker._adapter.send('INPUT_FOCUS', { inputType: 'to' });
+    picker._adapter.send('CALENDAR_OPEN');
+    await picker.updateComplete;
+
+    const calendarDiv = getCalendarDiv(picker);
+    calendarDiv.focus();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    calendarDiv.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      })
+    );
+    await picker.updateComplete;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    const end = picker.querySelector(
+      'cds-preview-date-picker-input[kind="to"]'
+    );
+    expect(picker.open).to.be.false;
+    expect(
+      end.shadowRoot?.activeElement === end.input,
+      'focus is in the end input'
+    ).to.be.true;
+  });
 });
