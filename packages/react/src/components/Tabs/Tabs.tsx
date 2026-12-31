@@ -602,8 +602,14 @@ function TabList({
         (tab) => !tab.disabled
       );
 
+      // activeIndex can be out of date, so prefer the tab that has focus
+      const focusedTab = tabs.current.find((tab) =>
+        tab?.contains(event.target as Node)
+      );
       const currentIndex = activeTabs.indexOf(
-        tabs.current[activation === 'automatic' ? selectedIndex : activeIndex]
+        activation === 'automatic'
+          ? tabs.current[selectedIndex]
+          : (focusedTab ?? tabs.current[activeIndex])
       );
       const nextIndex = tabs.current.indexOf(
         activeTabs[getNextIndex(event, activeTabs.length, currentIndex)]
@@ -1012,8 +1018,14 @@ function TabListVertical({
         (tab) => !tab.disabled
       );
 
+      // activeIndex can be out of date, so prefer the tab that has focus
+      const focusedTab = tabs.current.find((tab) =>
+        tab?.contains(event.target as Node)
+      );
       const currentIndex = activeTabs.indexOf(
-        tabs.current[activation === 'automatic' ? selectedIndex : activeIndex]
+        activation === 'automatic'
+          ? tabs.current[selectedIndex]
+          : (focusedTab ?? tabs.current[activeIndex])
       );
       const nextIndex = tabs.current.indexOf(
         activeTabs[getNextIndexVertical(event, activeTabs.length, currentIndex)]
