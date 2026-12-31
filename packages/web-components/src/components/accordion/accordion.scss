@@ -15,6 +15,8 @@ $css--plex: true !default;
 @use '@carbon/styles/scss/layout' as *;
 @use '@carbon/styles/scss/motion' as *;
 @use '@carbon/styles/scss/theme' as *;
+@use '@carbon/styles/scss/border-radius' as *;
+@use '@carbon/styles/scss/feature-flags' as flags;
 @use '@carbon/styles/scss/components/button/tokens' as button-tokens;
 
 :host(#{$prefix}-accordion),
@@ -222,5 +224,47 @@ $css--plex: true !default;
 
   &:focus::before {
     background: none;
+  }
+}
+
+@if flags.enabled('enable-v12-release') {
+  :host(#{$prefix}-accordion),
+  :host(#{$prefix}-accordion-skeleton) {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-02;
+  }
+
+  :host(#{$prefix}-accordion-item),
+  :host(#{$prefix}-accordion-item-skeleton),
+  :host([data-last-item]) {
+    border: 0;
+    border-radius: $border-radius-08;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--accordion__heading:hover {
+      border-radius: $border-radius-08;
+    }
+  }
+
+  :host(#{$prefix}-accordion-item[isFlush]),
+  :host(#{$prefix}-accordion-item-skeleton[isFlush]),
+  .#{$prefix}--accordion--flush {
+    &::before,
+    &::after {
+      display: none;
+      content: none;
+    }
+  }
+
+  @media (any-hover: hover) {
+    :host([isFlush]) .#{$prefix}--accordion__heading:hover {
+      &::before,
+      &::after {
+        display: none;
+        content: none;
+      }
+    }
   }
 }
