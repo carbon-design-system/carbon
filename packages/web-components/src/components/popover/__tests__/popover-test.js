@@ -905,3 +905,93 @@ describe('cds-popover autoalign default', () => {
     expect(el.querySelector('cds-popover-content').autoalign).to.not.be.true;
   });
 });
+
+describe('cds-popover autoalign inside an overflow: hidden ancestor', () => {
+  it('should not be clipped when a positioned parent sits in between', async () => {
+    const el = await fixture(html`
+      <div style="padding: 100px;">
+        <div id="clip" style="overflow: hidden; block-size: 48px;">
+          <div style="position: relative;">
+            <cds-popover open autoalign align="bottom">
+              <button type="button">Trigger</button>
+              <cds-popover-content>
+                <div id="inner" style="block-size: 200px; inline-size: 100px;">
+                  Content
+                </div>
+              </cds-popover-content>
+            </cds-popover>
+          </div>
+        </div>
+      </div>
+    `);
+    const popover = el.querySelector('cds-popover');
+    await popover.updateComplete;
+    await nextFrame();
+    await nextFrame();
+
+    const clip = el.querySelector('#clip').getBoundingClientRect();
+    const inner = el.querySelector('#inner');
+    const rect = inner.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.bottom - 10;
+
+    // The point is in the popover content but outside the clipping ancestor,
+    // so it is only painted if the content escapes that ancestor.
+    expect(y).to.be.greaterThan(clip.bottom);
+    expect(document.elementFromPoint(x, y)?.id).to.equal('inner');
+  });
+
+  describe('placement with and without the drop shadow', () => {
+    // Floating UI skips `filter` when it looks for the containing block in
+    // WebKit, so a filter on the wrapper moves the content there. The tests run
+    // in Chrome, so report WebKit to Floating UI to cover that code path.
+    const { supports } = CSS;
+
+    beforeEach(() => {
+      CSS.supports = (...args) =>
+        args[0] === '-webkit-backdrop-filter' || supports.apply(CSS, args);
+    });
+
+    afterEach(() => {
+      CSS.supports = supports;
+    });
+
+    ['top', 'bottom'].forEach((align) => {
+      it(`should be the same when aligned to the ${align}`, async () => {
+        const el = await fixture(html`
+          <div style="padding: 300px 100px;">
+            <div style="overflow: hidden; block-size: 48px;">
+              <div style="position: relative;">
+                <cds-popover open autoalign align="${align}">
+                  <button type="button">Trigger</button>
+                  <cds-popover-content>
+                    <div
+                      id="inner"
+                      style="block-size: 200px; inline-size: 100px;">
+                      Content
+                    </div>
+                  </cds-popover-content>
+                </cds-popover>
+              </div>
+            </div>
+          </div>
+        `);
+        const popover = el.querySelector('cds-popover');
+        const getRect = async () => {
+          await popover.updateComplete;
+          await nextFrame();
+          await nextFrame();
+          return el.querySelector('#inner').getBoundingClientRect();
+        };
+
+        const withShadow = await getRect();
+        popover.dropShadow = false;
+        const withoutShadow = await getRect();
+
+        ['top', 'left', 'width', 'height'].forEach((key) => {
+          expect(withShadow[key], key).to.be.closeTo(withoutShadow[key], 1);
+        });
+      });
+    });
+  });
+});
