@@ -5,29 +5,20 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { describe, expect, it, jest } from '@jest/globals';
-import { renderHook } from '@testing-library/react';
-import { useReducedMotion } from 'motion/react';
+import { describe, expect, it } from '@jest/globals';
+import { renderHook, waitFor } from '@testing-library/react';
 import { useMotionEnabled } from '../useMotionEnabled';
 
-jest.mock('motion/react', () => ({
-  useReducedMotion: jest.fn(),
-}));
-
 describe('useMotionEnabled', () => {
-  it('is enabled when the user has no motion preference', () => {
-    jest.mocked(useReducedMotion).mockReturnValue(false);
-
-    const { result } = renderHook(() => useMotionEnabled());
-
-    expect(result.current).toBe(true);
-  });
-
-  it('disables motion when the user prefers reduced motion', () => {
-    jest.mocked(useReducedMotion).mockReturnValue(true);
-
-    const { result } = renderHook(() => useMotionEnabled());
-
-    expect(result.current).toBe(false);
+  it('follows live level changes on the surface', async () => {
+    const element = document.createElement('div');
+    document.body.append(element);
+    const { result, unmount } = renderHook(() => useMotionEnabled(element));
+    for (const level of ['reduced', 'none', 'full']) {
+      element.style.setProperty('--cds-motion-level', level);
+      await waitFor(() => expect(result.current).toBe(level === 'full'));
+    }
+    unmount();
+    element.remove();
   });
 });

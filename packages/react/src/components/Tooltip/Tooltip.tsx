@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { getMotionLevel } from '@carbon/motion';
 import cx from 'classnames';
 import PropTypes from 'prop-types';
 import React, {
@@ -134,6 +135,7 @@ const Tooltip: TooltipComponent = React.forwardRef(
     ref?: PolymorphicRef<T>
   ) => {
     const tooltipRef = useRef<HTMLSpanElement>(null);
+    const triggerRef = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useDelayedState(defaultOpen);
     const [isDragging, setIsDragging] = useState(false);
     const [focusByMouse, setFocusByMouse] = useState(false);
@@ -224,7 +226,10 @@ const Tooltip: TooltipComponent = React.forwardRef(
       // Interactive Tags should not support onMouseEnter
       if (!rest?.onMouseEnter) {
         setIsPointerIntersecting(true);
-        setOpen(true, enterDelayMs);
+        setOpen(
+          true,
+          getMotionLevel(triggerRef.current) === 'full' ? enterDelayMs : 0
+        );
       }
     }
 
@@ -238,7 +243,10 @@ const Tooltip: TooltipComponent = React.forwardRef(
       if (isDragging) {
         return;
       }
-      setOpen(false, leaveDelayMs);
+      setOpen(
+        false,
+        getMotionLevel(triggerRef.current) === 'full' ? leaveDelayMs : 0
+      );
     }
 
     function onMouseMove(evt) {
@@ -258,7 +266,10 @@ const Tooltip: TooltipComponent = React.forwardRef(
       // Close the tooltip, unless the mouse pointer is within the bounds of the
       // trigger.
       if (!isPointerIntersecting) {
-        setOpen(false, leaveDelayMs);
+        setOpen(
+          false,
+          getMotionLevel(triggerRef.current) === 'full' ? leaveDelayMs : 0
+        );
       }
     }, [isPointerIntersecting, leaveDelayMs, setOpen]);
 
@@ -295,7 +306,7 @@ const Tooltip: TooltipComponent = React.forwardRef(
         onKeyDown={onKeyDown}
         onMouseLeave={onMouseLeave}
         open={open}>
-        <div className={`${prefix}--tooltip-trigger__wrapper`}>
+        <div ref={triggerRef} className={`${prefix}--tooltip-trigger__wrapper`}>
           {typeof child !== 'undefined'
             ? React.cloneElement(child, {
                 ...triggerProps,

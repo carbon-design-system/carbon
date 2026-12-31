@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import '@carbon/motion/scss/motion-levels.scss';
 import { html } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 // Below path will be there when an application installs `@carbon/web-components` package.
@@ -89,9 +90,17 @@ const scrollIntoCenter = (el?: Element) => {
 };
 
 export const Default = {
-  argTypes: controls,
-  args: defaultArgs,
+  args: { ...defaultArgs, motionLevel: 'system' },
+  argTypes: {
+    ...controls,
+    motionLevel: {
+      name: 'Motion level',
+      control: 'select',
+      options: ['system', 'full', 'reduced', 'none'],
+    },
+  },
   render: ({
+    motionLevel,
     align,
     closeOnActivation,
     defaultOpen,
@@ -101,6 +110,7 @@ export const Default = {
     leaveDelayMs,
   }) => html`
     <cds-tooltip
+      data-carbon-motion=${motionLevel}
       ?defaultOpen=${defaultOpen}
       align=${align}
       .dropShadow=${dropShadow}

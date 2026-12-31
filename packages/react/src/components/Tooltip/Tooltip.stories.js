@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import '@carbon/motion/scss/motion-levels.scss';
 import styles from './story.scss?inline';
 
 import { OverflowMenuVertical } from '@carbon/icons-react';
@@ -98,6 +99,14 @@ export const Default = (args) => {
       </button>
     </Tooltip>
   );
+};
+
+Default.argTypes = {
+  'data-carbon-motion': {
+    name: 'Motion level',
+    control: 'select',
+    options: ['system', 'full', 'reduced', 'none'],
+  },
 };
 
 export const Alignment = (args) => {

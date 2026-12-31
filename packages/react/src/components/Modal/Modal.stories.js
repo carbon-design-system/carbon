@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import '@carbon/motion/scss/motion-levels.scss';
 import React, { useState } from 'react';
 import ReactDOM from 'react-dom';
 import { action } from 'storybook/actions';
@@ -231,6 +232,11 @@ export const Default = (args) => {
 };
 
 Default.argTypes = {
+  'data-carbon-motion': {
+    name: 'Motion level',
+    control: 'select',
+    options: ['system', 'full', 'reduced', 'none'],
+  },
   onSecondarySubmit: {
     action: 'onSecondarySubmit',
   },

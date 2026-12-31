@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { getMotionLevel } from '@carbon/motion';
 import { adoptStyles } from 'lit';
 import { property } from 'lit/decorators.js';
 import { prefix } from '../../globals/settings';
@@ -102,7 +103,7 @@ class CDSTooltip extends HostListenerMixin(CDSPopover) {
    */
   private _showTooltip = async () => {
     window.clearTimeout(this.timeoutId);
-    this.timeoutId = window.setTimeout(async () => {
+    const show = async () => {
       this.open = true;
       const { open, updateComplete } = this;
       if (open) {
@@ -111,7 +112,12 @@ class CDSTooltip extends HostListenerMixin(CDSPopover) {
           .constructor as typeof CDSTooltip;
         (this.querySelector(selectorTooltipContent) as HTMLElement)?.focus();
       }
-    }, this.enterDelayMs);
+    };
+    if (getMotionLevel(this) === 'full') {
+      this.timeoutId = window.setTimeout(show, this.enterDelayMs);
+    } else {
+      await show();
+    }
   };
 
   /**
@@ -132,12 +138,14 @@ class CDSTooltip extends HostListenerMixin(CDSPopover) {
    */
   private _handleHoverOut = async () => {
     window.clearTimeout(this.timeoutId);
-    this.timeoutId = window.setTimeout(async () => {
-      const { open } = this;
-      if (open) {
-        this.open = false;
-      }
-    }, this.leaveDelayMs);
+    const hide = () => {
+      this.open = false;
+    };
+    if (getMotionLevel(this) === 'full') {
+      this.timeoutId = window.setTimeout(hide, this.leaveDelayMs);
+    } else {
+      hide();
+    }
   };
 
   /**

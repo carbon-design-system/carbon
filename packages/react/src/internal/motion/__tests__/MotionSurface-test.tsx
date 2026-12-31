@@ -128,6 +128,20 @@ describe('MotionSurface', () => {
     expect(screen.queryByText('content')).not.toBeInTheDocument();
   });
 
+  it('preserves focus when motion is reduced while open', () => {
+    const surface = () => (
+      <MotionSurface surface="contextual">
+        <button type="button">Edit</button>
+      </MotionSurface>
+    );
+    const { rerender } = render(surface());
+    const button = screen.getByRole('button');
+    button.focus();
+    useMotionEnabled.mockReturnValue(false);
+    rerender(surface());
+    expect(button).toHaveFocus();
+  });
+
   describe('with reduced motion', () => {
     it('renders a plain element with no motion styles', () => {
       useMotionEnabled.mockReturnValue(false);

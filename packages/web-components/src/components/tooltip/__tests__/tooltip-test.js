@@ -11,6 +11,23 @@ import { fixture, html, expect } from '@open-wc/testing';
 import { sendKeys } from '@web/test-runner-commands';
 
 describe('cds-tooltip', () => {
+  it('skips hover delays at reduced and none, including after a live change', async () => {
+    const tooltip = await fixture(html`
+      <cds-tooltip enter-delay-ms="500" leave-delay-ms="500">
+        <button>Trigger</button>
+        <cds-tooltip-content>Details</cds-tooltip-content>
+      </cds-tooltip>
+    `);
+    const button = tooltip.querySelector('button');
+    for (const level of ['full', 'reduced', 'none']) {
+      tooltip.style.setProperty('--cds-motion-level', level);
+      button.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      expect(tooltip.open).to.equal(level !== 'full');
+      button.dispatchEvent(new MouseEvent('mouseleave'));
+      expect(tooltip.open).to.be.false;
+    }
+  });
+
   it('should support a custom class', async () => {
     const el = await fixture(
       html`<cds-tooltip class="test-class"

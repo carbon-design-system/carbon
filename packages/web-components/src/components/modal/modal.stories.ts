@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import '@carbon/motion/scss/motion-levels.scss';
 import { html } from 'lit';
 import '../structured-list';
 import { MODAL_SIZE } from './modal';
@@ -141,9 +142,17 @@ const controls = {
 };
 
 export const Default = {
-  args: defaultArgs,
-  argTypes: controls,
+  args: { ...defaultArgs, motionLevel: 'system' },
+  argTypes: {
+    ...controls,
+    motionLevel: {
+      name: 'Motion level',
+      control: 'select',
+      options: ['system', 'full', 'reduced', 'none'],
+    },
+  },
   render: ({
+    motionLevel,
     alert,
     ariaLabel,
     danger,
@@ -164,6 +173,7 @@ export const Default = {
     shouldSubmitOnEnter,
   }) => html`
     <cds-modal
+      data-carbon-motion=${motionLevel}
       aria-label=${ariaLabel}
       ?prevent-close-on-click-outside=${preventCloseOnClickOutside}
       ?alert=${alert}

@@ -27,6 +27,31 @@ import CodeSnippet from '../CodeSnippet';
 
 const prefix = 'cds';
 
+it.each(['full', 'reduced', 'none'])(
+  'keeps Modal usable with %s motion',
+  async (level) => {
+    const close = jest.fn();
+    render(
+      <div style={{ '--cds-motion-level': level }}>
+        <Modal
+          open
+          modalHeading="Settings"
+          primaryButtonText="Save"
+          onRequestClose={close}>
+          <button type="button">Edit</button>
+        </Modal>
+      </div>
+    );
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAccessibleName('Settings');
+    const edit = within(dialog).getByText('Edit');
+    edit.focus();
+    expect(edit).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    expect(close).toHaveBeenCalledTimes(1);
+  }
+);
+
 const ModalWithPresenceFeatureFlag = ({ open = true, ...props }) => {
   return (
     <FeatureFlags enablePresence>

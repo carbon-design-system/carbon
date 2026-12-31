@@ -19,6 +19,45 @@ instead:
 yarn add @carbon/motion
 ```
 
+## Motion levels
+
+Modal and Tooltip follow the system motion preference. To override it for a page
+or a subtree, load the optional stylesheet once and set `data-carbon-motion` on
+the root or a container.
+
+```scss
+@use '@carbon/motion/scss/motion-levels';
+```
+
+```html
+<section data-carbon-motion="reduced">
+  <!-- React and Web Components inherit this setting. -->
+</section>
+```
+
+The nearest override wins. Remove the attribute to inherit again. Place the
+override on an ancestor of the rendered element, including the portal host if
+the component renders outside its original subtree.
+
+| Level   | Modal                       | Tooltip           | Motion surfaces                         |
+| ------- | --------------------------- | ----------------- | --------------------------------------- |
+| full    | Standard transition         | Configured delays | Standard behavior                       |
+| reduced | Half-duration fade in place | Immediate         | Skip reveal and shared-element movement |
+| none    | Immediate                   | Immediate         | Skip animation                          |
+
+### Adding a behavior
+
+Describe which movement disappears, whether a fade remains, and what feedback is
+still available without animation. Include `motion-preference` on the animated
+element. Pass the normal duration token to `motion-fade-duration` and wrap only
+animated offsets in `motion-travel`. Leave positioning alone. The clock has a 1
+ms minimum for completion events. Keep focus and keyboard interaction
+independent of that clock.
+
+Use `getMotionLevel(element)` for event-time decisions. A mounted surface can
+subscribe with `observeMotionLevel(element, onChange)` and call the returned
+cleanup function when it unmounts.
+
 ## Usage
 
 `@carbon/motion` supports standard, entrance, and exit easing curves in two

@@ -57,9 +57,10 @@ export type ResolvedMotionSurface =
  * accepts a catalog name or an inline definition
  */
 export function useMotionSurface(
-  input: MotionSurfaceInput
+  input: MotionSurfaceInput,
+  element: Element | null = null
 ): ResolvedMotionSurface {
-  const enabled = useMotionEnabled();
+  const enabled = useMotionEnabled(element);
   // An inline definition is a fresh object on every render, which would defeat
   // the memo below and hand Motion new target objects each time. Key on the
   // definition's structure rather than its identity so callers are free to

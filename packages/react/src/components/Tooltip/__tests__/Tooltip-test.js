@@ -5,12 +5,31 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { Tooltip } from '../';
 import userEvent from '@testing-library/user-event';
 
 describe('Tooltip', () => {
+  it('applies the current motion level to hover delays', () => {
+    const { container } = render(
+      <Tooltip label="Close" enterDelayMs={500} leaveDelayMs={500}>
+        <button type="button">X</button>
+      </Tooltip>
+    );
+    const button = screen.getByText('X');
+    const tooltip = screen.getByRole('tooltip', { hidden: true });
+    for (const level of ['full', 'reduced', 'none']) {
+      container
+        .querySelector('.cds--tooltip-trigger__wrapper')
+        .style.setProperty('--cds-motion-level', level);
+      fireEvent.mouseEnter(button);
+      expect(tooltip).toHaveAttribute('aria-hidden', String(level === 'full'));
+      fireEvent.mouseLeave(button);
+      expect(tooltip).toHaveAttribute('aria-hidden', 'true');
+    }
+  });
+
   it('should support a custom className with the `className` prop', () => {
     const { container } = render(
       <Tooltip className="test" label="Close">

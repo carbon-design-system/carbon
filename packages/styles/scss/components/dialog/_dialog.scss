@@ -21,11 +21,15 @@
 @use '../../utilities/component-reset';
 @use '../../utilities/focus-outline' as *;
 
+$-dialog-duration: motion-fade-duration($duration-moderate-02);
+
 /// Dialog styles
 /// @access public
 /// @group dialog
 @mixin dialog($enable-presence: false) {
   .#{$prefix}--dialog {
+    @include motion-preference;
+
     position: fixed;
     padding: 0;
     border: none;
@@ -48,65 +52,45 @@
 
     @if not(enabled('enable-presence') or $enable-presence) {
       opacity: 0;
-      transform: translateY(calc(-1 * #{$spacing-06}));
+      transform: translateY(motion-travel(-$spacing-06));
       /** opening and closing is used in as allow-discrete is not currently supported wide enough
        * https://caniuse.com/mdn-css_properties_display_is_transitionable
        */
       transition:
-        opacity $duration-moderate-02 motion(exit, expressive),
-        transform $duration-moderate-02 motion(exit, expressive),
-        overlay $duration-moderate-02 motion(exit, expressive) allow-discrete,
-        display $duration-moderate-02 motion(exit, expressive) allow-discrete;
+        opacity $-dialog-duration motion(exit, expressive),
+        transform $-dialog-duration motion(exit, expressive),
+        overlay $-dialog-duration motion(exit, expressive) allow-discrete,
+        display $-dialog-duration motion(exit, expressive) allow-discrete;
 
-      @media (prefers-reduced-motion) {
-        transition: none;
-      }
-
+      /* stylelint-disable-next-line a11y/media-prefers-reduced-motion -- motion-preference handles the media query on the parent. */
       &[open] {
         opacity: 1;
         transform: translateY(0);
 
         transition:
-          opacity $duration-moderate-02 motion(entrance, expressive),
-          transform $duration-moderate-02 motion(entrance, expressive),
-          overlay
-            $duration-moderate-02
-            motion(entrance, expressive)
-            allow-discrete,
-          display
-            $duration-moderate-02
-            motion(entrance, expressive)
-            allow-discrete;
-
-        @media (prefers-reduced-motion) {
-          transition: none;
-        }
+          opacity $-dialog-duration motion(entrance, expressive),
+          transform $-dialog-duration motion(entrance, expressive),
+          overlay $-dialog-duration motion(entrance, expressive) allow-discrete,
+          display $-dialog-duration motion(entrance, expressive) allow-discrete;
       }
     } @else {
       animation: #{$prefix}--presence-dialog__enter
-        $duration-moderate-02
+        $-dialog-duration
         motion(entrance, expressive)
         forwards;
 
-      @media (prefers-reduced-motion) {
-        animation: none;
-      }
-
+      /* stylelint-disable-next-line a11y/media-prefers-reduced-motion -- motion-preference handles the media query on the parent. */
       &[data-exiting] {
         animation: #{$prefix}--presence-dialog__exit
-          $duration-moderate-02
+          $-dialog-duration
           motion(exit, expressive)
           forwards;
-
-        @media (prefers-reduced-motion) {
-          animation: none;
-        }
       }
 
       @keyframes #{$prefix}--presence-dialog__enter {
         from {
           opacity: 0;
-          transform: translateY(calc(-1 * #{$spacing-06}));
+          transform: translateY(motion-travel(-$spacing-06));
         }
 
         to {
@@ -123,7 +107,7 @@
 
         to {
           opacity: 0;
-          transform: translateY(calc(-1 * #{$spacing-06}));
+          transform: translateY(motion-travel(-$spacing-06));
         }
       }
     }
@@ -138,7 +122,7 @@
     @starting-style {
       &[open] {
         opacity: 0;
-        transform: translateY(calc(-1 * #{$spacing-06}));
+        transform: translateY(motion-travel(-$spacing-06));
       }
     }
   }
@@ -165,46 +149,32 @@
        * https://caniuse.com/mdn-css_properties_display_is_transitionable
        */
       transition:
-        background-color $duration-moderate-02 motion(entrance, expressive),
-        opacity $duration-moderate-02 motion(entrance, expressive);
-
-      @media (prefers-reduced-motion) {
-        transition: none;
-      }
+        background-color $-dialog-duration motion(entrance, expressive),
+        opacity $-dialog-duration motion(entrance, expressive);
     }
 
     .#{$prefix}--dialog[open]::backdrop {
       opacity: 1;
       transition:
-        background-color $duration-moderate-02 motion(exit, expressive),
-        opacity $duration-moderate-02 motion(exit, expressive);
-
-      @media (prefers-reduced-motion) {
-        transition: none;
-      }
+        background-color $-dialog-duration motion(exit, expressive),
+        opacity $-dialog-duration motion(exit, expressive);
     }
   } @else {
     .#{$prefix}--dialog {
+      /* stylelint-disable-next-line a11y/media-prefers-reduced-motion -- motion-preference handles the media query on the parent. */
       &::backdrop {
         animation: #{$prefix}--presence-dialog-backdrop__enter
-          $duration-moderate-02
+          $-dialog-duration
           motion(entrance, expressive)
           forwards;
-
-        @media (prefers-reduced-motion) {
-          animation: none;
-        }
       }
 
+      /* stylelint-disable-next-line a11y/media-prefers-reduced-motion -- motion-preference handles the media query on the parent. */
       &[data-exiting]::backdrop {
         animation: #{$prefix}--presence-dialog-backdrop__exit
-          $duration-moderate-02
+          $-dialog-duration
           motion(exit, expressive)
           forwards;
-
-        @media (prefers-reduced-motion) {
-          animation: none;
-        }
       }
     }
 
