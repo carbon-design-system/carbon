@@ -5,22 +5,12 @@
 // LICENSE file in the root directory of this source tree.
 //
 
-@use 'sass:list';
 @use 'sass:map';
 @use 'sass:string';
 @use 'scss/generated/feature-flags';
 
 $v12-release-flag: 'enable-v12-release';
 $v12-flag-prefix: 'enable-v12-';
-
-// Flags that carry v12 behavior without the `enable-v12-` prefix. The prefix is
-// the convention, but some flags were named before it settled.
-//
-// Keep in sync with `unprefixedV12Flags` in `src/FeatureFlagScope.ts`. The two
-// are separate implementations of the same rule, and a flag that appears in
-// only one of them gets v12 behavior in Sass but not JavaScript, or the
-// reverse.
-$unprefixed-v12-flags: 'enable-focus-wrap-without-sentinels';
 
 $feature-flags: () !default;
 $feature-flags: map.merge(
@@ -40,11 +30,9 @@ $feature-flags: map.merge(
 /// @param {String} $name
 /// @returns {Boolean}
 @function is-v12-flag($name) {
-  @return $name != $v12-release-flag and
-    (
-      string.index($name, $v12-flag-prefix) == 1 or
-        list.index($unprefixed-v12-flags, $name) != null
-    );
+  $has-v12-prefix: string.index($name, $v12-flag-prefix) == 1;
+
+  @return $name != $v12-release-flag and $has-v12-prefix;
 }
 
 @function enabled-by-v12-release($name) {

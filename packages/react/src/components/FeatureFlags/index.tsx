@@ -34,8 +34,7 @@ export interface FeatureFlagsProps {
   /**
    * Enable the features and functionality for the v12 Release.
    *
-   * Enabling this turns on every `enableV12*` flag at once, as well as
-   * `enableFocusWrapWithoutSentinels`.
+   * Enabling this turns on every `enableV12*` flag at once.
    */
   enableV12Release?: boolean;
 
@@ -65,18 +64,6 @@ export interface FeatureFlagsProps {
    * Enable the new `TreeView` controllable API.
    */
   enableTreeviewControllable?: boolean;
-
-  /**
-   * Enable the new focus wrap behavior that doesn't use sentinel nodes.
-   *
-   * @deprecated Use `enableFocusWrapWithoutSentinels` instead.
-   */
-  enableExperimentalFocusWrapWithoutSentinels?: boolean;
-
-  /**
-   * Enable the new focus wrap behavior that doesn't use sentinel nodes.
-   */
-  enableFocusWrapWithoutSentinels?: boolean;
 
   /**
    * Enable components to utilize the native `dialog` element.
@@ -132,9 +119,6 @@ const PROP_TO_FLAG: Record<string, string> = {
   enableV12TileRadioIcons: 'enable-v12-tile-radio-icons',
   enableV12Overflowmenu: 'enable-v12-overflowmenu',
   enableTreeviewControllable: 'enable-treeview-controllable',
-  enableExperimentalFocusWrapWithoutSentinels:
-    'enable-experimental-focus-wrap-without-sentinels',
-  enableFocusWrapWithoutSentinels: 'enable-focus-wrap-without-sentinels',
   enableDialogElement: 'enable-dialog-element',
   enableV12DynamicFloatingStyles: 'enable-v12-dynamic-floating-styles',
   enableV12Autoalign: 'enable-v12-autoalign',
@@ -155,8 +139,6 @@ export const FeatureFlags = ({
   enableV12TileRadioIcons,
   enableV12Overflowmenu,
   enableTreeviewControllable,
-  enableExperimentalFocusWrapWithoutSentinels,
-  enableFocusWrapWithoutSentinels,
   enableDialogElement,
   enableV12DynamicFloatingStyles,
   enableV12Autoalign,
@@ -175,8 +157,6 @@ export const FeatureFlags = ({
       enableV12TileRadioIcons,
       enableV12Overflowmenu,
       enableTreeviewControllable,
-      enableExperimentalFocusWrapWithoutSentinels,
-      enableFocusWrapWithoutSentinels,
       enableDialogElement,
       enableV12DynamicFloatingStyles,
       enableV12Autoalign,
@@ -205,8 +185,6 @@ export const FeatureFlags = ({
     enableV12TileRadioIcons,
     enableV12Overflowmenu,
     enableTreeviewControllable,
-    enableExperimentalFocusWrapWithoutSentinels,
-    enableFocusWrapWithoutSentinels,
     enableDialogElement,
     enableV12DynamicFloatingStyles,
     enableV12Autoalign,
@@ -239,8 +217,6 @@ FeatureFlags.propTypes = {
   enableV12TileRadioIcons: PropTypes.bool,
   enableV12Overflowmenu: PropTypes.bool,
   enableTreeviewControllable: PropTypes.bool,
-  enableExperimentalFocusWrapWithoutSentinels: PropTypes.bool,
-  enableFocusWrapWithoutSentinels: PropTypes.bool,
   enableDialogElement: PropTypes.bool,
   enableV12DynamicFloatingStyles: PropTypes.bool,
   enableV12Autoalign: PropTypes.bool,

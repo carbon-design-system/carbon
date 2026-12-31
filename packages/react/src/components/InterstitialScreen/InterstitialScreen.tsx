@@ -15,7 +15,6 @@ import React, {
 } from 'react';
 import cx from 'classnames';
 import ComposedModal from '../ComposedModal';
-import { FeatureFlags } from '../FeatureFlags';
 import { usePrefix } from '../../internal/usePrefix';
 import InterstitialScreenHeader, {
   InterstitialScreenHeaderProps,
@@ -171,23 +170,21 @@ export const InterstitialScreen = React.forwardRef<
 
   const renderModal = () => {
     return (
-      <FeatureFlags enableExperimentalFocusWrapWithoutSentinels>
-        <ComposedModal
-          {...rest}
-          preventCloseOnClickOutside={true}
-          className={cx(
-            blockClass, // Apply the block class to the main HTML element
-            className // Apply any supplied class names to the main HTML element.
-          )}
-          size="lg"
-          onClose={() => handleClose('close')}
-          open={open}
-          ref={_forwardedRef}
-          aria-label={ariaLabel}
-          data-component-name={componentName}>
-          {children}
-        </ComposedModal>
-      </FeatureFlags>
+      <ComposedModal
+        {...rest}
+        preventCloseOnClickOutside={true}
+        className={cx(
+          blockClass, // Apply the block class to the main HTML element
+          className // Apply any supplied class names to the main HTML element.
+        )}
+        size="lg"
+        onClose={() => handleClose('close')}
+        open={open}
+        ref={_forwardedRef}
+        aria-label={ariaLabel}
+        data-component-name={componentName}>
+        {children}
+      </ComposedModal>
     );
   };
 

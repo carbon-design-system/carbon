@@ -22,29 +22,21 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import { enabled } from '@carbon/feature-flags';
 import { FloatingMenu } from '../FloatingMenu';
 import type { MenuOffset, Offset } from '../FloatingMenu';
 import { OptimizedResize } from '../OptimizedResize';
 import { warning } from '../warning';
-import { wrapFocus, wrapFocusWithoutSentinels } from '../wrapFocus';
-
-jest.mock('@carbon/feature-flags', () => ({
-  enabled: jest.fn(),
-}));
+import { wrapFocusWithoutSentinels } from '../wrapFocus';
 
 jest.mock('../warning', () => ({
   warning: jest.fn(),
 }));
 
 jest.mock('../wrapFocus', () => ({
-  wrapFocus: jest.fn(),
   wrapFocusWithoutSentinels: jest.fn(),
 }));
 
-const mockedEnabled = jest.mocked(enabled);
 const mockedWarning = jest.mocked(warning);
-const mockedWrapFocus = jest.mocked(wrapFocus);
 const mockedWrapFocusWithoutSentinels = jest.mocked(wrapFocusWithoutSentinels);
 
 const defaultMenuChildren = (
@@ -99,9 +91,7 @@ describe('FloatingMenu', () => {
   let menuRects: ReturnType<typeof createRect>[];
 
   beforeEach(() => {
-    mockedEnabled.mockReturnValue(false);
     mockedWarning.mockClear();
-    mockedWrapFocus.mockClear();
     mockedWrapFocusWithoutSentinels.mockClear();
 
     triggerRect = createRect({
@@ -172,7 +162,7 @@ describe('FloatingMenu', () => {
     });
 
     expect(menu.style.position).toBe('absolute');
-    expect(screen.getAllByText('Focus sentinel')).toHaveLength(2);
+    expect(screen.queryByText('Focus sentinel')).not.toBeInTheDocument();
   });
 
   it.each([
@@ -356,34 +346,7 @@ describe('FloatingMenu', () => {
     );
   });
 
-  it('should call `wrapFocus` when `focusTrap` is enabled and focus leaves menu', async () => {
-    renderFloatingMenu({
-      focusTrap: true,
-    });
-
-    const menu = screen.getByTestId('menu');
-    const menuButton = screen.getByRole('button', { name: 'Menu item' });
-    const outsideButton = document.createElement('button');
-
-    outsideButton.setAttribute('data-testid', 'outside');
-    document.body.appendChild(outsideButton);
-    fireEvent.blur(menuButton, { relatedTarget: outsideButton });
-
-    await waitFor(() => {
-      expect(wrapFocus).toHaveBeenCalledWith(
-        expect.objectContaining({
-          bodyNode: menu,
-          currentActiveNode: outsideButton,
-          oldActiveNode: menuButton,
-          prefix: 'cds',
-        })
-      );
-    });
-  });
-
-  it('should call `wrapFocusWithoutSentinels` on Tab when focus wrap flag is enabled', async () => {
-    mockedEnabled.mockReturnValue(true);
-
+  it('should call `wrapFocusWithoutSentinels` on Tab', async () => {
     renderFloatingMenu();
 
     const menu = screen.getByTestId('menu');
@@ -392,8 +355,6 @@ describe('FloatingMenu', () => {
     if (!wrapper) {
       throw new Error('Expected the floating menu wrapper to be rendered.');
     }
-
-    expect(screen.queryByText('Focus sentinel')).not.toBeInTheDocument();
 
     fireEvent.keyDown(wrapper, { key: 'Tab' });
 

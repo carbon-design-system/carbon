@@ -8,7 +8,6 @@
 import React, {
   cloneElement,
   useCallback,
-  useContext,
   useEffect,
   useRef,
   useState,
@@ -17,14 +16,12 @@ import React, {
   type ReactElement,
   type RefObject,
 } from 'react';
-import { enabled } from '@carbon/feature-flags';
 import ReactDOM from 'react-dom';
 import { keys, match } from '../internal/keyboard';
 import { OptimizedResize } from './OptimizedResize';
 import { selectorFocusable, selectorTabbable } from './keyboard/navigation';
-import { PrefixContext } from './usePrefix';
 import { warning } from './warning';
-import { wrapFocus, wrapFocusWithoutSentinels } from './wrapFocus';
+import { wrapFocusWithoutSentinels } from './wrapFocus';
 
 export const DIRECTION_LEFT = 'left';
 export const DIRECTION_TOP = 'top';
@@ -237,7 +234,6 @@ const getFloatingPosition = ({
 export const FloatingMenu = ({
   children,
   flipped,
-  focusTrap,
   menuDirection = DIRECTION_BOTTOM,
   menuOffset = { top: 0, left: 0 },
   menuRef: externalMenuRef,
@@ -248,16 +244,12 @@ export const FloatingMenu = ({
   triggerRef,
   updateOrientation,
 }: FloatingMenuProps) => {
-  const prefix = useContext(PrefixContext);
-
   const [floatingPosition, setFloatingPosition] = useState<
     FloatingPosition | undefined
   >(undefined);
 
   const menuBodyRef = useRef<HTMLElement | null>(null);
   const floatingPositionRef = useRef<FloatingPosition | undefined>(undefined);
-  const startSentinelRef = useRef<HTMLSpanElement>(null);
-  const endSentinelRef = useRef<HTMLSpanElement>(null);
   const placeInProgressRef = useRef(false);
 
   const updateMenuPosition = useCallback(
@@ -457,31 +449,7 @@ export const FloatingMenu = ({
   };
 
   /**
-   * Blur handler used when focus trapping is enabled.
-   */
-  const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
-    const { target, relatedTarget } = event;
-
-    if (
-      menuBodyRef.current &&
-      startSentinelRef.current &&
-      endSentinelRef.current &&
-      target instanceof HTMLElement &&
-      relatedTarget instanceof HTMLElement
-    ) {
-      wrapFocus({
-        bodyNode: menuBodyRef.current,
-        startTrapNode: startSentinelRef.current,
-        endTrapNode: endSentinelRef.current,
-        currentActiveNode: relatedTarget,
-        oldActiveNode: target,
-        prefix,
-      });
-    }
-  };
-
-  /**
-   * Keydown handler for focus wrapping when experimental focus trap is enabled.
+   * Keydown handler for focus wrapping.
    */
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (
@@ -497,47 +465,12 @@ export const FloatingMenu = ({
     }
   };
 
-  const deprecatedFlag = enabled(
-    'enable-experimental-focus-wrap-without-sentinels'
-  );
-  const focusTrapWithoutSentinelsFlag = enabled(
-    'enable-focus-wrap-without-sentinels'
-  );
-  const focusTrapWithoutSentinels =
-    deprecatedFlag || focusTrapWithoutSentinelsFlag;
-
   if (typeof document !== 'undefined') {
     const portalTarget = target ? target() : document.body;
 
     return ReactDOM.createPortal(
       // eslint-disable-next-line  jsx-a11y/no-static-element-interactions  -- https://github.com/carbon-design-system/carbon/issues/20452
-      <div
-        onBlur={
-          focusTrap && !focusTrapWithoutSentinels ? handleBlur : undefined
-        }
-        onKeyDown={focusTrapWithoutSentinels ? handleKeyDown : undefined}>
-        {/* Non-translatable: Focus management code makes this `<span>` not actually read by screen readers */}
-        {!focusTrapWithoutSentinels && (
-          <span
-            ref={startSentinelRef}
-            tabIndex={0}
-            role="link"
-            className={`${prefix}--visually-hidden`}>
-            Focus sentinel
-          </span>
-        )}
-        {getChildrenWithProps()}
-        {/* Non-translatable: Focus management code makes this `<span>` not actually read by screen readers */}
-        {!focusTrapWithoutSentinels && (
-          <span
-            ref={endSentinelRef}
-            tabIndex={0}
-            role="link"
-            className={`${prefix}--visually-hidden`}>
-            Focus sentinel
-          </span>
-        )}
-      </div>,
+      <div onKeyDown={handleKeyDown}>{getChildrenWithProps()}</div>,
       portalTarget
     );
   }

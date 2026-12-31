@@ -557,8 +557,6 @@ collect:
         # FeatureFlags
         - enableDialogElement
         - enableEnhancedFileUploader
-        - enableExperimentalFocusWrapWithoutSentinels
-        - enableFocusWrapWithoutSentinels
         - enablePresence
         - enableTreeviewControllable
         - enableV12Autoalign

@@ -3633,12 +3633,6 @@ Map {
       "enableEnhancedFileUploader": {
         "type": "bool",
       },
-      "enableExperimentalFocusWrapWithoutSentinels": {
-        "type": "bool",
-      },
-      "enableFocusWrapWithoutSentinels": {
-        "type": "bool",
-      },
       "enablePresence": {
         "type": "bool",
       },
@@ -12195,12 +12189,6 @@ Map {
       "enableEnhancedFileUploader": {
         "type": "bool",
       },
-      "enableExperimentalFocusWrapWithoutSentinels": {
-        "type": "bool",
-      },
-      "enableFocusWrapWithoutSentinels": {
-        "type": "bool",
-      },
       "enablePresence": {
         "type": "bool",
       },
@@ -14207,12 +14195,6 @@ Map {
         "type": "bool",
       },
       "enableEnhancedFileUploader": {
-        "type": "bool",
-      },
-      "enableExperimentalFocusWrapWithoutSentinels": {
-        "type": "bool",
-      },
-      "enableFocusWrapWithoutSentinels": {
         "type": "bool",
       },
       "enablePresence": {
