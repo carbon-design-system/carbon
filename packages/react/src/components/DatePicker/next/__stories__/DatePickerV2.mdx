@@ -281,7 +281,8 @@ minimum date will be disabled in the calendar and navigation will be restricted.
 ### Date picker `value`
 
 Pass a string value to either the `DatePicker` or the child `DatePickerInput` to
-initialize the selected date.
+set the selected date. A new `value` on `DatePicker` replaces the selection, and
+an empty one clears it, without calling `onChange`.
 
 ```tsx
 <DatePicker value="04/17/2025">

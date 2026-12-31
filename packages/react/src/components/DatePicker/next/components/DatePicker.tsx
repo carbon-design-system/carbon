@@ -94,7 +94,9 @@ export interface DatePickerProps {
   children?: React.ReactNode;
 
   /**
-   * Initial value
+   * The selected date: an ISO date, an ISO range (`2026-01-05/2026-01-09`), or
+   * a mm/dd/yyyy date. A new value replaces the selection, and an empty one
+   * clears it, without calling `onChange`.
    */
   value?: string;
 }
