@@ -253,6 +253,8 @@ const Pagination = React.forwardRef(
       () => mapPageSizesToObject(controlledPageSizes),
       [controlledPageSizes]
     );
+    const lastTotalItemsRef = useRef(totalItems);
+    const prevControlledPage = usePreviousValue(controlledPage);
     const prevControlledPageSize = usePreviousValue(controlledPageSize);
     const prevControlledPageSizes = usePreviousValue(
       normalizedControlledPageSizes
@@ -332,6 +334,57 @@ const Pagination = React.forwardRef(
     useEffect(() => {
       setPage(controlledPage);
     }, [controlledPage]);
+
+    // Move to the last valid page when `totalItems` shrinks and the current page
+    // no longer exists. This has to run after the effect that syncs
+    // `controlledPage`, and before the one that resets the page when `pageSizes`
+    // changes, so that the last update to `page` is the correct one.
+    useEffect(() => {
+      // Ignore an undefined total, e.g. while data is loading, so that the next
+      // total is compared with the last known one.
+      if (typeof totalItems === 'undefined') return;
+
+      const lastTotalItems = lastTotalItemsRef.current;
+
+      lastTotalItemsRef.current = totalItems;
+
+      if (
+        pagesUnknown ||
+        typeof lastTotalItems === 'undefined' ||
+        totalItems >= lastTotalItems
+      ) {
+        return;
+      }
+
+      // `page` and `pageSize` do not reflect props that changed in this same
+      // render yet.
+      const currentPage =
+        controlledPage === prevControlledPage ? page : controlledPage;
+      const currentPageSize =
+        controlledPageSize === prevControlledPageSize
+          ? pageSize
+          : getPageSize(normalizedControlledPageSizes, controlledPageSize);
+      const lastPage = Math.max(Math.ceil(totalItems / currentPageSize), 1);
+
+      if (currentPage <= lastPage) return;
+
+      setPage(lastPage);
+
+      if (onChange) {
+        onChange({ page: lastPage, pageSize: currentPageSize });
+      }
+    }, [
+      controlledPage,
+      controlledPageSize,
+      normalizedControlledPageSizes,
+      onChange,
+      page,
+      pageSize,
+      pagesUnknown,
+      prevControlledPage,
+      prevControlledPageSize,
+      totalItems,
+    ]);
 
     useEffect(() => {
       if (isEqual(prevControlledPageSizes, normalizedControlledPageSizes)) {

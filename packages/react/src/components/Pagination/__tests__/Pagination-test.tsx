@@ -766,6 +766,196 @@ describe('Pagination', () => {
     });
   });
 
+  describe('when totalItems shrinks', () => {
+    const defaultProps = { pageSizes: [10, 20], pageSize: 10 };
+
+    it('should move to the last valid page and call onChange once', () => {
+      const onChange = jest.fn();
+      const { rerender } = render(
+        <Pagination
+          {...defaultProps}
+          onChange={onChange}
+          page={5}
+          totalItems={103}
+        />
+      );
+
+      rerender(
+        <Pagination
+          {...defaultProps}
+          onChange={onChange}
+          page={5}
+          totalItems={25}
+        />
+      );
+
+      expect(screen.getByText('21–25 of 25 items')).toBeInTheDocument();
+      expect(screen.getByLabelText('Page of 3 pages')).toHaveValue('3');
+      expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+      expect(
+        screen.getByRole('button', { name: 'Previous page' })
+      ).toBeEnabled();
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith({ page: 3, pageSize: 10 });
+    });
+
+    it('should disable both buttons when one page is left after navigating', async () => {
+      const { rerender } = render(
+        <Pagination {...defaultProps} totalItems={103} />
+      );
+
+      await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Next page' }));
+      expect(screen.getByText('21–30 of 103 items')).toBeInTheDocument();
+
+      rerender(<Pagination {...defaultProps} totalItems={10} />);
+
+      expect(screen.getByText('1–10 of 10 items')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+      expect(
+        screen.getByRole('button', { name: 'Previous page' })
+      ).toBeDisabled();
+    });
+
+    it('should move to page 1 when totalItems becomes 0', () => {
+      const onChange = jest.fn();
+      const { rerender } = render(
+        <Pagination
+          {...defaultProps}
+          onChange={onChange}
+          page={5}
+          totalItems={103}
+        />
+      );
+
+      rerender(
+        <Pagination
+          {...defaultProps}
+          onChange={onChange}
+          page={5}
+          totalItems={0}
+        />
+      );
+
+      expect(screen.getByText('0–0 of 0 items')).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Previous page' })
+      ).toBeDisabled();
+      expect(onChange).toHaveBeenCalledWith({ page: 1, pageSize: 10 });
+    });
+
+    it('should keep the page when it is still valid', () => {
+      const onChange = jest.fn();
+      const { rerender } = render(
+        <Pagination
+          {...defaultProps}
+          onChange={onChange}
+          page={2}
+          totalItems={103}
+        />
+      );
+
+      rerender(
+        <Pagination
+          {...defaultProps}
+          onChange={onChange}
+          page={2}
+          totalItems={20}
+        />
+      );
+
+      expect(screen.getByText('11–20 of 20 items')).toBeInTheDocument();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('should not call onChange when page is updated to a valid page at the same time', () => {
+      const onChange = jest.fn();
+      const { rerender } = render(
+        <Pagination
+          {...defaultProps}
+          onChange={onChange}
+          page={5}
+          totalItems={103}
+        />
+      );
+
+      rerender(
+        <Pagination
+          {...defaultProps}
+          onChange={onChange}
+          page={1}
+          totalItems={25}
+        />
+      );
+
+      expect(screen.getByText('1–10 of 25 items')).toBeInTheDocument();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('should use the new pageSize when it is updated at the same time', () => {
+      const onChange = jest.fn();
+      const { rerender } = render(
+        <Pagination
+          {...defaultProps}
+          onChange={onChange}
+          page={5}
+          totalItems={103}
+        />
+      );
+
+      rerender(
+        <Pagination
+          {...defaultProps}
+          onChange={onChange}
+          page={5}
+          pageSize={20}
+          totalItems={50}
+        />
+      );
+
+      expect(screen.getByText('41–50 of 50 items')).toBeInTheDocument();
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith({ page: 3, pageSize: 20 });
+    });
+
+    it('should compare with the last known total when totalItems is temporarily undefined', () => {
+      const { rerender } = render(
+        <Pagination {...defaultProps} page={5} totalItems={103} />
+      );
+
+      rerender(<Pagination {...defaultProps} page={5} />);
+      rerender(<Pagination {...defaultProps} page={5} totalItems={10} />);
+
+      expect(screen.getByText('1–10 of 10 items')).toBeInTheDocument();
+    });
+
+    it('should keep the page when pagesUnknown is true', () => {
+      const onChange = jest.fn();
+      const { rerender } = render(
+        <Pagination
+          {...defaultProps}
+          onChange={onChange}
+          page={5}
+          pagesUnknown
+          totalItems={103}
+        />
+      );
+
+      rerender(
+        <Pagination
+          {...defaultProps}
+          onChange={onChange}
+          page={5}
+          pagesUnknown
+          totalItems={10}
+        />
+      );
+
+      expect(screen.getByText('page 5')).toBeInTheDocument();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+  });
+
   describe('optional pageSizes', () => {
     it('should not render the sizer when pageSizes is omitted', () => {
       render(
