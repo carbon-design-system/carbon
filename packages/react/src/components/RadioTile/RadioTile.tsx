@@ -87,6 +87,11 @@ export interface RadioTileProps {
   ) => void;
 
   /**
+   * Prevent selection while keeping the radio focusable.
+   */
+  readOnly?: boolean;
+
+  /**
    * @deprecated please use `decorator` instead.
    * **Experimental**: Provide a `Slug` component to be rendered inside the `RadioTile` component
    */
@@ -122,6 +127,7 @@ const RadioTile = React.forwardRef(
       value,
       id,
       onChange = noopFn,
+      readOnly,
       tabIndex = 0,
       hasRoundedCorners,
       slug,
@@ -154,9 +160,12 @@ const RadioTile = React.forwardRef(
     );
     const {
       'aria-describedby': ariaDescribedBy,
+      'aria-disabled': ariaDisabled,
       'aria-labelledby': ariaLabelledBy,
       ...labelProps
     } = rest;
+    const isReadOnly =
+      readOnly || ariaDisabled === true || ariaDisabled === 'true';
     const v12TileRadioIcons = useFeatureFlag('enable-v12-tile-radio-icons');
     function icon() {
       if (v12TileRadioIcons) {
@@ -170,18 +179,23 @@ const RadioTile = React.forwardRef(
       }
     }
 
-    function handleOnChange(
-      evt:
-        | React.ChangeEvent<HTMLInputElement>
-        | React.KeyboardEvent<HTMLInputElement>
-    ) {
+    function handleOnChange(evt: React.ChangeEvent<HTMLInputElement>) {
+      if (isReadOnly) {
+        // Radios are checked before the click fires. Keep React's tracked
+        // value in sync with the browser's rollback of the canceled click.
+        evt.currentTarget.checked = checked ?? false;
+        evt.stopPropagation();
+        return;
+      }
       onChange(value, name, evt);
     }
 
     function handleOnKeyDown(evt: React.KeyboardEvent<HTMLInputElement>) {
       if (matches(evt, [keys.Enter, keys.Space])) {
         evt.preventDefault();
-        onChange(value, name, evt);
+        if (!isReadOnly) {
+          onChange(value, name, evt);
+        }
       }
     }
 
@@ -206,12 +220,14 @@ const RadioTile = React.forwardRef(
     return (
       <div className={wrapperClassName}>
         <input
+          aria-disabled={disabled ? undefined : readOnly || ariaDisabled}
           checked={checked}
           className={`${prefix}--tile-input`}
           disabled={disabled}
           id={inputId}
           name={name}
           onChange={!disabled ? handleOnChange : undefined}
+          onClick={isReadOnly ? (event) => event.preventDefault() : undefined}
           onFocus={handleOnFocus}
           onKeyDown={!disabled ? handleOnKeyDown : undefined}
           tabIndex={!disabled ? tabIndex : undefined}
@@ -301,6 +317,11 @@ RadioTile.propTypes = {
    * the underlying `<input>` changes.
    */
   onChange: PropTypes.func,
+
+  /**
+   * Prevent selection while keeping the radio focusable.
+   */
+  readOnly: PropTypes.bool,
 
   /**
    * `true` to specify if the control is required.

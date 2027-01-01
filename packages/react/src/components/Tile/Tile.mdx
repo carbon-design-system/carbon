@@ -60,6 +60,11 @@ import * as TileFeatureFlagStories from './Tile.featureflag.stories';
 
 ## Radio
 
+Set `readOnly` on a `TileGroup` to keep the current selection focusable and
+include it in form submissions while preventing changes. Use `readOnly` on an
+individual `RadioTile` to prevent users from selecting just that option. Use
+`disabled` to remove the control from keyboard navigation and form submission.
+
 <Canvas of={TileStories.Radio} />
 
 ## Improved Contrast Flag

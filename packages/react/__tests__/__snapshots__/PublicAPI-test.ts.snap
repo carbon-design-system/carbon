@@ -8835,6 +8835,9 @@ Map {
       "onChange": {
         "type": "func",
       },
+      "readOnly": {
+        "type": "bool",
+      },
       "required": {
         "type": "bool",
       },
@@ -11345,6 +11348,9 @@ Map {
       },
       "onChange": {
         "type": "func",
+      },
+      "readOnly": {
+        "type": "bool",
       },
       "required": {
         "type": "bool",

@@ -142,6 +142,87 @@ describe('TileGroup', () => {
       expect(container.firstChild).toHaveClass('custom-class');
     });
 
+    it('keeps a read-only selection focusable and included in form data', async () => {
+      const user = userEvent.setup();
+      const onChange = jest.fn();
+      const onFormChange = jest.fn();
+      render(
+        <form aria-label="Settings" onChange={onFormChange}>
+          <TileGroup
+            name="size"
+            defaultSelected="s"
+            readOnly
+            onChange={onChange}>
+            <RadioTile value="s">Small</RadioTile>
+            <div>
+              <RadioTile value="l" readOnly={false}>
+                Large
+              </RadioTile>
+            </div>
+          </TileGroup>
+          <button type="submit">Save</button>
+        </form>
+      );
+      const [small, large] = screen.getAllByRole('radio');
+      expect(small).toHaveAttribute('aria-disabled', 'true');
+      expect(large).toHaveAttribute('aria-disabled', 'true');
+      expect(screen.getByRole('group')).not.toHaveAttribute('readonly');
+      await user.tab();
+      expect(small).toHaveFocus();
+      await user.keyboard('{ArrowRight}{ArrowDown}{ArrowLeft}{ArrowUp}');
+      await user.click(screen.getByText('Large'));
+      await user.keyboard('[Space]{Enter}');
+      expect(small).toBeChecked();
+      expect(large).not.toBeChecked();
+      expect(onChange).not.toHaveBeenCalled();
+      expect(onFormChange).not.toHaveBeenCalled();
+      expect(new FormData(screen.getByRole('form')).get('size')).toBe('s');
+      await user.tab();
+      expect(screen.getByRole('button')).toHaveFocus();
+    });
+
+    it('accepts controlled selection updates while read-only', () => {
+      const onChange = jest.fn();
+      const group = (value) => (
+        <TileGroup
+          name="size"
+          valueSelected={value}
+          readOnly
+          onChange={onChange}>
+          <RadioTile value="s">Small</RadioTile>
+          <RadioTile value="l">Large</RadioTile>
+        </TileGroup>
+      );
+      const { rerender } = render(group('s'));
+      expect(screen.getByRole('radio', { name: 'Small' })).toBeChecked();
+      rerender(group('l'));
+      expect(screen.getByRole('radio', { name: 'Large' })).toBeChecked();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('preserves individual read-only tiles in an editable group', async () => {
+      const user = userEvent.setup();
+      const onChange = jest.fn();
+      render(
+        <TileGroup name="size" onChange={onChange}>
+          <RadioTile value="s" readOnly>
+            Small
+          </RadioTile>
+          <RadioTile value="l">Large</RadioTile>
+        </TileGroup>
+      );
+      const [small, large] = screen.getAllByRole('radio');
+      await user.click(small);
+      expect(small).not.toBeChecked();
+      expect(onChange).not.toHaveBeenCalled();
+      await user.click(large);
+      expect(large).toBeChecked();
+      await user.click(small);
+      expect(large).toBeChecked();
+      expect(small).not.toBeChecked();
+      expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
     it('should support passing in disabled to disable the <fieldset>', () => {
       render(
         <TileGroup

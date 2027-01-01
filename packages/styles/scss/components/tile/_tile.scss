@@ -360,6 +360,15 @@ $-icon-container-size: calc(#{layout.density('padding-inline')} * 2 + 1rem);
     @include focus-outline('outline');
   }
 
+  .#{$prefix}--tile-input[aria-disabled='true'] + .#{$prefix}--tile--radio {
+    background-color: $layer;
+    cursor: default;
+
+    &.#{$prefix}--tile--light {
+      background-color: $layer-02;
+    }
+  }
+
   .#{$prefix}--tile--disabled.#{$prefix}--tile--selectable {
     background-color: $layer;
     color: $text-disabled;
