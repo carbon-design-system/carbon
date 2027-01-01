@@ -38,7 +38,7 @@ import type {
 import type { Instance } from 'flatpickr/dist/types/instance';
 import { datePartsOrder } from '@carbon/utilities';
 import { SUPPORTED_LOCALES, type SupportedLocale } from './DatePickerLocales';
-import { isEmptyDateValue } from './utils';
+import { getLocaleLanguageTag, isEmptyDateValue } from './utils';
 
 // Weekdays shorthand for English locale
 // Ensure localization exists before trying to access it
@@ -115,7 +115,7 @@ const updateCurrentMonth = (fp, config) => {
  * @param {string} config.selectorFlatpickrYearContainer The CSS selector for the container of year selection UI.
  * @param {string} config.selectorFlatpickrCurrentMonth The CSS selector for the text-based month selection UI.
  * @param {string} config.classFlatpickrCurrentMonth The CSS class for the text-based month selection UI.
- * @param {string} config.locale The locale code.
+ * @param {string | object} config.locale The flatpickr locale key or locale object.
  * @returns {Plugin} A Flatpickr plugin to use text instead of `<select>` for month picker.
  */
 const carbonFlatpickrMonthSelectPlugin = (config) => (fp) => {
@@ -144,7 +144,7 @@ const carbonFlatpickrMonthSelectPlugin = (config) => (fp) => {
         );
 
         // Depending on the locale, toggle the order of the month and year
-        if (datePartsOrder.isMonthFirst(config.locale)) {
+        if (datePartsOrder.isMonthFirst(getLocaleLanguageTag(config.locale))) {
           fp.yearElements[0]
             .closest(config.selectorFlatpickrMonthYearContainer)
             .insertBefore(

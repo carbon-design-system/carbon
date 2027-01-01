@@ -2490,6 +2490,58 @@ describe('Date picker with locale', () => {
 
     expect(monthElement.textContent).not.toBe(initialMonthLabel);
   });
+
+  it('should not throw for flatpickr locale keys that are not language tags', async () => {
+    render(
+      <DatePicker
+        onChange={() => {}}
+        datePickerType="single"
+        locale="zh_tw"
+        value="01/01/2022">
+        <DatePickerInput
+          id="date-picker-input-id"
+          placeholder="mm/dd/yyyy"
+          labelText="Date picker label"
+          data-testid="input"
+        />
+      </DatePicker>
+    );
+
+    await userEvent.click(screen.getByTestId('input'));
+    const year = screen.getByDisplayValue('2022');
+    const monthYearContainer = year.closest('.flatpickr-current-month');
+    const month = monthYearContainer.querySelector('.cur-month');
+    expect(month).toBeInTheDocument();
+    expect(month.compareDocumentPosition(year)).toBe(2);
+  });
+
+  it.each([
+    ['ja', '1月', Node.DOCUMENT_POSITION_PRECEDING],
+    ['en', 'January', Node.DOCUMENT_POSITION_FOLLOWING],
+  ])(
+    'should use the `locale` key of a %s locale object for the month-year order',
+    async (localeKey, monthLabel, yearPosition) => {
+      render(
+        <DatePicker
+          onChange={() => {}}
+          datePickerType="single"
+          locale={{ locale: localeKey }}
+          value="01/01/2022">
+          <DatePickerInput
+            id="date-picker-input-id"
+            placeholder="mm/dd/yyyy"
+            labelText="Date picker label"
+            data-testid="input"
+          />
+        </DatePicker>
+      );
+
+      await userEvent.click(screen.getByTestId('input'));
+      const year = screen.getByDisplayValue('2022');
+      const month = screen.getByText(monthLabel);
+      expect(month.compareDocumentPosition(year)).toBe(yearPosition);
+    }
+  );
 });
 
 describe('Date picker with minDate and maxDate', () => {
