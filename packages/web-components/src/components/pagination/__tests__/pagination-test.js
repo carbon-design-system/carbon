@@ -488,4 +488,126 @@ describe('cds-pagination', () => {
     await el.updateComplete;
     expect(eventCount).to.equal(1);
   });
+
+  describe('when total-items shrinks', () => {
+    const setup = async ({ page = 5, pagesUnknown = false } = {}) => {
+      const el = await fixture(html`
+        <cds-pagination
+          total-items="103"
+          page-size="10"
+          page="${page}"
+          ?pages-unknown=${pagesUnknown}>
+          <cds-select-item value="10">10</cds-select-item>
+          <cds-select-item value="20">20</cds-select-item>
+        </cds-pagination>
+      `);
+      const events = [];
+      el.addEventListener('cds-pagination-changed-current', ({ detail }) => {
+        events.push(detail);
+      });
+      // `updateComplete` resolves to false when an update scheduled another one.
+      const settle = async () => {
+        while (!(await el.updateComplete));
+      };
+      const getStatus = () =>
+        el.shadowRoot
+          .querySelector('.cds--pagination__items-count')
+          .textContent.trim();
+      const getDisabled = () =>
+        [...el.shadowRoot.querySelectorAll('cds-button')].map((button) =>
+          button.hasAttribute('disabled')
+        );
+
+      await settle();
+
+      return { el, events, getDisabled, getStatus, settle };
+    };
+
+    it('should move to the last valid page and fire the event once', async () => {
+      const { el, events, getDisabled, getStatus, settle } = await setup();
+
+      el.totalItems = 25;
+      await settle();
+
+      expect(el.page).to.equal(3);
+      expect(getStatus()).to.equal('21–25 of 25 items');
+      expect(el.shadowRoot.querySelector('#pages-select').value).to.equal('3');
+      expect(getDisabled()).to.deep.equal([false, true]);
+      expect(events).to.deep.equal([{ page: 3, pageSize: 10 }]);
+    });
+
+    it('should disable both buttons when one page is left', async () => {
+      const { el, getDisabled, getStatus, settle } = await setup();
+
+      el.totalItems = 10;
+      await settle();
+
+      expect(getStatus()).to.equal('1–10 of 10 items');
+      expect(getDisabled()).to.deep.equal([true, true]);
+    });
+
+    it('should move to page 1 when total-items becomes 0', async () => {
+      const { el, events, getDisabled, settle } = await setup();
+
+      el.totalItems = 0;
+      await settle();
+
+      expect(el.page).to.equal(1);
+      expect(getDisabled()).to.deep.equal([true, true]);
+      expect(events).to.deep.equal([{ page: 1, pageSize: 10 }]);
+    });
+
+    it('should keep the page when it is still valid', async () => {
+      const { el, events, getStatus, settle } = await setup({ page: 2 });
+
+      el.totalItems = 20;
+      await settle();
+
+      expect(getStatus()).to.equal('11–20 of 20 items');
+      expect(events).to.be.empty;
+    });
+
+    it('should not fire the event when page is updated to a valid page at the same time', async () => {
+      const { el, events, getStatus, settle } = await setup();
+
+      el.totalItems = 25;
+      el.page = 1;
+      await settle();
+
+      expect(getStatus()).to.equal('1–10 of 25 items');
+      expect(events).to.be.empty;
+    });
+
+    it('should use the new page-size when it is updated at the same time', async () => {
+      const { el, events, getStatus, settle } = await setup();
+
+      el.totalItems = 50;
+      el.pageSize = 20;
+      await settle();
+
+      expect(getStatus()).to.equal('41–50 of 50 items');
+      expect(events).to.deep.equal([{ page: 3, pageSize: 20 }]);
+    });
+
+    it('should compare with the last known total when total-items is temporarily undefined', async () => {
+      const { el, getStatus, settle } = await setup();
+
+      el.totalItems = undefined;
+      await settle();
+      el.totalItems = 10;
+      await settle();
+
+      expect(getStatus()).to.equal('1–10 of 10 items');
+    });
+
+    it('should keep the page when pages-unknown is set', async () => {
+      const { el, events, settle } = await setup({ pagesUnknown: true });
+
+      el.totalItems = 10;
+      await settle();
+
+      expect(el.page).to.equal(5);
+      expect(events).to.be.empty;
+    });
+  });
 });

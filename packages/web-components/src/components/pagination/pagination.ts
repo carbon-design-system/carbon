@@ -32,7 +32,7 @@ const selectorForwardButton = `${prefix}--pagination__button--forward`;
  *
  * @element cds-pagination
  * @slot page-sizes-select - Where to put in the `<page-sizes-select>`.
- * @fires cds-pagination-changed-current - The custom event fired after the current page is changed from `<cds-pages-select>`.
+ * @fires cds-pagination-changed-current - The custom event fired after the current page is changed from `<cds-pages-select>`, or moved to the last valid page because `total-items` shrank.
  * @fires cds-page-sizes-select-changed - The custom event fired after the number of rows per page is changed from `<cds-page-sizes-select>`.
  */
 @customElement(`${prefix}-pagination`)
@@ -48,6 +48,11 @@ class CDSPagination extends FocusMixin(HostListenerMixin(LitElement)) {
 
   @query(`[button-class-name*=${selectorForwardButton}]`)
   private _forwardButton!: HTMLElement;
+
+  /**
+   * The last known total, used to detect when `totalItems` shrinks.
+   */
+  private _lastTotalItems?: number;
 
   private _handleSlotChange({ target }: Event) {
     const content = (target as HTMLSlotElement).assignedNodes().filter(
@@ -122,6 +127,38 @@ class CDSPagination extends FocusMixin(HostListenerMixin(LitElement)) {
     }
 
     return Math.max(0, calculatedStart);
+  }
+
+  /**
+   * Moves to the last valid page when `totalItems` shrinks and the current page
+   * no longer exists.
+   */
+  private _handleTotalItemsChange() {
+    const { page, pageSize, pagesUnknown, totalItems } = this;
+
+    // Ignore a missing total, e.g. while data is loading, so that the next total
+    // is compared with the last known one.
+    if (totalItems == null) return;
+
+    const lastTotalItems = this._lastTotalItems;
+
+    this._lastTotalItems = totalItems;
+
+    if (
+      pagesUnknown ||
+      lastTotalItems == null ||
+      totalItems >= lastTotalItems
+    ) {
+      return;
+    }
+
+    const safePageSize = pageSize > 0 ? pageSize : 1;
+    const lastPage = Math.max(Math.ceil(totalItems / safePageSize), 1);
+
+    if (page <= lastPage) return;
+
+    this.page = lastPage;
+    this._handleUserInitiatedChangeStart((lastPage - 1) * safePageSize);
   }
 
   /**
@@ -380,6 +417,10 @@ class CDSPagination extends FocusMixin(HostListenerMixin(LitElement)) {
 
     if (changedProperties.has('pageSize')) {
       this._pageSizeSelect.value = String(pageSize ?? '');
+    }
+
+    if (changedProperties.has('totalItems')) {
+      this._handleTotalItemsChange();
     }
 
     // Recompute total pages and clamp the visible page whenever any relevant input changes
