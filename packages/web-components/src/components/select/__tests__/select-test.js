@@ -132,6 +132,8 @@ describe('cds-select', () => {
     el.readonly = true;
     await el.updateComplete;
     select.focus();
+    await sendKeys({ press: 'F4' });
+    expect(select.matches(':open')).to.be.false;
     await sendKeys({ press: 'a' });
 
     expect(select.value).to.equal('b');

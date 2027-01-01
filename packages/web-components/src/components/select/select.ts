@@ -100,7 +100,10 @@ class CDSSelect extends FormMixin(LitElement) {
    * Prevents opening a read-only select with the keyboard.
    */
   private _handleKeydown(event: KeyboardEvent) {
-    if (this.readonly && ['ArrowDown', 'ArrowUp', ' '].includes(event.key)) {
+    if (
+      this.readonly &&
+      ['ArrowDown', 'ArrowUp', ' ', 'F4'].includes(event.key)
+    ) {
       event.preventDefault();
     }
   }
