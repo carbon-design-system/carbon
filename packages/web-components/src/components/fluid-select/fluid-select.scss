@@ -57,3 +57,7 @@ $divider-width: 1px;
     }
   }
 }
+
+:host(#{$prefix}-fluid-select[readonly]:not([disabled])) select {
+  pointer-events: none;
+}
