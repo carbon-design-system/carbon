@@ -16,6 +16,9 @@ Map {
       "alignmentAxisOffset": {
         "type": "number",
       },
+      "anchor": {
+        "type": "object",
+      },
       "aria-label": {
         "type": "string",
       },
@@ -8371,6 +8374,9 @@ Map {
       "alignmentAxisOffset": {
         "type": "number",
       },
+      "anchor": {
+        "type": "object",
+      },
       "as": {
         "args": [
           [
@@ -11611,6 +11617,9 @@ Map {
       "alignmentAxisOffset": {
         "type": "number",
       },
+      "anchor": {
+        "type": "object",
+      },
       "as": {
         "args": [
           [
@@ -14250,6 +14259,9 @@ Map {
       "alignmentAxisOffset": {
         "type": "number",
       },
+      "anchor": {
+        "type": "object",
+      },
       "aria-label": {
         "type": "string",
       },
@@ -16294,6 +16306,9 @@ Map {
       "align": [Function],
       "alignmentAxisOffset": {
         "type": "number",
+      },
+      "anchor": {
+        "type": "object",
       },
       "aria-label": {
         "type": "string",

@@ -905,3 +905,135 @@ describe('cds-popover autoalign default', () => {
     expect(el.querySelector('cds-popover-content').autoalign).to.not.be.true;
   });
 });
+
+describe('cds-popover anchor', () => {
+  const template = (anchor) => html`
+    <div style="padding: 200px;">
+      <button id="anchor" type="button">Anchor</button>
+      <button id="outside" type="button">Outside</button>
+      <cds-popover open .anchor=${anchor} align="bottom">
+        <cds-popover-content>
+          <button id="inside" type="button">Inside</button>
+        </cds-popover-content>
+      </cds-popover>
+    </div>
+  `;
+
+  const setup = async () => {
+    const wrapper = await fixture(template(null));
+    const popover = wrapper.querySelector('cds-popover');
+    popover.anchor = wrapper.querySelector('#anchor');
+    await popover.updateComplete;
+    await nextFrame();
+    await nextFrame();
+    return { wrapper, popover, anchor: popover.anchor };
+  };
+
+  it('should position against the anchor without the autoalign property', async () => {
+    const { popover, anchor } = await setup();
+    const content = popover
+      .querySelector('cds-popover-content')
+      .shadowRoot.querySelector('.cds--popover-content');
+    const anchorRect = anchor.getBoundingClientRect();
+    const contentRect = content.getBoundingClientRect();
+
+    expect(popover.autoalign).to.not.be.true;
+    expect(content.style.visibility).to.equal('visible');
+    // `style.top` is relative to the offset parent, so compare rendered boxes
+    expect(contentRect.top).to.be.at.least(anchorRect.bottom);
+  });
+
+  it('should render the caret inside the content, as auto-align does', async () => {
+    const { popover } = await setup();
+    const popoverContent = popover.querySelector('cds-popover-content');
+    const content = popoverContent.shadowRoot.querySelector(
+      '.cds--popover-content'
+    );
+
+    expect(popoverContent.autoalign).to.be.true;
+    expect(content.querySelector('.cds--popover-caret')).to.exist;
+    expect(
+      popoverContent.shadowRoot.querySelectorAll('.cds--popover-caret').length
+    ).to.equal(1);
+  });
+
+  it('should not close when the anchor is clicked', async () => {
+    const { popover, anchor } = await setup();
+
+    anchor.click();
+    await popover.updateComplete;
+
+    expect(popover.open).to.be.true;
+  });
+
+  it('should close on a click outside of the popover and the anchor', async () => {
+    const { wrapper, popover } = await setup();
+
+    wrapper.querySelector('#outside').click();
+    await popover.updateComplete;
+
+    expect(popover.open).to.be.false;
+  });
+
+  // Closing on focusout only applies after a Tab keypress inside the popover.
+  // Dispatch the events rather than pressing Tab, which would move real focus.
+  const tabOutOfPopover = (popover, wrapper, relatedTarget) => {
+    const inside = wrapper.querySelector('#inside');
+    inside.focus();
+    inside.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Tab',
+        bubbles: true,
+        composed: true,
+      })
+    );
+    inside.dispatchEvent(
+      new FocusEvent('focusout', {
+        bubbles: true,
+        composed: true,
+        relatedTarget,
+      })
+    );
+    return popover.updateComplete;
+  };
+
+  it('should not close when focus moves to the anchor', async () => {
+    const { wrapper, popover, anchor } = await setup();
+
+    await tabOutOfPopover(popover, wrapper, anchor);
+
+    expect(popover.open).to.be.true;
+  });
+
+  it('should close when focus moves to an element that is not the anchor', async () => {
+    const { wrapper, popover } = await setup();
+
+    await tabOutOfPopover(popover, wrapper, wrapper.querySelector('#outside'));
+
+    expect(popover.open).to.be.false;
+  });
+
+  it('should return focus to the anchor when Escape closes the popover', async () => {
+    const { wrapper, popover, anchor } = await setup();
+    wrapper.querySelector('#inside').focus();
+
+    await sendKeys({ press: 'Escape' });
+    await popover.updateComplete;
+
+    expect(popover.open).to.be.false;
+    expect(document.activeElement).to.equal(anchor);
+  });
+
+  it('should keep using the default slot when no anchor is set', async () => {
+    const el = await fixture(html`
+      <cds-popover open>
+        <button id="trigger" type="button">Test</button>
+        <cds-popover-content></cds-popover-content>
+      </cds-popover>
+    `);
+    await el.updateComplete;
+
+    expect(el.anchor).to.be.null;
+    expect(el.querySelector('cds-popover-content').autoalign).to.not.be.true;
+  });
+});

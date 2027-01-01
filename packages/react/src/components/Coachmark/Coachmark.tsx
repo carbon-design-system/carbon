@@ -13,6 +13,7 @@ import React, {
   RefObject,
   forwardRef,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -88,6 +89,20 @@ export interface CoachmarkProps {
    * CSS selector for the element that should receive focus when the coachmark opens.
    */
   selectorPrimaryFocus?: string;
+  /**
+   * An existing element, or a ref to one, that the Coachmark should be
+   * positioned against instead of a trigger rendered as a child. Use this when
+   * the trigger is not owned by the consumer, for example a button in a shared
+   * header. The Coachmark does not open itself: toggle `open` from a listener
+   * on the target. Clicking the target does not trigger `onClose`. Unless
+   * `launcherButtonRef` is also provided, focus returns to the target when
+   * Escape closes the Coachmark and `aria-expanded` is managed on it.
+   *
+   * Prefer passing the element: it is used on the first render. A ref is read
+   * after each render of the Coachmark, so the element must already be mounted
+   * when the Coachmark renders, or the Coachmark must re-render once it is.
+   */
+  target?: HTMLElement | RefObject<HTMLElement | null> | null;
 }
 
 // Define the type for Coachmark, extending it to include Content, ContentHeader, and ContentBody
@@ -120,11 +135,32 @@ export const Coachmark = forwardRef<HTMLDivElement, CoachmarkProps>(
       position = { x: 0, y: 0 },
       preventCloseOnClickOutside,
       selectorPrimaryFocus,
+      target,
       ...rest
     } = props;
     const internalRef = useRef<HTMLDivElement | null>(null);
     const [contentRef, setContentRef] = useState<HTMLElement | null>(null);
     const [openState, setOpenState] = useState(false);
+    // An element can be used as-is on the very first render. A ref's `current`
+    // is only readable once mounted, so it is mirrored into state instead.
+    const targetFromElement = target && !('current' in target) ? target : null;
+    const [targetFromRef, setTargetFromRef] = useState<HTMLElement | null>(
+      null
+    );
+    const targetElement = targetFromElement ?? targetFromRef;
+
+    // Runs before paint and after every render, so an element that mounts or
+    // changes after the first render is picked up without an extra frame. The
+    // state update is skipped when the element is unchanged.
+    useIsomorphicEffect(() => {
+      setTargetFromRef(target && 'current' in target ? target.current : null);
+    });
+
+    const targetLauncherRef = useMemo(
+      () => (targetElement ? { current: targetElement } : undefined),
+      [targetElement]
+    );
+    const launcherRef = launcherButtonRef ?? targetLauncherRef;
 
     const shouldPreventClose =
       preventCloseOnClickOutside !== undefined
@@ -145,11 +181,11 @@ export const Coachmark = forwardRef<HTMLDivElement, CoachmarkProps>(
       caret !== undefined ? caret : floating === true ? false : true;
 
     useEffect(() => {
-      const el = launcherButtonRef?.current;
+      const el = launcherRef?.current;
       if (el) {
         el.setAttribute('aria-expanded', String(currentOpen));
       }
-    }, [currentOpen, launcherButtonRef]);
+    }, [currentOpen, launcherRef]);
 
     // Reset position when coachmark closes
     useEffect(() => {
@@ -193,7 +229,7 @@ export const Coachmark = forwardRef<HTMLDivElement, CoachmarkProps>(
           open: currentOpen,
           setOpen,
           align,
-          launcherButtonRef,
+          launcherButtonRef: launcherRef,
           position,
           contentRef,
           setContentRef,
@@ -208,6 +244,7 @@ export const Coachmark = forwardRef<HTMLDivElement, CoachmarkProps>(
           data-component-name={componentName}>
           <Popover
             {...rest}
+            anchor={targetElement}
             open={currentOpen}
             onRequestClose={handleRequestClose}
             align={align as NewPopoverAlignment}

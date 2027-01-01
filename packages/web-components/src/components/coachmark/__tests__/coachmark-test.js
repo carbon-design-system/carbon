@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 import { fixture, html, expect, oneEvent, nextFrame } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import '@carbon/web-components/es/components/coachmark/index.js';
 import '@carbon/web-components/es/components/coachmark/coachmark-beacon/index.js';
 import '@carbon/web-components/es/components/button/index.js';
@@ -250,5 +251,92 @@ describe('cds-coachmark', () => {
 
     expect(popoverContent.classList.contains(`${blockClass}--is-dragging`)).to
       .be.false;
+  });
+});
+
+describe('cds-coachmark target', () => {
+  const setup = async ({ open = false } = {}) => {
+    const wrapper = await fixture(html`
+      <div style="padding: 200px;">
+        <button id="external" type="button">External help</button>
+        <cds-coachmark ?open=${open} align="bottom">
+          <cds-coachmark-header
+            closeIconDescription="close icon"></cds-coachmark-header>
+          <cds-coachmark-body>
+            <p>Anchored content</p>
+          </cds-coachmark-body>
+        </cds-coachmark>
+      </div>
+    `);
+    const el = wrapper.querySelector('cds-coachmark');
+    const target = wrapper.querySelector('#external');
+    el.target = target;
+    await el.updateComplete;
+    await nextFrame();
+    return { wrapper, el, target };
+  };
+
+  it('should pass the target to the popover as its anchor', async () => {
+    const { el, target } = await setup({ open: true });
+
+    expect(el.shadowRoot.querySelector('cds-popover').anchor).to.equal(target);
+  });
+
+  it('should manage aria-expanded on the target', async () => {
+    const { el, target } = await setup();
+    expect(target.getAttribute('aria-expanded')).to.equal('false');
+
+    el.open = true;
+    await el.updateComplete;
+    expect(target.getAttribute('aria-expanded')).to.equal('true');
+
+    el.open = false;
+    await el.updateComplete;
+    expect(target.getAttribute('aria-expanded')).to.equal('false');
+  });
+
+  it('should remove aria-expanded when the target is replaced or the coachmark is removed', async () => {
+    const { wrapper, el, target } = await setup({ open: true });
+    const next = document.createElement('button');
+    wrapper.append(next);
+
+    el.target = next;
+    await el.updateComplete;
+    expect(target).to.not.have.attribute('aria-expanded');
+    expect(next.getAttribute('aria-expanded')).to.equal('true');
+
+    el.remove();
+    expect(next).to.not.have.attribute('aria-expanded');
+  });
+
+  it('should stay open when the target is clicked', async () => {
+    const { el, target } = await setup({ open: true });
+
+    target.click();
+    await el.updateComplete;
+
+    expect(el.open).to.be.true;
+  });
+
+  it('should close on an outside click and return focus to the target', async () => {
+    const { el, target } = await setup({ open: true });
+
+    document.body.click();
+    await el.updateComplete;
+    await nextFrame();
+
+    expect(el.open).to.be.false;
+    expect(document.activeElement).to.equal(target);
+  });
+
+  it('should return focus to the target when Escape closes the coachmark', async () => {
+    const { el, target } = await setup({ open: true });
+
+    await sendKeys({ press: 'Escape' });
+    await el.updateComplete;
+    await nextFrame();
+
+    expect(el.open).to.be.false;
+    expect(document.activeElement).to.equal(target);
   });
 });

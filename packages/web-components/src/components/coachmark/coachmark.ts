@@ -47,6 +47,16 @@ class CDSCoachmark extends HostListenerMixin(LitElement) {
   @property({ reflect: true, type: String })
   align?: string = POPOVER_ALIGNMENT.TOP;
   /**
+   * An existing element that the Coachmark is positioned against instead of
+   * an element in the `trigger` slot. Use this when the trigger is not owned by
+   * the consumer, for example a button in a shared header. The Coachmark does
+   * not open itself: toggle `open` from a listener on the target. Clicks on the
+   * target do not close the Coachmark, `aria-expanded` is managed on it, and
+   * focus returns to it when the Coachmark closes.
+   */
+  @property({ attribute: false })
+  target: HTMLElement | null = null;
+  /**
    * Fine tune the position of the target in pixels.
    */
   @property({ type: Object })
@@ -108,6 +118,7 @@ class CDSCoachmark extends HostListenerMixin(LitElement) {
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this.target?.removeAttribute('aria-expanded');
     if (this.dragCleanup) {
       this.dragCleanup();
     }
@@ -225,6 +236,15 @@ class CDSCoachmark extends HostListenerMixin(LitElement) {
   }
 
   updated(changedProps: Map<string, unknown>) {
+    if (changedProps.has('target')) {
+      (changedProps.get('target') as HTMLElement | null)?.removeAttribute(
+        'aria-expanded'
+      );
+    }
+    if (changedProps.has('target') || changedProps.has('open')) {
+      this.target?.setAttribute('aria-expanded', String(this.open));
+    }
+
     if (changedProps.has('floating')) {
       if (this.floating) {
         this.classList.add(`${blockClass}--floating`);
@@ -341,9 +361,11 @@ class CDSCoachmark extends HostListenerMixin(LitElement) {
           const triggerSlot = this.shadowRoot?.querySelector(
             'slot[name="trigger"]'
           ) as HTMLSlotElement;
-          const triggerElement = triggerSlot?.assignedElements({
-            flatten: true,
-          })[0] as HTMLElement;
+          const triggerElement =
+            this.target ??
+            (triggerSlot?.assignedElements({
+              flatten: true,
+            })[0] as HTMLElement);
           triggerElement?.focus();
         });
       }
@@ -376,6 +398,7 @@ class CDSCoachmark extends HostListenerMixin(LitElement) {
         .caret=${caretValue}
         ?highContrast=${this.highContrast}
         align=${this.align}
+        .anchor=${this.target}
         .dropShadow=${this.dropShadow}
         @cds-popover-closed=${this.handlePopoverClosed}>
         <slot name="trigger"></slot>

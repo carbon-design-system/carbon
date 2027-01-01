@@ -40,6 +40,11 @@ export interface PopoverContext {
   setFloating: React.Ref<HTMLSpanElement>;
   caretRef: React.Ref<HTMLSpanElement>;
   autoAlign: boolean | null;
+  /**
+   * Whether the popover is positioned against an explicit `anchor`, which
+   * always uses dynamic floating styles.
+   */
+  anchored: boolean;
 }
 
 const PopoverContext = React.createContext<PopoverContext>({
@@ -50,6 +55,7 @@ const PopoverContext = React.createContext<PopoverContext>({
     current: null,
   },
   autoAlign: null,
+  anchored: false,
 });
 
 /**
@@ -87,6 +93,15 @@ export interface PopoverBaseProps {
    * Specify how the popover should align with the trigger element.
    */
   align?: PopoverAlignment;
+
+  /**
+   * Provide an element, rendered anywhere in the document, that the popover
+   * should be positioned against instead of its first child. Enables dynamic
+   * floating styles. Clicks on and focus moving to the anchor do not request
+   * the popover to close, so the owner of the anchor is responsible for
+   * toggling `open`.
+   */
+  anchor?: HTMLElement | null;
 
   /**
    * **Experimental:** Provide an offset value for alignment axis. Only takes effect when `autoalign` is enabled.
@@ -179,6 +194,7 @@ export const Popover: PopoverComponent & {
   {
     isTabTip,
     align: initialAlign = isTabTip ? 'bottom-start' : 'bottom',
+    anchor,
     as: BaseComponent = 'span' as E,
     autoAlign: autoAlignProp,
     autoAlignBoundary,
@@ -205,7 +221,9 @@ export const Popover: PopoverComponent & {
   const caretRef = useRef<HTMLSpanElement>(null);
   const popover = useRef<Element>(null);
   const enableFloatingStyles =
-    useFeatureFlag('enable-v12-dynamic-floating-styles') || autoAlign;
+    useFeatureFlag('enable-v12-dynamic-floating-styles') ||
+    autoAlign ||
+    !!anchor;
   const enableV12Release = useFeatureFlag('enable-v12-release');
   // v12 removes the caret from Popover and everything built on top of it, so
   // the `caret` prop no longer has an effect once the flag is enabled
@@ -270,6 +288,11 @@ export const Popover: PopoverComponent & {
         return;
       }
 
+      // focus moving to the anchor is not an outside interaction
+      if (anchor?.contains(relatedTarget)) {
+        return;
+      }
+
       const isOutsideFloating =
         enableFloatingStyles && refs.floating.current
           ? !refs.floating.current.contains(relatedTarget)
@@ -302,7 +325,7 @@ export const Popover: PopoverComponent & {
 
     // return focus to the trigger while making sure it is tabbable
     const trigger =
-      popover.current?.querySelector<HTMLElement>(selectorTabbable);
+      anchor ?? popover.current?.querySelector<HTMLElement>(selectorTabbable);
     trigger?.focus();
   });
 
@@ -311,6 +334,7 @@ export const Popover: PopoverComponent & {
       open &&
       target instanceof Node &&
       !popover.current?.contains(target) &&
+      !anchor?.contains(target) &&
       !isTargetInDatePickerInsidePopover(target)
     ) {
       onRequestClose?.();
@@ -442,6 +466,14 @@ export const Popover: PopoverComponent & {
       // enabled, floating-ui will not be used
     );
 
+  // An explicit anchor takes precedence over the first child as the reference.
+  // Set before paint so the popover is not shown unpositioned for a frame.
+  useIsomorphicEffect(() => {
+    if (anchor) {
+      refs.setReference(anchor);
+    }
+  }, [anchor, refs]);
+
   useEffect(() => {
     if (!enableFloatingStyles) return;
     if (open && elements.reference && elements.floating) {
@@ -450,14 +482,16 @@ export const Popover: PopoverComponent & {
     }
   }, [enableFloatingStyles, open, elements, update]);
 
+  const anchored = !!anchor;
   const value = useMemo(() => {
     return {
       floating,
       setFloating: refs.setFloating,
       caretRef,
       autoAlign: autoAlign,
+      anchored,
     };
-  }, [refs.setFloating, autoAlign]);
+  }, [refs.setFloating, autoAlign, anchored]);
 
   if (isTabTip) {
     const tabTipAlignments: PopoverAlignment[] = ['bottom-start', 'bottom-end'];
@@ -589,7 +623,7 @@ export const Popover: PopoverComponent & {
           // For a toggletip there is a specific trigger component, ToggletipButton.
           // In either of these cases we want to set this as the reference node for floating-ui autoAlign
           // positioning.
-          if (enableFloatingStyles && !isPopoverContent) {
+          if (enableFloatingStyles && !isPopoverContent && !anchor) {
             // Set the reference element for floating-ui
             refs.setReference(node);
           }
@@ -675,6 +709,17 @@ Popover.propTypes = {
    * **Experimental:** Provide an offset value for alignment axis. Only takes effect when `autoalign` is enabled.
    */
   alignmentAxisOffset: PropTypes.number,
+
+  /**
+   * Provide an element, rendered anywhere in the document, that the popover
+   * should be positioned against instead of its first child. Enables dynamic
+   * floating styles. Clicks on and focus moving to the anchor do not request
+   * the popover to close, so the owner of the anchor is responsible for
+   * toggling `open`.
+   */
+  anchor: PropTypes.object as PropTypes.Validator<
+    HTMLElement | null | undefined
+  >,
 
   /**
    * Provide a custom element or component to render the top-level node for the
@@ -772,10 +817,13 @@ export const PopoverContent = frFn((props, forwardRef) => {
   const { className, children, ...rest } = props;
 
   const prefix = usePrefix();
-  const { setFloating, caretRef, autoAlign } = React.useContext(PopoverContext);
+  const { setFloating, caretRef, autoAlign, anchored } =
+    React.useContext(PopoverContext);
   const ref = useMergedRefs([setFloating, forwardRef]);
   const enableFloatingStyles =
-    useFeatureFlag('enable-v12-dynamic-floating-styles') || autoAlign;
+    useFeatureFlag('enable-v12-dynamic-floating-styles') ||
+    autoAlign ||
+    anchored;
   return (
     <span {...rest} className={`${prefix}--popover`}>
       <span className={cx(`${prefix}--popover-content`, className)} ref={ref}>

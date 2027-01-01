@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it, jest } from '@jest/globals';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import React, {
   forwardRef,
   type ComponentProps,
@@ -570,6 +570,140 @@ describe('Popover', () => {
 
       expect(onInnerRequestClose).toHaveBeenCalled();
       expect(onOuterRequestClose).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('anchor', () => {
+    // An element the consumer owns, rendered outside of the Popover
+    const Harness = ({
+      onRequestClose = () => {},
+      withAnchor = true,
+    }: {
+      onRequestClose?: () => void;
+      withAnchor?: boolean;
+    }) => {
+      const [anchor, setAnchor] = React.useState<HTMLButtonElement | null>(
+        null
+      );
+      return (
+        <>
+          <button type="button" data-testid="anchor" ref={setAnchor}>
+            Anchor
+          </button>
+          <button type="button" data-testid="outside">
+            Outside
+          </button>
+          <Popover
+            open
+            anchor={withAnchor ? anchor : undefined}
+            onRequestClose={onRequestClose}
+            data-testid="popover">
+            <PopoverContent>
+              <button type="button" data-testid="inside">
+                Inside
+              </button>
+            </PopoverContent>
+          </Popover>
+        </>
+      );
+    };
+
+    it('should use dynamic floating styles without `autoAlign`', async () => {
+      render(<Harness />);
+      await waitForPosition();
+
+      expect(document.querySelector(`.${prefix}--popover-content`)).toHaveStyle(
+        { position: 'fixed' }
+      );
+      expect(
+        document.querySelector(`.${prefix}--popover-caret`)
+      ).toBeInTheDocument();
+    });
+
+    it('should render a single caret inside the popover content', async () => {
+      render(<Harness />);
+      await waitForPosition();
+
+      const carets = document.querySelectorAll(`.${prefix}--popover-caret`);
+      expect(carets).toHaveLength(1);
+      expect(carets[0].parentElement).toHaveClass(`${prefix}--popover-content`);
+    });
+
+    it('should not use dynamic floating styles when no anchor is set', async () => {
+      render(<Harness withAnchor={false} />);
+      await waitForPosition();
+
+      expect(
+        document.querySelector(`.${prefix}--popover-content`)
+      ).not.toHaveStyle({ position: 'fixed' });
+    });
+
+    it('should NOT call onRequestClose when the anchor is clicked', async () => {
+      const onRequestClose = jest.fn();
+      render(<Harness onRequestClose={onRequestClose} />);
+      await waitForPosition();
+
+      await userEvent.click(screen.getByTestId('anchor'));
+
+      expect(onRequestClose).not.toHaveBeenCalled();
+    });
+
+    it('should call onRequestClose when an element other than the anchor is clicked', async () => {
+      const onRequestClose = jest.fn();
+      render(<Harness onRequestClose={onRequestClose} />);
+      await waitForPosition();
+
+      await userEvent.click(screen.getByTestId('outside'));
+
+      expect(onRequestClose).toHaveBeenCalled();
+    });
+
+    it('should NOT call onRequestClose when focus moves to the anchor', async () => {
+      const onRequestClose = jest.fn();
+      render(<Harness onRequestClose={onRequestClose} />);
+      await waitForPosition();
+
+      screen.getByTestId('inside').focus();
+      await act(async () => {
+        screen.getByTestId('anchor').focus();
+      });
+
+      expect(onRequestClose).not.toHaveBeenCalled();
+    });
+
+    it('should call onRequestClose when focus moves to an element other than the anchor', async () => {
+      const onRequestClose = jest.fn();
+      render(<Harness onRequestClose={onRequestClose} />);
+      await waitForPosition();
+
+      screen.getByTestId('inside').focus();
+      await act(async () => {
+        screen.getByTestId('outside').focus();
+      });
+
+      expect(onRequestClose).toHaveBeenCalled();
+    });
+
+    it('should return focus to the anchor when Escape is pressed inside the content', async () => {
+      const onRequestClose = jest.fn();
+      render(<Harness onRequestClose={onRequestClose} />);
+      await waitForPosition();
+
+      screen.getByTestId('inside').focus();
+      await userEvent.keyboard('{Escape}');
+
+      expect(onRequestClose).toHaveBeenCalled();
+      expect(screen.getByTestId('anchor')).toHaveFocus();
+    });
+
+    it('should return focus to the first tabbable element when no anchor is set', async () => {
+      render(<Harness withAnchor={false} />);
+      await waitForPosition();
+
+      screen.getByTestId('inside').focus();
+      await userEvent.keyboard('{Escape}');
+
+      expect(screen.getByTestId('anchor')).not.toHaveFocus();
     });
   });
 

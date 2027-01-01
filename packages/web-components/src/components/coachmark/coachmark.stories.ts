@@ -6,6 +6,7 @@
  */
 
 import { html } from 'lit';
+import { createRef, ref } from 'lit/directives/ref.js';
 import './index';
 import './coachmark-beacon/index';
 import '../popover/defs';
@@ -158,6 +159,57 @@ export const Floating = {
           <cds-coachmark-header
             closeIconDescription="Close"
             dragIconDescription="Drag"
+            class="coachmark-header"></cds-coachmark-header>
+          <cds-coachmark-body class="coachmark-body">
+            <h2>Hello World</h2>
+            <p>this is a description test</p>
+            <cds-button size="sm" class="done-btn">Done</cds-button>
+          </cds-coachmark-body>
+        </cds-coachmark>
+      </div>
+    `;
+  },
+};
+
+// Coachmark anchored to an element it does not render, using `target`. Use this
+// when the trigger is owned elsewhere, such as a button in a shared header.
+// Coachmark does not open itself: toggle `open` from your own handler.
+export const WithExternalTarget = {
+  args: {
+    ...args,
+    align: 'bottom',
+    caret: true,
+    selectorPrimaryFocus: '',
+  },
+  argTypes,
+  render: (args: Args) => {
+    // Stands in for an element you do not own. The element itself is what gets
+    // passed as `target`.
+    const triggerRef = createRef<HTMLElement>();
+
+    return html`
+      <style>
+        ${styles}
+      </style>
+      <div style="padding-top:200px; position: relative;">
+        <cds-button ${ref(triggerRef)} kind="tertiary" @click=${handleClick}
+          >Show information ${iconLoader(Crossroads, { slot: 'icon' })}
+        </cds-button>
+        <cds-coachmark
+          ${ref((el) => {
+            if (el) {
+              (el as HTMLElement & { target: HTMLElement | null }).target =
+                triggerRef.value ?? null;
+            }
+          })}
+          .open=${args.open}
+          align=${args.align}
+          .highContrast=${args.highContrast}
+          .dropShadow=${args.dropShadow}
+          .caret=${args.caret}
+          selector-primary-focus=${args.selectorPrimaryFocus}>
+          <cds-coachmark-header
+            closeIconDescription="Close"
             class="coachmark-header"></cds-coachmark-header>
           <cds-coachmark-body class="coachmark-body">
             <h2>Hello World</h2>
