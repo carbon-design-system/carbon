@@ -61,6 +61,11 @@ export interface TileGroupProps<T = string | number>
   onChange?: (selection: T, name: string, evt: unknown) => void;
 
   /**
+   * Prevent user changes while keeping the selected radio focusable.
+   */
+  readOnly?: boolean;
+
+  /**
    * Specify the value that is currently selected in the group
    */
   valueSelected?: T;
@@ -78,6 +83,7 @@ export const TileGroup = <T extends string | number = string>({
   legend,
   name,
   onChange = noopFn,
+  readOnly,
   valueSelected,
   required,
   ...rest
@@ -117,6 +123,7 @@ export const TileGroup = <T extends string | number = string>({
           return (
             <RadioTile
               {...otherProps}
+              readOnly={readOnly || otherProps.readOnly}
               required={required}
               name={name}
               key={value}
@@ -195,6 +202,11 @@ TileGroup.propTypes = {
    * the group changes
    */
   onChange: PropTypes.func,
+
+  /**
+   * Prevent user changes while keeping the selected radio focusable.
+   */
+  readOnly: PropTypes.bool,
 
   /**
    * `true` to specify if input selection in group is required.

@@ -144,6 +144,7 @@ const radioArgs = {
   disabled: false,
   legend: 'Radio Tile Group',
   name: 'radio tile group',
+  readOnly: false,
   required: false,
   valueSelected: 'radio-tile-2',
   onChange: action('onChange'),
@@ -158,6 +159,9 @@ const radioArgTypes = {
   },
   name: {
     control: 'text',
+  },
+  readOnly: {
+    control: 'boolean',
   },
   required: {
     control: 'boolean',

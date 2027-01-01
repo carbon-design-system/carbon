@@ -94,6 +94,67 @@ describe('RadioTile', () => {
       expect(screen.getByTestId('test-id')).toHaveClass('cds--tile--disabled');
     });
 
+    it('keeps a read-only radio focusable without selecting it', async () => {
+      const user = userEvent.setup();
+      const onChange = jest.fn();
+      render(
+        <RadioTile value="standard" readOnly onChange={onChange}>
+          Option 1
+        </RadioTile>
+      );
+
+      const radio = screen.getByRole('radio', { name: 'Option 1' });
+      const label = screen.getByText('Option 1').closest('label');
+      expect(radio).toBeEnabled();
+      expect(radio).toHaveAttribute('aria-disabled', 'true');
+      expect(label).not.toHaveAttribute('readonly');
+      expect(label).not.toHaveAttribute('aria-disabled');
+
+      await user.tab();
+      expect(radio).toHaveFocus();
+      await user.keyboard('{Enter}[Space]');
+      await user.click(label);
+      await user.click(radio);
+      expect(radio).not.toBeChecked();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('applies aria-disabled to the input and respects string values', async () => {
+      const user = userEvent.setup();
+      const onChange = jest.fn();
+      const { rerender } = render(
+        <RadioTile value="standard" aria-disabled="true" onChange={onChange}>
+          Option 1
+        </RadioTile>
+      );
+      const radio = screen.getByRole('radio');
+      expect(radio).toHaveAttribute('aria-disabled', 'true');
+      expect(screen.getByText('Option 1').closest('label')).not.toHaveAttribute(
+        'aria-disabled'
+      );
+      await user.click(radio);
+      expect(radio).not.toBeChecked();
+      expect(onChange).not.toHaveBeenCalled();
+
+      rerender(
+        <RadioTile value="standard" aria-disabled="false" onChange={onChange}>
+          Option 1
+        </RadioTile>
+      );
+      await user.click(radio);
+      expect(radio).toBeChecked();
+      expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps native disabled behavior when readOnly is also set', async () => {
+      const user = userEvent.setup();
+      render(<RadioTile value="standard" disabled readOnly />);
+      const radio = screen.getByRole('radio');
+      expect(radio).toBeDisabled();
+      await user.tab();
+      expect(radio).not.toHaveFocus();
+    });
+
     it('should respect id prop', () => {
       render(
         <RadioTile value="standard" id="tile-1">
