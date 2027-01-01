@@ -165,7 +165,6 @@ export const Nested = (args) => {
     <FeatureFlags
       flags={{
         'enable-v12-overflowmenu': true,
-        'enable-v12-dynamic-floating-styles': false,
       }}>
       <OverflowMenu {...args}>
         <MenuItem label="Level 1" />

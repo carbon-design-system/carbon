@@ -755,8 +755,6 @@ describe('Test useEffect ', () => {
 
   it('for auto-align features', async () => {
     const { rerender } = render(<Dropdown {...mockProps} autoAlign={false} />);
-    //Initially, styles should not be set because autoAlign is false
-    //const floatingElement = getByTestId('test-dropdown');
     rerender(<Dropdown {...mockProps} autoAlign={true} />);
     await waitForPosition();
     assertMenuClosed();

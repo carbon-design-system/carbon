@@ -117,7 +117,7 @@ Default.args = sharedArgs;
 Default.argTypes = sharedArgTypes;
 Default.parameters = sharedParameters;
 
-export const ExperimentalAutoAlign = (args) => (
+export const AutoAlign = (args) => (
   <div style={{ width: '5000px', height: '5000px' }}>
     <div
       style={{
@@ -133,9 +133,9 @@ export const ExperimentalAutoAlign = (args) => (
   </div>
 );
 
-ExperimentalAutoAlign.args = sharedArgs;
-ExperimentalAutoAlign.argTypes = sharedArgTypes;
-ExperimentalAutoAlign.parameters = sharedParameters;
+AutoAlign.args = sharedArgs;
+AutoAlign.argTypes = sharedArgTypes;
+AutoAlign.parameters = sharedParameters;
 
 export const WithDanger = (args) => {
   return (

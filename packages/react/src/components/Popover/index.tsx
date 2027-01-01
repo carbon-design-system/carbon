@@ -39,7 +39,6 @@ import { useAutoAlign } from '../../internal/useAutoAlign';
 export interface PopoverContext {
   setFloating: React.Ref<HTMLSpanElement>;
   caretRef: React.Ref<HTMLSpanElement>;
-  autoAlign: boolean | null;
 }
 
 const PopoverContext = React.createContext<PopoverContext>({
@@ -49,7 +48,6 @@ const PopoverContext = React.createContext<PopoverContext>({
   caretRef: {
     current: null,
   },
-  autoAlign: null,
 });
 
 /**
@@ -204,8 +202,6 @@ export const Popover: PopoverComponent & {
   const floating = useRef<HTMLSpanElement>(null);
   const caretRef = useRef<HTMLSpanElement>(null);
   const popover = useRef<Element>(null);
-  const enableFloatingStyles =
-    useFeatureFlag('enable-v12-dynamic-floating-styles') || autoAlign;
   const enableV12Release = useFeatureFlag('enable-v12-release');
   // v12 removes the caret from Popover and everything built on top of it, so
   // the `caret` prop no longer has an effect once the flag is enabled
@@ -278,10 +274,9 @@ export const Popover: PopoverComponent & {
         return;
       }
 
-      const isOutsideFloating =
-        enableFloatingStyles && refs.floating.current
-          ? !refs.floating.current.contains(relatedTarget)
-          : true;
+      const isOutsideFloating = refs.floating.current
+        ? !refs.floating.current.contains(relatedTarget)
+        : true;
 
       const isFocusableWrapper =
         relatedTarget &&
@@ -376,87 +371,80 @@ export const Popover: PopoverComponent & {
     }
   }, [caret, prefix]);
   const { refs, floatingStyles, placement, middlewareData, elements, update } =
-    useFloating(
-      enableFloatingStyles
-        ? {
-            placement: align,
+    useFloating({
+      placement: align,
 
-            // The floating element is positioned relative to its nearest
-            // containing block (usually the viewport). It will in many cases also
-            // “break” the floating element out of a clipping ancestor.
-            // https://floating-ui.com/docs/misc#clipping
-            strategy: 'fixed',
+      // The floating element is positioned relative to its nearest
+      // containing block (usually the viewport). It will in many cases also
+      // “break” the floating element out of a clipping ancestor.
+      // https://floating-ui.com/docs/misc#clipping
+      strategy: 'fixed',
 
-            // Middleware order matters, arrow should be last
-            middleware: [
-              offset(
-                !isTabTip
-                  ? {
-                      alignmentAxis: alignmentAxisOffset,
-                      // Use 4px spacing when no caret, otherwise use the caret offset
-                      mainAxis: caret ? popoverDimensions?.current?.offset : 4,
-                    }
-                  : { mainAxis: enableV12Release ? 4 : 0 }
-              ),
-              autoAlign &&
-                flip({
-                  fallbackPlacements: isTabTip
-                    ? align.includes('bottom')
-                      ? ['bottom-start', 'bottom-end', 'top-start', 'top-end']
-                      : ['top-start', 'top-end', 'bottom-start', 'bottom-end']
-                    : align.includes('bottom')
-                      ? [
-                          'bottom',
-                          'bottom-start',
-                          'bottom-end',
-                          'right',
-                          'right-start',
-                          'right-end',
-                          'left',
-                          'left-start',
-                          'left-end',
-                          'top',
-                          'top-start',
-                          'top-end',
-                        ]
-                      : [
-                          'top',
-                          'top-start',
-                          'top-end',
-                          'left',
-                          'left-start',
-                          'left-end',
-                          'right',
-                          'right-start',
-                          'right-end',
-                          'bottom',
-                          'bottom-start',
-                          'bottom-end',
-                        ],
+      // Middleware order matters, arrow should be last
+      middleware: [
+        offset(
+          !isTabTip
+            ? {
+                alignmentAxis: alignmentAxisOffset,
+                // Use 4px spacing when no caret, otherwise use the caret offset
+                mainAxis: caret ? popoverDimensions?.current?.offset : 4,
+              }
+            : { mainAxis: enableV12Release ? 4 : 0 }
+        ),
+        autoAlign &&
+          flip({
+            fallbackPlacements: isTabTip
+              ? align.includes('bottom')
+                ? ['bottom-start', 'bottom-end', 'top-start', 'top-end']
+                : ['top-start', 'top-end', 'bottom-start', 'bottom-end']
+              : align.includes('bottom')
+                ? [
+                    'bottom',
+                    'bottom-start',
+                    'bottom-end',
+                    'right',
+                    'right-start',
+                    'right-end',
+                    'left',
+                    'left-start',
+                    'left-end',
+                    'top',
+                    'top-start',
+                    'top-end',
+                  ]
+                : [
+                    'top',
+                    'top-start',
+                    'top-end',
+                    'left',
+                    'left-start',
+                    'left-end',
+                    'right',
+                    'right-start',
+                    'right-end',
+                    'bottom',
+                    'bottom-start',
+                    'bottom-end',
+                  ],
 
-                  fallbackStrategy: 'initialPlacement',
-                  fallbackAxisSideDirection: 'start',
-                  boundary: autoAlignBoundary,
-                }),
-              arrow({
-                element: caretRef,
-                padding: enableV12Release ? 3 : 16,
-              }),
-              autoAlign && hide(),
-            ],
-          }
-        : {}
-      // When autoAlign is turned off & the `enable-v12-dynamic-floating-styles` feature flag is not
-      // enabled, floating-ui will not be used
-    );
+            fallbackStrategy: 'initialPlacement',
+            fallbackAxisSideDirection: 'start',
+            boundary: autoAlignBoundary,
+          }),
+        arrow({
+          element: caretRef,
+          padding: enableV12Release ? 3 : 16,
+        }),
+        autoAlign && hide(),
+      ],
+    });
 
   useEffect(() => {
-    if (!enableFloatingStyles) return;
     if (open && elements.reference && elements.floating) {
       const cleanup = autoUpdate(elements.reference, elements.floating, update);
       return cleanup;
     }
-  }, [enableFloatingStyles, open, elements, update]);
+  }, [open, elements, update]);
 
   const value = useMemo(() => {
     return {
@@ -468,53 +456,39 @@ export const Popover: PopoverComponent & {
   }, [refs.setFloating, autoAlign]);
 
   useEffect(() => {
-    if (enableFloatingStyles) {
-      const updatedFloatingStyles = {
-        ...floatingStyles,
-        visibility: middlewareData.hide?.referenceHidden ? 'hidden' : 'visible',
-      };
-      Object.keys(updatedFloatingStyles).forEach((style) => {
-        if (refs.floating.current) {
-          refs.floating.current.style[style] = updatedFloatingStyles[style];
-        }
-      });
+    const updatedFloatingStyles = {
+      ...floatingStyles,
+      visibility: middlewareData.hide?.referenceHidden ? 'hidden' : 'visible',
+    };
+    Object.keys(updatedFloatingStyles).forEach((style) => {
+      if (refs.floating.current) {
+        refs.floating.current.style[style] = updatedFloatingStyles[style];
+      }
+    });
 
-      if (
-        caret &&
-        middlewareData &&
-        middlewareData.arrow &&
-        caretRef?.current
-      ) {
-        const { x, y } = middlewareData.arrow;
+    if (caret && middlewareData && middlewareData.arrow && caretRef?.current) {
+      const { x, y } = middlewareData.arrow;
 
-        const staticSide = {
-          top: 'bottom',
-          right: 'left',
-          bottom: 'top',
-          left: 'right',
-        }[placement.split('-')[0]];
+      const staticSide = {
+        top: 'bottom',
+        right: 'left',
+        bottom: 'top',
+        left: 'right',
+      }[placement.split('-')[0]];
 
-        caretRef.current.style.left = x != null ? `${x}px` : '';
-        caretRef.current.style.top = y != null ? `${y}px` : '';
+      caretRef.current.style.left = x != null ? `${x}px` : '';
+      caretRef.current.style.top = y != null ? `${y}px` : '';
 
-        // Ensure the static side gets unset when flipping to other placements' axes.
-        caretRef.current.style.right = '';
-        caretRef.current.style.bottom = '';
+      // Ensure the static side gets unset when flipping to other placements' axes.
+      caretRef.current.style.right = '';
+      caretRef.current.style.bottom = '';
 
-        if (staticSide) {
-          caretRef.current.style[staticSide] = `${-popoverDimensions?.current
-            ?.caretHeight}px`;
-        }
+      if (staticSide) {
+        caretRef.current.style[staticSide] = `${-popoverDimensions?.current
+          ?.caretHeight}px`;
       }
     }
-  }, [
-    floatingStyles,
-    refs.floating,
-    enableFloatingStyles,
-    middlewareData,
-    placement,
-    caret,
-  ]);
+  }, [floatingStyles, refs.floating, middlewareData, placement, caret]);
 
   const ref = useMergedRefs([forwardRef, popover]);
   const currentAlignment = autoAlign && placement !== align ? placement : align;
@@ -526,8 +500,8 @@ export const Popover: PopoverComponent & {
       [`${prefix}--popover--border`]: border,
       [`${prefix}--popover--high-contrast`]: highContrast,
       [`${prefix}--popover--open`]: open,
-      [`${prefix}--popover--auto-align ${prefix}--autoalign`]:
-        enableFloatingStyles,
+      [`${prefix}--popover--auto-align`]: true,
+      [`${prefix}--autoalign`]: true,
       [`${prefix}--popover--${currentAlignment}`]: true,
       [`${prefix}--popover--tab-tip`]: isTabTip,
       [`${prefix}--popover--background-token__background`]:
@@ -543,25 +517,17 @@ export const Popover: PopoverComponent & {
     // subcomponents into their own files that avoid the `Popover` <->
     // `Toggletip` circular dependency. Then replace these `displayName` checks
     // with `isComponentElement(item, ...)` checks.
-    const isToggletipButton = item?.type?.displayName === 'ToggletipButton';
     const isToggletipContent = item?.type?.displayName === 'ToggletipContent';
     const isPopoverContent = isComponentElement(item, PopoverContent);
 
     /**
-     * Only trigger elements (button) or trigger components (ToggletipButton) should be
-     * cloned because these will be decorated with a trigger-specific className and ref.
-     *
-     * There are also some specific components that should not be cloned when autoAlign
-     * is on, even if they are a trigger element.
+     * Clone trigger children so they can receive the floating-ui reference ref.
+     * PopoverContent and ToggletipContent are the floating surfaces, not triggers.
      */
-    const isTriggerElement = item?.type === 'button';
-    const isTriggerComponent = enableFloatingStyles && isToggletipButton;
-    const isAllowedTriggerComponent =
-      enableFloatingStyles && !isToggletipContent && !isPopoverContent;
-
     if (
       React.isValidElement(item) &&
-      (isTriggerElement || isTriggerComponent || isAllowedTriggerComponent)
+      !isToggletipContent &&
+      !isPopoverContent
     ) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- https://github.com/carbon-design-system/carbon/issues/20452
       const className = (item?.props as any)?.className;
@@ -587,12 +553,9 @@ export const Popover: PopoverComponent & {
           // For a popover, there isn't an explicit trigger component, it's just the first child that's
           // passed in which should *not* be PopoverContent.
           // For a toggletip there is a specific trigger component, ToggletipButton.
-          // In either of these cases we want to set this as the reference node for floating-ui autoAlign
+          // In either of these cases we want to set this as the reference node for floating-ui
           // positioning.
-          if (enableFloatingStyles && !isPopoverContent) {
-            // Set the reference element for floating-ui
-            refs.setReference(node);
-          }
+          refs.setReference(node);
 
           // Call the original ref, if any
           if (typeof ref === 'function') {
@@ -610,7 +573,7 @@ export const Popover: PopoverComponent & {
   return (
     <PopoverContext.Provider value={value}>
       <BaseComponent {...rest} className={className} ref={ref}>
-        {enableFloatingStyles || isTabTip ? mappedChildren : children}
+        {mappedChildren}
       </BaseComponent>
     </PopoverContext.Provider>
   );
@@ -772,32 +735,17 @@ export const PopoverContent = frFn((props, forwardRef) => {
   const { className, children, ...rest } = props;
 
   const prefix = usePrefix();
-  const { setFloating, caretRef, autoAlign } = React.useContext(PopoverContext);
+  const { setFloating, caretRef } = React.useContext(PopoverContext);
   const ref = useMergedRefs([setFloating, forwardRef]);
-  const enableFloatingStyles =
-    useFeatureFlag('enable-v12-dynamic-floating-styles') || autoAlign;
   return (
     <span {...rest} className={`${prefix}--popover`}>
       <span className={cx(`${prefix}--popover-content`, className)} ref={ref}>
         {children}
-        {enableFloatingStyles && (
-          <span
-            className={cx({
-              [`${prefix}--popover-caret`]: true,
-              [`${prefix}--popover--auto-align`]: true,
-            })}
-            ref={caretRef}
-          />
-        )}
-      </span>
-      {!enableFloatingStyles && (
         <span
-          className={cx({
-            [`${prefix}--popover-caret`]: true,
-          })}
+          className={`${prefix}--popover-caret ${prefix}--popover--auto-align`}
           ref={caretRef}
         />
-      )}
+      </span>
     </span>
   );
 });

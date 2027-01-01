@@ -207,7 +207,7 @@ Default.story = {
   ],
 };
 
-export const ExperimentalAutoAlign = (args) => {
+export const AutoAlign = (args) => {
   const ref = useRef();
   useEffect(() => {
     ref?.current?.scrollIntoView({ block: 'center', inline: 'center' });
@@ -254,11 +254,11 @@ export const ExperimentalAutoAlign = (args) => {
   );
 };
 
-ExperimentalAutoAlign.args = {
+AutoAlign.args = {
   ...defaultArgs,
   autoAlign: true,
   bodyText:
     'Scroll the container up, down, left or right to observe how the Toggletip will automatically change its position in attempt to stay within the viewport. This works on initial render in addition to on scroll.',
   defaultOpen: true,
 };
-ExperimentalAutoAlign.argTypes = experimentalArgTypes;
+AutoAlign.argTypes = experimentalArgTypes;

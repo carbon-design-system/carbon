@@ -664,7 +664,7 @@ FilterableWithAILabel.parameters = {
     exclude: ['label'],
   },
 };
-export const ExperimentalAutoAlign = (args) => {
+export const AutoAlign = (args) => {
   const ref = useRef();
   useEffect(() => {
     ref?.current?.scrollIntoView({ block: 'center', inline: 'center' });
@@ -695,13 +695,13 @@ export const ExperimentalAutoAlign = (args) => {
   );
 };
 
-ExperimentalAutoAlign.argTypes = {
+AutoAlign.argTypes = {
   autoAlign: {
     control: false,
   },
 };
 
-ExperimentalAutoAlign.args = { ...sharedArgs, autoAlign: true };
+AutoAlign.args = { ...sharedArgs, autoAlign: true };
 
 export const SelectAllWithDynamicItems = (args) => {
   const [label, setLabel] = useState('Choose options');

@@ -1,4 +1,10 @@
-import { Story, ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import {
+  Story,
+  ArgTypes,
+  Canvas,
+  Meta,
+  Unstyled,
+} from '@storybook/addon-docs/blocks';
 import Dropdown from '../Dropdown';
 import DropdownSkeleton from './Dropdown.Skeleton';
 import * as DropdownStories from './Dropdown.stories';
@@ -19,7 +25,7 @@ import * as DropdownStories from './Dropdown.stories';
 
 - [Overview](#overview)
   - [Inline Dropdown](#inline-dropdown)
-  - [Experimental Auto Align](#experimental-auto-align)
+  - [Auto Align](#auto-align)
   - [Skeleton state](#skeleton-state)
   - [AI label](#ai-label)
 - [Component API](#component-api)
@@ -53,9 +59,9 @@ variant
 
 <Canvas of={DropdownStories.Inline} />
 
-### Experimental Auto Align
+### Auto Align
 
-<Canvas of={DropdownStories.ExperimentalAutoAlign} />
+<Canvas of={DropdownStories.AutoAlign} />
 
 ### Skeleton state
 

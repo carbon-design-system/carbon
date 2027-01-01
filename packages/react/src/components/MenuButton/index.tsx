@@ -23,7 +23,6 @@ import {
   size as floatingSize,
   autoUpdate,
 } from '@floating-ui/react';
-import { useFeatureFlag } from '../FeatureFlags';
 import { mergeRefs } from '../../tools/mergeRefs';
 
 const validButtonKinds = ['primary', 'tertiary', 'ghost'];
@@ -111,21 +110,11 @@ const MenuButton = forwardRef<HTMLDivElement, MenuButtonProps>(
     },
     forwardRef
   ) => {
-    // feature flag utilized to separate out only the dynamic styles from @floating-ui
-    // flag is turned on when collision detection (ie. flip, hide) logic is not desired
-    const enableOnlyFloatingStyles = useFeatureFlag(
-      'enable-v12-dynamic-floating-styles'
-    );
-
     const id = useId('MenuButton');
     const prefix = usePrefix();
     const triggerRef = useRef<HTMLDivElement>(null);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- https://github.com/carbon-design-system/carbon/issues/20452
-    let middlewares: any[] = [];
-
-    if (!enableOnlyFloatingStyles) {
-      middlewares = [flip({ crossAxis: false })];
-    }
+    const middlewares: any[] = [flip({ crossAxis: false })];
 
     if (menuAlignment === 'bottom' || menuAlignment === 'top') {
       middlewares.push(

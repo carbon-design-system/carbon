@@ -15,7 +15,6 @@ import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { OverflowMenuVertical } from '@carbon/icons-react';
 import { useFloating, flip, autoUpdate } from '@floating-ui/react';
-import { useFeatureFlag } from '../../FeatureFlags';
 
 import { IconButton } from '../../IconButton';
 import { Menu } from '../../Menu';
@@ -158,42 +157,34 @@ const OverflowMenu = React.forwardRef<HTMLDivElement, OverflowMenuProps>(
     forwardRef
   ) => {
     const autoAlign = useAutoAlign(autoAlignProp);
-    const enableFloatingStyles =
-      useFeatureFlag('enable-v12-dynamic-floating-styles') || autoAlign;
 
-    const { refs, floatingStyles, placement, middlewareData } = useFloating(
-      enableFloatingStyles
-        ? {
-            // Computing the position starts with initial positioning
-            // via `placement`.
-            placement: menuAlignment,
+    const { refs, floatingStyles, placement, middlewareData } = useFloating({
+      // Computing the position starts with initial positioning
+      // via `placement`.
+      placement: menuAlignment,
 
-            // The floating element is positioned relative to its nearest
-            // containing block (usually the viewport). It will in many cases
-            // also “break” the floating element out of a clipping ancestor.
-            // https://floating-ui.com/docs/misc#clipping
-            strategy: 'fixed',
+      // The floating element is positioned relative to its nearest
+      // containing block (usually the viewport). It will in many cases
+      // also “break” the floating element out of a clipping ancestor.
+      // https://floating-ui.com/docs/misc#clipping
+      strategy: 'fixed',
 
-            // Middleware are executed as an in-between “middle” step of the
-            // initial `placement` computation and eventual return of data for
-            // rendering. Each middleware is executed in order.
-            middleware: [
-              autoAlign &&
-                flip({
-                  // An explicit array of placements to try if the initial
-                  // `placement` doesn’t fit on the axes in which overflow
-                  // is checked.
-                  fallbackPlacements: menuAlignment.includes('bottom')
-                    ? ['bottom-start', 'bottom-end', 'top-start', 'top-end']
-                    : ['top-start', 'top-end', 'bottom-start', 'bottom-end'],
-                }),
-            ],
-            whileElementsMounted: autoUpdate,
-          }
-        : {}
-      // When autoAlign is turned off & the `enable-v12-dynamic-floating-styles` feature flag is not
-      // enabled, floating-ui will not be used
-    );
+      // Middleware are executed as an in-between “middle” step of the
+      // initial `placement` computation and eventual return of data for
+      // rendering. Each middleware is executed in order.
+      middleware: [
+        autoAlign &&
+          flip({
+            // An explicit array of placements to try if the initial
+            // `placement` doesn’t fit on the axes in which overflow
+            // is checked.
+            fallbackPlacements: menuAlignment.includes('bottom')
+              ? ['bottom-start', 'bottom-end', 'top-start', 'top-end']
+              : ['top-start', 'top-end', 'bottom-start', 'bottom-end'],
+          }),
+      ],
+      whileElementsMounted: autoUpdate,
+    });
 
     const id = useId('overflowmenu');
     const prefix = usePrefix();
@@ -209,21 +200,12 @@ const OverflowMenu = React.forwardRef<HTMLDivElement, OverflowMenuProps>(
       handleClose,
     } = useAttachedMenu(triggerRef);
     useEffect(() => {
-      if (enableFloatingStyles) {
-        Object.keys(floatingStyles).forEach((style) => {
-          if (refs.floating.current) {
-            refs.floating.current.style[style] = floatingStyles[style];
-          }
-        });
-      }
-    }, [
-      floatingStyles,
-      enableFloatingStyles,
-      refs.floating,
-      open,
-      placement,
-      middlewareData,
-    ]);
+      Object.keys(floatingStyles).forEach((style) => {
+        if (refs.floating.current) {
+          refs.floating.current.style[style] = floatingStyles[style];
+        }
+      });
+    }, [floatingStyles, refs.floating, open, placement, middlewareData]);
 
     function handleTriggerClick() {
       if (triggerRef.current) {
@@ -234,7 +216,7 @@ const OverflowMenu = React.forwardRef<HTMLDivElement, OverflowMenuProps>(
     const containerClasses = classNames(
       className,
       `${prefix}--overflow-menu__container`,
-      { [`${prefix}--autoalign`]: enableFloatingStyles }
+      `${prefix}--autoalign`
     );
 
     const menuClasses = classNames(
@@ -286,7 +268,7 @@ const OverflowMenu = React.forwardRef<HTMLDivElement, OverflowMenuProps>(
           className={menuClasses}
           id={id}
           size={size}
-          legacyAutoalign={!enableFloatingStyles}
+          legacyAutoalign={false}
           open={open}
           onClose={handleClose}
           x={x}

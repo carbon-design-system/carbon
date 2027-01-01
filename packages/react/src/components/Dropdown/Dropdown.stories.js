@@ -205,7 +205,7 @@ Default.argTypes = {
   ...sharedArgTypes,
 };
 
-export const ExperimentalAutoAlign = (args) => {
+export const AutoAlign = (args) => {
   const items = [
     {
       text: 'Lorem, ipsum dolor sit amet consectetur adipisicing elit.',
@@ -256,11 +256,11 @@ export const ExperimentalAutoAlign = (args) => {
   );
 };
 
-ExperimentalAutoAlign.argTypes = {
+AutoAlign.argTypes = {
   ...sharedArgTypes,
 };
 
-ExperimentalAutoAlign.args = {
+AutoAlign.args = {
   ...sharedArgs,
   autoAlign: true,
   direction: 'top',

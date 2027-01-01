@@ -24,7 +24,6 @@ import {
   useFloating,
   type Middleware,
 } from '@floating-ui/react';
-import { useFeatureFlag } from '../FeatureFlags';
 import { mergeRefs } from '../../tools/mergeRefs';
 import { MenuAlignment } from '../MenuButton';
 import type { TFunc, TranslateWithId } from '../../types/common';
@@ -105,20 +104,10 @@ const ComboButton = React.forwardRef<HTMLDivElement, ComboButtonProps>(
     },
     forwardRef
   ) {
-    // feature flag utilized to separate out only the dynamic styles from @floating-ui
-    // flag is turned on when collision detection (ie. flip, hide) logic is not desired
-    const enableOnlyFloatingStyles = useFeatureFlag(
-      'enable-v12-dynamic-floating-styles'
-    );
-
     const id = useId('combobutton');
     const prefix = usePrefix();
     const containerRef = useRef<HTMLDivElement>(null);
-    const middlewares: Middleware[] = [];
-
-    if (!enableOnlyFloatingStyles) {
-      middlewares.push(flip({ crossAxis: false }), hide());
-    }
+    const middlewares: Middleware[] = [flip({ crossAxis: false }), hide()];
 
     if (menuAlignment === 'bottom' || menuAlignment === 'top') {
       middlewares.push(
