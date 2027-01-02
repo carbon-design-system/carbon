@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2016, 2025
+ * Copyright IBM Corp. 2016, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
@@ -16,7 +16,13 @@ import {
   Callout,
 } from '../Notification';
 import { Link } from '../../Link';
-import { render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const prefix = 'cds';
@@ -172,6 +178,114 @@ describe('ToastNotification', () => {
     });
     await userEvent.click(closeButton);
     expect(onCloseButtonClick).toHaveBeenCalledTimes(1);
+  });
+
+  describe('timeout', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('closes after the configured timeout', () => {
+      const onClose = jest.fn();
+      render(
+        <ToastNotification
+          title="Notification title"
+          timeout={1000}
+          onClose={onClose}
+        />
+      );
+
+      act(() => {
+        jest.advanceTimersByTime(999);
+      });
+      expect(screen.getByRole('status')).toBeInTheDocument();
+
+      act(() => {
+        jest.advanceTimersByTime(1);
+      });
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not close while hovered, even after the timeout elapses', () => {
+      const onClose = jest.fn();
+      render(
+        <ToastNotification
+          title="Notification title"
+          timeout={1000}
+          onClose={onClose}
+        />
+      );
+
+      fireEvent.mouseEnter(screen.getByRole('status'));
+
+      act(() => {
+        jest.advanceTimersByTime(5000);
+      });
+
+      expect(screen.getByRole('status')).toBeInTheDocument();
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('resumes the remaining timeout after the pointer leaves', () => {
+      const onClose = jest.fn();
+      render(
+        <ToastNotification
+          title="Notification title"
+          timeout={1000}
+          onClose={onClose}
+        />
+      );
+
+      act(() => {
+        jest.advanceTimersByTime(400);
+      });
+
+      fireEvent.mouseEnter(screen.getByRole('status'));
+
+      act(() => {
+        jest.advanceTimersByTime(5000);
+      });
+      expect(screen.getByRole('status')).toBeInTheDocument();
+
+      fireEvent.mouseLeave(screen.getByRole('status'));
+
+      act(() => {
+        jest.advanceTimersByTime(599);
+      });
+      expect(screen.getByRole('status')).toBeInTheDocument();
+      expect(onClose).not.toHaveBeenCalled();
+
+      act(() => {
+        jest.advanceTimersByTime(1);
+      });
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('calls consumer mouse handlers while pausing and resuming the timeout', () => {
+      const onMouseEnter = jest.fn();
+      const onMouseLeave = jest.fn();
+      render(
+        <ToastNotification
+          title="Notification title"
+          timeout={1000}
+          onMouseEnter={onMouseEnter}
+          onMouseLeave={onMouseLeave}
+        />
+      );
+
+      const notification = screen.getByRole('status');
+      fireEvent.mouseEnter(notification);
+      fireEvent.mouseLeave(notification);
+
+      expect(onMouseEnter).toHaveBeenCalledTimes(1);
+      expect(onMouseLeave).toHaveBeenCalledTimes(1);
+    });
   });
 });
 

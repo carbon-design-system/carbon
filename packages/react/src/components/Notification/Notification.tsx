@@ -385,7 +385,9 @@ export interface ToastNotificationProps extends HTMLAttributes<HTMLDivElement> {
   subtitle?: string;
 
   /**
-   * Specify an optional duration the notification should be closed in
+   * Specify an optional duration the notification should be closed in.
+   * Hovering the notification pauses this timeout. Leaving resumes the
+   * remaining time.
    */
   timeout?: number;
 
@@ -411,9 +413,12 @@ export function ToastNotification({
   title,
   caption,
   subtitle,
+  onMouseEnter,
+  onMouseLeave,
   ...rest
 }: ToastNotificationProps) {
   const [isOpen, setIsOpen] = useState(true);
+  const [isTimeoutPaused, setIsTimeoutPaused] = useState(false);
   const prefix = usePrefix();
   const containerClassName = cx(className, {
     [`${prefix}--toast-notification`]: true,
@@ -430,6 +435,8 @@ export function ToastNotification({
     }
   };
   const ref = useRef<HTMLDivElement>(null);
+  const remainingTimeoutRef = useRef(timeout);
+  const timeoutStartedAtRef = useRef<number | null>(null);
 
   function handleCloseButtonClick(event: MouseEvent) {
     onCloseButtonClick(event);
@@ -443,27 +450,61 @@ export function ToastNotification({
   });
 
   useEffect(() => {
-    if (!timeout) {
+    remainingTimeoutRef.current = timeout;
+    timeoutStartedAtRef.current = null;
+  }, [timeout]);
+
+  useEffect(() => {
+    if (!timeout || isTimeoutPaused) {
       return;
     }
 
+    timeoutStartedAtRef.current = Date.now();
     const timeoutId = window.setTimeout((event) => {
       setIsOpen(false);
       if (savedOnClose.current) {
         savedOnClose.current(event);
       }
-    }, timeout);
+    }, remainingTimeoutRef.current);
     return () => {
       window.clearTimeout(timeoutId);
+      if (timeoutStartedAtRef.current !== null) {
+        const elapsed = Date.now() - timeoutStartedAtRef.current;
+        remainingTimeoutRef.current = Math.max(
+          0,
+          remainingTimeoutRef.current - elapsed
+        );
+        timeoutStartedAtRef.current = null;
+      }
     };
-  }, [timeout]);
+  }, [timeout, isTimeoutPaused]);
+
+  function handleMouseEnter(event: MouseEvent<HTMLDivElement>) {
+    onMouseEnter?.(event);
+    if (timeout) {
+      setIsTimeoutPaused(true);
+    }
+  }
+
+  function handleMouseLeave(event: MouseEvent<HTMLDivElement>) {
+    onMouseLeave?.(event);
+    if (timeout) {
+      setIsTimeoutPaused(false);
+    }
+  }
 
   if (!isOpen) {
     return null;
   }
 
   return (
-    <div ref={ref} {...rest} role={role} className={containerClassName}>
+    <div
+      ref={ref}
+      {...rest}
+      role={role}
+      className={containerClassName}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}>
       <NotificationIcon
         notificationType="toast"
         kind={kind}
@@ -579,7 +620,9 @@ ToastNotification.propTypes = {
   subtitle: PropTypes.string,
 
   /**
-   * Specify an optional duration the notification should be closed in
+   * Specify an optional duration the notification should be closed in.
+   * Hovering the notification pauses this timeout. Leaving resumes the
+   * remaining time.
    */
   timeout: PropTypes.number,
 
