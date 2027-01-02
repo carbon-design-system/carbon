@@ -1,0 +1,123 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as BreadcrumbStories from './Breadcrumb.stories';
+
+<Meta of={BreadcrumbStories} />
+
+# Breadcrumb
+
+[Source code](https://github.com/carbon-design-system/carbon/tree/main/packages/angular/src/stories/Breadcrumb)
+&nbsp;|&nbsp;
+[Usage guidelines](https://www.carbondesignsystem.com/components/breadcrumb/usage)
+&nbsp;|&nbsp;
+[Accessibility](https://www.carbondesignsystem.com/components/breadcrumb/accessibility)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Breadcrumb with overflow menu](#breadcrumb-with-overflow-menu)
+- [Skeleton state](#skeleton-state)
+- [Component API](#component-api)
+  - [Breadcrumb noTrailingSlash](#breadcrumb-notrailingslash)
+  - [BreadcrumbLink isCurrentPage](#breadcrumblink-iscurrentpage)
+- [Angular-specific notes](#angular-specific-notes)
+- [Feedback](#feedback)
+
+## Overview
+
+You can build a breadcrumb using a combination of the `cds-ng-breadcrumb` and
+`cds-ng-breadcrumb-item` components. The `cds-ng-breadcrumb` component accepts a
+list of `cds-ng-breadcrumb-item` components as children and each
+`cds-ng-breadcrumb-item` is responsible for displaying the page links in the
+hierarchy.
+
+```ts
+import {
+  BreadcrumbComponent,
+  BreadcrumbItemComponent,
+  BreadcrumbLinkComponent,
+} from '@carbon/angular/breadcrumb';
+
+@Component({
+  standalone: true,
+  imports: [
+    BreadcrumbComponent,
+    BreadcrumbItemComponent,
+    BreadcrumbLinkComponent,
+  ],
+  template: `
+    <cds-ng-breadcrumb>
+      <cds-ng-breadcrumb-item>
+        <cds-ng-breadcrumb-link href="#">Breadcrumb 1</cds-ng-breadcrumb-link>
+      </cds-ng-breadcrumb-item>
+      <cds-ng-breadcrumb-item>
+        <cds-ng-breadcrumb-link href="#">Breadcrumb 2</cds-ng-breadcrumb-link>
+      </cds-ng-breadcrumb-item>
+    </cds-ng-breadcrumb>
+  `,
+})
+export class MyComponent {}
+```
+
+<Canvas of={BreadcrumbStories.Default} />
+
+## Breadcrumb with overflow menu
+
+When space becomes limited, use an `cds-ng-overflow-menu` to truncate the
+breadcrumbs. The first and last two page links should be shown, but the
+remaining breadcrumbs in between are condensed into an overflow menu.
+Breadcrumbs should never wrap onto a second line.
+
+<Canvas of={BreadcrumbStories.BreadcrumbWithOverflowMenu} />
+
+## Skeleton state
+
+You can use the `cds-ng-breadcrumb-skeleton` component to render a skeleton
+variant of a breadcrumb. This is useful to display while content in your
+breadcrumb is being fetched from an external resource like an API.
+
+<Canvas of={BreadcrumbStories.Skeleton} />
+
+## Component API
+
+<ArgTypes of={BreadcrumbStories.Default} />
+
+### Breadcrumb noTrailingSlash
+
+You can use the `noTrailingSlash` input to omit the slash from the end of the
+current page.
+
+```html
+<cds-ng-breadcrumb [noTrailingSlash]="true">
+  <cds-ng-breadcrumb-item>
+    <cds-ng-breadcrumb-link href="#">Breadcrumb 1</cds-ng-breadcrumb-link>
+  </cds-ng-breadcrumb-item>
+</cds-ng-breadcrumb>
+```
+
+### BreadcrumbLink isCurrentPage
+
+You can use the `isCurrentPage` input on a `cds-ng-breadcrumb-link` to represent
+the current page.
+
+```html
+<cds-ng-breadcrumb>
+  <cds-ng-breadcrumb-item>
+    <cds-ng-breadcrumb-link [isCurrentPage]="true"
+      >Breadcrumb 3</cds-ng-breadcrumb-link
+    >
+  </cds-ng-breadcrumb-item>
+</cds-ng-breadcrumb>
+```
+
+## Angular-specific notes
+
+- Import `BreadcrumbItemComponent` and `BreadcrumbLinkComponent` alongside
+  `BreadcrumbComponent`.
+- The overflow menu story also needs `OverflowMenuComponent`, `MenuComponent`
+  and `MenuItemComponent`.
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/Breadcrumb/__stories__/Breadcrumb.mdx).

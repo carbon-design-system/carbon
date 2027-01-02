@@ -1,0 +1,69 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as LinkStories from './Link.stories';
+
+<Meta of={LinkStories} />
+
+# Link
+
+[Source code](https://github.com/carbon-design-system/carbon/tree/main/packages/angular/src/stories/Link)
+&nbsp;|&nbsp;
+[Usage guidelines](https://www.carbondesignsystem.com/components/link/usage)
+&nbsp;|&nbsp;
+[Accessibility](https://www.carbondesignsystem.com/components/link/accessibility)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Inline](#inline)
+- [Accessible Link with Icon](#accessible-link-with-icon)
+- [Component API](#component-api)
+- [Angular-specific notes](#angular-specific-notes)
+- [Feedback](#feedback)
+
+## Overview
+
+Links are used as navigational elements and can be used on their own or inline
+with text. They provide a lightweight option for navigation but like other
+interactive elements, too many links will clutter a page and make it difficult
+for users to identify their next steps. This is especially true for inline
+links, which should be used sparingly.
+
+```ts
+import { LinkComponent } from '@carbon/angular/link';
+
+@Component({
+  standalone: true,
+  imports: [LinkComponent],
+  template: `<cds-ng-link href="#">Link</cds-ng-link>`,
+})
+export class MyComponent {}
+```
+
+<Canvas of={LinkStories.Default} />
+
+## Inline
+
+<Canvas of={LinkStories.Inline} />
+
+## Accessible Link with Icon
+
+If the text of your link doesn't correspond to the action represented by the
+icon, consider incorporating an `aria-label` for the icon. This will ensure that
+visually impaired users can comprehend the outcome of clicking the link.
+
+<Canvas of={LinkStories.PairedWithIcon} />
+
+## Component API
+
+<ArgTypes of={LinkStories.Default} />
+
+## Angular-specific notes
+
+- Project an icon into the `icon` slot with `slot="icon"` on the `<svg>`.
+- Use the native `(click)` event to handle activation.
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/Link/__stories__/Link.mdx).

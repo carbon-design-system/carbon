@@ -1,0 +1,48 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as PaginationNavStories from './PaginationNav.stories';
+
+<Meta of={PaginationNavStories} />
+
+# Pagination Nav
+
+[Source code](https://github.com/carbon-design-system/carbon/tree/main/packages/angular/src/stories/PaginationNav)
+&nbsp;|&nbsp;
+[Usage guidelines](https://www.carbondesignsystem.com/components/pagination/usage)
+&nbsp;|&nbsp;
+[Accessibility](https://www.carbondesignsystem.com/components/pagination/accessibility)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Component API](#component-api)
+- [Angular-specific notes](#angular-specific-notes)
+- [Feedback](#feedback)
+
+## Overview
+
+```ts
+import { PaginationNavComponent } from '@carbon/angular/pagination-nav';
+
+@Component({
+  standalone: true,
+  imports: [PaginationNavComponent],
+  template: `<cds-ng-pagination-nav [totalItems]="25" [itemsShown]="10" />`,
+})
+export class MyComponent {}
+```
+
+<Canvas of={PaginationNavStories.Default} />
+
+## Component API
+
+<ArgTypes of={PaginationNavStories.Default} />
+
+## Angular-specific notes
+
+- Listen to `(pageChanged)` to react to page changes.
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/PaginationNav/__stories__/PaginationNav.mdx).

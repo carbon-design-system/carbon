@@ -1,0 +1,52 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as SkeletonTextStories from './SkeletonText.stories';
+
+<Meta of={SkeletonTextStories} />
+
+# Skeleton text
+
+[Source code](https://github.com/carbon-design-system/carbon/tree/main/packages/angular/src/stories/SkeletonText)
+&nbsp;|&nbsp;
+[Usage guidelines](https://www.carbondesignsystem.com/components/skeleton-states/usage)
+&nbsp;|&nbsp;
+[Accessibility](https://www.carbondesignsystem.com/components/skeleton-states/accessibility)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Component API](#component-api)
+- [Angular-specific notes](#angular-specific-notes)
+- [Feedback](#feedback)
+
+## Overview
+
+Skeleton text is a placeholder for text content while it loads. It can render a
+single line, a heading line, or a multi-line paragraph.
+
+```ts
+import { SkeletonTextComponent } from '@carbon/angular/skeleton-text';
+
+@Component({
+  standalone: true,
+  imports: [SkeletonTextComponent],
+  template: `<cds-ng-skeleton-text [paragraph]="true" [lineCount]="3" />`,
+})
+export class MyComponent {}
+```
+
+<Canvas of={SkeletonTextStories.Default} />
+
+## Component API
+
+<ArgTypes of={SkeletonTextStories.Default} />
+
+## Angular-specific notes
+
+- Use `[heading]="true"` for the heading style and `[paragraph]="true"` with
+  `[lineCount]` for multiple lines.
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/SkeletonText/__stories__/SkeletonText.mdx).

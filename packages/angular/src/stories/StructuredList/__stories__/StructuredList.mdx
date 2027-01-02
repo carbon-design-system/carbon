@@ -1,0 +1,93 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as StructuredListStories from './StructuredList.stories';
+
+<Meta of={StructuredListStories} />
+
+# Structured list
+
+[Source code](https://github.com/carbon-design-system/carbon/tree/main/packages/angular/src/stories/StructuredList)
+&nbsp;|&nbsp;
+[Usage guidelines](https://www.carbondesignsystem.com/components/structured-list/usage)
+&nbsp;|&nbsp;
+[Accessibility](https://www.carbondesignsystem.com/components/structured-list/accessibility)
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Skeleton](#skeleton)
+- [Component API](#component-api)
+- [Angular-specific notes](#angular-specific-notes)
+- [Feedback](#feedback)
+
+## Overview
+
+```ts
+import {
+  StructuredListBodyComponent,
+  StructuredListCellComponent,
+  StructuredListComponent,
+  StructuredListHeadComponent,
+  StructuredListHeaderCellComponent,
+  StructuredListHeaderRowComponent,
+  StructuredListRowComponent,
+} from '@carbon/angular/structured-list';
+
+@Component({
+  standalone: true,
+  imports: [
+    StructuredListBodyComponent,
+    StructuredListCellComponent,
+    StructuredListComponent,
+    StructuredListHeadComponent,
+    StructuredListHeaderCellComponent,
+    StructuredListHeaderRowComponent,
+    StructuredListRowComponent,
+  ],
+  template: `
+    <cds-ng-structured-list aria-label="Service status">
+      <cds-ng-structured-list-head>
+        <cds-ng-structured-list-header-row>
+          <cds-ng-structured-list-header-cell
+            >Service</cds-ng-structured-list-header-cell
+          >
+        </cds-ng-structured-list-header-row>
+      </cds-ng-structured-list-head>
+      <cds-ng-structured-list-body>
+        <cds-ng-structured-list-row>
+          <cds-ng-structured-list-cell>API gateway</cds-ng-structured-list-cell>
+        </cds-ng-structured-list-row>
+      </cds-ng-structured-list-body>
+    </cds-ng-structured-list>
+  `,
+})
+export class MyComponent {}
+```
+
+<Canvas of={StructuredListStories.Default} />
+
+## Skeleton
+
+<Canvas of={StructuredListStories.Skeleton} />
+
+## Component API
+
+### `cds-ng-structured-list`
+
+<ArgTypes of={StructuredListStories.Default} />
+
+### `cds-ng-structured-list-row`
+
+`selectionValue` and `selectionIconTitle` configure a selectable row. Set
+`selectionName` on `cds-ng-structured-list` to enable selection.
+
+## Angular-specific notes
+
+- `aria-label` is a plain attribute; bind it with `[attr.aria-label]`.
+- Selection is enabled by passing `selectionName` to `cds-ng-structured-list`
+  and a `selectionValue` to each `cds-ng-structured-list-row`.
+
+## Feedback
+
+Help us improve this component by providing feedback, asking questions on Slack,
+or updating this file on
+[GitHub](https://github.com/carbon-design-system/carbon/edit/main/packages/angular/src/stories/StructuredList/__stories__/StructuredList.mdx).
