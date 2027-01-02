@@ -6569,6 +6569,9 @@ Map {
       "disabled": {
         "type": "bool",
       },
+      "href": {
+        "type": "string",
+      },
       "kind": {
         "args": [
           [
@@ -6585,6 +6588,9 @@ Map {
       "onClick": {
         "type": "func",
       },
+      "rel": {
+        "type": "string",
+      },
       "renderIcon": {
         "args": [
           [
@@ -6599,6 +6605,9 @@ Map {
         "type": "oneOfType",
       },
       "shortcut": {
+        "type": "string",
+      },
+      "target": {
         "type": "string",
       },
     },

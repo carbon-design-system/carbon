@@ -100,6 +100,10 @@
     }
   }
 
+  .#{$prefix}--menu-item-link > .#{$prefix}--menu-item {
+    text-decoration: none;
+  }
+
   @media (any-hover: hover) {
     .#{$prefix}--menu-item:hover {
       background-color: $layer-hover;
@@ -142,8 +146,16 @@
 
   .#{$prefix}--menu--with-icons > .#{$prefix}--menu-item,
   .#{$prefix}--menu--with-icons
+    > .#{$prefix}--menu-item-link
+    > .#{$prefix}--menu-item,
+  .#{$prefix}--menu--with-icons
     > .#{$prefix}--menu-item-group
     > ul
+    > .#{$prefix}--menu-item,
+  .#{$prefix}--menu--with-icons
+    > .#{$prefix}--menu-item-group
+    > ul
+    > .#{$prefix}--menu-item-link
     > .#{$prefix}--menu-item,
   .#{$prefix}--menu--with-icons
     > .#{$prefix}--menu-item-radio-group
@@ -151,8 +163,16 @@
     > .#{$prefix}--menu-item,
   .#{$prefix}--menu--with-selectable-items > .#{$prefix}--menu-item,
   .#{$prefix}--menu--with-selectable-items
+    > .#{$prefix}--menu-item-link
+    > .#{$prefix}--menu-item,
+  .#{$prefix}--menu--with-selectable-items
     > .#{$prefix}--menu-item-group
     > ul
+    > .#{$prefix}--menu-item,
+  .#{$prefix}--menu--with-selectable-items
+    > .#{$prefix}--menu-item-group
+    > ul
+    > .#{$prefix}--menu-item-link
     > .#{$prefix}--menu-item,
   .#{$prefix}--menu--with-selectable-items
     > .#{$prefix}--menu-item-radio-group
@@ -165,8 +185,18 @@
     > .#{$prefix}--menu-item
     > .#{$prefix}--menu-item__icon,
   .#{$prefix}--menu--with-icons
+    > .#{$prefix}--menu-item-link
+    > .#{$prefix}--menu-item
+    > .#{$prefix}--menu-item__icon,
+  .#{$prefix}--menu--with-icons
     > .#{$prefix}--menu-item-group
     > ul
+    > .#{$prefix}--menu-item
+    > .#{$prefix}--menu-item__icon,
+  .#{$prefix}--menu--with-icons
+    > .#{$prefix}--menu-item-group
+    > ul
+    > .#{$prefix}--menu-item-link
     > .#{$prefix}--menu-item
     > .#{$prefix}--menu-item__icon,
   .#{$prefix}--menu--with-icons
@@ -178,8 +208,18 @@
     > .#{$prefix}--menu-item
     > .#{$prefix}--menu-item__selection-icon,
   .#{$prefix}--menu--with-selectable-items
+    > .#{$prefix}--menu-item-link
+    > .#{$prefix}--menu-item
+    > .#{$prefix}--menu-item__selection-icon,
+  .#{$prefix}--menu--with-selectable-items
     > .#{$prefix}--menu-item-group
     > ul
+    > .#{$prefix}--menu-item
+    > .#{$prefix}--menu-item__selection-icon,
+  .#{$prefix}--menu--with-selectable-items
+    > .#{$prefix}--menu-item-group
+    > ul
+    > .#{$prefix}--menu-item-link
     > .#{$prefix}--menu-item
     > .#{$prefix}--menu-item__selection-icon,
   .#{$prefix}--menu--with-selectable-items
@@ -193,8 +233,16 @@
   .#{$prefix}--menu--with-icons.#{$prefix}--menu--with-selectable-items
     > .#{$prefix}--menu-item,
   .#{$prefix}--menu--with-icons.#{$prefix}--menu--with-selectable-items
+    > .#{$prefix}--menu-item-link
+    > .#{$prefix}--menu-item,
+  .#{$prefix}--menu--with-icons.#{$prefix}--menu--with-selectable-items
     > .#{$prefix}--menu-item-group
     > ul
+    > .#{$prefix}--menu-item,
+  .#{$prefix}--menu--with-icons.#{$prefix}--menu--with-selectable-items
+    > .#{$prefix}--menu-item-group
+    > ul
+    > .#{$prefix}--menu-item-link
     > .#{$prefix}--menu-item,
   .#{$prefix}--menu--with-icons.#{$prefix}--menu--with-selectable-items
     > .#{$prefix}--menu-item-radio-group

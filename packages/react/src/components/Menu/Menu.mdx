@@ -90,6 +90,41 @@ subcomponents as `children` of a `MenuItem`.
 </Menu>
 ```
 
+To navigate to another page, pass `href`. The `MenuItem` then renders as a link,
+so users can also open it in a new tab. You can pass other anchor attributes,
+such as `target` and `rel`, too. A `MenuItem` with a submenu can't be a link and
+ignores `href`.
+
+```jsx
+<Menu open>
+  <MenuItem label="Profile" href="/profile" />
+  <MenuItem
+    label="Documentation"
+    href="https://carbondesignsystem.com"
+    target="_blank"
+  />
+</Menu>
+```
+
+If your application uses a client-side router, call `event.preventDefault()` in
+`onClick` and navigate with the router instead. Leave clicks with a modifier key
+to the browser, so that they still open a new tab or window.
+
+```jsx
+<MenuItem
+  label="Profile"
+  href="/profile"
+  onClick={(event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    event.preventDefault();
+    navigate('/profile');
+  }}
+/>
+```
+
 ### MenuItemDivider
 
 The `MenuItemDivider` renders a thin dividing line, visually separating menu

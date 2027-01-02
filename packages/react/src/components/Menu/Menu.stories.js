@@ -11,11 +11,14 @@ import { action } from 'storybook/actions';
 import {
   Copy,
   Cut,
+  Document,
   FolderShared,
+  Launch,
   Paste,
   TextBold,
   TextItalic,
   TrashCan,
+  User,
 } from '@carbon/icons-react';
 
 import {
@@ -126,6 +129,34 @@ export const Default = (args) => {
 };
 
 Default.args = {
+  onClose: action('onClose'),
+  open: true,
+};
+
+export const WithLinks = (args) => {
+  const target = document.getElementById('storybook-root');
+
+  return (
+    <Menu {...args} target={target} x={document?.dir === 'rtl' ? 250 : 0}>
+      <MenuItem label="Profile" href="#profile" renderIcon={User} />
+      <MenuItem
+        label="Billing"
+        href="#billing"
+        disabled
+        renderIcon={Document}
+      />
+      <MenuItemDivider />
+      <MenuItem
+        label="Documentation"
+        href="https://carbondesignsystem.com"
+        target="_blank"
+        renderIcon={Launch}
+      />
+    </Menu>
+  );
+};
+
+WithLinks.args = {
   onClose: action('onClose'),
   open: true,
 };
