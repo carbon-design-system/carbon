@@ -5,7 +5,13 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { expect, fixture, html, triggerFocusFor } from '@open-wc/testing';
+import {
+  expect,
+  fixture,
+  html,
+  triggerFocusFor,
+  waitUntil,
+} from '@open-wc/testing';
 import '@carbon/web-components/es/components/menu-button/index.js';
 
 const menuButton = html`
@@ -277,6 +283,85 @@ describe('cds-menu-button', () => {
       await el.updateComplete;
       await menu.updateComplete;
       expect(menu.open).to.be.false;
+    });
+  });
+
+  describe('trigger ARIA attributes', () => {
+    const getTriggerButton = (el) =>
+      el.shadowRoot
+        ?.querySelector('cds-button')
+        ?.shadowRoot?.querySelector('button');
+
+    const waitForTriggerAria = async (el) => {
+      await waitUntil(
+        () => getTriggerButton(el)?.hasAttribute('aria-expanded'),
+        'trigger button should expose aria-expanded'
+      );
+    };
+
+    it('should expose collapsed state on the trigger while closed', async () => {
+      const el = await fixture(menuButton);
+      await waitForTriggerAria(el);
+
+      const trigger = getTriggerButton(el);
+      expect(trigger).to.have.attribute('aria-haspopup', 'true');
+      expect(trigger).to.have.attribute('aria-expanded', 'false');
+      expect(trigger).to.not.have.attribute('aria-controls');
+    });
+
+    it('should set aria-expanded and aria-controls when the menu opens and clears them on close', async () => {
+      const el = await fixture(menuButton);
+      const button = el.shadowRoot.querySelector('cds-button');
+      const menu = el.querySelector('cds-menu');
+      await waitForTriggerAria(el);
+
+      button.click();
+      await el.updateComplete;
+      await menu.updateComplete;
+      await waitUntil(
+        () => getTriggerButton(el)?.getAttribute('aria-expanded') === 'true',
+        'trigger should report expanded when the menu opens'
+      );
+
+      const trigger = getTriggerButton(el);
+      expect(trigger).to.have.attribute('aria-haspopup', 'true');
+      expect(trigger).to.have.attribute('aria-expanded', 'true');
+      expect(menu.id).to.be.ok;
+      expect(trigger).to.have.attribute('aria-controls', menu.id);
+
+      button.click();
+      await el.updateComplete;
+      await menu.updateComplete;
+      await waitUntil(
+        () => getTriggerButton(el)?.getAttribute('aria-expanded') === 'false',
+        'trigger should report collapsed when the menu closes'
+      );
+
+      expect(getTriggerButton(el)).to.have.attribute('aria-expanded', 'false');
+      expect(getTriggerButton(el)).to.not.have.attribute('aria-controls');
+    });
+
+    it('should keep an existing menu id for aria-controls', async () => {
+      const el = await fixture(html`
+        <cds-menu-button label="Actions">
+          <cds-menu id="actions-menu">
+            <cds-menu-item label="First action"></cds-menu-item>
+          </cds-menu>
+        </cds-menu-button>
+      `);
+      const button = el.shadowRoot.querySelector('cds-button');
+      await waitForTriggerAria(el);
+
+      button.click();
+      await el.updateComplete;
+      await waitUntil(
+        () =>
+          getTriggerButton(el)?.getAttribute('aria-controls') ===
+          'actions-menu',
+        'aria-controls should use the existing menu id'
+      );
+
+      expect(el.querySelector('cds-menu').id).to.equal('actions-menu');
     });
   });
 

@@ -36,6 +36,13 @@ class CDSMenuButton extends HostListenerMixin(LitElement) {
   @query(`${prefix}-button`)
   _triggerNode!: CDSButton;
 
+  /**
+   * The identifier used by the popup menu.
+   */
+  private _menuId = `${prefix}-menu-button-${Math.random()
+    .toString(16)
+    .slice(2)}`;
+
   @property({ type: Boolean, reflect: true })
   private _open = false;
 
@@ -202,6 +209,36 @@ class CDSMenuButton extends HostListenerMixin(LitElement) {
 
     if (changedProperties.has('menuBackgroundToken')) {
       menu.backgroundToken = this.menuBackgroundToken;
+    }
+
+    this.updateComplete.then(async () => {
+      await this._triggerNode?.updateComplete;
+      this._syncTriggerAria();
+    });
+  }
+
+  private _getTriggerButton() {
+    return this._triggerNode?.shadowRoot?.querySelector(
+      'button'
+    ) as HTMLButtonElement | null;
+  }
+
+  private _syncTriggerAria() {
+    const button = this._getTriggerButton();
+    if (!button) {
+      return;
+    }
+
+    const menu = this.querySelector(`${prefix}-menu`) as CDSMenu | null;
+
+    button.setAttribute('aria-haspopup', 'true');
+    button.setAttribute('aria-expanded', String(this._open));
+
+    if (this._open && menu) {
+      menu.id ||= this._menuId;
+      button.setAttribute('aria-controls', menu.id);
+    } else {
+      button.removeAttribute('aria-controls');
     }
   }
 
