@@ -1790,6 +1790,30 @@ test('metadata', () => {
           "type": "color",
         },
         {
+          "name": "tag-background-yellow",
+          "type": "color",
+        },
+        {
+          "name": "tag-color-yellow",
+          "type": "color",
+        },
+        {
+          "name": "tag-hover-yellow",
+          "type": "color",
+        },
+        {
+          "name": "tag-background-orange",
+          "type": "color",
+        },
+        {
+          "name": "tag-color-orange",
+          "type": "color",
+        },
+        {
+          "name": "tag-hover-orange",
+          "type": "color",
+        },
+        {
           "name": "tag-background-gray",
           "type": "color",
         },
@@ -1819,6 +1843,14 @@ test('metadata', () => {
         },
         {
           "name": "tag-border-green",
+          "type": "color",
+        },
+        {
+          "name": "tag-border-yellow",
+          "type": "color",
+        },
+        {
+          "name": "tag-border-orange",
           "type": "color",
         },
         {

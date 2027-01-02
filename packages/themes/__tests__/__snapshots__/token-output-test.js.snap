@@ -377,6 +377,13 @@ $tag-background-magenta: (
   g-100: #9f1853,
 ) !default;
 
+$tag-background-orange: (
+  white-theme: #ffd9be,
+  g-10: #ffd9be,
+  g-90: #8a3800,
+  g-100: #8a3800,
+) !default;
+
 $tag-background-purple: (
   white-theme: #e8daff,
   g-10: #e8daff,
@@ -403,6 +410,13 @@ $tag-background-warm-gray: (
   g-10: #e5e0df,
   g-90: #565151,
   g-100: #565151,
+) !default;
+
+$tag-background-yellow: (
+  white-theme: #fddc69,
+  g-10: #fddc69,
+  g-90: #684e00,
+  g-100: #684e00,
 ) !default;
 
 $tag-border-blue: (
@@ -447,6 +461,13 @@ $tag-border-magenta: (
   g-100: #ee5396,
 ) !default;
 
+$tag-border-orange: (
+  white-theme: #ff832b,
+  g-10: #ff832b,
+  g-90: #eb6200,
+  g-100: #eb6200,
+) !default;
+
 $tag-border-purple: (
   white-theme: #be95ff,
   g-10: #be95ff,
@@ -473,6 +494,13 @@ $tag-border-warm-gray: (
   g-10: #ada8a8,
   g-90: #8f8b8b,
   g-100: #8f8b8b,
+) !default;
+
+$tag-border-yellow: (
+  white-theme: #d2a106,
+  g-10: #d2a106,
+  g-90: #b28600,
+  g-100: #b28600,
 ) !default;
 
 $tag-color-blue: (
@@ -517,6 +545,13 @@ $tag-color-magenta: (
   g-100: #ffd6e8,
 ) !default;
 
+$tag-color-orange: (
+  white-theme: #8a3800,
+  g-10: #8a3800,
+  g-90: #ffd9be,
+  g-100: #ffd9be,
+) !default;
+
 $tag-color-purple: (
   white-theme: #6929c4,
   g-10: #6929c4,
@@ -543,6 +578,13 @@ $tag-color-warm-gray: (
   g-10: #171414,
   g-90: #f7f3f2,
   g-100: #f7f3f2,
+) !default;
+
+$tag-color-yellow: (
+  white-theme: #684e00,
+  g-10: #684e00,
+  g-90: #fddc69,
+  g-100: #fddc69,
 ) !default;
 
 $tag-hover-blue: (
@@ -587,6 +629,13 @@ $tag-hover-magenta: (
   g-100: #bf1d63,
 ) !default;
 
+$tag-hover-orange: (
+  white-theme: #ffc69e,
+  g-10: #ffc69e,
+  g-90: #a84400,
+  g-100: #a84400,
+) !default;
+
 $tag-hover-purple: (
   white-theme: #dcc7ff,
   g-10: #dcc7ff,
@@ -613,6 +662,13 @@ $tag-hover-warm-gray: (
   g-10: #d8d0cf,
   g-90: #696363,
   g-100: #696363,
+) !default;
+
+$tag-hover-yellow: (
+  white-theme: #fccd27,
+  g-10: #fccd27,
+  g-90: #806000,
+  g-100: #806000,
 ) !default;
 "
 `;

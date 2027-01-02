@@ -224,6 +224,24 @@
     );
   }
 
+  .#{$prefix}--tag--yellow {
+    @include tag-theme(
+      $tag-background-yellow,
+      $tag-color-yellow,
+      $tag-hover-yellow,
+      $tag-border-yellow
+    );
+  }
+
+  .#{$prefix}--tag--orange {
+    @include tag-theme(
+      $tag-background-orange,
+      $tag-color-orange,
+      $tag-hover-orange,
+      $tag-border-orange
+    );
+  }
+
   .#{$prefix}--tag--gray {
     @include tag-theme(
       $tag-background-gray,

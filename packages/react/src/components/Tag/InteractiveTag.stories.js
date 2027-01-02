@@ -182,6 +182,20 @@ export const Operational = (args) => {
           {...args}
         />
         <OperationalTag
+          type="yellow"
+          className="some-class"
+          renderIcon={Asleep}
+          text="Tag content"
+          {...args}
+        />
+        <OperationalTag
+          type="orange"
+          className="some-class"
+          renderIcon={Asleep}
+          text="Tag content"
+          {...args}
+        />
+        <OperationalTag
           type="gray"
           className="some-class"
           renderIcon={Asleep}
@@ -346,24 +360,32 @@ export const Dismissible = (args) => {
       text: 'Tag content 6',
     },
     {
-      type: 'gray',
+      type: 'yellow',
       text: 'Tag content 7',
     },
     {
-      type: 'cool-gray',
+      type: 'orange',
       text: 'Tag content 8',
     },
     {
-      type: 'warm-gray',
+      type: 'gray',
       text: 'Tag content 9',
     },
     {
-      type: 'high-contrast',
+      type: 'cool-gray',
       text: 'Tag content 10',
     },
     {
-      type: 'outline',
+      type: 'warm-gray',
       text: 'Tag content 11',
+    },
+    {
+      type: 'high-contrast',
+      text: 'Tag content 12',
+    },
+    {
+      type: 'outline',
+      text: 'Tag content 13',
     },
   ];
 
