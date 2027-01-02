@@ -790,6 +790,38 @@ function TabList({
     },
   });
 
+  useIsomorphicEffect(() => {
+    const syncInert = (button: HTMLButtonElement | null, isHidden: boolean) => {
+      if (!button) {
+        return;
+      }
+
+      if (isHidden) {
+        button.setAttribute('inert', '');
+      } else {
+        button.removeAttribute('inert');
+      }
+      button.inert = isHidden;
+    };
+
+    syncInert(previousButton.current, !isPreviousButtonVisible);
+    syncInert(nextButton.current, !isNextButtonVisible);
+  }, [isPreviousButtonVisible, isNextButtonVisible]);
+
+  const handleOverflowButtonMouseDown = useCallback(
+    (event: MouseEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+    },
+    []
+  );
+
+  const handleOverflowButtonClick = useCallback(
+    (event: MouseEvent<HTMLButtonElement>) => {
+      event.currentTarget.blur();
+    },
+    []
+  );
+
   // In RTL, CSS swaps the buttons to opposite sides. Pick icons that always
   // point outward from the tab list regardless of direction.
   const rtl = isRTL();
@@ -805,7 +837,15 @@ function TabList({
         ref={previousButton}
         className={previousButtonClasses}
         type="button"
-        {...leftOverflowButtonProps}>
+        {...leftOverflowButtonProps}
+        onMouseDown={(event) => {
+          leftOverflowButtonProps?.onMouseDown?.(event);
+          handleOverflowButtonMouseDown(event);
+        }}
+        onClick={(event) => {
+          leftOverflowButtonProps?.onClick?.(event);
+          handleOverflowButtonClick(event);
+        }}>
         <PreviousIcon />
       </button>
       {/* eslint-disable-next-line jsx-a11y/interactive-supports-focus */}
@@ -844,7 +884,15 @@ function TabList({
         ref={nextButton}
         className={nextButtonClasses}
         type="button"
-        {...rightOverflowButtonProps}>
+        {...rightOverflowButtonProps}
+        onMouseDown={(event) => {
+          rightOverflowButtonProps?.onMouseDown?.(event);
+          handleOverflowButtonMouseDown(event);
+        }}
+        onClick={(event) => {
+          rightOverflowButtonProps?.onClick?.(event);
+          handleOverflowButtonClick(event);
+        }}>
         <NextIcon />
       </button>
     </div>

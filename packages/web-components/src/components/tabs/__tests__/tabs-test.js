@@ -6,7 +6,7 @@
  */
 
 import { expect, fixture, html, oneEvent, waitUntil } from '@open-wc/testing';
-import { sendKeys } from '@web/test-runner-commands';
+import { sendKeys, sendMouse } from '@web/test-runner-commands';
 import '@carbon/web-components/es/components/tabs/index.js';
 
 describe('cds-tabs', () => {
@@ -397,5 +397,63 @@ describe('cds-tabs', () => {
 
     // The tab immediately following the selected tab should hide its divider.
     expect(tabs[1].hasAttribute('hide-divider')).to.be.true;
+  });
+
+  it('should not retain focus on aria-hidden overflow scroll buttons', async () => {
+    const host = await fixture(html`
+      <div style="width: 320px">
+        <cds-tabs>
+          ${Array.from(
+            { length: 10 },
+            (_, i) => html`
+              <cds-tab value=${`tab-${i}`}>Tab number ${i}</cds-tab>
+            `
+          )}
+        </cds-tabs>
+      </div>
+    `);
+    const el = host.firstElementChild;
+    await el.updateComplete;
+    const container = el.shadowRoot.querySelector(
+      '.cds--tabs-nav-content-container'
+    );
+    const previous = el.shadowRoot.querySelector('[part="prev-button"]');
+    const next = el.shadowRoot.querySelector('[part="next-button"]');
+    const hidden = (button) => getComputedStyle(button).display === 'none';
+
+    await waitUntil(() => hidden(previous) && !hidden(next));
+    await el.updateComplete;
+    expect(previous.hasAttribute('inert')).to.be.true;
+    expect(next.hasAttribute('inert')).to.be.false;
+
+    // Real mouse click should scroll without moving focus to the button.
+    const nextRect = next.getBoundingClientRect();
+    await sendMouse({
+      type: 'click',
+      position: [
+        Math.round(nextRect.left + nextRect.width / 2),
+        Math.round(nextRect.top + nextRect.height / 2),
+      ],
+    });
+    await el.updateComplete;
+    expect(container.scrollLeft).to.be.greaterThan(0);
+    expect(el.shadowRoot.activeElement).to.not.equal(next);
+
+    // Programmatic focus followed by click should blur the button.
+    next.focus();
+    expect(el.shadowRoot.activeElement).to.equal(next);
+    next.click();
+    await el.updateComplete;
+    expect(el.shadowRoot.activeElement).to.not.equal(next);
+
+    // Programmatic focus without clicking should be cleared when the button
+    // becomes hidden and inert.
+    next.focus();
+    expect(el.shadowRoot.activeElement).to.equal(next);
+    host.style.width = '2000px';
+    await waitUntil(() => hidden(next));
+    await el.updateComplete;
+    expect(next.hasAttribute('inert')).to.be.true;
+    expect(el.shadowRoot.activeElement).to.not.equal(next);
   });
 });
