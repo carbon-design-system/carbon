@@ -1,5 +1,5 @@
 /**
- * Copyright IBM Corp. 2019, 2024
+ * Copyright IBM Corp. 2019, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
@@ -29,11 +29,13 @@ export default (config: DatePickerAppendToPluginConfig): Plugin =>
      */
     const handlePreCalendarPosition = async () => {
       await Promise.resolve();
-      const {
-        calendarContainer,
-        config: fpConfig,
-        _positionElement: positionElement,
-      } = fp;
+      const { calendarContainer, config: fpConfig } = fp;
+      // Base the position on the `<input>` for the start date that we set as
+      // `positionElement`, not on `fp._positionElement`: when the calendar
+      // opens from the end date, Flatpickr's `rangePlugin` points
+      // `_positionElement` at that `<cds-date-picker-input>` until its next
+      // task, and that host element is taller than its `<input>`.
+      const positionElement = fpConfig.positionElement ?? fp._positionElement;
       const { appendTo } = fpConfig;
       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- https://github.com/carbon-design-system/carbon/issues/20452
       const { top: containerTop } = appendTo!.getBoundingClientRect();
