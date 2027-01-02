@@ -53,6 +53,7 @@ describe('cds-shape-indicator', () => {
     await el.updateComplete;
 
     expect(el.textSize).to.equal(12);
+    expect(el.hasAttribute('text-size')).to.be.false;
   });
 
   it('should update with the kind attribute', async () => {
@@ -94,11 +95,37 @@ describe('cds-shape-indicator', () => {
       await el.updateComplete;
 
       expect(el.textSize).to.equal(textSize.toString());
+      expect(el.getAttribute('text-size')).to.equal(textSize.toString());
 
       // Should render an SVG for both text sizes
       const svgElement = el.shadowRoot.querySelector('svg');
       expect(svgElement).to.exist;
     }
+  });
+
+  it('should update color and font size when kind and textSize change', async () => {
+    const el = await fixture(shapeIndicator);
+    const { fontSize } = getComputedStyle(el);
+    const { fill } = getComputedStyle(el.shadowRoot.querySelector('svg'));
+
+    el.kind = 'stable';
+    el.textSize = 14;
+    await el.updateComplete;
+
+    expect(el.getAttribute('kind')).to.equal('stable');
+    expect(el.getAttribute('text-size')).to.equal('14');
+    expect(getComputedStyle(el).fontSize).to.not.equal(fontSize);
+    expect(
+      getComputedStyle(el.shadowRoot.querySelector('svg')).fill
+    ).to.not.equal(fill);
+
+    el.kind = undefined;
+    el.textSize = 12;
+    await el.updateComplete;
+
+    expect(el.hasAttribute('kind')).to.be.false;
+    expect(el.hasAttribute('text-size')).to.be.false;
+    expect(getComputedStyle(el).fontSize).to.equal(fontSize);
   });
 
   it('should render compact mode with tooltip', async () => {

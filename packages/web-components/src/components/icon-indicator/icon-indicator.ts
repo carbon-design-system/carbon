@@ -129,7 +129,15 @@ class CDSIconIndicator extends AutoAlignMixin(LitElement) {
   /**
    * Icon indicator should be size 16 or 20
    */
-  @property()
+  @property({
+    reflect: true,
+    converter: {
+      // Keep the numeric default implicit and preserve explicit HTML attributes.
+      toAttribute(value: number | string) {
+        return value === 16 ? null : value;
+      },
+    },
+  })
   size = 16;
 
   /**
@@ -141,7 +149,7 @@ class CDSIconIndicator extends AutoAlignMixin(LitElement) {
   /**
    * Icon Indicator kind
    */
-  @property()
+  @property({ reflect: true })
   kind!: ICON_INDICATOR_KIND;
 
   render() {
