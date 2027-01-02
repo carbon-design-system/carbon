@@ -14,7 +14,6 @@
 export const productMigratedStoryGlobs = [
   '../src/components/ConditionBuilder/ConditionBuilder.stories.js',
   '../src/components/ActionSet/ActionSet.stories.js',
-  '../src/components/AddSelect/AddSelect.stories.js',
   '../src/components/NotificationsPanel/NotificationsPanel.stories.js',
   '../src/components/BigNumber/BigNumber.stories.js',
   '../src/components/FullPageError/FullPageError.stories.js',
@@ -27,7 +26,6 @@ export const productMigratedStoryGlobs = [
   '../src/components/EditInPlace/EditInPlace.stories.js',
   '../src/components/TagOverflow/TagOverflow.stories.js',
   '../src/components/UserAvatar/UserAvatar.stories.js',
-  '../src/components/TruncatedText/TruncatedText.stories.js',
   // Pattern examples migrated from ibm-products
   '../src/examples/DeleteAndRemove/DeleteAndRemove.stories.js',
   '../src/examples/DeleteAndRemove/DeleteAndRemove.mdx',
@@ -86,7 +84,6 @@ export const productMigratedStoryGlobs = [
  *   2. Add its export to src/index.ts.
  */
 export const excludeProductsComponents = [
-  'src/components/AddSelect/**/*',
   'src/components/ConditionBuilder/**/*',
   'src/components/BigNumber/**/*',
   'src/components/Guidebanner/**/*',
@@ -102,5 +99,4 @@ export const excludeProductsComponents = [
   'src/components/EditInPlace/**/*',
   'src/components/TagOverflow/**/*',
   'src/components/UserAvatar/**/*',
-  'src/components/TruncatedText/**/*',
 ];

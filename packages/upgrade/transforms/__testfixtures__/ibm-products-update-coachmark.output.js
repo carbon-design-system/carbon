@@ -1,9 +1,5 @@
-import { Theme, Button } from "@carbon/react";
+import { Theme, Button, Coachmark, CoachmarkBeacon } from "@carbon/react";
 import React, { useState } from 'react';
-import {
-  preview__Coachmark as Coachmark,
-  preview__CoachmarkBeacon as CoachmarkBeacon,
-} from '@carbon/ibm-products';
 import { Crossroads } from '@carbon/react/icons';
 
 // Example 1: Basic Coachmark with Beacon and dark theme

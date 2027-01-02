@@ -377,6 +377,35 @@ Map {
       },
     },
   },
+  "AddSelect" => {
+    "$$typeof": Symbol(react.forward_ref),
+    "Body": {
+      "$$typeof": Symbol(react.forward_ref),
+      "render": [Function],
+    },
+    "Column": {
+      "$$typeof": Symbol(react.forward_ref),
+      "render": [Function],
+    },
+    "ItemPanel": {
+      "$$typeof": Symbol(react.forward_ref),
+      "render": [Function],
+    },
+    "Row": {
+      "$$typeof": Symbol(react.forward_ref),
+      "render": [Function],
+    },
+    "SelectionSummary": {
+      "$$typeof": Symbol(react.forward_ref),
+      "render": [Function],
+    },
+    "SelectionSummaryItem": {
+      "$$typeof": Symbol(react.forward_ref),
+      "render": [Function],
+    },
+    "render": [Function],
+  },
+  "AddSelectData" => {},
   "AspectRatio" => {
     "propTypes": {
       "as": {
@@ -12048,6 +12077,10 @@ Map {
         "type": "oneOf",
       },
     },
+  },
+  "TruncatedText" => {
+    "$$typeof": Symbol(react.forward_ref),
+    "render": [Function],
   },
   "UnorderedList" => {
     "propTypes": {

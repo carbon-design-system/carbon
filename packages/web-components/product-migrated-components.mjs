@@ -14,14 +14,10 @@
 export const productMigratedStoryGlobs = [
   '../src/examples/import-and-upload/import-and-upload.stories.ts',
   '../src/examples/import-and-upload/*.mdx',
-  '../src/components/add-select/add-select.stories.ts',
-  '../src/components/add-select/*.mdx',
   '../src/components/action-set/action-set.stories.ts',
   '../src/components/action-set/*.mdx',
   '../src/components/full-page-error/full-page-error.stories.ts',
   '../src/components/full-page-error/*.mdx',
-  '../src/components/truncated-text/truncated-text.stories.ts',
-  '../src/components/truncated-text/*.mdx',
   '../src/components/big-number/big-number.stories.ts',
   '../src/components/big-number/*.mdx',
   '../src/components/edit-in-place/edit-in-place.stories.ts',
@@ -46,8 +42,6 @@ export const productMigratedStoryGlobs = [
   '../src/components/side-panel/*.mdx',
   '../src/components/user-avatar/user-avatar.stories.ts',
   '../src/components/user-avatar/*.mdx',
-  '../src/components/truncated-text/truncated-text.stories.ts',
-  '../src/components/truncated-text/*.mdx',
   '../src/examples/generate-an-api-key/generate-an-api-key.stories.ts',
   '../src/examples/generate-an-api-key/*.mdx',
   '../src/examples/export-modal/export-modal.stories.ts',
@@ -84,9 +78,7 @@ export const productMigratedStoryGlobs = [
  */
 export const excludeProductsComponents = [
   'src/components/action-set/**/*',
-  'src/components/add-select/**/*',
   'src/components/full-page-error/**/*',
-  'src/components/truncated-text/**/*',
   'src/components/big-number/**/*',
   'src/components/edit-in-place/**/*',
   'src/components/guide-banner/**/*',
@@ -97,5 +89,4 @@ export const excludeProductsComponents = [
   'src/components/side-panel/**/*',
   'src/utilities/step-flow/**/*',
   'src/components/user-avatar/**/*',
-  'src/components/truncated-text/**/*',
 ];

@@ -1,10 +1,11 @@
 /**
- * Copyright IBM Corp. 2024, 2025
+ * Copyright IBM Corp. 2024, 2026
  *
  * This source code is licensed under the Apache-2.0 license found in the
  * LICENSE file in the root directory of this source tree.
  *
- * Transforms Tearsheet to preview__Tearsheet with composable API:
+ * Transforms the @carbon/ibm-products Tearsheet to the composable Tearsheet
+ * exported by @carbon/react:
  *
  * Before:
  * <Tearsheet
@@ -30,6 +31,8 @@
  */
 
 'use strict';
+
+const { moveImportsToCarbonReact } = require('./move-to-carbon-react');
 
 // Props that stay on the root Tearsheet component
 const ROOT_PROPS = [
@@ -382,55 +385,18 @@ function transform(fileInfo, api) {
     }
   });
 
-  // Third pass: Only transform imports if JSX was transformed
-  if (jsxTransformed) {
-    root
-      .find(j.ImportDeclaration, {
-        source: {
-          value: '@carbon/ibm-products',
-        },
-      })
-      .forEach((path) => {
-        const seen = new Set();
-        const newSpecifiers = [];
+  // Third pass: move the Tearsheet import to @carbon/react. The previous
+  // (non-composable) `Tearsheet` export is only moved once its JSX has been
+  // rewritten; `preview__Tearsheet` is already composable and always moves.
+  const importsMoved = moveImportsToCarbonReact(
+    j,
+    root,
+    jsxTransformed
+      ? { Tearsheet: 'Tearsheet', preview__Tearsheet: 'Tearsheet' }
+      : { preview__Tearsheet: 'Tearsheet' }
+  );
 
-        path.node.specifiers.forEach((specifier) => {
-          if (specifier.type === 'ImportSpecifier') {
-            const importedName = specifier.imported.name;
-            const localName = specifier.local
-              ? specifier.local.name
-              : importedName;
-
-            // Check if this is Tearsheet
-            if (
-              importedName === 'Tearsheet' ||
-              importedName === 'preview__Tearsheet'
-            ) {
-              // Transform to preview__Tearsheet as localName
-              const newImported = j.identifier('preview__Tearsheet');
-              const newLocal = j.identifier(localName);
-              const newSpecifier = j.importSpecifier(newImported, newLocal);
-
-              if (!seen.has(localName)) {
-                newSpecifiers.push(newSpecifier);
-                seen.add(localName);
-              }
-            } else {
-              // Keep other imports as-is
-              if (!seen.has(localName)) {
-                newSpecifiers.push(specifier);
-                seen.add(localName);
-              }
-            }
-          } else {
-            // Keep default imports and namespace imports
-            newSpecifiers.push(specifier);
-          }
-        });
-
-        path.node.specifiers = newSpecifiers;
-      });
-
+  if (jsxTransformed || importsMoved) {
     return root.toSource({ quote: 'single', trailingComma: true });
   }
 

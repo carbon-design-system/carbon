@@ -6,7 +6,7 @@
  */
 
 /**
- * Rewrites old Coachmark to new composable Coachmark
+ * Rewrites old Coachmark to new composable Coachmark exported by @carbon/react
  *
  * Transforms:
  *
@@ -35,6 +35,8 @@
  */
 
 'use strict';
+
+const { moveImportsToCarbonReact } = require('./move-to-carbon-react');
 
 const transform = (fileInfo, api) => {
   const j = api.jscodeshift;
@@ -389,7 +391,7 @@ const transform = (fileInfo, api) => {
       }
     });
 
-  // Update @carbon/ibm-products imports to preview versions
+  // Drop @carbon/ibm-products imports that have no equivalent in the new API
   root
     .find(j.ImportDeclaration)
     .filter((path) => path.node.source.value === '@carbon/ibm-products')
@@ -412,23 +414,7 @@ const transform = (fileInfo, api) => {
         const importedName = specifier.imported.name;
         if (removedImports.includes(importedName)) return;
 
-        if (importedName === 'Coachmark') {
-          newSpecifiers.push(
-            j.importSpecifier(
-              j.identifier('preview__Coachmark'),
-              j.identifier('Coachmark')
-            )
-          );
-        } else if (importedName === 'CoachmarkBeacon') {
-          newSpecifiers.push(
-            j.importSpecifier(
-              j.identifier('preview__CoachmarkBeacon'),
-              j.identifier('CoachmarkBeacon')
-            )
-          );
-        } else {
-          newSpecifiers.push(specifier);
-        }
+        newSpecifiers.push(specifier);
       });
 
       path.node.specifiers = newSpecifiers;
@@ -438,6 +424,15 @@ const transform = (fileInfo, api) => {
   if (shouldImportTheme) ensureImport('@carbon/react', 'Theme');
   if (shouldImportButton) ensureImport('@carbon/react', 'Button');
   if (shouldImportUseState) ensureImport('react', 'useState');
+
+  // Move the Coachmark imports to @carbon/react
+  moveImportsToCarbonReact(j, root, {
+    Coachmark: 'Coachmark',
+    preview__Coachmark: 'Coachmark',
+    CoachmarkBeacon: 'CoachmarkBeacon',
+    preview__CoachmarkBeacon: 'CoachmarkBeacon',
+    preview__CoachmarkTagline: 'CoachmarkTagline',
+  });
 
   // Inject state management into component functions
   root.find(j.VariableDeclarator).forEach((path) => {
