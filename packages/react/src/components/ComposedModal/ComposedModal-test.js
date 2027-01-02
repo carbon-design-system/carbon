@@ -937,6 +937,32 @@ describe.each([
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 
+  it('should call the current onClose when Escape is pressed after rerender', async () => {
+    const onCloseA = jest.fn();
+    const onCloseB = jest.fn();
+
+    const { rerender } = render(
+      <Component open onClose={onCloseA}>
+        <ModalHeader>Modal header</ModalHeader>
+        <ModalBody>Modal body</ModalBody>
+        <ModalFooter primaryButtonText="Add" secondaryButtonText="Cancel" />
+      </Component>
+    );
+
+    rerender(
+      <Component open onClose={onCloseB}>
+        <ModalHeader>Modal header</ModalHeader>
+        <ModalBody>Modal body</ModalBody>
+        <ModalFooter primaryButtonText="Add" secondaryButtonText="Cancel" />
+      </Component>
+    );
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(onCloseB).toHaveBeenCalledTimes(1);
+    expect(onCloseA).not.toHaveBeenCalled();
+  });
+
   it('should handle ESC key with AILabel - first ESC closes popover, second ESC closes modal', async () => {
     const onClose = jest.fn();
     const aiLabel = (

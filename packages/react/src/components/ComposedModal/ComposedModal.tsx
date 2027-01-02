@@ -20,6 +20,7 @@ import React, {
   type RefObject,
 } from 'react';
 import { useResizeObserver } from '../../internal/useResizeObserver';
+import { useSavedCallback } from '../../internal/useSavedCallback';
 import PropTypes from 'prop-types';
 import { Layer } from '../Layer';
 import { ModalHeader } from './ModalHeader';
@@ -484,6 +485,7 @@ const ComposedModalDialog = React.forwardRef<
       previouslyFocused?.focus();
     }
   }
+  const savedCloseModal = useSavedCallback(closeModal);
 
   const modalClass = cx(
     `${prefix}--modal`,
@@ -544,7 +546,7 @@ const ComposedModalDialog = React.forwardRef<
         isTopmostVisibleModal(modalRef.current, prefix)
       ) {
         event.preventDefault();
-        closeModal(event);
+        savedCloseModal(event);
       }
     };
     document.addEventListener('keydown', handleEscapeKey);
@@ -552,8 +554,7 @@ const ComposedModalDialog = React.forwardRef<
     return () => {
       document.removeEventListener('keydown', handleEscapeKey);
     };
-    // eslint-disable-next-line  react-hooks/exhaustive-deps -- https://github.com/carbon-design-system/carbon/issues/20452
-  }, [open, enableDialogElement]);
+  }, [open, enableDialogElement, prefix, savedCloseModal]);
 
   useEffect(() => {
     if (!enableDialogElement && !enablePresence && !open && launcherButtonRef) {
