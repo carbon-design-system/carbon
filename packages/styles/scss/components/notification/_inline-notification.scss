@@ -278,6 +278,7 @@
     display: flex;
     flex-grow: 1;
     margin-inline: convert.to-rem(13px) $spacing-09;
+    min-inline-size: 0;
 
     @include breakpoint(md) {
       margin: 0 convert.to-rem(13px);
@@ -294,12 +295,14 @@
     display: flex;
     flex-wrap: wrap;
     padding: convert.to-rem(15px) 0;
+    min-inline-size: 0;
   }
 
   .#{$prefix}--inline-notification__title {
     @include type-style('heading-compact-01');
 
     margin-inline-end: $spacing-02;
+    word-break: break-word;
   }
 
   .#{$prefix}--inline-notification__subtitle {
