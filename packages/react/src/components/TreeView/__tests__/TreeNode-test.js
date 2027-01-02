@@ -236,6 +236,64 @@ it('should support specifying the href for parent nodes', () => {
     '/test'
   );
 });
+describe('TreeNode - aria-expanded on links', () => {
+  it('should not set aria-expanded on a leaf link', () => {
+    render(
+      <TreeNode id="leaf" label="Leaf" href="/test" data-testid="leaf-link" />
+    );
+    const link = screen.getByTestId('leaf-link');
+    expect(link).toHaveAttribute('role', 'treeitem');
+    expect(link).not.toHaveAttribute('aria-expanded');
+  });
+
+  it('should not set aria-expanded on a disabled leaf link', () => {
+    render(
+      <TreeNode
+        id="leaf"
+        label="Leaf"
+        href="/test"
+        disabled
+        data-testid="leaf-link"
+      />
+    );
+    expect(screen.getByTestId('leaf-link')).not.toHaveAttribute(
+      'aria-expanded'
+    );
+  });
+
+  it('should set aria-expanded="false" on a collapsed parent link', () => {
+    render(
+      <TreeNode
+        id="parent"
+        label="Parent"
+        href="/test"
+        data-testid="parent-link">
+        <TreeNode id="child" label="Child" />
+      </TreeNode>
+    );
+    expect(screen.getByTestId('parent-link')).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+  });
+
+  it('should set aria-expanded="true" on an expanded parent link', () => {
+    render(
+      <TreeNode
+        id="parent"
+        label="Parent"
+        href="/test"
+        isExpanded
+        data-testid="parent-link">
+        <TreeNode id="child" label="Child" />
+      </TreeNode>
+    );
+    expect(screen.getByTestId('parent-link')).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+  });
+});
 
 describe('TreeNode - handleKeyDown', () => {
   const onToggle = jest.fn();
