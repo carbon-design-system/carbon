@@ -7,7 +7,6 @@
 
 import { defineCustomElement } from '../../globals/register';
 import '../button/index';
-import '../search/index';
 import CDSTable from './table';
 import CDSTableSkeleton from './table-skeleton';
 import CDSTableHeader from './table-header-title';
