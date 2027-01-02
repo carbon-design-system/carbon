@@ -1,0 +1,37 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta
+  title="Components/Button/Set Of Buttons/Feature Flag"
+  name="Flag details"
+/>
+
+# Automatic button set layout
+
+With `enable-v12-release`, `cds-button-set` is laid out from its content.
+Buttons keep their default size in a row at the end of the set, with a 16px gap.
+The set stacks them in a full-width column when the row no longer fits the width
+of its container, and returns to a row when there is room again. The layout
+follows the container, not the viewport, so it also responds when a side panel
+or tearsheet changes size.
+
+| `stacked` | Layout                                                            |
+| --------- | ----------------------------------------------------------------- |
+| not set   | Automatic: a row while the buttons fit, a column when they do not |
+| `false`   | Always a row                                                      |
+| `true`    | Always a column                                                   |
+
+An explicit `stacked` value takes precedence over the automatic layout. The
+footer padding belongs to the component that holds the set, such as a tearsheet
+or side panel footer.
+
+```
+import '@carbon/web-components/es/components/feature-flags/feature-flags.js';
+import '@carbon/web-components/es/components/button/index.js';
+
+<feature-flags enable-v12-release>
+  <cds-button-set>
+    <cds-button>Cancel</cds-button>
+    <cds-button>Save</cds-button>
+  </cds-button-set>
+</feature-flags>
+```
