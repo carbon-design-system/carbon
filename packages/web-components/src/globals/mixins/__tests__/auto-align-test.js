@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 import { expect, fixture } from '@open-wc/testing';
+import '@carbon/web-components/es/components/feature-flags/index.js';
 import '@carbon/web-components/es/components/popover/index.js';
 import '@carbon/web-components/es/components/tooltip/index.js';
 import '@carbon/web-components/es/components/toggle-tip/index.js';
@@ -85,6 +86,16 @@ const render = async (entry, { attribute } = {}) => {
 };
 
 describe('AutoAlignMixin', () => {
+  it('should default to true when the v12 release flag is disabled', async () => {
+    const root = await fixture(
+      `<feature-flags enable-v12-release="false">${markup(TAGS[0])}</feature-flags>`
+    );
+    const el = root.querySelector(TAGS[0].tag);
+    await el.updateComplete;
+
+    expect(el.autoalign).to.be.true;
+  });
+
   TAGS.forEach((entry) => {
     const { tag, property = 'autoalign', reflects = true } = entry;
 

@@ -303,34 +303,12 @@ describe('cds-button', () => {
   });
 
   describe('Tooltip autoalign', () => {
-    it('does not auto-align the tooltip without enable-v12-release', async () => {
-      // `enable-v12-release` is on globally on `next`, so opt out explicitly
-      const featureFlag = await fixture(html`
-        <feature-flags enable-v12-release="false">
-          <cds-button has-icon-only tooltip-text="tip">
-            <svg slot="icon"></svg>
-          </cds-button>
-        </feature-flags>
+    it('auto-aligns the tooltip by default', async () => {
+      const el = await fixture(html`
+        <cds-button has-icon-only tooltip-text="tip">
+          <svg slot="icon"></svg>
+        </cds-button>
       `);
-      const el = featureFlag.querySelector('cds-button');
-      await el.updateComplete;
-
-      expect(el.autoalign).to.be.false;
-      expect(
-        el.shadowRoot?.querySelector('.cds--popover-container')
-      ).not.to.have.class('cds--popover--auto-align');
-    });
-
-    it('auto-aligns the tooltip with enable-v12-release', async () => {
-      const featureFlag = await fixture(html`
-        <feature-flags enable-v12-release="true">
-          <cds-button has-icon-only tooltip-text="tip">
-            <svg slot="icon"></svg>
-          </cds-button>
-        </feature-flags>
-      `);
-      const el = featureFlag.querySelector('cds-button');
-      await el.updateComplete;
 
       expect(el.autoalign).to.be.true;
       expect(
@@ -346,28 +324,28 @@ describe('cds-button', () => {
       expect(content.style.position).to.equal('fixed');
     });
 
-    it('keeps autoalign off when the attribute is "false" with enable-v12-release', async () => {
-      const featureFlag = await fixture(html`
-        <feature-flags enable-v12-release="true">
-          <cds-button autoalign="false" has-icon-only tooltip-text="tip">
-            <svg slot="icon"></svg>
-          </cds-button>
-        </feature-flags>
+    it('does not auto-align the tooltip when the attribute is "false"', async () => {
+      const el = await fixture(html`
+        <cds-button autoalign="false" has-icon-only tooltip-text="tip">
+          <svg slot="icon"></svg>
+        </cds-button>
       `);
-      const el = featureFlag.querySelector('cds-button');
-      await el.updateComplete;
 
       expect(el.autoalign).to.be.false;
+      expect(
+        el.shadowRoot?.querySelector('.cds--popover-container')
+      ).not.to.have.class('cds--popover--auto-align');
     });
   });
 
   describe('Tooltip popover RTL alignment', () => {
-    // These cover the CSS-positioned tooltip. `enable-v12-release` is on
-    // globally on `next` and turns on `autoalign`, so opt out explicitly
+    // These cover the CSS-positioned tooltip, so opt out of `autoalign`. The
+    // caret is only rendered when `enable-v12-release` is off.
     const renderTooltip = async ({ dir, position, alignment = '' }) => {
       const featureFlag = await fixture(html`
         <feature-flags enable-v12-release="false">
           <cds-button
+            autoalign="false"
             dir="${dir}"
             has-icon-only
             tooltip-text="tip"

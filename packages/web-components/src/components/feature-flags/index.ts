@@ -56,12 +56,6 @@ const hasOwn = <T extends object>(obj: T, key: PropertyKey): key is keyof T =>
  * @attr {boolean} enable-v12-dynamic-floating-styles - Enable dynamic setting
  * of floating styles for components like `cds-popover`, `cds-tooltip`, etc.
  * Becomes the default behavior in v12.
- * @attr {boolean} enable-v12-autoalign - Enable `autoalign` by default for
- * components that support it, like `cds-popover`, `cds-tooltip`, etc. An
- * explicit `autoalign` attribute or property always takes precedence. A
- * component reads this flag once, when it connects, so changing the flag later
- * does not affect components that are already on the page. Becomes the default
- * behavior in v12.
  * @attr {boolean} enable-treeview-controllable - Enable the new `cds-treeview`
  * controllable API.
  * @attr {boolean} enable-dialog-element - Enable components to utilize the
@@ -82,7 +76,6 @@ class FeatureFlagsElement extends LitElement {
     'enable-treeview-controllable': 'CDS-TREEVIEW',
     'enable-dialog-element': 'CDS-MODAL',
     'enable-v12-dynamic-floating-styles': 'CDS-FLOATING',
-    'enable-v12-autoalign': null,
   } as const;
 
   static get observedAttributes() {
