@@ -39,6 +39,7 @@ describe('cds-icon-indicator', () => {
     await el.updateComplete;
 
     expect(el.size).to.equal(16);
+    expect(el.hasAttribute('size')).to.be.false;
     const svgElement = el.shadowRoot.querySelector('svg');
     expect(svgElement).to.exist;
   });
@@ -83,9 +84,35 @@ describe('cds-icon-indicator', () => {
       await el.updateComplete;
 
       expect(el.size).to.equal(size.toString());
+      expect(el.getAttribute('size')).to.equal(size.toString());
       const svgElement = el.shadowRoot.querySelector('svg');
       expect(svgElement).to.exist;
     }
+  });
+
+  it('should update color and font size when kind and size change', async () => {
+    const el = await fixture(iconIndicator);
+    const { fontSize } = getComputedStyle(el);
+    const { fill } = getComputedStyle(el.shadowRoot.querySelector('svg'));
+
+    el.kind = 'succeeded';
+    el.size = 20;
+    await el.updateComplete;
+
+    expect(el.getAttribute('kind')).to.equal('succeeded');
+    expect(el.getAttribute('size')).to.equal('20');
+    expect(getComputedStyle(el).fontSize).to.not.equal(fontSize);
+    expect(
+      getComputedStyle(el.shadowRoot.querySelector('svg')).fill
+    ).to.not.equal(fill);
+
+    el.kind = undefined;
+    el.size = 16;
+    await el.updateComplete;
+
+    expect(el.hasAttribute('kind')).to.be.false;
+    expect(el.hasAttribute('size')).to.be.false;
+    expect(getComputedStyle(el).fontSize).to.equal(fontSize);
   });
 
   it('should default the compact tooltip autoalign to true with enable-v12-release', async () => {

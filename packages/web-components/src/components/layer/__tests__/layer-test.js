@@ -34,6 +34,23 @@ describe('cds-layer', () => {
     expect(el.hasAttribute('with-background')).to.be.true;
   });
 
+  it('should toggle the background when withBackground changes', async () => {
+    const el = await fixture(basicLayer);
+    const { backgroundColor } = getComputedStyle(el);
+
+    el.withBackground = true;
+    await el.updateComplete;
+
+    expect(el.hasAttribute('with-background')).to.be.true;
+    expect(getComputedStyle(el).backgroundColor).to.not.equal(backgroundColor);
+
+    el.withBackground = false;
+    await el.updateComplete;
+
+    expect(el.hasAttribute('with-background')).to.be.false;
+    expect(getComputedStyle(el).backgroundColor).to.equal(backgroundColor);
+  });
+
   it('should render children in slot', async () => {
     const el = await fixture(html`
       <cds-layer>

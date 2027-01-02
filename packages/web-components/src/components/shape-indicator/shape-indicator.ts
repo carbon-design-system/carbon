@@ -97,7 +97,16 @@ class CDSShapeIndicator extends AutoAlignMixin(LitElement) {
   /**
    * Shape indicator size (12 or 14)
    */
-  @property({ attribute: 'text-size' })
+  @property({
+    attribute: 'text-size',
+    reflect: true,
+    converter: {
+      // Keep the numeric default implicit and preserve explicit HTML attributes.
+      toAttribute(value: number | string) {
+        return value === 12 ? null : value;
+      },
+    },
+  })
   textSize = 12;
 
   /**
@@ -109,7 +118,7 @@ class CDSShapeIndicator extends AutoAlignMixin(LitElement) {
   /**
    * Shape Indicator kind
    */
-  @property()
+  @property({ reflect: true })
   kind!: SHAPE_INDICATOR_KIND;
 
   render() {

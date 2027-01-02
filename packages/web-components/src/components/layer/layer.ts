@@ -35,7 +35,7 @@ class CDSLayer extends LitElement {
   @property({ type: Number, reflect: true })
   level = 0;
 
-  @property({ type: Boolean, attribute: 'with-background' })
+  @property({ type: Boolean, attribute: 'with-background', reflect: true })
   withBackground;
 
   /**
