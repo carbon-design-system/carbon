@@ -496,31 +496,6 @@ describe('cds-overflow-menu', () => {
       }
     });
 
-    it('should not apply floating UI styles when dynamic floating styles are disabled', async () => {
-      const featureFlag = await fixture(html`
-        <feature-flags enable-v12-overflowmenu="true">
-          <cds-overflow-menu label="Actions">
-            <cds-menu>
-              <cds-menu-item label="Stop app"></cds-menu-item>
-            </cds-menu>
-          </cds-overflow-menu>
-        </feature-flags>
-      `);
-      const el = featureFlag.querySelector('cds-overflow-menu');
-
-      el.open = true;
-      await el.updateComplete;
-
-      const menu = el.querySelector('cds-menu');
-      await menu.updateComplete;
-
-      const menuSurface = menu.shadowRoot?.querySelector('.cds--menu');
-
-      expect(menuSurface?.style.position).to.equal('');
-      expect(menuSurface?.style.left).to.equal('');
-      expect(menuSurface?.style.top).to.equal('');
-    });
-
     ['ltr', 'rtl'].forEach((dir) => {
       it(`should align the menu with the inline start edge of the trigger in ${dir.toUpperCase()}`, async () => {
         const originalDir = document.dir;
@@ -622,12 +597,10 @@ describe('cds-overflow-menu', () => {
       expect(level1.shadowRoot.querySelector('cds-menu').size).to.equal('xs');
     });
 
-    it('should apply floating UI styles when dynamic floating styles are enabled', async () => {
+    it('should apply floating UI styles when autoalign is disabled', async () => {
       const featureFlag = await fixture(html`
-        <feature-flags
-          enable-v12-overflowmenu="true"
-          enable-v12-dynamic-floating-styles="true">
-          <cds-overflow-menu label="Actions">
+        <feature-flags enable-v12-overflowmenu="true">
+          <cds-overflow-menu label="Actions" autoalign="false">
             <cds-menu>
               <cds-menu-item label="Stop app"></cds-menu-item>
             </cds-menu>
@@ -648,6 +621,7 @@ describe('cds-overflow-menu', () => {
 
       const menuSurface = menu.shadowRoot?.querySelector('.cds--menu');
 
+      expect(el.autoalign).to.be.false;
       expect(menuSurface?.style.position).to.equal('fixed');
       expect(menuSurface?.style.left).to.not.equal('');
       expect(menuSurface?.style.top).to.not.equal('');

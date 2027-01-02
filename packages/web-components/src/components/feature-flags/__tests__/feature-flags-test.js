@@ -204,11 +204,7 @@ describe('feature-flag', () => {
   describe('each supported attribute', () => {
     // Turned on by the default-enabled enable-v12-release flag: every
     // enable-v12-* flag.
-    const v12Flags = [
-      'enable-v12-overflowmenu',
-      'enable-v12-dynamic-floating-styles',
-      'enable-v12-autoalign',
-    ];
+    const v12Flags = ['enable-v12-overflowmenu', 'enable-v12-autoalign'];
 
     const flags = ['enable-treeview-controllable', 'enable-dialog-element'];
 

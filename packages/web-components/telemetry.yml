@@ -807,7 +807,6 @@ collect:
         # feature-flags
         - enable-treeview-controllable
         - enable-v12-autoalign
-        - enable-v12-dynamic-floating-styles
         - enable-v12-release
         # stacking-tearsheet-demo
         - tearsheet-type

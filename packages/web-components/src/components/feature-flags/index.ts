@@ -53,9 +53,6 @@ const hasOwn = <T extends object>(obj: T, key: PropertyKey): key is keyof T =>
  * @attr {boolean} enable-v12-overflowmenu - Enable the use of the v12
  * `cds-overflow-menu` leveraging the menu subcomponents. Becomes the default
  * behavior in v12.
- * @attr {boolean} enable-v12-dynamic-floating-styles - Enable dynamic setting
- * of floating styles for components like `cds-popover`, `cds-tooltip`, etc.
- * Becomes the default behavior in v12.
  * @attr {boolean} enable-v12-autoalign - Enable `autoalign` by default for
  * components that support it, like `cds-popover`, `cds-tooltip`, etc. An
  * explicit `autoalign` attribute or property always takes precedence. A
@@ -81,7 +78,6 @@ class FeatureFlagsElement extends LitElement {
     'enable-v12-overflowmenu': 'CDS-OVERFLOW-MENU',
     'enable-treeview-controllable': 'CDS-TREEVIEW',
     'enable-dialog-element': 'CDS-MODAL',
-    'enable-v12-dynamic-floating-styles': 'CDS-FLOATING',
     'enable-v12-autoalign': null,
   } as const;
 

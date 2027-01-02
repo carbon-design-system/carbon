@@ -170,20 +170,6 @@ export const AutoAlign = {
   },
 };
 
-export const FloatingStyles = {
-  render: (args) => {
-    return html`
-      <sb-template-feature-flags>
-        <feature-flags
-          enable-v12-overflowmenu="true"
-          enable-v12-dynamic-floating-styles="true">
-          ${renderOverflowMenu(args)}
-        </feature-flags>
-      </sb-template-feature-flags>
-    `;
-  },
-};
-
 export const Nested = {
   render: (args) => {
     return html`
@@ -231,9 +217,7 @@ export const WithMenuAlignment = {
     const menuArgs = { autoAlign, label, open, size };
     return html`
       <sb-template-feature-flags>
-        <feature-flags
-          enable-v12-overflowmenu="true"
-          enable-v12-dynamic-floating-styles="true">
+        <feature-flags enable-v12-overflowmenu="true">
           <div style="display: flex; justify-content: space-between;">
             ${renderOverflowMenu({
               ...menuArgs,
