@@ -18,6 +18,8 @@ import '@testing-library/jest-dom/jest-globals';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React, { act, type ReactElement } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import DataTable, {
   Table,
   TableBatchAction,
@@ -1315,29 +1317,20 @@ describe('DataTable', () => {
           ([renderProps]) => renderProps
         );
 
-        // The render that happens before the sync effect still exposes the
-        // previous version of both headers and rows.
-        expect(calls.length).toBeGreaterThan(1);
-        expect(calls[0].headers.map((header) => header.key)).toEqual([
-          'fieldA',
-          'fieldB',
-        ]);
-        expect(calls[0].rows.map((row) => row.id)).toEqual(['a', 'b']);
-
+        expect(calls.length).toBeGreaterThan(0);
         calls.forEach(expectCellsToMatchHeaders);
 
-        // The render that happens after the sync effect still uses the
-        // new versions of both headers and rows.
-        const lastCall = calls[calls.length - 1];
-        expect(lastCall.headers.map((header) => header.key)).toEqual([
-          'fieldB',
-          'fieldC',
-        ]);
-        expect(lastCall.rows.map((row) => row.id)).toEqual(['a', 'b', 'c']);
-        expect(lastCall.rows[2].cells.map((cell) => cell.value)).toEqual([
-          'B:3',
-          'C:3',
-        ]);
+        calls.forEach((call) => {
+          expect(call.headers.map((header) => header.key)).toEqual([
+            'fieldB',
+            'fieldC',
+          ]);
+          expect(call.rows.map((row) => row.id)).toEqual(['a', 'b', 'c']);
+          expect(call.rows[2].cells.map((cell) => cell.value)).toEqual([
+            'B:3',
+            'C:3',
+          ]);
+        });
       });
     });
 
@@ -1773,6 +1766,131 @@ describe('DataTable', () => {
         expect(state.hasCells).toBe(true);
         expect(state.cellCount).toBe(2); // Should always have 2 cells for 2 headers
       });
+    });
+  });
+
+  describe('repeated synchronous commits', () => {
+    const headers = [{ key: 'fieldA', header: 'Field A' }];
+
+    it.each<[string, (i: number) => DataTableTestRow[]]>([
+      [
+        'rows with fields that are not headers',
+        (i) => {
+          return [
+            { id: `row-${i}`, fieldA: `Value ${i}`, fieldB: `Extra ${i}` },
+          ];
+        },
+      ],
+      [
+        'empty rows',
+        () => {
+          return [];
+        },
+      ],
+    ])('should not exceed the maximum update depth with %s', (_, getRows) => {
+      const count = 60;
+      const globalWithAct = globalThis as typeof globalThis & {
+        IS_REACT_ACT_ENVIRONMENT?: boolean;
+      };
+      const previousActEnvironment = globalWithAct.IS_REACT_ACT_ENVIRONMENT;
+      globalWithAct.IS_REACT_ACT_ENVIRONMENT = false;
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+      const root = createRoot(container);
+
+      try {
+        expect(() => {
+          for (let mounted = 1; mounted <= count; mounted++) {
+            flushSync(() => {
+              root.render(
+                <>
+                  {Array.from({ length: mounted }, (_, i) => (
+                    <DataTable key={i} headers={headers} rows={getRows(i)}>
+                      {({ rows, getTableProps, getRowProps }) => (
+                        <Table {...getTableProps()}>
+                          <TableBody>
+                            {rows.map((row) => (
+                              <TableRow {...getRowProps({ row })} key={row.id}>
+                                {row.cells.map((cell) => (
+                                  <TableCell key={cell.id}>
+                                    {cell.value}
+                                  </TableCell>
+                                ))}
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      )}
+                    </DataTable>
+                  ))}
+                </>
+              );
+            });
+          }
+        }).not.toThrow();
+
+        expect(screen.getAllByRole('table')).toHaveLength(count);
+        expect(screen.queryAllByRole('cell')).toHaveLength(
+          getRows(0).length * count
+        );
+      } finally {
+        root.unmount();
+        container.remove();
+        globalWithAct.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
+      }
+    });
+  });
+
+  describe('when the rows prop changes', () => {
+    it('should never pass the render prop rows missing from the rows prop', () => {
+      const headers = [{ key: 'fieldA', header: 'Field A' }];
+      let currentRowIds: string[] = [];
+      const staleRenders: string[][] = [];
+      const renderTable = jest.fn<TableRender>(({ rows, getRowProps }) => {
+        const ids = rows.map((row) => row.id);
+        const hasStaleIds = ids.some((id) => {
+          return !currentRowIds.includes(id);
+        });
+        if (hasStaleIds) {
+          staleRenders.push(ids);
+        }
+
+        return (
+          <Table>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow {...getRowProps({ row })} key={row.id}>
+                  {row.cells.map((cell) => (
+                    <TableCell key={cell.id}>{cell.value}</TableCell>
+                  ))}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        );
+      });
+      const renderWithRows = (nextRows: DataTableTestRow[]) => {
+        currentRowIds = nextRows.map((row) => row.id);
+        return (
+          <DataTable headers={headers} rows={nextRows} render={renderTable} />
+        );
+      };
+
+      const { rerender } = render(
+        renderWithRows([
+          { id: 'a1', fieldA: 'A1' },
+          { id: 'a2', fieldA: 'A2' },
+        ])
+      );
+      rerender(renderWithRows([{ id: 'b1', fieldA: 'B1' }]));
+
+      expect(staleRenders).toEqual([]);
+      expect(getLastCallFor(renderTable)[0].rows.map((row) => row.id)).toEqual([
+        'b1',
+      ]);
+      expect(
+        screen.getAllByRole('cell').map((cell) => cell.textContent)
+      ).toEqual(['B1']);
     });
   });
 });
