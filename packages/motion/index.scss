@@ -292,3 +292,206 @@ $-durations: (
     }
   }
 }
+
+/// Hover & Press: pointer-aware feedback on an interactive surface. The
+/// styling half of `attachHoverPress`, which follows the pointer, holds the
+/// press and runs the release; this paints what it writes.
+///
+/// - **Hover**: a glow under the cursor, in `$hover`. Its radius comes from
+///   the element's size (`--cds-motion-glow`, written by the script) and grows
+///   from 80% to 100% as the pointer arrives. It fades in over `$duration` and
+///   out over `$duration-out`. Only where a device can hover
+///   (`any-hover: hover`), never on touch.
+/// - **Press**: `$press`, flat across the surface for as long as the pointer,
+///   finger or Enter or Space key is down. The hover steps back at once.
+/// - **Release**: a soft circle opens from where the press ended and reveals
+///   the hover through the pressed color. Its size and speed are the
+///   script's, from the element's shape.
+/// - **Reduced motion**: every transition and the release take the 1ms floor.
+///   The glow and the release still render.
+/// - **Forced colors**: the gradients are removed.
+///
+/// The mixin knows nothing about the component using it. The component passes
+/// in its own colors, timing and the part that is painted:
+///
+/// ```scss
+/// .cds--btn--primary {
+///   @include motion.hover-press(
+///     $hover: $button-primary-hover,
+///     $press: $button-primary-active
+///   );
+/// }
+/// ```
+///
+/// The effect is a `background-image`, so it paints above the element's
+/// background color and below its content, border and inset focus ring, and
+/// focus stays visible. A component that already uses `background-image`
+/// paints another part instead, passed as `$part`.
+///
+/// The mixin sets `transition` on the painted part. Pass any transitions the
+/// part already has as `$keep` so they are not lost.
+///
+/// @param {Color} $hover - The hover color, at the cursor
+/// @param {Color | Boolean} $press [$hover] - The pressed color. `false` for
+///   hover only: no press layer, for a surface that grows or shrinks when
+///   pressed. Pair it with `press: false` in `attachHoverPress`
+/// @param {String} $duration [fast-02] - A duration token name. How long the
+///   hover takes to arrive
+/// @param {String} $duration-out [fast-01] - A duration token name. How long
+///   the hover takes to leave
+/// @param {Map} $easing [(name: standard, mode: productive)] - The hover's
+///   easing, as `(name: ..., mode: ...)`
+/// @param {String} $part [''] - A selector suffix for the painted part, such
+///   as `'::after'` or `' .cds--tile__fill'`. `''` paints the element itself.
+///   A pseudo-element or child needs `position`, `inset` and
+///   `pointer-events: none` from the component
+/// @param {List | Null} $keep [null] - The transitions the painted part
+///   already has, such as `(box-shadow 110ms ease, border-color 110ms ease)`
+/// @access public
+/// @group @carbon/motion
+@mixin hover-press(
+  $hover,
+  $press: $hover,
+  $duration: fast-02,
+  $duration-out: fast-01,
+  $easing: (name: standard, mode: productive),
+  $part: '',
+  $keep: null
+) {
+  @each $name in ($duration, $duration-out) {
+    @if not map.has-key($-durations, $name) {
+      @error 'Unable to find duration `#{$name}` for hover-press. Expected one of: #{map.keys($-durations)}.';
+    }
+  }
+
+  $curve: motion(map.get($easing, name), map.get($easing, mode));
+  $grow-curve: motion(entrance, productive);
+  $grow-time: map.get($-durations, moderate-02);
+  // The property names are the things being transitioned, not `var()` reads.
+  // stylelint-disable custom-property-no-missing-var-function
+  $grow: --cds-motion-hover-grow $grow-time $grow-curve;
+  $fade-in: --cds-motion-hover-alpha map.get($-durations, $duration) $curve;
+  $fade-out: --cds-motion-hover-alpha map.get($-durations, $duration-out) $curve;
+  // stylelint-enable custom-property-no-missing-var-function
+  $in: $fade-in, $grow;
+  $out: $fade-out, $grow;
+
+  @if $keep {
+    // A single transition is a space list that `list.append` would spread, so
+    // it is wrapped into a one-item comma list first
+    @if list.separator($keep) != comma {
+      $keep: list.append((), $keep, $separator: comma);
+    }
+
+    $in: list.join($keep, $in, $separator: comma);
+    $out: list.join($keep, $out, $separator: comma);
+  }
+
+  // A surface inside another surface does not take its press: these are
+  // animated on the element, and inherited by a painted pseudo-element
+  --cds-motion-press: 0;
+  --cds-motion-rehover: 1;
+  // A registered `<length>` needs the unit: a bare `0` does not match it
+  // stylelint-disable-next-line length-zero-no-unit
+  --cds-motion-release-r: 0px;
+
+  // The hover glow, at the cursor: its color eases out over five stops, and
+  // its radius is the script's, from the element's size
+  $hover-layer: radial-gradient(
+    circle
+      calc(var(--cds-motion-glow, 64px) * var(--cds-motion-hover-grow, 0.8)) at
+      var(--cds-motion-hover-x, 50%) var(--cds-motion-hover-y, 50%),
+    color-mix(in srgb, #{$hover} calc(var(--_hp-hover) * 100%), transparent) 0%,
+    color-mix(in srgb, #{$hover} calc(var(--_hp-hover) * 84.4%), transparent)
+      25%,
+    color-mix(in srgb, #{$hover} calc(var(--_hp-hover) * 50%), transparent) 50%,
+    color-mix(in srgb, #{$hover} calc(var(--_hp-hover) * 15.6%), transparent)
+      75%,
+    transparent 100%
+  );
+
+  // The pressed color is everywhere outside a circle that opens from the
+  // release point, so at radius 0 it is flat and at its reach it is gone. The
+  // edge is a smoothstep, `--cds-motion-soft` wide
+  $press-layer: radial-gradient(
+    circle farthest-corner at var(--cds-motion-press-x, 50%)
+      var(--cds-motion-press-y, 50%),
+    transparent calc(var(--cds-motion-release-r) - var(--cds-motion-soft, 16px)),
+    color-mix(
+        in srgb,
+        #{$press} calc(var(--cds-motion-press) * 15.6%),
+        transparent
+      )
+      calc(var(--cds-motion-release-r) - var(--cds-motion-soft, 16px) * 0.75),
+    color-mix(
+        in srgb,
+        #{$press} calc(var(--cds-motion-press) * 50%),
+        transparent
+      )
+      calc(var(--cds-motion-release-r) - var(--cds-motion-soft, 16px) * 0.5),
+    color-mix(
+        in srgb,
+        #{$press} calc(var(--cds-motion-press) * 84.4%),
+        transparent
+      )
+      calc(var(--cds-motion-release-r) - var(--cds-motion-soft, 16px) * 0.25),
+    color-mix(
+        in srgb,
+        #{$press} calc(var(--cds-motion-press) * 100%),
+        transparent
+      )
+      var(--cds-motion-release-r)
+  );
+
+  &#{$part} {
+    // The hover's strength: its own, and stepped back while pressed
+    --_hp-hover: calc(
+      var(--cds-motion-hover-alpha, 0) * var(--cds-motion-rehover, 1)
+    );
+
+    @if $press {
+      background-image: $press-layer, $hover-layer;
+    } @else {
+      background-image: $hover-layer;
+    }
+  }
+
+  // The JS never tracks a touch, and a device that can't hover gets no fade
+  @media (any-hover: hover) {
+    &#{$part} {
+      transition: $out;
+    }
+
+    &[data-carbon-hover]#{$part} {
+      --cds-motion-hover-alpha: 1;
+      --cds-motion-hover-grow: 1;
+
+      transition: $in;
+    }
+  }
+
+  // Held: the pressed color, flat, and the hover steps back at once. Set on
+  // the element, which a painted pseudo-element inherits from
+  @if $press {
+    &[data-carbon-press] {
+      --cds-motion-press: 1;
+      --cds-motion-rehover: 0;
+    }
+  }
+
+  // Reduced motion keeps the glow and the release but takes them at once
+  @media (prefers-reduced-motion: reduce) {
+    &#{$part},
+    &[data-carbon-hover]#{$part} {
+      transition-duration: 1ms;
+    }
+  }
+
+  // A gradient is a color the user didn't choose: forced colors removes it
+  @media (forced-colors: active) {
+    &#{$part},
+    &[data-carbon-hover]#{$part} {
+      background-image: none;
+    }
+  }
+}

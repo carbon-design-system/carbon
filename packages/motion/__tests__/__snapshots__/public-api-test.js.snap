@@ -2,6 +2,16 @@
 
 exports[`@carbon/motion public API JavaScript exports 1`] = `
 [
+  "HOVER_PRESS_ATTRS.hover: "data-carbon-hover"",
+  "HOVER_PRESS_ATTRS.press: "data-carbon-press"",
+  "HOVER_PRESS_NESTED: "a[href], button, input, select, textarea, summary, [role=\\"button\\"], [role=\\"link\\"], [role=\\"checkbox\\"], [role=\\"radio\\"], [role=\\"switch\\"], [role=\\"tab\\"], [role=\\"menuitem\\"]"",
+  "HOVER_PRESS_VARS.hoverX: "--cds-motion-hover-x"",
+  "HOVER_PRESS_VARS.hoverY: "--cds-motion-hover-y"",
+  "HOVER_PRESS_VARS.pressX: "--cds-motion-press-x"",
+  "HOVER_PRESS_VARS.pressY: "--cds-motion-press-y"",
+  "HOVER_PRESS_VARS.glow: "--cds-motion-glow"",
+  "HOVER_PRESS_VARS.soft: "--cds-motion-soft"",
+  "attachHoverPress: [Function]",
   "defineMotionSurface: [Function]",
   "describeSurface: [Function]",
   "durationFast00: "40ms"",
@@ -20,6 +30,7 @@ exports[`@carbon/motion public API JavaScript exports 1`] = `
   "easings.exit.productive: "cubic-bezier(0.4, 0, 1, 1)"",
   "easings.exit.expressive: "cubic-bezier(0.8, 0, 1, 1)"",
   "getMotionSurface: [Function]",
+  "localPoint: [Function]",
   "motion: [Function]",
   "resolveDuration: [Function]",
   "resolveEasing: [Function]",
@@ -130,12 +141,14 @@ exports[`@carbon/motion public API Sass module index 1`] = `
   "@function surface",
   "@mixin motion",
   "@mixin surface",
+  "@mixin hover-press",
 ]
 `;
 
 exports[`@carbon/motion public API published files 1`] = `
 [
   "README.md",
+  "docs/hover-press.md",
   "docs/sass.md",
   "docs/surfaces.md",
   "es/index.js",
@@ -146,12 +159,16 @@ exports[`@carbon/motion public API published files 1`] = `
   "js/generated/tokens.js",
   "lib/index.d.ts",
   "lib/index.js",
+  "lib/pointer/hover-press.d.ts",
+  "lib/pointer/local-point.d.ts",
   "lib/surfaces.d.ts",
   "lib/tokens.d.ts",
   "package.json",
   "scss/generated/_surfaces.scss",
   "scss/generated/_tokens.scss",
   "src/index.ts",
+  "src/pointer/hover-press.ts",
+  "src/pointer/local-point.ts",
   "src/surfaces.ts",
   "src/tokens.ts",
   "style-dictionary/formats/js-surfaces.js",
@@ -238,5 +255,19 @@ exports[`@carbon/motion public API type declarations 1`] = `
   "type MotionSurfaceInput = MotionSurfaceInput",
   "describeSurface: (surface: MotionSurfaceInput) => string",
   "defineMotionSurface: <T extends MotionSurfaceDefinition>(definition: T) => T",
+  "localPoint: (rect: LocalRect, clientX: number, clientY: number) => LocalPoint",
+  "type LocalPoint = LocalPoint",
+  "type LocalRect = LocalRect",
+  "attachHoverPress: (el: HTMLElement, options?: HoverPressOptions | undefined) => () => void",
+  "type HoverPressOptions = HoverPressOptions",
+  "HOVER_PRESS_VARS.hoverX: "--cds-motion-hover-x"",
+  "HOVER_PRESS_VARS.hoverY: "--cds-motion-hover-y"",
+  "HOVER_PRESS_VARS.pressX: "--cds-motion-press-x"",
+  "HOVER_PRESS_VARS.pressY: "--cds-motion-press-y"",
+  "HOVER_PRESS_VARS.glow: "--cds-motion-glow"",
+  "HOVER_PRESS_VARS.soft: "--cds-motion-soft"",
+  "HOVER_PRESS_ATTRS.hover: "data-carbon-hover"",
+  "HOVER_PRESS_ATTRS.press: "data-carbon-press"",
+  "HOVER_PRESS_NESTED: "a[href], button, input, select, textarea, summary, [role=\\"button\\"], [role=\\"link\\"], [role=\\"checkbox\\"], [role=\\"radio\\"], [role=\\"switch\\"], [role=\\"tab\\"], [role=\\"menuitem\\"]"",
 ]
 `;

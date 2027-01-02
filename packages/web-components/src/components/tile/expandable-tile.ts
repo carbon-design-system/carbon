@@ -16,6 +16,8 @@ import FocusMixin from '../../globals/mixins/focus';
 import HostListenerMixin from '../../globals/mixins/host-listener';
 import styles from './tile.scss?lit';
 import { classMap } from 'lit/directives/class-map.js';
+import { HOVER_PRESS_NESTED } from '@carbon/motion';
+import { HoverPressController } from '../../globals/controllers/hover-press-controller';
 
 /**
  * Expandable tile.
@@ -28,6 +30,23 @@ import { classMap } from 'lit/directives/class-map.js';
  */
 class CDSExpandableTile extends HostListenerMixin(FocusMixin(LitElement)) {
   static is = `${prefix}-expandable-tile`;
+
+  constructor() {
+    super();
+    // Hover only, on the host, which is the painted tile. An interactive tile
+    // holds its own controls and has no hover of its own. The chevron is the
+    // toggle's own part when the whole tile is the toggle, so it is not a
+    // nested control
+    new HoverPressController(this, {
+      surface: (host) => host,
+      disabled: (host) => host.withInteractive,
+      press: false,
+      nested: HOVER_PRESS_NESTED.replace(
+        'button,',
+        `button:not(.${prefix}--tile__chevron),`
+      ),
+    });
+  }
 
   /**
    * The computed height of the below-the-fold content.

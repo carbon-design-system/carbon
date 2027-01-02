@@ -42,6 +42,7 @@ import {
 } from '../../internal/useNoInteractiveChildren';
 import { useNoInteractiveChildrenForLabel } from '../FeatureFlags/useNoInteractiveChildrenForLabel';
 import { useMergedRefs } from '../../internal/useMergedRefs';
+import { useHoverPress } from '../../internal/motion/useHoverPress';
 import { useId } from '../../internal/useId';
 import { Text } from '../Text';
 import { AILabel } from '../AILabel';
@@ -218,6 +219,9 @@ export const ClickableTile = React.forwardRef<
     ref
   ) => {
     const prefix = usePrefix();
+    const tileRef = useRef<HTMLAnchorElement>(null);
+    const mergedRef = useMergedRefs([ref, tileRef]);
+    useHoverPress(tileRef, { disabled });
     const classes = cx(
       `${prefix}--tile`,
       `${prefix}--tile--clickable`,
@@ -266,7 +270,7 @@ export const ClickableTile = React.forwardRef<
         tabIndex={!href && !disabled ? 0 : undefined}
         onClick={!disabled ? handleOnClick : undefined}
         onKeyDown={handleOnKeyDown}
-        ref={ref}
+        ref={mergedRef}
         disabled={disabled}
         {...rest}>
         {slug || decorator ? (
@@ -511,6 +515,10 @@ export const SelectableTile = React.forwardRef<
       keyDownHandler(evt);
     }
 
+    const tileRef = useRef<HTMLDivElement>(null);
+    const mergedRef = useMergedRefs([ref, tileRef]);
+    useHoverPress(tileRef, { disabled });
+
     // AILabel is always size `xs`
     const labelRef = useRef<HTMLLabelElement>(null);
     const candidate = slug ?? decorator;
@@ -542,7 +550,7 @@ export const SelectableTile = React.forwardRef<
         aria-checked={isSelected}
         onKeyDown={!disabled ? handleKeyDown : undefined}
         tabIndex={!disabled ? tabIndex : undefined}
-        ref={ref}
+        ref={mergedRef}
         id={id}
         title={title}
         {...rest}>
@@ -758,6 +766,9 @@ export const ExpandableTile = forwardRef<HTMLElement, ExpandableTileProps>(
     const tile = useRef<HTMLElement>(null);
     const ref = useMergedRefs([forwardRef, tile]);
     const prefix = usePrefix();
+    // Hover only, and only when the tile is itself the toggle. An interactive
+    // tile holds its own controls and has no hover of its own
+    useHoverPress(tile, { disabled: interactive, press: false });
 
     useEffect(() => {
       setIsExpanded(expanded);

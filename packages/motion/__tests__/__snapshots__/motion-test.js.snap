@@ -18,6 +18,20 @@ exports[`@carbon/motion @carbon/motion/scss/motion.scss 1`] = `
 
 exports[`@carbon/motion Public API 1`] = `
 {
+  "HOVER_PRESS_ATTRS": {
+    "hover": "data-carbon-hover",
+    "press": "data-carbon-press",
+  },
+  "HOVER_PRESS_NESTED": "a[href], button, input, select, textarea, summary, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="menuitem"]",
+  "HOVER_PRESS_VARS": {
+    "glow": "--cds-motion-glow",
+    "hoverX": "--cds-motion-hover-x",
+    "hoverY": "--cds-motion-hover-y",
+    "pressX": "--cds-motion-press-x",
+    "pressY": "--cds-motion-press-y",
+    "soft": "--cds-motion-soft",
+  },
+  "attachHoverPress": [Function],
   "defineMotionSurface": [Function],
   "describeSurface": [Function],
   "durationFast00": "40ms",
@@ -44,6 +58,7 @@ exports[`@carbon/motion Public API 1`] = `
     },
   },
   "getMotionSurface": [Function],
+  "localPoint": [Function],
   "motion": [Function],
   "resolveDuration": [Function],
   "resolveEasing": [Function],

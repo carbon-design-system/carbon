@@ -7,3 +7,5 @@
 
 export * from './tokens';
 export * from './surfaces';
+export * from './pointer/local-point';
+export * from './pointer/hover-press';

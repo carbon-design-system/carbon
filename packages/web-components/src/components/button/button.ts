@@ -13,6 +13,7 @@ import { prefix } from '../../globals/settings';
 import FocusMixin from '../../globals/mixins/focus';
 import AutoAlignMixin from '../../globals/mixins/auto-align';
 import FloatingUIController from '../../globals/controllers/floating-controller';
+import { HoverPressController } from '../../globals/controllers/hover-press-controller';
 import {
   BUTTON_KIND,
   BUTTON_TYPE,
@@ -52,6 +53,15 @@ class CDSButton extends AutoAlignMixin(
    * Positions the tooltip when `autoalign` is enabled.
    */
   private _floatingController = new FloatingUIController(this);
+
+  constructor() {
+    super();
+    // Pointer-aware hover and press on the painted `<button>` or `<a>`
+    new HoverPressController(this, {
+      surface: (host) => host.shadowRoot?.querySelector<HTMLElement>('#button'),
+      disabled: (host) => host.disabled,
+    });
+  }
 
   /**
    * `true` if the tooltip has a caret. v12 removes it, as in `cds-popover`.
