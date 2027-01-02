@@ -160,6 +160,24 @@ describe('scss/components/data-table/skeleton', () => {
        `);
     expect(unwrap('mixin')).toBe(true);
   });
+
+  test('placeholder styles are not applied to spans nested in header content', async () => {
+    const { result } = await render(`
+      @use '../data-table/skeleton';
+    `);
+    const spanSelectors = [];
+
+    postcss.parse(result.css.toString()).walkRules((rule) => {
+      spanSelectors.push(
+        ...rule.selectors.filter((selector) => /\bspan\b/.test(selector))
+      );
+    });
+
+    expect(spanSelectors.length).toBeGreaterThan(0);
+    expect(
+      spanSelectors.filter((selector) => !/\bt[hd] > span\b/.test(selector))
+    ).toEqual([]);
+  });
 });
 
 describe('scss/components/data-table/sort', () => {

@@ -20,8 +20,8 @@
     vertical-align: middle;
   }
 
-  .#{$prefix}--data-table.#{$prefix}--skeleton th span,
-  .#{$prefix}--data-table.#{$prefix}--skeleton td span {
+  .#{$prefix}--data-table.#{$prefix}--skeleton th > span,
+  .#{$prefix}--data-table.#{$prefix}--skeleton td > span {
     @include skeleton;
 
     display: block;
@@ -46,11 +46,11 @@
     pointer-events: none;
   }
 
-  .#{$prefix}--data-table.#{$prefix}--skeleton th span {
+  .#{$prefix}--data-table.#{$prefix}--skeleton th > span {
     background: $skeleton-element;
   }
 
-  .#{$prefix}--data-table.#{$prefix}--skeleton th span::before {
+  .#{$prefix}--data-table.#{$prefix}--skeleton th > span::before {
     background: $skeleton-background;
   }
 
