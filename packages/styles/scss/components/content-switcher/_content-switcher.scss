@@ -319,7 +319,9 @@
     }
 
     &::after {
-      transform: scaleY(1);
+      // `none` rather than `scaleY(1)`: Firefox does not snap transformed
+      // elements to whole pixels, which can hide the inline-end border
+      transform: none;
     }
   }
 
