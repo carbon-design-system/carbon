@@ -76,7 +76,7 @@ export const Selectable = (args) => {
   };
 
   return (
-    <div className="tag-group" aria-label="Selectable tags" role="group">
+    <fieldset className="tag-group" aria-label="Selectable tags">
       {tags.map((tag, index) => (
         <SelectableTag
           key={index}
@@ -88,7 +88,7 @@ export const Selectable = (args) => {
           {...args}
         />
       ))}
-    </div>
+    </fieldset>
   );
 };
 
@@ -127,10 +127,9 @@ export const Operational = (args) => {
 
   return (
     <>
-      <div
+      <fieldset
         className="tag-group"
         aria-label="Operational tags"
-        role="group"
         style={{ marginBottom: '1rem' }}>
         <OperationalTag
           type="red"
@@ -202,15 +201,14 @@ export const Operational = (args) => {
           text="Tag content"
           {...args}
         />
-      </div>
+      </fieldset>
 
       <h4>Interactive examples</h4>
-      <div
+      <fieldset
         id="operational-tag"
         className="tag-group"
         style={{ marginTop: '1rem' }}
-        aria-label="Operational tags with Popover"
-        role="group">
+        aria-label="Operational tags with Popover">
         {/* High contrast example */}
         <Popover
           open={openHighContrast}
@@ -274,7 +272,7 @@ export const Operational = (args) => {
             </div>
           </PopoverContent>
         </Popover>
-      </div>
+      </fieldset>
     </>
   );
 };
@@ -387,7 +385,7 @@ export const Dismissible = (args) => {
         Reset
       </Button>
       <br />
-      <div className="tag-group" aria-label="Dismissible tags" role="group">
+      <fieldset className="tag-group" aria-label="Dismissible tags">
         {renderedTags.map((tag, index) => (
           <DismissibleTag
             key={index}
@@ -405,7 +403,7 @@ export const Dismissible = (args) => {
             {...args}
           />
         ))}
-      </div>
+      </fieldset>
     </>
   );
 };

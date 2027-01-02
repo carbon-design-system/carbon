@@ -384,6 +384,7 @@ describe('Search', () => {
       render(
         <Search
           labelText="test-search"
+          // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- tests that `role` reaches the input
           role="combobox"
           aria-expanded={false}
           aria-controls="test-listbox"

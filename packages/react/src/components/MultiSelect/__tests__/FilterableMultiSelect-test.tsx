@@ -923,11 +923,7 @@ describe('FilterableMultiSelect', () => {
         itemToString={(item) => (item ? item.text : '')}
         itemToElement={(item) => (
           <span className="test-element" data-testid="custom-id-item">
-            {item.text}{' '}
-            <span role="img" aria-label="fire">
-              {' '}
-              🔥
-            </span>
+            {item.text} <span aria-hidden="true"> 🔥</span>
           </span>
         )}
       />

@@ -351,7 +351,6 @@ function CodeSnippet({
           <ChevronDown
             className={`${prefix}--icon-chevron--down ${prefix}--snippet__icon`}
             name="chevron--down"
-            role="img"
           />
         </Button>
       )}

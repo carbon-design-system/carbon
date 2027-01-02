@@ -79,6 +79,7 @@ export function DemoDialog({
       {useNativeCSS ? (
         open && (
           <div
+            // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- mirrors Modal, which hasn't moved to native <dialog> yet
             role="dialog"
             aria-modal="true"
             aria-label={heading}
@@ -93,6 +94,7 @@ export function DemoDialog({
           surfaceId={surfaceId}
           open={open}
           onExitComplete={onExitComplete}
+          // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- mirrors Modal, which hasn't moved to native <dialog> yet
           role="dialog"
           aria-modal="true"
           aria-label={heading}

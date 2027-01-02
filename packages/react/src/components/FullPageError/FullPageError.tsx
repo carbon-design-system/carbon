@@ -96,12 +96,11 @@ export const FullPageError = React.forwardRef<
     };
 
     return (
-      <div
+      <main
         {...rest}
         className={cx(blockClass, className)}
         data-component-name={componentName}
-        ref={ref}
-        role="main">
+        ref={ref}>
         <div className={`${blockClass}__container`}>
           <Grid className={`${blockClass}__grid`}>
             <Column sm={4} md={3} lg={6} className={`${blockClass}__column`}>
@@ -122,7 +121,7 @@ export const FullPageError = React.forwardRef<
             </Column>
           </Grid>
         </div>
-      </div>
+      </main>
     );
   }
 );

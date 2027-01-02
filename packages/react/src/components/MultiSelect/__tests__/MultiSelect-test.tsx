@@ -723,7 +723,7 @@ describe('MultiSelect', () => {
             item ? (
               <span className="test-element">
                 {item.text}{' '}
-                <span role="img" aria-label="fire">
+                <span className="test-emoji" aria-hidden="true">
                   {' '}
                   🔥
                 </span>
@@ -740,7 +740,7 @@ describe('MultiSelect', () => {
       await userEvent.click(labelNode);
 
       expect(document.querySelector('.test-element')).toBeTruthy();
-      expect(document.querySelector('span[role="img"]')).toBeTruthy();
+      expect(document.querySelector('.test-emoji')).toBeTruthy();
     });
 
     it('should support custom translation with translateWithId', async () => {

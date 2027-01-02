@@ -649,6 +649,7 @@ const ComposedModalDialog = React.forwardRef<
   ) : (
     <div
       className={containerClass}
+      // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- native `<dialog>` migration is separate work
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel ? ariaLabel : generatedAriaLabel}

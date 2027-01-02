@@ -21,9 +21,9 @@ const TestComponent = () => {
     <>
       <button onClick={() => setIsOpen(true)}>Open</button>
       {isPresent ? (
-        <div ref={ref} role="dialog" data-exiting={isExiting}>
+        <dialog open ref={ref} data-exiting={isExiting}>
           <button onClick={() => setIsOpen(false)}>Close</button>
-        </div>
+        </dialog>
       ) : null}
     </>
   );

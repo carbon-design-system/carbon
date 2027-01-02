@@ -50,7 +50,9 @@ describe('Selection', () => {
         <Selection<number>
           {...mockProps}
           render={({ onItemChange }) => (
-            <button type="button" onClick={() => onItemChange(1)} />
+            <button type="button" onClick={() => onItemChange(1)}>
+              Select item
+            </button>
           )}
           onChange={onChange}
         />
@@ -68,7 +70,9 @@ describe('Selection', () => {
           {...mockProps}
           render={({ selectedItems, onItemChange }) => (
             <div>
-              <button type="button" onClick={() => onItemChange(1)} />
+              <button type="button" onClick={() => onItemChange(1)}>
+                Select item
+              </button>
               <ul>
                 {selectedItems.map((item, index) => (
                   <li key={index}>{item}</li>
@@ -97,13 +101,15 @@ describe('Selection', () => {
               <button
                 type="button"
                 data-testid="add-item"
-                onClick={() => onItemChange(1)}
-              />
+                onClick={() => onItemChange(1)}>
+                Add item
+              </button>
               <button
                 type="button"
                 data-testid="clear-selection"
-                onClick={clearSelection}
-              />
+                onClick={clearSelection}>
+                Clear selection
+              </button>
             </div>
           )}
           onChange={onChange}
@@ -128,7 +134,9 @@ describe('Selection', () => {
       <Selection<number>
         {...mockProps}
         render={({ onItemChange }) => (
-          <button type="button" onClick={() => onItemChange(1)} />
+          <button type="button" onClick={() => onItemChange(1)}>
+            Select item
+          </button>
         )}
         disabled
         onChange={onChange}

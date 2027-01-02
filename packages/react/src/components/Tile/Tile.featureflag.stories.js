@@ -300,10 +300,7 @@ Selectable.parameters = {
 
 export const MultiSelect = (args) => {
   return (
-    <div
-      role="group"
-      aria-label="selectable tiles"
-      className={previewClassname}>
+    <fieldset aria-label="selectable tiles" className={previewClassname}>
       <SelectableTile id="selectable-tile-1" name="tiles" {...args}>
         Option 1
       </SelectableTile>
@@ -313,7 +310,7 @@ export const MultiSelect = (args) => {
       <SelectableTile id="selectable-tile-3" name="tiles" {...args}>
         Option 3
       </SelectableTile>
-    </div>
+    </fieldset>
   );
 };
 

@@ -1491,6 +1491,7 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
             {...lowerThumbWrapperProps}>
             <div
               className={lowerThumbClasses}
+              // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- custom thumb; `<input type="range">` can't do two handles
               role="slider"
               id={twoHandles ? undefined : id}
               tabIndex={readOnly || disabled ? undefined : 0}
@@ -1524,6 +1525,7 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
               {...upperThumbWrapperProps}>
               <div
                 className={upperThumbClasses}
+                // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- custom thumb; `<input type="range">` can't do two handles
                 role="slider"
                 tabIndex={readOnly || disabled ? undefined : 0}
                 aria-valuemax={max}

@@ -153,6 +153,7 @@ const CoachmarkContent = forwardRef<HTMLDivElement, CoachmarkContentProps>(
       <PopoverContent
         ref={mergedRef}
         className={cx(coachmarkContentBlockClass, className) || ''}
+        // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- PopoverContent renders spans, and `<section>` isn't allowed inside one
         role="region"
         aria-label={ariaLabel}
         {...rest}

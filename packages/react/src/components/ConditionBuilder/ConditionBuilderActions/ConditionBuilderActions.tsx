@@ -114,6 +114,7 @@ const ConditionBuilderActions = ({
         {actionState?.map((action, index) => (
           <div
             key={action.id}
+            // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA treegrid pattern on non-table markup
             role="row"
             className={cx(
               `${blockClass}__condition-block ${blockClass}__gap ${blockClass}__gap-bottom`,
@@ -149,7 +150,10 @@ const ConditionBuilderActions = ({
               />
             </ConditionBuilderItem>
             {!readOnly && (
-              <span role="gridcell" aria-label={removeActionText}>
+              <span
+                // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA treegrid pattern on non-table markup
+                role="gridcell"
+                aria-label={removeActionText}>
                 <ConditionBuilderButton
                   hideLabel
                   label={removeActionText}

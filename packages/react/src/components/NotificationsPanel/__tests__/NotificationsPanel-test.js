@@ -6,13 +6,7 @@
  */
 
 import React from 'react';
-import {
-  render,
-  screen,
-  act,
-  fireEvent,
-  waitFor,
-} from '@testing-library/react';
+import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NotificationsPanel } from '../NotificationsPanel';
 import { FeatureFlags } from '../../FeatureFlags';
@@ -229,8 +223,9 @@ describe(componentName, () => {
       data: testData,
       onDismissSingleNotification: onDismissSingleNotificationFn,
     });
-    const notificationEl = screen.getByText(/Test notification title/i)
-      .parentNode.parentNode;
+    const notificationEl = screen
+      .getByText(/Test notification title/i)
+      .closest(`.${blockClass}__notification`);
     const dismissBtn = notificationEl.querySelector(
       `.${blockClass}__dismiss-single-button`
     );
@@ -238,17 +233,12 @@ describe(componentName, () => {
     expect(onDismissSingleNotificationFn).toHaveBeenCalled();
   });
 
-  it('should call keydown handler on notification Enter key', () => {
+  it('should call onNotificationClick when the notification is activated with Enter', async () => {
     renderNotifications({ data: testData });
-    const notificationEl = screen.getByText(/Test notification title/i)
-      .parentNode.parentNode;
-    fireEvent.keyDown(notificationEl, {
-      key: 'Enter',
-      code: 'Enter',
-      keyCode: 13,
-      charCode: 13,
-    });
-    expect(onNotificationClickFn).toHaveBeenCalled();
+    onNotificationClickFn.mockClear();
+    screen.getByRole('button', { name: /Test notification title/i }).focus();
+    await act(() => userEvent.keyboard('{Enter}'));
+    expect(onNotificationClickFn).toHaveBeenCalledTimes(1);
   });
 
   it('should call the dismiss all notifications event handler', async () => {

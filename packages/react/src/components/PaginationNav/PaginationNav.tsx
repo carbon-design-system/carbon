@@ -237,7 +237,6 @@ function PaginationOverflow({
     return (
       <li className={`${prefix}--pagination-nav__list-item`}>
         <div className={`${prefix}--pagination-nav__select`}>
-          {}
           <select
             className={`${prefix}--pagination-nav__page ${prefix}--pagination-nav__page--select`}
             aria-label={`Select ${t('carbon.pagination-nav.item')} number`}
@@ -256,7 +255,6 @@ function PaginationOverflow({
     return (
       <li className={`${prefix}--pagination-nav__list-item`}>
         <div className={`${prefix}--pagination-nav__select`}>
-          {}
           <select
             className={`${prefix}--pagination-nav__page ${prefix}--pagination-nav__page--select`}
             aria-label={`Select ${t('carbon.pagination-nav.item')} number`}
@@ -264,7 +262,7 @@ function PaginationOverflow({
               const index = Number(e.target.value);
               onSelect?.(index);
             }}>
-            {}
+            {/* eslint-disable-next-line jsx-a11y/control-has-associated-label -- hidden placeholder, never exposed */}
             <option value="" hidden />
             {[...Array(count)].map((e, i) => (
               <option

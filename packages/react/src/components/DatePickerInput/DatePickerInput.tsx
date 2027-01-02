@@ -466,7 +466,6 @@ function DatePickerIcon({
     return (
       <Calendar
         className={`${prefix}--date-picker__icon`}
-        role="img"
         aria-hidden="true"></Calendar>
     );
   }
@@ -490,7 +489,6 @@ function DatePickerIcon({
   return (
     <Calendar
       className={`${prefix}--date-picker__icon`}
-      role="img"
       aria-hidden="true"></Calendar>
   );
 }

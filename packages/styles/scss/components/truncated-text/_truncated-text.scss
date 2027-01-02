@@ -26,8 +26,14 @@
     }
 
     &__expand-toggle {
+      display: inline;
+      padding: 0;
+      border: 0;
+      background: none;
       color: theme.$link-primary;
       cursor: pointer;
+      font: inherit;
+      text-align: inherit;
 
       &:focus-visible {
         outline: 2px solid theme.$focus;

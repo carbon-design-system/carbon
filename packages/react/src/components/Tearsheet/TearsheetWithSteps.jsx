@@ -59,13 +59,12 @@ function Step1() {
         }
       />
       {emailSuggestion && (
-        <div
+        <output
           id="email-suggestion"
           className="email-suggestion"
-          role="status"
           aria-live="polite">
           {emailSuggestion}
-        </div>
+        </output>
       )}
     </Section>
   );
@@ -139,8 +138,7 @@ function Step3() {
         Step 3 - Review and Submit
       </h3>
       {copyStatus && (
-        <div
-          role="status"
+        <output
           aria-live="polite"
           aria-atomic="true"
           // eslint-disable-next-line react/forbid-dom-props -- https://github.com/carbon-design-system/carbon/issues/20452
@@ -152,7 +150,7 @@ function Step3() {
             overflow: 'hidden',
           }}>
           {copyStatus}
-        </div>
+        </output>
       )}
       <div ref={containerRef}>
         <p id="form-state-label">Review your submitted information:</p>
@@ -305,8 +303,7 @@ function TearsheetWithStepsInner({
             </div>
           )}
           {submissionStatus && (
-            <div
-              role="status"
+            <output
               aria-live="polite"
               aria-atomic="true"
               // eslint-disable-next-line react/forbid-dom-props -- https://github.com/carbon-design-system/carbon/issues/20452
@@ -318,7 +315,7 @@ function TearsheetWithStepsInner({
                 overflow: 'hidden',
               }}>
               {submissionStatus}
-            </div>
+            </output>
           )}
           <StepGroup>
             <Step1 />

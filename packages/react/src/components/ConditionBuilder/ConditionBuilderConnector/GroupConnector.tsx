@@ -31,6 +31,7 @@ const GroupConnector = () => {
   return (
     <div
       className={`${blockClass}__group-separator ${blockClass}__group-separator-row`}
+      // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA treegrid pattern on non-table markup
       role="row"
       tabIndex={-1}
       aria-level={1}>

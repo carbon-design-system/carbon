@@ -315,8 +315,8 @@ export const WithListTitleDecorators = (args) => {
             justifyContent: 'space-between',
           }}>
           <span>List title</span>
-          <Tag size="sm" role="status" aria-label="4 items in list">
-            4
+          <Tag size="sm">
+            4<span className="cds--visually-hidden"> items in list</span>
           </Tag>
         </div>
       }>

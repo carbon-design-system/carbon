@@ -386,6 +386,7 @@ const AddSelectBody = forwardRef<HTMLDivElement, AddSelectBodyProps>(
             className={cx(`${blockClass}-list-body`, {
               [`${blockClass}-list-body--horizontal`]: layout === 'horizontal',
             })}
+            // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA grid pattern on non-table markup
             role="rowgroup">
             {children}
           </div>

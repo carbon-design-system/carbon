@@ -291,6 +291,7 @@ export const ConditionBuilderItem = ({
     <Popover
       open={open}
       isTabTip
+      // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA treegrid pattern on non-table markup
       role="gridcell"
       className={`${popOverClassName} ${blockClass}__popover`}
       ref={popoverRef}
@@ -332,6 +333,7 @@ export const ConditionBuilderItem = ({
       {open && (
         <PopoverContent
           className={`${blockClass}__popover-content-wrapper`}
+          // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- popover dialog; native `<dialog>` migration is separate work
           role="dialog"
           aria-modal="true"
           aria-label={dialogAriaLabel ?? title}

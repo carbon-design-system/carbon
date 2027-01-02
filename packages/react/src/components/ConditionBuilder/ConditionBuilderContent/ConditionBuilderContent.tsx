@@ -219,13 +219,12 @@ const ConditionBuilderContent = ({
   return (
     <>
       {/* Visually hidden live region — announces condition add/remove to screen readers */}
-      <div
-        role="status"
+      <output
         aria-live="polite"
         aria-atomic="true"
         className={`${carbonPrefix}--visually-hidden`}>
         {statusMessage}
-      </div>
+      </output>
       <Section className={`${blockClass}__heading`} level={4}>
         <Heading>{conditionHeadingText}</Heading>
       </Section>
@@ -263,6 +262,7 @@ const ConditionBuilderContent = ({
         {/* button to add a new group */}
         {!readOnly && variant == HIERARCHICAL_VARIANT && (
           <div
+            // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA treegrid pattern on non-table markup
             role="row"
             tabIndex={-1}
             aria-level={1}

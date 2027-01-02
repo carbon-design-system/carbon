@@ -532,7 +532,11 @@ export const MenuItemGroup = forwardRef<HTMLLIElement, MenuItemGroupProps>(
 
     return (
       <li className={classNames} role="none" ref={forwardRef}>
-        <ul {...rest} role="group" aria-label={label}>
+        <ul
+          {...rest}
+          // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA menu pattern; `<fieldset>` isn't valid in a menu
+          role="group"
+          aria-label={label}>
           {children}
         </ul>
       </li>
@@ -631,7 +635,11 @@ export const MenuItemRadioGroup = forwardRef(function MenuItemRadioGroup<Item>(
 
   return (
     <li className={classNames} role="none" ref={forwardRef}>
-      <ul {...rest} role="group" aria-label={label}>
+      <ul
+        {...rest}
+        // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- ARIA menu pattern; `<fieldset>` isn't valid in a menu
+        role="group"
+        aria-label={label}>
         {items.map((item, i) => (
           <MenuItem
             key={i}
@@ -699,7 +707,7 @@ export const MenuItemDivider = forwardRef<HTMLLIElement, MenuItemDividerProps>(
     const classNames = cx(className, `${prefix}--menu-item-divider`);
 
     return (
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- https://github.com/carbon-design-system/carbon/issues/20452
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- https://github.com/carbon-design-system/carbon/issues/20452
       <li {...rest} className={classNames} role="separator" ref={forwardRef} />
     );
   }

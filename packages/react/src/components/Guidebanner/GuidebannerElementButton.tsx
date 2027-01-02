@@ -68,7 +68,6 @@ export const GuidebannerElementButton = React.forwardRef<
           kind="tertiary"
           ref={ref}
           renderIcon={() => <Crossroads size={16} />}
-          role="button"
           size="md"
           data-component-name={componentName}>
           {children}
@@ -81,7 +80,6 @@ export const GuidebannerElementButton = React.forwardRef<
         {...rest}
         className={cx(blockClass, className)}
         kind="ghost"
-        role="button"
         size="md"
         data-component-name={componentName}>
         {children}

@@ -73,7 +73,7 @@ export const Default = (args) => (
           <TableHead>
             <TableRow>
               {args.radio ? (
-                <th scope="col" />
+                <th scope="col" aria-label="Selection" />
               ) : (
                 <TableSelectAll {...getSelectionProps()} />
               )}
@@ -129,7 +129,7 @@ export const WithRadioSelection = (args) => (
         <Table {...getTableProps()} aria-label="sample table">
           <TableHead>
             <TableRow>
-              <th scope="col" />
+              <th scope="col" aria-label="Selection" />
               {headers.map((header, i) => (
                 <TableHeader key={i} {...getHeaderProps({ header })}>
                   {header.header}

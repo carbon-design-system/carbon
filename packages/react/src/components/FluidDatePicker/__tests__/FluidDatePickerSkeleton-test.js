@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 
 import FluidDatePickerSkeleton from '../FluidDatePicker.Skeleton';
 /**
@@ -18,21 +18,24 @@ import React from 'react';
 
 describe('FluidDatePickerSkeleton', () => {
   it('renders the single variant by default', () => {
-    render(<FluidDatePickerSkeleton />);
-    const skeletonIcon = screen.getByRole('img', { hidden: true });
-    expect(skeletonIcon).toBeInTheDocument();
-    expect(skeletonIcon).toHaveClass('cds--date-picker__icon');
+    const { container } = render(<FluidDatePickerSkeleton />);
+    const skeletonIcons = container.querySelectorAll('.cds--date-picker__icon');
+    expect(skeletonIcons.length).toBe(1);
+    expect(skeletonIcons[0]).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('renders the range variant when specified', () => {
-    render(<FluidDatePickerSkeleton datePickerType="range" />);
-    const skeletonIcons = screen.getAllByRole('img', { hidden: true });
+    const { container } = render(
+      <FluidDatePickerSkeleton datePickerType="range" />
+    );
+    const skeletonIcons = container.querySelectorAll('.cds--date-picker__icon');
     expect(skeletonIcons.length).toBe(2);
   });
 
   it('does not render the calendar icon for simple variant', () => {
-    render(<FluidDatePickerSkeleton datePickerType="simple" />);
-    const skeletonIcon = screen.queryByRole('img');
-    expect(skeletonIcon).toBeNull();
+    const { container } = render(
+      <FluidDatePickerSkeleton datePickerType="simple" />
+    );
+    expect(container.querySelector('.cds--date-picker__icon')).toBeNull();
   });
 });

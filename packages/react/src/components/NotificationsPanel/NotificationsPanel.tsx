@@ -603,23 +603,7 @@ export const NotificationsPanel = React.forwardRef<
         <Section
           key={`${notification.timestamp}-${notification.title}-${index}`}
           className={notificationClassName}
-          as="div"
-          role="button"
-          tabIndex={0}
-          onClick={() => notification.onNotificationClick?.(notification)}
-          onKeyDown={(event) => {
-            if (
-              event.target instanceof HTMLElement &&
-              event.target.classList.contains(
-                `${blockClass}__dismiss-single-button`
-              )
-            ) {
-              return;
-            }
-            if (event.which === 13) {
-              notification.onNotificationClick?.(notification);
-            }
-          }}>
+          as="div">
           {notification.type === 'error' && (
             <ErrorFilled
               size={16}
@@ -683,7 +667,17 @@ export const NotificationsPanel = React.forwardRef<
                   })}
             </p>
             <Heading className={notificationHeaderClassName}>
-              {notification.title}
+              {/* The button's ::after covers the whole notification, so the
+                  notification stays clickable without wrapping its links and
+                  buttons in another button. */}
+              <button
+                type="button"
+                className={`${blockClass}__notification-button`}
+                onClick={() =>
+                  notification.onNotificationClick?.(notification)
+                }>
+                {notification.title}
+              </button>
             </Heading>
             {notification.description &&
               notification.description.length &&
@@ -765,6 +759,7 @@ export const NotificationsPanel = React.forwardRef<
     return shouldRender ? (
       <Section
         as="div"
+        // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- native `<dialog>` migration is separate work
         role="dialog"
         aria-labelledby={headingId}
         onKeyDown={handleKeydown}

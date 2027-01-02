@@ -199,11 +199,11 @@ describe('Card', () => {
 
   it('allows the role of a disabled card to be overridden', () => {
     render(
-      <Card disabled role="region" aria-label="Disabled card">
+      <Card disabled role="note" aria-label="Disabled card">
         <CardBody>Content</CardBody>
       </Card>
     );
-    expect(screen.getByRole('region')).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('note')).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('applies expressive density class', () => {

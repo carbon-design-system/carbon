@@ -506,7 +506,6 @@ export const Default = (args) => {
         <FormGroup legendText="Project assets">
           <FileUploader
             id="file-assets"
-            role="button"
             labelDescription="Max 25 MB per file."
             buttonLabel="Add files"
             buttonKind="primary"

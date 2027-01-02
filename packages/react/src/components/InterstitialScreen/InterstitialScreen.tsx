@@ -193,7 +193,7 @@ export const InterstitialScreen = React.forwardRef<
 
   const renderFullScreen = () => {
     return (
-      <div
+      <main
         {...rest}
         className={cx(
           blockClass, // Apply the block class to the main HTML element
@@ -201,12 +201,11 @@ export const InterstitialScreen = React.forwardRef<
           variantClass,
           isVisibleClass
         )}
-        role="main"
         aria-label={ariaLabel}
         ref={ref}
         data-component-name={componentName}>
         <div className={`${blockClass}--container`}>{children}</div>
-      </div>
+      </main>
     );
   };
 

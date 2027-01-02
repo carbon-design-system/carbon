@@ -48,7 +48,6 @@ const FluidDatePickerSkeleton = ({
           {datePickerType !== 'simple' && (
             <Calendar
               className={`${prefix}--date-picker__icon`}
-              role="img"
               aria-hidden="true"></Calendar>
           )}
         </div>
@@ -58,7 +57,6 @@ const FluidDatePickerSkeleton = ({
             <div className={`${prefix}--skeleton ${prefix}--text-input`} />
             <Calendar
               className={`${prefix}--date-picker__icon`}
-              role="img"
               aria-hidden="true"></Calendar>
           </div>
         )}

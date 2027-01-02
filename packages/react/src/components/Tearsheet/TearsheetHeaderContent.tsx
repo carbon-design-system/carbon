@@ -138,9 +138,7 @@ const TearsheetHeaderContent = React.forwardRef<
   );
 
   const decoratorElement = decorator && (
-    <div className={`${blockClass}__decorator`} role="complementary">
-      {normalizedDecorator}
-    </div>
+    <aside className={`${blockClass}__decorator`}>{normalizedDecorator}</aside>
   );
 
   const closeButtonElement = !hideCloseButton && (

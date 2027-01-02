@@ -85,11 +85,13 @@ const ListBoxSelection = ({
     [`${prefix}--tag--filter`]: hasSelectionCount,
     [`${prefix}--list-box__selection--multi`]: hasSelectionCount,
   });
-  const handleOnClick = (event: MouseEvent<HTMLDivElement>) => {
-    event.stopPropagation();
+  const handleOnClick = (buttonEvent: MouseEvent<HTMLButtonElement>) => {
+    buttonEvent.stopPropagation();
     if (disabled || readOnly) {
       return;
     }
+    // The control used to be a `<div>`; the public callback types still say so.
+    const event = buttonEvent as unknown as MouseEvent<HTMLDivElement>;
     clearSelection(event);
     if (onClearSelection) {
       onClearSelection(event);
@@ -107,14 +109,13 @@ const ListBoxSelection = ({
     }
   );
 
-  /* eslint-disable jsx-a11y/click-events-have-key-events */
   return hasSelectionCount ? (
     <div className={tagClasses}>
       <span className={`${prefix}--tag__label`} title={`${selectionCount}`}>
         {selectionCount}
       </span>
-      <div
-        role="button"
+      <button
+        type="button"
         tabIndex={-1}
         className={`${prefix}--tag__close-icon`}
         onClick={handleOnClick}
@@ -122,18 +123,18 @@ const ListBoxSelection = ({
         title={description}
         aria-disabled={readOnly ? true : undefined}>
         <Close />
-      </div>
+      </button>
     </div>
   ) : (
-    <div
-      role="button"
+    <button
+      type="button"
       className={className}
       tabIndex={-1}
       onClick={handleOnClick}
       aria-label={description}
       title={description}>
       <Close />
-    </div>
+    </button>
   );
 };
 
